@@ -3,11 +3,13 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import App from './App';
 import AppErrorBoundary from './components/common/AppErrorBoundary';
 import './index.css';
 import './styles/public-pages.css';
 import './styles/patient-auth.css';
+import './styles/portal-dark.css';
 import './styles/staff-auth.css';
 
 const queryClient = new QueryClient({
@@ -21,9 +23,11 @@ createRoot(document.getElementById('root')).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <AppErrorBoundary>
-            <App />
-          </AppErrorBoundary>
+          <ThemeProvider>
+            <AppErrorBoundary>
+              <App />
+            </AppErrorBoundary>
+          </ThemeProvider>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

@@ -9,6 +9,8 @@ class Notification(models.Model):
         APPOINTMENT_REMINDER = "appointment_reminder", "Appointment reminder"
         FOLLOW_UP_REMINDER = "follow_up_reminder", "Follow-up reminder"
         WAITING_LIST_SLOT = "waiting_list_slot", "Waiting list slot available"
+        PAYMENT_APPROVED = "payment_approved", "Payment approved"
+        PAYMENT_REJECTED = "payment_rejected", "Payment rejected"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,

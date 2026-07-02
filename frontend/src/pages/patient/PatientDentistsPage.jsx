@@ -1,12 +1,8 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
-import ErrorMessage from '../../components/common/ErrorMessage';
 import QueryState from '../../components/common/QueryState';
 import DentistCard from '../../components/dentists/DentistCard';
 import { useDentistDirectory } from '../../hooks/useDentists';
-import { useStaffPaths } from '../../hooks/useStaffPaths';
-import { parseApiError } from '../../utils/formatters';
 
 export default function PatientDentistsPage() {
   const dentists = useDentistDirectory();
@@ -30,8 +26,8 @@ export default function PatientDentistsPage() {
         error={dentists.error}
         onRetry={() => dentists.refetch()}
         isEmpty={!dentists.isLoading && list.length === 0}
-        emptyTitle="Directory coming soon"
-        emptyDescription="Dentist profiles will appear here once the clinic adds them."
+        emptyTitle="Meet our dental team soon"
+        emptyDescription="The clinic is setting up dentist profiles. You can still book an appointment — a dentist will be assigned to your visit."
       >
         <div className="grid gap-4 sm:grid-cols-2">
           {list.map((dentist) => (

@@ -8,7 +8,7 @@ export default function PatientAuthBrand() {
         <FaTooth />
       </div>
       <p className="patient-auth-brand-name">{APP_NAME}</p>
-      <p className="patient-auth-brand-tag">Patient Portal</p>
+      <p className="patient-auth-brand-tag">Sign in to your account</p>
     </div>
   );
 }

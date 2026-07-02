@@ -117,3 +117,22 @@ class SecurityHardeningTestCase(APITestCase):
 
         second = self.client.post("/api/appointments/", payload, format="json")
         self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
+
+    @patch("appointments.serializers.assert_slot_available")
+    def test_patient_paid_booking_coerced_to_pencil(self, mock_assert):
+        from appointments.models import Appointment
+        from billing.models import BillingRecord
+
+        self._auth(self.patient)
+        payload = self._book_payload()
+        payload["booking_type"] = "paid"
+        response = self.client.post("/api/appointments/", payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+        appt = Appointment.objects.get(pk=response.data["id"])
+        self.assertEqual(appt.status, Appointment.Status.PENCIL_BOOKED)
+        self.assertEqual(appt.booking_type, Appointment.BookingType.PENCIL)
+
+        billing = BillingRecord.objects.get(appointment=appt)
+        self.assertEqual(billing.amount_paid, Decimal("0"))
+        mock_assert.assert_called_once()

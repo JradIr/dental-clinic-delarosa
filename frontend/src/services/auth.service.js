@@ -18,9 +18,7 @@ export const authService = {
   uploadAvatar: (file) => {
     const formData = new FormData();
     formData.append('avatar', file);
-    return httpClient.post('/users/me/avatar/', formData, {
-      headers: { 'Content-Type': undefined },
-    });
+    return httpClient.post('/users/me/avatar/', formData);
   },
 
   deleteAvatar: () => httpClient.delete('/users/me/avatar/'),

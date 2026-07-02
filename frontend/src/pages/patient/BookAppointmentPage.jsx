@@ -17,10 +17,15 @@ import { useDentistDirectory } from '../../hooks/useDentists';
 import DentistDirectoryPanel from '../../components/dentists/DentistDirectoryPanel';
 import AppointmentParticipants from '../../components/appointments/AppointmentParticipants';
 import EmailVerificationBanner from '../../components/patient/EmailVerificationBanner';
+import ProfileCompletionBanner from '../../components/patient/ProfileCompletionBanner';
 import { useAuth } from '../../hooks/useAuth';
 import { parseApiDate, toApiDate } from '../../utils/clinicDates';
 import { parseApiError } from '../../utils/formatters';
-import { needsEmailVerification } from '../../utils/patientDemographics';
+import {
+  isBookingBlocked,
+  needsEmailVerification,
+  needsProfileCompletion,
+} from '../../utils/patientDemographics';
 
 export default function BookAppointmentPage() {
   const navigate = useNavigate();
@@ -102,10 +107,7 @@ export default function BookAppointmentPage() {
       navigate('/patient/appointments', {
         replace: true,
         state: {
-          message:
-            bookingType === 'paid'
-              ? 'Appointment confirmed! Check your notifications.'
-              : `Pencil booking saved! Complete payment within ${clinic.data?.pencil_booking_hours || 4} hours.`,
+          message: `Booking saved! Pay via GCash within ${clinic.data?.pencil_booking_hours || 4} hours to confirm your slot.`,
         },
       });
     } catch (err) {
@@ -124,16 +126,17 @@ export default function BookAppointmentPage() {
   }, [dentistList[0]?.id, dentistList.length]);
 
   const pencilHours = clinic.data?.pencil_booking_hours || 4;
-  const bookingBlocked = needsEmailVerification(user);
+  const bookingBlocked = isBookingBlocked(user);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Book Appointment"
-        subtitle="Choose procedures — compatible times appear automatically"
+        subtitle="Choose procedures — reserve a slot, then pay with GCash to confirm"
       />
 
-      {bookingBlocked && <EmailVerificationBanner user={user} />}
+      {needsEmailVerification(user) && <EmailVerificationBanner user={user} />}
+      {needsProfileCompletion(user) && <ProfileCompletionBanner user={user} />}
 
       <QueryState
         isLoading={clinic.isLoading || procedures.isLoading || packages.isLoading}

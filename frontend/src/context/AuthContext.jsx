@@ -9,6 +9,7 @@ import {
   setStoredUser,
   setTokens,
 } from '../utils/storage';
+import { onAuthSessionRefresh } from '../utils/authEvents';
 
 const AuthContext = createContext(null);
 
@@ -37,6 +38,8 @@ export function AuthProvider({ children }) {
       setLoading(false);
     }
   }, [loadUser]);
+
+  useEffect(() => onAuthSessionRefresh(loadUser), [loadUser]);
 
   // Safety: never leave auth in loading state forever
   useEffect(() => {

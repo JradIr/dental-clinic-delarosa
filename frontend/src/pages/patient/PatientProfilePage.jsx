@@ -5,11 +5,18 @@ import AlertBanner from '../../components/common/AlertBanner';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import AvatarUploadSection from '../../components/profile/AvatarUploadSection';
 import EmailVerificationBanner from '../../components/patient/EmailVerificationBanner';
+import ProfileCompletionBanner from '../../components/patient/ProfileCompletionBanner';
 import { ProfileSkeleton } from '../../components/patient/PatientSkeletons';
 import { authService } from '../../services';
 import { useAuth } from '../../hooks/useAuth';
 import { parseApiError } from '../../utils/formatters';
-import { CIVIL_STATUS_OPTIONS, SEX_OPTIONS } from '../../utils/patientDemographics';
+import { getMissingProfileFields, SEX_OPTIONS } from '../../utils/patientDemographics';
+
+const MISSING_FIELD_CLASS = 'border-red-400 ring-1 ring-red-300';
+
+function RequiredBadge() {
+  return <span className="text-xs font-medium text-red-600">Required</span>;
+}
 
 function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
   const [form, setForm] = useState({
@@ -18,7 +25,6 @@ function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
     phone: user.phone || '',
     date_of_birth: user.date_of_birth || '',
     sex: user.sex || '',
-    civil_status: user.civil_status || '',
     address: user.address || '',
   });
 
@@ -38,28 +44,52 @@ function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
     }
   };
 
+  const missingFields = new Set(
+    getMissingProfileFields({ ...user, phone: form.phone, date_of_birth: form.date_of_birth })
+  );
+
   return (
     <form className="card space-y-4" onSubmit={handleSubmit}>
       <h3 className="font-semibold text-clinic-heading">Personal information</h3>
-      {['first_name', 'last_name', 'phone'].map((field) => (
+      <p className="text-sm text-clinic-subtle">
+        Phone and date of birth are required before you can book appointments.
+      </p>
+      {['first_name', 'last_name'].map((field) => (
         <label key={field} className="label">
           {field.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
           <input
             className="input"
             value={form[field]}
             onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
-            required={field !== 'phone'}
+            required
           />
         </label>
       ))}
+      <label className="label">
+        <span className="flex items-center gap-2">
+          Phone
+          {missingFields.has('phone') && <RequiredBadge />}
+        </span>
+        <input
+          className={`input ${missingFields.has('phone') ? MISSING_FIELD_CLASS : ''}`}
+          type="tel"
+          value={form.phone}
+          onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+          required
+        />
+      </label>
       <p className="text-sm text-clinic-subtle">Email: {user.email}</p>
       <label className="label">
-        Date of birth
+        <span className="flex items-center gap-2">
+          Date of birth
+          {missingFields.has('date_of_birth') && <RequiredBadge />}
+        </span>
         <input
-          className="input"
+          className={`input ${missingFields.has('date_of_birth') ? MISSING_FIELD_CLASS : ''}`}
           type="date"
           value={form.date_of_birth}
           onChange={(e) => setForm((p) => ({ ...p, date_of_birth: e.target.value }))}
+          required
         />
       </label>
       {user.age != null && (
@@ -73,20 +103,6 @@ function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
           onChange={(e) => setForm((p) => ({ ...p, sex: e.target.value }))}
         >
           {SEX_OPTIONS.map((opt) => (
-            <option key={opt.value || 'blank'} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="label">
-        Civil status
-        <select
-          className="input"
-          value={form.civil_status}
-          onChange={(e) => setForm((p) => ({ ...p, civil_status: e.target.value }))}
-        >
-          {CIVIL_STATUS_OPTIONS.map((opt) => (
             <option key={opt.value || 'blank'} value={opt.value}>
               {opt.label}
             </option>
@@ -213,8 +229,14 @@ export default function PatientProfilePage() {
       {message && <AlertBanner message={message} onDismiss={() => setMessage('')} />}
       <ErrorMessage message={error} />
       <EmailVerificationBanner user={user} />
+      <ProfileCompletionBanner user={user} showLink={false} />
 
-      <AvatarUploadSection user={user} onUpdated={refreshUser} />
+      <AvatarUploadSection
+        user={user}
+        onUpdated={refreshUser}
+        onMessage={setMessage}
+        onError={setError}
+      />
 
       <ProfileDetailsForm
         user={user}

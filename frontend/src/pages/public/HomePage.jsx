@@ -82,8 +82,7 @@ export default function HomePage() {
             <div className="public-hero-hours-note">
               <FaClock aria-hidden />
               <span>
-                {CLINIC_HOURS.days} &middot; {CLINIC_HOURS.open} – {CLINIC_HOURS.close} &nbsp;|&nbsp;
-                Lunch {CLINIC_HOURS.lunch}
+                {CLINIC_HOURS.days} &middot; {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
               </span>
             </div>
           </div>
@@ -128,8 +127,8 @@ export default function HomePage() {
             </div>
             <h3>Clinic hours</h3>
             <p>
-              We are open Monday through Saturday, 9 AM to 6 PM. Lunch break is 12–1 PM — no
-              appointments during this time.
+              We are open Monday through Saturday, 9 AM to 6 PM. See the schedule table below for
+              full hours.
             </p>
             <a href="#clinic-hours" className="public-btn public-btn-outline public-btn-block">
               <FaInfoCircle aria-hidden />
@@ -158,13 +157,7 @@ export default function HomePage() {
             <table className="public-hours-table">
               <tbody>
                 <tr>
-                  <td className="public-hours-day">Monday – Friday</td>
-                  <td className="public-hours-time">
-                    {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
-                  </td>
-                </tr>
-                <tr>
-                  <td className="public-hours-day">Saturday</td>
+                  <td className="public-hours-day">{CLINIC_HOURS.days}</td>
                   <td className="public-hours-time">
                     {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
                   </td>
@@ -172,10 +165,6 @@ export default function HomePage() {
                 <tr className="public-hours-lunch">
                   <td className="public-hours-day">— Lunch break</td>
                   <td className="public-hours-time">{CLINIC_HOURS.lunch}</td>
-                </tr>
-                <tr>
-                  <td className="public-hours-day">Sunday</td>
-                  <td className="public-hours-time public-hours-closed">Closed</td>
                 </tr>
               </tbody>
             </table>

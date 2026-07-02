@@ -15,6 +15,7 @@ import ReceptionistAppointmentsPage from '../pages/receptionist/AppointmentsPage
 import ReceptionistBookPage from '../pages/receptionist/BookAppointmentPage';
 import ReceptionistBillingPage from '../pages/receptionist/BillingPage';
 import ReceptionistSchedulePage from '../pages/receptionist/SchedulePage';
+import PaymentVerificationsPage from '../pages/receptionist/PaymentVerificationsPage';
 import ReceptionistWaitingListPage from '../pages/receptionist/WaitingListPage';
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage';
 import AdminDentistDirectoryPage from '../pages/admin/AdminDentistDirectoryPage';
@@ -83,6 +84,10 @@ function staffPageRoutes(prefix) {
 
       <Route element={<PermissionRoute permission="billing.view" />}>
         <Route path={`${prefix}/billing`} element={<ReceptionistBillingPage />} />
+      </Route>
+
+      <Route element={<PermissionRoute permission="billing.verify" />}>
+        <Route path={`${prefix}/payment-verifications`} element={<PaymentVerificationsPage />} />
       </Route>
 
       <Route element={<PermissionRoute permission="billing.approve" />}>

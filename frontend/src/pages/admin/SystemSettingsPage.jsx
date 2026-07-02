@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PageHeader from '../../components/common/PageHeader';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import AlertBanner from '../../components/common/AlertBanner';
@@ -6,6 +6,7 @@ import QueryState from '../../components/common/QueryState';
 import DataTable from '../../components/common/DataTable';
 import ProcedureCard from '../../components/staff/ProcedureCard';
 import PackageCard from '../../components/staff/PackageCard';
+import PaymentSettingsPanel from '../../components/admin/PaymentSettingsPanel';
 import {
   useClinicSettings,
   useUpdateClinicSettings,
@@ -185,7 +186,7 @@ export default function SystemSettingsPage() {
       <ErrorMessage message={error} />
 
       <div className="flex flex-wrap gap-2">
-        {['clinic', 'email', 'procedures', 'packages'].map((t) => (
+        {['clinic', 'payment', 'email', 'procedures', 'packages'].map((t) => (
           <button
             key={t}
             type="button"
@@ -206,6 +207,8 @@ export default function SystemSettingsPage() {
           </button>
         ))}
       </div>
+
+      {tab === 'payment' && <PaymentSettingsPanel canManage={canManage} />}
 
       {tab === 'clinic' && (
         <QueryState isLoading={settings.isLoading} isError={settings.isError} error={settings.error}>

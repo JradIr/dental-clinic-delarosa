@@ -1,0 +1,401 @@
+from datetime import timedelta
+from decimal import Decimal
+from io import BytesIO
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from django.utils import timezone
+from PIL import Image
+from rest_framework import status
+from rest_framework.test import APIRequestFactory, APITestCase
+
+from appointments.models import Appointment, Procedure
+from billing.models import BillingRecord, ClinicPaymentConfig, PaymentSubmission
+from billing.payment_services import get_payment_info_payload
+from notifications.models import Notification
+from users.models import ClinicPermission, Role, User, UserRole
+from audit.models import AuditLog
+
+
+def _make_image(name="proof.jpg"):
+    buf = BytesIO()
+    Image.new("RGB", (120, 120), color="blue").save(buf, format="JPEG")
+    buf.seek(0)
+    return SimpleUploadedFile(name, buf.read(), content_type="image/jpeg")
+
+
+@override_settings(ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"])
+class PaymentFlowTestCase(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.patient = User.objects.create_user(
+            email="paypatient@test.com",
+            password="TestPass123!",
+            first_name="Pay",
+            last_name="Patient",
+            email_verified_at=timezone.now(),
+        )
+        UserRole.objects.create(user=cls.patient, role=Role.objects.get(slug=Role.USER))
+
+        cls.receptionist = User.objects.create_user(
+            email="payrecep@test.com",
+            password="TestPass123!",
+            first_name="Pay",
+            last_name="Recep",
+        )
+        UserRole.objects.create(
+            user=cls.receptionist, role=Role.objects.get(slug=Role.RECEPTIONIST)
+        )
+
+        cls.admin = User.objects.create_user(
+            email="payadmin@test.com",
+            password="TestPass123!",
+            first_name="Pay",
+            last_name="Admin",
+        )
+        UserRole.objects.create(user=cls.admin, role=Role.objects.get(slug=Role.ADMIN))
+
+        cls.dentist = User.objects.create_user(
+            email="paydentist@test.com",
+            password="TestPass123!",
+            first_name="Pay",
+            last_name="Dentist",
+        )
+        UserRole.objects.create(user=cls.dentist, role=Role.objects.get(slug=Role.DENTIST))
+
+        cls.procedure, _ = Procedure.objects.get_or_create(
+            slug="payment-test-cleaning",
+            defaults={
+                "name": "Cleaning",
+                "category": "minor",
+                "duration_minutes": 30,
+                "price": Decimal("800.00"),
+            },
+        )
+
+    def setUp(self):
+        ClinicPaymentConfig.objects.all().delete()
+        PaymentSubmission.objects.all().delete()
+        config = ClinicPaymentConfig.get_solo()
+        config.gcash_number = "09171234567"
+        config.gcash_account_name = "Barnabas Dental Clinic"
+        config.save()
+
+    def _auth(self, user):
+        self.client.force_authenticate(user=user)
+
+    def _pencil_appointment_with_billing(self):
+        appt = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=timezone.localdate() + timedelta(days=2),
+            start_time="10:00",
+            end_time="10:30",
+            status=Appointment.Status.PENCIL_BOOKED,
+            booking_type=Appointment.BookingType.PENCIL,
+            total_duration_minutes=30,
+            total_amount=Decimal("800.00"),
+        )
+        appt.procedures.add(self.procedure)
+        billing = BillingRecord.objects.create(
+            patient=self.patient,
+            appointment=appt,
+            total_amount=Decimal("800.00"),
+            amount_paid=Decimal("0"),
+        )
+        return appt, billing
+
+    def test_is_configured_requires_name_and_number(self):
+        config = ClinicPaymentConfig.get_solo()
+        config.gcash_number = "09171234567"
+        config.gcash_account_name = ""
+        config.save()
+
+        payload = get_payment_info_payload(APIRequestFactory().get("/"))
+        self.assertFalse(payload["is_configured"])
+
+        config.gcash_account_name = "Clinic"
+        config.gcash_number = ""
+        config.save()
+        payload = get_payment_info_payload(APIRequestFactory().get("/"))
+        self.assertFalse(payload["is_configured"])
+
+        config.gcash_number = "09171234567"
+        config.save()
+        payload = get_payment_info_payload(APIRequestFactory().get("/"))
+        self.assertTrue(payload["is_configured"])
+
+    def test_patient_can_submit_payment_proof(self):
+        _, billing = self._pencil_appointment_with_billing()
+        self._auth(self.patient)
+        response = self.client.post(
+            "/api/billing/payment-submissions/",
+            {
+                "billing_record_id": billing.id,
+                "amount": "800.00",
+                "reference_number": "GCASH123456",
+                "proof_image": _make_image(),
+            },
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(PaymentSubmission.objects.count(), 1)
+        submission = PaymentSubmission.objects.get()
+        self.assertEqual(submission.status, PaymentSubmission.Status.PENDING)
+
+    def test_duplicate_gcash_reference_blocked_on_submit(self):
+        _, billing = self._pencil_appointment_with_billing()
+        self._auth(self.patient)
+        first = self.client.post(
+            "/api/billing/payment-submissions/",
+            {
+                "billing_record_id": billing.id,
+                "amount": "400.00",
+                "reference_number": "GCASH-DUP-1",
+                "proof_image": _make_image("dup1.jpg"),
+            },
+            format="multipart",
+        )
+        self.assertEqual(first.status_code, status.HTTP_201_CREATED)
+
+        other_patient = User.objects.create_user(
+            email="paypatient2@test.com",
+            password="TestPass123!",
+            first_name="Pay2",
+            last_name="Patient",
+            email_verified_at=timezone.now(),
+        )
+        UserRole.objects.create(user=other_patient, role=Role.objects.get(slug=Role.USER))
+        appt2 = Appointment.objects.create(
+            patient=other_patient,
+            appointment_date=timezone.localdate() + timedelta(days=3),
+            start_time="11:00",
+            end_time="11:30",
+            status=Appointment.Status.PENCIL_BOOKED,
+            booking_type=Appointment.BookingType.PENCIL,
+            total_duration_minutes=30,
+            total_amount=Decimal("800.00"),
+        )
+        appt2.procedures.add(self.procedure)
+        billing2 = BillingRecord.objects.create(
+            patient=other_patient,
+            appointment=appt2,
+            total_amount=Decimal("800.00"),
+            amount_paid=Decimal("0"),
+        )
+
+        self._auth(other_patient)
+        second = self.client.post(
+            "/api/billing/payment-submissions/",
+            {
+                "billing_record_id": billing2.id,
+                "amount": "400.00",
+                "reference_number": "gcash-dup-1",
+                "proof_image": _make_image("dup2.jpg"),
+            },
+            format="multipart",
+        )
+        self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("reference_number", second.data)
+
+    def test_rejected_reference_can_be_resubmitted(self):
+        _, billing = self._pencil_appointment_with_billing()
+        submission = PaymentSubmission.objects.create(
+            patient=self.patient,
+            billing_record=billing,
+            amount=Decimal("800.00"),
+            reference_number="GCASH-RETRY",
+            proof_image=_make_image("retry.jpg"),
+            status=PaymentSubmission.Status.REJECTED,
+            rejection_reason="Blurry receipt",
+        )
+        self._auth(self.patient)
+        response = self.client.post(
+            "/api/billing/payment-submissions/",
+            {
+                "billing_record_id": billing.id,
+                "amount": "800.00",
+                "reference_number": "GCASH-RETRY",
+                "proof_image": _make_image("retry2.jpg"),
+            },
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(
+            PaymentSubmission.objects.filter(
+                reference_number__iexact="GCASH-RETRY",
+                status=PaymentSubmission.Status.PENDING,
+            ).count(),
+            1,
+        )
+        submission.refresh_from_db()
+        self.assertEqual(submission.status, PaymentSubmission.Status.REJECTED)
+
+    def test_staff_approve_updates_billing_and_confirms_pencil(self):
+        appt, billing = self._pencil_appointment_with_billing()
+        submission = PaymentSubmission.objects.create(
+            patient=self.patient,
+            billing_record=billing,
+            amount=Decimal("800.00"),
+            reference_number="GCASH999",
+            proof_image=_make_image("approved.jpg"),
+        )
+        self._auth(self.receptionist)
+        response = self.client.post(
+            f"/api/billing/staff/payment-submissions/{submission.id}/approve/"
+        )
+        if response.status_code != status.HTTP_200_OK:
+            self.fail(f"approve failed: {response.status_code} {getattr(response, 'data', response.content)}")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        billing.refresh_from_db()
+        appt.refresh_from_db()
+        submission.refresh_from_db()
+        self.assertEqual(billing.payment_status, BillingRecord.PaymentStatus.PAID)
+        self.assertEqual(appt.status, Appointment.Status.CONFIRMED)
+        self.assertEqual(submission.status, PaymentSubmission.Status.APPROVED)
+        self.assertTrue(
+            Notification.objects.filter(
+                user=self.patient,
+                notification_type="payment_approved",
+            ).exists()
+        )
+        self.assertTrue(
+            AuditLog.objects.filter(
+                action=AuditLog.Action.APPROVE,
+                resource_type="payment_submission",
+                resource_id=str(submission.pk),
+                actor=self.receptionist,
+            ).exists()
+        )
+
+    def test_staff_reject_payment_proof(self):
+        _, billing = self._pencil_appointment_with_billing()
+        submission = PaymentSubmission.objects.create(
+            patient=self.patient,
+            billing_record=billing,
+            amount=Decimal("800.00"),
+            reference_number="GCASH777",
+            proof_image=_make_image("reject.jpg"),
+        )
+        self._auth(self.receptionist)
+        response = self.client.post(
+            f"/api/billing/staff/payment-submissions/{submission.id}/reject/",
+            {"rejection_reason": "Amount mismatch"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        submission.refresh_from_db()
+        self.assertEqual(submission.status, PaymentSubmission.Status.REJECTED)
+        self.assertEqual(submission.rejection_reason, "Amount mismatch")
+        self.assertTrue(
+            AuditLog.objects.filter(
+                action=AuditLog.Action.REJECT,
+                resource_type="payment_submission",
+                resource_id=str(submission.pk),
+                actor=self.receptionist,
+            ).exists()
+        )
+
+    def test_payment_config_get_requires_settings_view(self):
+        self._auth(self.receptionist)
+        response = self.client.get("/api/billing/staff/payment-config/")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+        self._auth(self.admin)
+        response = self.client.get("/api/billing/staff/payment-config/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["gcash_number"], "09171234567")
+
+    def test_payment_config_patch_requires_settings_manage(self):
+        self._auth(self.receptionist)
+        response = self.client.patch(
+            "/api/billing/staff/payment-config/",
+            {"gcash_number": "09998887777"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+        self._auth(self.admin)
+        response = self.client.patch(
+            "/api/billing/staff/payment-config/",
+            {"gcash_number": "09998887777"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        config = ClinicPaymentConfig.get_solo()
+        self.assertEqual(config.gcash_number, "09998887777")
+
+    def test_payment_qr_upload_requires_settings_manage(self):
+        self._auth(self.receptionist)
+        response = self.client.post(
+            "/api/billing/staff/payment-config/qr/",
+            {"gcash_qr": _make_image("qr.jpg")},
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+        self._auth(self.admin)
+        response = self.client.post(
+            "/api/billing/staff/payment-config/qr/",
+            {"gcash_qr": _make_image("qr-admin.jpg")},
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(response.data.get("gcash_qr_url"))
+
+    def test_verify_submissions_require_billing_verify(self):
+        _, billing = self._pencil_appointment_with_billing()
+        submission = PaymentSubmission.objects.create(
+            patient=self.patient,
+            billing_record=billing,
+            amount=Decimal("800.00"),
+            reference_number="GCASH555",
+            proof_image=_make_image("verify.jpg"),
+        )
+        self._auth(self.dentist)
+        response = self.client.get("/api/billing/staff/payment-submissions/")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+        self._auth(self.receptionist)
+        response = self.client.get("/api/billing/staff/payment-submissions/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        self._auth(self.dentist)
+        response = self.client.post(
+            f"/api/billing/staff/payment-submissions/{submission.id}/approve/"
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_patient_cannot_access_staff_payment_config(self):
+        self._auth(self.patient)
+        response = self.client.get("/api/billing/staff/payment-config/")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertIn("Staff access", response.data["detail"])
+
+    def test_staff_cash_payment_confirms_pencil_booking(self):
+        appt, billing = self._pencil_appointment_with_billing()
+        self._auth(self.receptionist)
+        response = self.client.patch(
+            f"/api/billing/staff/{billing.id}/",
+            {
+                "amount_paid": "800.00",
+                "payment_method": "cash",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        appt.refresh_from_db()
+        billing.refresh_from_db()
+        self.assertEqual(billing.payment_status, BillingRecord.PaymentStatus.PAID)
+        self.assertEqual(appt.status, Appointment.Status.CONFIRMED)
+
+    def test_admin_role_has_settings_permissions(self):
+        admin_role = Role.objects.get(slug=Role.ADMIN)
+        for codename in ("settings.view", "settings.manage", "billing.verify"):
+            self.assertTrue(
+                ClinicPermission.objects.filter(
+                    codename=codename,
+                    role_permissions__role=admin_role,
+                ).exists(),
+                msg=f"Admin missing {codename}",
+            )

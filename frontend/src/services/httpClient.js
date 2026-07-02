@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { getAccessToken, getRefreshToken, setTokens, clearTokens } from '../utils/storage';
+import { notifyAuthSessionRefresh } from '../utils/authEvents';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -13,6 +14,9 @@ httpClient.interceptors.request.use((config) => {
   const token = getAccessToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
+  }
+  if (config.data instanceof FormData) {
+    delete config.headers['Content-Type'];
   }
   return config;
 });
@@ -29,6 +33,7 @@ httpClient.interceptors.response.use(
           const { data } = await axios.post(`${API_BASE_URL}/users/token/refresh/`, { refresh });
           setTokens(data.access, data.refresh ?? refresh);
           original.headers.Authorization = `Bearer ${data.access}`;
+          notifyAuthSessionRefresh();
           return httpClient(original);
         } catch {
           clearTokens();

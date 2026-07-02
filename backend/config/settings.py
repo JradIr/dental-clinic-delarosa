@@ -149,18 +149,38 @@ TIME_ZONE = os.environ.get("TIME_ZONE", "Asia/Manila")
 USE_I18N = True
 USE_TZ = True
 
+TESTING = "test" in sys.argv
+
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
-STORAGES = {
-    "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
-    },
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-    },
-}
+
+_cloudinary_url = os.environ.get("CLOUDINARY_URL", "").strip()
+_use_cloudinary = bool(_cloudinary_url) and not TESTING
+
+if _use_cloudinary:
+    INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
+    STORAGES = {
+        "default": {
+            "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
+    CLOUDINARY_STORAGE = {
+        "CLOUDINARY_URL": _cloudinary_url,
+    }
+else:
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
 
 _csrf_origins = os.environ.get("CSRF_TRUSTED_ORIGINS", "")
 CSRF_TRUSTED_ORIGINS = [
@@ -204,8 +224,6 @@ REST_FRAMEWORK = {
         "auth": "30/hour",
     },
 }
-
-TESTING = "test" in sys.argv
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),

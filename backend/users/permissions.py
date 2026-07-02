@@ -28,7 +28,10 @@ class IsPatientUserOrClinicStaff(BasePermission):
 
 
 class IsClinicStaffMember(BasePermission):
-    message = "Staff access required."
+    message = (
+        "Staff access required. Log in through the Admin (/admin), Receptionist "
+        "(/receptionist), or Dentist (/dentist) portal — not the patient login."
+    )
 
     def has_permission(self, request, view):
         user = request.user
@@ -50,7 +53,11 @@ class IsAdminRole(BasePermission):
 
 
 class HasClinicPermission(BasePermission):
-    message = "You do not have permission to perform this action."
+    message = (
+        "You do not have permission to perform this action. "
+        "Ask an administrator to assign the correct role, or sign in with "
+        "an account that has the required permission."
+    )
 
     def has_permission(self, request, view):
         user = request.user

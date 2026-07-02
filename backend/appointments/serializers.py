@@ -174,6 +174,13 @@ class AppointmentCreateSerializer(serializers.Serializer):
                 "Please verify your email before booking appointments."
             )
 
+        booking_type = attrs.get("booking_type", Appointment.BookingType.PENCIL)
+        if booking_type == Appointment.BookingType.PAID and not (
+            user.is_superuser or user.is_clinic_staff
+        ):
+            # Online patients must pencil-book, then pay via GCash proof verification.
+            attrs["booking_type"] = Appointment.BookingType.PENCIL
+
         package_id = attrs.get("package_id")
         procedure_ids = attrs.get("procedure_ids") or []
 

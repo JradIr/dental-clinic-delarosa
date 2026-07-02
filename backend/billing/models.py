@@ -113,3 +113,69 @@ class DownPaymentRequest(models.Model):
 
     def __str__(self):
         return f"Down payment #{self.id} — {self.patient.email} ({self.status})"
+
+
+class ClinicPaymentConfig(models.Model):
+    """Singleton clinic GCash details shown to patients when paying."""
+
+    gcash_number = models.CharField(max_length=30, blank=True)
+    gcash_account_name = models.CharField(max_length=150, blank=True)
+    gcash_qr = models.ImageField(upload_to="payment/gcash/%Y/%m/", blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "clinic_payment_config"
+
+    def __str__(self):
+        return "Clinic payment configuration"
+
+    @classmethod
+    def get_solo(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+
+class PaymentSubmission(models.Model):
+    """Patient-submitted GCash proof awaiting staff verification."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+
+    patient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="payment_submissions",
+    )
+    billing_record = models.ForeignKey(
+        BillingRecord,
+        on_delete=models.CASCADE,
+        related_name="payment_submissions",
+    )
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    reference_number = models.CharField(max_length=64)
+    proof_image = models.ImageField(upload_to="payment/proofs/%Y/%m/")
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_payment_submissions",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    rejection_reason = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "payment_submissions"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Payment #{self.id} — {self.patient.email} ({self.status})"

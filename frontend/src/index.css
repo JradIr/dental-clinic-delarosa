@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './styles/theme.css';
+@import './styles/portal-themes.css';
 
 @layer base {
   body {
@@ -56,7 +57,16 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 bg-clinic-500 text-white hover:bg-clinic-700 focus:ring-clinic-500;
+    @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 text-white;
+    background-color: var(--portal-accent);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--portal-accent-hover);
+  }
+
+  .btn-primary:focus {
+    --tw-ring-color: var(--portal-accent);
   }
 
   .btn-secondary {
@@ -68,11 +78,28 @@
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent text-clinic-body hover:bg-clinic-50 hover:text-clinic-heading focus:ring-clinic-300;
+    @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent focus:ring-clinic-300;
+    color: var(--color-text-body);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background-color: var(--color-clinic-50);
+    color: var(--color-text-heading);
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 border border-clinic-700 bg-white text-clinic-700 hover:bg-clinic-50 focus:ring-clinic-500;
+    @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 border;
+    border-color: var(--portal-accent-hover);
+    color: var(--portal-accent-text);
+    background-color: var(--color-surface);
+  }
+
+  .btn-outline:hover:not(:disabled) {
+    background-color: var(--color-clinic-50);
+  }
+
+  .btn-outline:focus {
+    --tw-ring-color: var(--portal-accent);
   }
 
   .btn-sm {
@@ -80,15 +107,30 @@
   }
 
   .input {
-    @apply mt-1 block w-full rounded-lg border border-clinic-200 bg-white px-3 py-2 text-sm text-clinic-body shadow-sm placeholder:text-clinic-muted focus:border-clinic-500 focus:outline-none focus:ring-1 focus:ring-clinic-500;
+    @apply mt-1 block w-full rounded-lg border px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-text-body);
+  }
+
+  .input::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  .input:focus {
+    border-color: var(--color-clinic-500);
+    --tw-ring-color: var(--color-clinic-500);
   }
 
   .label {
-    @apply block text-sm font-medium text-clinic-label;
+    @apply block text-sm font-medium;
+    color: var(--color-text-label);
   }
 
   .card {
-    @apply rounded-xl border border-clinic-100 bg-white p-6 shadow-sm;
+    @apply rounded-xl border p-6 shadow-sm;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
   }
 
   .alert-error {
@@ -96,7 +138,32 @@
   }
 
   .alert-success {
-    @apply rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800;
+    @apply rounded-lg border px-4 py-3 text-sm font-medium;
+    border-color: var(--alert-success-border);
+    background-color: var(--alert-success-bg);
+    color: var(--alert-success-text);
+  }
+
+  .alert-banner {
+    @apply flex items-start gap-3 rounded-xl border px-4 py-3 text-sm;
+  }
+
+  .alert-banner--success {
+    border-color: var(--alert-success-border);
+    background-color: var(--alert-success-bg);
+    color: var(--alert-success-text);
+  }
+
+  .alert-banner--warning {
+    border-color: var(--alert-warning-border);
+    background-color: var(--alert-warning-bg);
+    color: var(--alert-warning-text);
+  }
+
+  .alert-banner--info {
+    border-color: var(--alert-info-border);
+    background-color: var(--alert-info-bg);
+    color: var(--alert-info-text);
   }
 
   .badge {
@@ -104,19 +171,33 @@
   }
 
   .patient-hero {
-    @apply rounded-xl border border-clinic-100 bg-white p-6 shadow-sm;
+    @apply rounded-xl border p-6 shadow-sm;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
   }
 
   .stat-card {
-    @apply rounded-xl border border-clinic-100 bg-white p-4 shadow-sm;
+    @apply rounded-xl border p-4 shadow-sm;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
   }
 
   .quick-action {
-    @apply flex flex-col items-center gap-2 rounded-xl border border-clinic-100 bg-white p-4 text-center text-clinic-body shadow-sm transition hover:border-clinic-300 hover:text-clinic-heading hover:shadow-md;
+    @apply flex flex-col items-center gap-2 rounded-xl border p-4 text-center shadow-sm transition hover:shadow-md;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-text-body);
+  }
+
+  .quick-action:hover {
+    border-color: var(--color-clinic-300);
+    color: var(--color-text-heading);
   }
 
   .nav-bottom {
-    @apply fixed bottom-0 left-0 right-0 z-50 border-t border-clinic-100 bg-white pb-[env(safe-area-inset-bottom)] md:hidden;
+    @apply fixed bottom-0 left-0 right-0 z-50 border-t pb-[env(safe-area-inset-bottom)] md:hidden;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
   }
 
   /* Typography utilities */

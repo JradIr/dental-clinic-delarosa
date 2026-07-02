@@ -107,7 +107,9 @@ Buksan sa browser: **http://localhost:5173** (frontend proxy ang `/api` papunta 
 3. Backend: `pip install -r requirements.txt` sa venv, then `python manage.py migrate`.
 4. Frontend: `npm install`.
 
-See **[DEPLOYMENT.md](DEPLOYMENT.md)** for Render, Vercel, Aiven, and production deploy.
+See **[DEPLOYMENT.md](DEPLOYMENT.md)** for Render, Vercel, Aiven, Cloudinary media, and production deploy.
+
+**Capstone demo:** [DEFENSE_CHECKLIST.md](DEFENSE_CHECKLIST.md) · [DEMO_GCASH.md](DEMO_GCASH.md)
 
 ## Automated backups (REQ024)
 

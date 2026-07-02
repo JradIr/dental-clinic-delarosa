@@ -43,7 +43,7 @@
   width: 3rem;
   height: 3rem;
   border-radius: var(--radius-lg);
-  background: var(--gradient-brand);
+  background: var(--portal-gradient);
   color: white;
   font-size: 1.25rem;
 }
@@ -60,7 +60,7 @@
 .admin-auth-brand-text span,
 .receptionist-auth-brand-text span,
 .dentist-auth-brand-text span {
-  color: var(--color-primary);
+  color: var(--portal-accent);
 }
 
 .admin-auth-badge,
@@ -74,9 +74,9 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-primary);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
+  color: var(--portal-accent-text);
+  background: var(--portal-accent-muted);
+  border: 1px solid var(--portal-accent-border);
   border-radius: 999px;
 }
 
@@ -152,8 +152,8 @@
 .admin-auth-input:focus,
 .receptionist-auth-input:focus,
 .dentist-auth-input:focus {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgb(0 163 163 / 0.15);
+  border-color: var(--portal-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--portal-accent) 15%, transparent);
 }
 
 .admin-auth-input:disabled,
@@ -224,7 +224,7 @@
   font-size: 0.9rem;
   font-weight: 600;
   color: white;
-  background: var(--color-primary);
+  background: var(--portal-accent);
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
@@ -234,7 +234,7 @@
 .admin-auth-btn:hover:not(:disabled),
 .receptionist-auth-btn:hover:not(:disabled),
 .dentist-auth-btn:hover:not(:disabled) {
-  background: var(--color-secondary);
+  background: var(--portal-accent-hover);
 }
 
 .admin-auth-btn:disabled,

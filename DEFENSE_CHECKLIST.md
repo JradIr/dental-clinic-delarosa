@@ -1,0 +1,94 @@
+# Defense checklist — Barnabas Dental
+
+Use this before capstone demo / panel defense.
+
+---
+
+## 1. Accounts & roles
+
+- [ ] Admin user exists with **Administrator** role (`admin` slug) assigned in **Manage Accounts → User roles**
+- [ ] Receptionist test account (`receptionist` role)
+- [ ] Patient test account (email verified)
+- [ ] Optional: Dentist account with dentist profile
+
+> `createsuperuser` works for Django admin but **staff UI** needs clinic role (Administrator) unless `is_superuser`.
+
+---
+
+## 2. Login portals (common mistake)
+
+| Role | URL | Wrong URL |
+|------|-----|-----------|
+| Patient | `/login` | `/admin` |
+| Admin | `/admin` | `/login` |
+| Receptionist | `/receptionist` | `/login` |
+| Dentist | `/dentist` | `/login` |
+
+---
+
+## 3. Environment (production)
+
+- [ ] Render: `DATABASE_URL`, `SECRET_KEY`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL`
+- [ ] Vercel: `VITE_API_URL=https://your-api.onrender.com/api`
+- [ ] **Media persistence**: `CLOUDINARY_URL` on Render (avatars, GCash QR, payment proofs)
+- [ ] Optional email: `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` for reminders
+
+---
+
+## 4. GCash demo prep
+
+- [ ] Admin → **System Settings → Payment**: GCash name + number saved
+- [ ] Know path: **Payment Verifications** (`/admin/payment-verifications` or `/receptionist/payment-verifications`)
+- [ ] Read [DEMO_GCASH.md](./DEMO_GCASH.md)
+
+---
+
+## 5. Migrations & deploy
+
+```bash
+cd backend
+python manage.py migrate
+python manage.py test users appointments billing
+```
+
+```bash
+cd frontend
+npm run build
+```
+
+---
+
+## 6. Demo script (~8–10 min)
+
+1. **Public home** (`/`) — clinic intro
+2. **Patient register/login** — show email verification banner if unverified
+3. **Book appointment** — reserve slot → Pay with GCash modal (or show modal)
+4. **Pay with GCash** — copy name/number, upload proof (or show modal)
+5. **Admin/Receptionist** — Payment Verifications → approve
+6. **Patient** — confirmed appointment + notification
+7. **Receptionist schedule** — today's appointments
+8. **Admin settings** — clinic hours, procedures (brief)
+9. **Patient billing** — paid balance
+10. **Optional**: walk-in book, waiting list, dentist patient record
+
+> Patient booking: **Reserve slot** → pay via GCash → staff **Payment Verifications** → slot confirmed.
+
+---
+
+## 7. Honest limitations for panel
+
+- GCash is **manual proof + staff verify**, not PayMongo/Maya integration
+- "Book Now (Pay)" is **staff-only** (walk-in desk). Online patients reserve a slot, then pay via GCash proof.
+- Email reminders need SMTP configured
+
+---
+
+## 8. If something breaks live
+
+| Symptom | Fix |
+|---------|-----|
+| 403 Staff access | Wrong portal login; use `/admin` |
+| Payment settings empty | Admin save name + number |
+| Images missing after deploy | Set `CLOUDINARY_URL` |
+| API 401 | Log out, log in again |
+| Pencil expired | Re-book or extend via new booking |

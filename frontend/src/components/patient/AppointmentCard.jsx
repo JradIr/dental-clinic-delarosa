@@ -4,15 +4,18 @@ import AppointmentParticipants from '../appointments/AppointmentParticipants';
 import PencilCountdown from './PencilCountdown';
 
 const ACTIVE_FOR_ACTIONS = new Set(['pending', 'pencil_booked', 'pencil', 'confirmed']);
+const PENCIL_STATUSES = new Set(['pencil_booked', 'pencil']);
 
 export default function AppointmentCard({
   appointment,
   onCancel,
   onReschedule,
+  onPay,
   cancelling,
   showActions = true,
 }) {
   const canManage = ACTIVE_FOR_ACTIONS.has(appointment.status);
+  const showPay = PENCIL_STATUSES.has(appointment.status) && onPay;
 
   return (
     <article className="card">
@@ -39,8 +42,15 @@ export default function AppointmentCard({
             </div>
           )}
         </div>
-        {showActions && canManage && (
+        {(showActions && (canManage || showPay)) && (
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row lg:flex-col lg:items-stretch xl:flex-row">
+            {showPay && (
+              <button type="button" className="btn-primary btn-sm w-full sm:w-auto" onClick={onPay}>
+                Pay with GCash
+              </button>
+            )}
+            {canManage && (
+              <>
             <button type="button" className="btn-outline btn-sm w-full sm:w-auto" onClick={onReschedule}>
               Reschedule
             </button>
@@ -52,6 +62,8 @@ export default function AppointmentCard({
             >
               {cancelling ? 'Cancelling…' : 'Cancel'}
             </button>
+              </>
+            )}
           </div>
         )}
       </div>

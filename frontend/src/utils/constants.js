@@ -64,6 +64,7 @@ export const RECEPTIONIST_NAV_ITEMS = [
   { path: '/appointments/book', label: 'Book Appointment', permission: 'appointments.create' },
   { path: '/patients', label: 'Patients', permission: 'patients.view' },
   { path: '/billing', label: 'Billing', permission: 'billing.view' },
+  { path: '/payment-verifications', label: 'Payment Verifications', permission: 'billing.verify' },
   { path: '/waiting-list', label: 'Waiting List', permission: 'appointments.view' },
   { path: '/dentists', label: 'Dentist Directory', permission: 'dentists.view' },
   { path: '/users', label: 'Manage Accounts', permission: 'users.view' },
@@ -99,6 +100,7 @@ export const ADMIN_NAV_ITEMS = [
   { path: '/patients', label: 'Patient Records', permission: 'patients.view' },
   { path: '/dentists', label: 'Dentist Directory', permission: 'dentists.view' },
   { path: '/billing', label: 'Billing', permission: 'billing.view' },
+  { path: '/payment-verifications', label: 'Payment Verifications', permission: 'billing.verify' },
   { path: '/braces-approvals', label: 'Braces Approvals', permission: 'billing.approve' },
   { path: '/waiting-list', label: 'Waiting List', permission: 'appointments.view' },
   { path: '/reports', label: 'Reports', permission: 'reports.view' },
@@ -124,9 +126,10 @@ export function getNavItemsForPrefix(basePath) {
 }
 
 export function getPortalLabel(basePath) {
-  if (basePath === '/admin') return 'Admin Portal';
-  if (basePath === '/dentist') return 'Dentist Portal';
-  return 'Staff Portal';
+  if (basePath === '/admin') return 'Admin';
+  if (basePath === '/dentist') return 'Dentist';
+  if (basePath === '/receptionist') return 'Receptionist';
+  return 'Staff';
 }
 
 export const APPOINTMENT_STATUS_FILTERS = [
@@ -207,6 +210,10 @@ export const QUERY_KEYS = {
   staffProcedurePackages: ['staff-procedure-packages'],
   auditLogs: (params) => ['audit-logs', params],
   downPayments: (params) => ['down-payments', params],
+  paymentInfo: ['payment-info'],
+  paymentConfig: ['payment-config'],
+  paymentSubmissions: ['payment-submissions'],
+  staffPaymentSubmissions: (params) => ['staff-payment-submissions', params],
   patientTreatments: (id) => ['patient-treatments', id],
   patientOrthodontic: (id) => ['patient-orthodontic', id],
   patientSurgical: (id) => ['patient-surgical', id],

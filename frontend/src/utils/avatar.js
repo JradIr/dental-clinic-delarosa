@@ -19,9 +19,24 @@ export function getDefaultAvatarSrc(roleSlugs = []) {
   return ROLE_AVATAR_MAP.user;
 }
 
+function normalizeMediaUrl(url) {
+  if (!url) return url;
+  if (url.startsWith('blob:') || url.startsWith('http://') || url.startsWith('https://')) {
+    return url;
+  }
+  if (url.startsWith('/media/')) {
+    const apiBase = import.meta.env.VITE_API_URL || '/api';
+    if (apiBase.startsWith('http')) {
+      const origin = apiBase.replace(/\/api\/?$/, '');
+      return `${origin}${url}`;
+    }
+  }
+  return url;
+}
+
 export function resolveAvatarSrc(user, explicitSrc) {
-  if (explicitSrc) return explicitSrc;
-  if (user?.avatar_url) return user.avatar_url;
+  if (explicitSrc) return normalizeMediaUrl(explicitSrc);
+  if (user?.avatar_url) return normalizeMediaUrl(user.avatar_url);
   return getDefaultAvatarSrc(user?.role_slugs ?? []);
 }
 

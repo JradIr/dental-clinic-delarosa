@@ -7,6 +7,7 @@ import PageHeader from '../../components/common/PageHeader';
 import AlertBanner from '../../components/common/AlertBanner';
 import QueryState from '../../components/common/QueryState';
 import ErrorMessage from '../../components/common/ErrorMessage';
+import GcashPayModal from '../../components/payments/GcashPayModal';
 import { CardListSkeleton } from '../../components/patient/PatientSkeletons';
 import {
   useAppointments,
@@ -15,6 +16,7 @@ import {
   useRescheduleAppointment,
   useSlots,
 } from '../../hooks/useAppointments';
+import { useBilling } from '../../hooks/useBilling';
 import { parseApiError, formatDuration, formatPrice } from '../../utils/formatters';
 import { toApiDate } from '../../utils/clinicDates';
 
@@ -37,10 +39,17 @@ export default function PatientAppointmentsPage() {
   const [message, setMessage] = useState(location.state?.message || '');
   const [error, setError] = useState('');
   const [cancellingId, setCancellingId] = useState(null);
+  const [payRecord, setPayRecord] = useState(null);
 
   const active = useAppointments('active');
   const history = useAppointments('history');
+  const billing = useBilling();
   const clinic = useClinicInfo();
+
+  const billingByAppointment = (billing.data || []).reduce((acc, record) => {
+    if (record.appointment) acc[record.appointment] = record;
+    return acc;
+  }, {});
 
   const rescheduleAppt = (active.data || []).find((a) => a.id === rescheduleId);
   const duration = rescheduleAppt?.total_duration_minutes || 0;
@@ -158,6 +167,10 @@ export default function PatientAppointmentsPage() {
                 <AppointmentCard
                   appointment={appt}
                   onCancel={() => handleCancel(appt.id)}
+                  onPay={() => {
+                    const record = billingByAppointment[appt.id];
+                    if (record) setPayRecord(record);
+                  }}
                   onReschedule={() => {
                     setRescheduleId(appt.id);
                     setSelectedDate(null);
@@ -208,6 +221,12 @@ export default function PatientAppointmentsPage() {
           </ul>
         )}
       </QueryState>
+
+      <GcashPayModal
+        open={Boolean(payRecord)}
+        onClose={() => setPayRecord(null)}
+        billingRecord={payRecord}
+      />
     </div>
   );
 }

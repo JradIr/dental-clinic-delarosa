@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
-from .models import BillingRecord
+from .models import BillingRecord, PaymentSubmission
+from .payment_services import build_payment_reference
 
 
 class BillingRecordSerializer(serializers.ModelSerializer):
@@ -10,6 +11,8 @@ class BillingRecordSerializer(serializers.ModelSerializer):
         read_only=True,
         allow_null=True,
     )
+    payment_reference = serializers.SerializerMethodField()
+    has_pending_payment = serializers.SerializerMethodField()
 
     class Meta:
         model = BillingRecord
@@ -23,5 +26,15 @@ class BillingRecordSerializer(serializers.ModelSerializer):
             "payment_status",
             "appointment",
             "appointment_date",
+            "payment_reference",
+            "has_pending_payment",
             "created_at",
         ]
+
+    def get_payment_reference(self, obj):
+        return build_payment_reference(obj.id)
+
+    def get_has_pending_payment(self, obj):
+        return obj.payment_submissions.filter(
+            status=PaymentSubmission.Status.PENDING
+        ).exists()

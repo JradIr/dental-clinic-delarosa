@@ -1,0 +1,108 @@
+/* Portal dark mode — scoped to shells with data-theme="dark" */
+
+[data-theme='dark'] .bg-white {
+  background-color: var(--color-surface);
+}
+
+[data-theme='dark'] .border-slate-200,
+[data-theme='dark'] .border-clinic-100,
+[data-theme='dark'] .border-clinic-200 {
+  border-color: var(--color-border);
+}
+
+[data-theme='dark'] .public-page,
+[data-theme='dark'] .admin-auth-page,
+[data-theme='dark'] .receptionist-auth-page,
+[data-theme='dark'] .dentist-auth-page {
+  background: var(--gradient-page);
+}
+
+[data-theme='dark'] .public-main-card,
+[data-theme='dark'] .admin-auth-card,
+[data-theme='dark'] .receptionist-auth-card,
+[data-theme='dark'] .dentist-auth-card {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-md);
+}
+
+[data-theme='dark'] .patient-auth-alert--error {
+  color: #fecaca;
+  background: #450a0a;
+  border-color: #991b1b;
+}
+
+[data-theme='dark'] .patient-auth-alert--success {
+  color: #a7f3d0;
+  background: #064e3b;
+  border-color: #047857;
+}
+
+[data-theme='dark'] .alert-banner--success {
+  border-color: #047857;
+  background: #064e3b;
+  color: #a7f3d0;
+}
+
+[data-theme='dark'] .alert-banner--warning {
+  border-color: #92400e;
+  background: #451a03;
+  color: #fcd34d;
+}
+
+[data-theme='dark'] .alert-banner--info {
+  border-color: var(--color-border);
+  background: var(--color-clinic-50);
+  color: var(--color-text-body);
+}
+
+[data-theme='dark'] .hover\:bg-clinic-50:hover {
+  background-color: var(--color-clinic-100);
+}
+
+[data-theme='dark'] .hover\:bg-clinic-50\/60:hover {
+  background-color: color-mix(in srgb, var(--color-clinic-100) 60%, transparent);
+}
+
+[data-theme='dark'] .alert-error {
+  border-color: #991b1b;
+  background: #450a0a;
+  color: #fecaca;
+}
+
+[data-theme='dark'] .bg-clinic-50\/50,
+[data-theme='dark'] .bg-clinic-50\/80 {
+  background-color: color-mix(in srgb, var(--color-clinic-50) 80%, transparent);
+}
+
+[data-theme='dark'] .bg-black\/40 {
+  background-color: rgb(0 0 0 / 0.6);
+}
+
+[data-theme='dark'] .border-amber-200.bg-amber-50 {
+  border-color: #92400e;
+  background-color: #451a03;
+  color: #fcd34d;
+}
+
+[data-theme='dark'] .divide-clinic-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--color-border);
+}
+
+.staff-auth-theme-bar {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 20;
+}
+
+[data-theme='dark'] .patient-auth-page {
+  position: relative;
+}
+
+.admin-auth-page,
+.receptionist-auth-page,
+.dentist-auth-page,
+.patient-auth-page {
+  position: relative;
+}

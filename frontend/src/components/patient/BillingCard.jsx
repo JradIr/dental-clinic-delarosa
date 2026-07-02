@@ -1,7 +1,7 @@
 import { formatDate, formatPrice } from '../../utils/formatters';
 import { getStatusBadgeClass } from '../../utils/appointmentStatus';
 
-export default function BillingCard({ record }) {
+export default function BillingCard({ record, onPay }) {
   const date = record.appointment_date
     ? formatDate(record.appointment_date)
     : formatDate(record.created_at?.slice(0, 10));
@@ -20,6 +20,9 @@ export default function BillingCard({ record }) {
           <p className="mt-1 text-lg font-semibold text-clinic-heading">
             {formatPrice(record.total_amount)}
           </p>
+          {record.payment_reference && (
+            <p className="text-caption mt-1 font-mono">Ref: {record.payment_reference}</p>
+          )}
         </div>
         <span className={`badge ${getStatusBadgeClass(record.payment_status)}`}>
           {record.payment_status}
@@ -51,6 +54,14 @@ export default function BillingCard({ record }) {
           </p>
         </div>
       </div>
+      {record.has_pending_payment && (
+        <p className="mt-3 text-xs font-medium text-amber-700">Payment proof pending review</p>
+      )}
+      {hasBalance && onPay && (
+        <button type="button" className="btn-primary btn-sm mt-4 w-full" onClick={() => onPay(record)}>
+          {record.has_pending_payment ? 'View payment status' : 'Pay with GCash'}
+        </button>
+      )}
     </article>
   );
 }

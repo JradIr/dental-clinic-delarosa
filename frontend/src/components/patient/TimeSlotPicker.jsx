@@ -16,6 +16,7 @@ export default function TimeSlotPicker({
   mode = 'book',
   onSelectSlot,
   autoMatchLabel,
+  showPaidOption = false,
 }) {
   const procedureLabel = selectedProcedures.map((p) => p.name).join(', ');
   const durationLabel = autoMatchLabel || formatDurationShort(totalDurationMinutes);
@@ -40,7 +41,8 @@ export default function TimeSlotPicker({
     <div className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="min-w-0 text-sm text-clinic-body">
-          Auto-matched · {durationLabel} · {pencilHours}hr pencil booking
+          Auto-matched · {durationLabel} ·{' '}
+          {showPaidOption ? `${pencilHours}hr pencil booking` : 'Pay via GCash after booking'}
         </p>
         <button type="button" className="btn-ghost btn-sm shrink-0 self-start sm:self-auto" onClick={onRefresh}>
           ↻ Refresh
@@ -79,7 +81,7 @@ export default function TimeSlotPicker({
                   >
                     Use this time
                   </button>
-                ) : (
+                ) : showPaidOption ? (
                   <>
                     <button
                       type="button"
@@ -98,6 +100,15 @@ export default function TimeSlotPicker({
                       Pencil ({pencilHours}hrs)
                     </button>
                   </>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn-primary btn-sm"
+                    disabled={booking}
+                    onClick={() => onBook('pencil', slot.start_time)}
+                  >
+                    Reserve slot ({pencilHours}hrs)
+                  </button>
                 )}
               </div>
             </article>

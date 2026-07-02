@@ -12,6 +12,8 @@ class BillingRecordListView(generics.ListAPIView):
     permission_classes = [IsAuthenticated, IsPatientUser]
 
     def get_queryset(self):
-        return BillingRecord.objects.filter(
-            patient=self.request.user
-        ).select_related("appointment")
+        return (
+            BillingRecord.objects.filter(patient=self.request.user)
+            .select_related("appointment")
+            .prefetch_related("payment_submissions")
+        )

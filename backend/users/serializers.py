@@ -201,13 +201,10 @@ class UserSerializer(serializers.ModelSerializer):
         ]
 
     def get_avatar_url(self, obj):
+        from config.media_urls import absolute_media_url
+
         request = self.context.get("request")
-        if obj.avatar:
-            url = obj.avatar.url
-            if request:
-                return request.build_absolute_uri(url)
-            return url
-        return obj.avatar_url or None
+        return absolute_media_url(request, obj.avatar) or obj.avatar_url or None
 
     def get_roles(self, obj):
         roles = Role.objects.filter(user_roles__user=obj)

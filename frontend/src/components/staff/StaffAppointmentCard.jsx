@@ -2,6 +2,7 @@ import { formatDate, formatPrice, formatTime } from '../../utils/formatters';
 import { getStatusBadgeClass, getStatusLabel, getBookingSourceLabel, getBookingSourceBadgeClass } from '../../utils/appointmentStatus';
 import AppointmentParticipants from '../appointments/AppointmentParticipants';
 import StaffReschedulePanel from './StaffReschedulePanel';
+import VisitOutcomeButtons from './VisitOutcomeButtons';
 import {
   STAFF_STATUS_OPTIONS,
   canActOnAppointment,
@@ -12,6 +13,8 @@ export default function StaffAppointmentCard({
   appointment,
   onStatusChange,
   onComplete,
+  onNoShow,
+  noShowFee,
   onCancel,
   onReschedule,
   onRescheduleSuccess,
@@ -55,31 +58,29 @@ export default function StaffAppointmentCard({
 
       {canAct && (
         <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
-          <label className="label">
-            Update status
-            <select
-              className="input"
-              value={appointment.status}
-              disabled={updating}
-              onChange={(e) => onStatusChange(appointment.id, e.target.value)}
-            >
-              {STAFF_STATUS_OPTIONS.map((s) => (
-                <option key={s} value={s}>
-                  {getStatusLabel(s)}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          {appointment.can_complete && (
-            <button
-              type="button"
-              className="btn-primary w-full"
-              onClick={() => onComplete(appointment.id)}
-              disabled={completing}
-            >
-              Mark complete
-            </button>
+          {appointment.can_complete ? (
+            <VisitOutcomeButtons
+              onComplete={() => onComplete(appointment.id)}
+              onNoShow={() => onNoShow(appointment.id)}
+              noShowFee={noShowFee}
+              disabled={completing || updating}
+            />
+          ) : (
+            <label className="label">
+              Update status
+              <select
+                className="input"
+                value={appointment.status}
+                disabled={updating}
+                onChange={(e) => onStatusChange(appointment.id, e.target.value)}
+              >
+                {STAFF_STATUS_OPTIONS.map((s) => (
+                  <option key={s} value={s}>
+                    {getStatusLabel(s)}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
 
           {showReschedule && !rescheduling && (

@@ -325,6 +325,7 @@ export default function BookAppointmentPage() {
           booking={createMutation.isPending}
           onBook={handleBook}
           onRefreshSlots={() => slots.refetch()}
+          showPaidOption
         />
       </QueryState>
     </div>

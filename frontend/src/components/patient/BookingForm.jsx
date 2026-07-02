@@ -25,6 +25,7 @@ export default function BookingForm({
   booking,
   onBook,
   onRefreshSlots,
+  showPaidOption = false,
 }) {
   const selectedProcedureList = procedures.filter((p) =>
     selectedProcedures.includes(Number(p.id))
@@ -112,6 +113,7 @@ export default function BookingForm({
               onBook={onBook}
               onRefresh={onRefreshSlots}
               autoMatchLabel={autoMatchLabel}
+              showPaidOption={showPaidOption}
             />
           </div>
         </div>

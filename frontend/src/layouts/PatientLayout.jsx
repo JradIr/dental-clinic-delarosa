@@ -11,6 +11,8 @@ import {
   FiPlusCircle,
   FiUser,
 } from 'react-icons/fi';
+import ThemeToggle from '../components/common/ThemeToggle';
+import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../hooks/useAuth';
 import { useNotifications } from '../hooks/useNotifications';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
@@ -41,6 +43,7 @@ function NavIcon({ name, className }) {
 
 export default function PatientLayout() {
   const { user, logout } = useAuth();
+  const { theme } = useTheme();
   const { data: notifications = [] } = useNotifications();
   const [moreOpen, setMoreOpen] = useState(false);
   const online = useOnlineStatus();
@@ -54,14 +57,26 @@ export default function PatientLayout() {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--gradient-page)' }}>
-      <header className="sticky top-0 z-40 border-b border-clinic-100 bg-white shadow-sm">
+    <div
+      className="portal-shell min-h-screen"
+      data-portal="patient"
+      data-theme={theme}
+      style={{ background: 'var(--gradient-page)' }}
+    >
+      <div className="portal-accent-bar" />
+      <header
+        className="sticky top-0 z-40 border-b shadow-sm"
+        style={{
+          borderColor: 'var(--color-border)',
+          backgroundColor: 'var(--color-surface)',
+        }}
+      >
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <div>
             <strong className="text-lg text-clinic-heading">{APP_NAME}</strong>
-            <span className="ml-2 hidden text-sm text-clinic-500 sm:inline">Patient Portal</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
+            <ThemeToggle />
             <Link
               to="/patient/notifications"
               className="relative rounded-lg p-2 text-clinic-muted hover:bg-clinic-50"
@@ -91,8 +106,8 @@ export default function PatientLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-clinic-100 text-clinic-700'
-                    : 'text-clinic-muted hover:bg-clinic-50 hover:text-clinic-heading'
+                    ? 'portal-nav-active'
+                    : 'text-clinic-muted portal-nav-idle hover:text-clinic-heading'
                 }`
               }
             >
@@ -160,7 +175,9 @@ export default function PatientLayout() {
             onClick={() => setMoreOpen(false)}
             aria-label="Close menu"
           />
-          <div className="absolute bottom-0 left-0 right-0 rounded-t-2xl bg-white p-4 shadow-xl">
+          <div className="absolute bottom-0 left-0 right-0 rounded-t-2xl p-4 shadow-xl"
+            style={{ backgroundColor: 'var(--color-surface)' }}
+          >
             <div className="mb-3 flex items-center justify-between">
               <h3 className="font-semibold text-clinic-heading">More</h3>
               <button type="button" className="btn-ghost btn-sm" onClick={() => setMoreOpen(false)}>

@@ -159,6 +159,48 @@ def notify_follow_up_reminder(appointment):
     _try_send_email(appointment.patient.email, subject, text_body)
 
 
+def notify_payment_approved(submission, billing):
+    ref = submission.reference_number
+    message = (
+        f"Your GCash payment of ₱{submission.amount} (ref: {ref}) was verified. "
+        f"Remaining balance: ₱{billing.balance}."
+    )
+    appointment = billing.appointment
+    create_notification(
+        user=submission.patient,
+        notification_type=Notification.Type.PAYMENT_APPROVED,
+        title="Payment approved",
+        message=message,
+        appointment=appointment,
+    )
+    _try_send_email(
+        submission.patient.email,
+        "Barnabas Dental — payment approved",
+        message,
+    )
+
+
+def notify_payment_rejected(submission, reason=""):
+    ref = submission.reference_number
+    reason_text = f" Reason: {reason}" if reason else ""
+    message = (
+        f"Your GCash payment proof (ref: {ref}, ₱{submission.amount}) was not accepted."
+        f"{reason_text} Please submit a new proof or contact the clinic."
+    )
+    create_notification(
+        user=submission.patient,
+        notification_type=Notification.Type.PAYMENT_REJECTED,
+        title="Payment not accepted",
+        message=message,
+        appointment=submission.billing_record.appointment,
+    )
+    _try_send_email(
+        submission.patient.email,
+        "Barnabas Dental — payment not accepted",
+        message,
+    )
+
+
 def reminder_already_sent(appointment, notification_type):
     return Notification.objects.filter(
         appointment=appointment,

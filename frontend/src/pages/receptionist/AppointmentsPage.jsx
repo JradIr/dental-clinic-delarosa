@@ -13,6 +13,7 @@ import {
   useCancelStaffAppointment,
   useUpdateStaffAppointment,
 } from '../../hooks/useStaffAppointments';
+import { useClinicInfo } from '../../hooks/useAppointments';
 import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks/usePaginatedList';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { APPOINTMENT_STATUS_FILTERS } from '../../utils/constants';
@@ -24,6 +25,7 @@ import {
   canActOnAppointment,
   canRescheduleAppointment,
 } from '../../utils/staffAppointments';
+import VisitOutcomeButtons from '../../components/staff/VisitOutcomeButtons';
 
 export default function AppointmentsPage() {
   const location = useLocation();
@@ -47,6 +49,8 @@ export default function AppointmentsPage() {
   };
 
   const appointments = useStaffAppointments(params);
+  const clinic = useClinicInfo();
+  const noShowFee = clinic.data?.no_show_fee || '300';
   const { results: rows, totalPages } = usePaginatedData(appointments.data);
   const cancelMutation = useCancelStaffAppointment();
   const updateMutation = useUpdateStaffAppointment();
@@ -80,6 +84,16 @@ export default function AppointmentsPage() {
     try {
       await updateMutation.mutateAsync({ id, data: { status: 'completed' } });
       setMessage('Appointment marked complete.');
+    } catch (err) {
+      setError(parseApiError(err));
+    }
+  };
+
+  const handleNoShow = async (id) => {
+    setError('');
+    try {
+      await updateMutation.mutateAsync({ id, data: { status: 'no_show' } });
+      setMessage('Appointment marked as no-show.');
     } catch (err) {
       setError(parseApiError(err));
     }
@@ -147,28 +161,30 @@ export default function AppointmentsPage() {
         if (!canActOnAppointment(row)) return '—';
 
         return (
-          <div className="flex flex-wrap gap-2">
-            <select
-              className="input w-auto py-1 text-xs"
-              value={row.status}
-              onChange={(e) => handleStatusChange(row.id, e.target.value)}
-              disabled={updateMutation.isPending}
-            >
-              {STAFF_STATUS_OPTIONS.map((s) => (
-                <option key={s} value={s}>
-                  {getStatusLabel(s)}
-                </option>
-              ))}
-            </select>
-            {row.can_complete && (
-              <button
-                type="button"
-                className="btn-primary btn-sm"
-                onClick={() => handleComplete(row.id)}
+          <div className="flex flex-wrap items-end gap-2">
+            {row.can_complete ? (
+              <div className="min-w-[12rem]">
+                <VisitOutcomeButtons
+                  compact
+                  noShowFee={noShowFee}
+                  disabled={updateMutation.isPending}
+                  onComplete={() => handleComplete(row.id)}
+                  onNoShow={() => handleNoShow(row.id)}
+                />
+              </div>
+            ) : (
+              <select
+                className="input w-auto py-1 text-xs"
+                value={row.status}
+                onChange={(e) => handleStatusChange(row.id, e.target.value)}
                 disabled={updateMutation.isPending}
               >
-                Mark complete
-              </button>
+                {STAFF_STATUS_OPTIONS.map((s) => (
+                  <option key={s} value={s}>
+                    {getStatusLabel(s)}
+                  </option>
+                ))}
+              </select>
             )}
             {canRescheduleAppointment(row) && (
               <button
@@ -266,6 +282,8 @@ export default function AppointmentsPage() {
               appointment={row}
               onStatusChange={handleStatusChange}
               onComplete={handleComplete}
+              onNoShow={handleNoShow}
+              noShowFee={noShowFee}
               onCancel={handleCancel}
               onReschedule={(id) => {
                 setRescheduleId(id);

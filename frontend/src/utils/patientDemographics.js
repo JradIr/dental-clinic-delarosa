@@ -2,6 +2,40 @@ export function needsEmailVerification(user) {
   return Boolean(user?.email_verification_required);
 }
 
+export const PROFILE_BOOKING_FIELDS = ['phone', 'date_of_birth'];
+
+const PROFILE_FIELD_LABELS = {
+  phone: 'phone number',
+  date_of_birth: 'date of birth',
+};
+
+function isProfileFieldEmpty(value) {
+  return value == null || String(value).trim() === '';
+}
+
+export function getMissingProfileFields(user) {
+  if (!user) return [];
+  return PROFILE_BOOKING_FIELDS.filter((field) => isProfileFieldEmpty(user[field]));
+}
+
+export function needsProfileCompletion(user) {
+  return getMissingProfileFields(user).length > 0;
+}
+
+export function formatMissingProfileFields(user) {
+  const labels = getMissingProfileFields(user).map(
+    (field) => PROFILE_FIELD_LABELS[field] || field
+  );
+  if (labels.length === 0) return '';
+  if (labels.length === 1) return labels[0];
+  if (labels.length === 2) return `${labels[0]} and ${labels[1]}`;
+  return `${labels.slice(0, -1).join(', ')}, and ${labels[labels.length - 1]}`;
+}
+
+export function isBookingBlocked(user) {
+  return needsEmailVerification(user) || needsProfileCompletion(user);
+}
+
 export const SEX_OPTIONS = [
   { value: '', label: 'Prefer not to say' },
   { value: 'male', label: 'Male' },

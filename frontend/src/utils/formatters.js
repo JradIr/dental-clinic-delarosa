@@ -65,6 +65,9 @@ export function parseApiError(error) {
   if (data.detail) {
     const detail = String(data.detail);
     if (isHtmlErrorResponse(detail)) return 'Server error. Please try again later.';
+    if (error?.response?.status === 403 && detail.toLowerCase().includes('staff access')) {
+      return `${detail} Use the Admin portal at /admin (not the patient login).`;
+    }
     return detail;
   }
   if (data.non_field_errors) return data.non_field_errors.join(' ');
@@ -75,4 +78,35 @@ export function parseApiError(error) {
 
 export function unwrapList(data) {
   return data?.results ?? data ?? [];
+}
+
+export function parsePaymentSubmitError(error) {
+  const data = error?.response?.data;
+  const refMessages = data?.reference_number;
+  const refText = Array.isArray(refMessages) ? refMessages.join(' ') : refMessages;
+
+  if (refText && refText.toLowerCase().includes('already used')) {
+    return {
+      message:
+        'This GCash reference number cannot be used — it is a duplicate or was already used for ' +
+        'another payment. Enter the correct reference from your GCash receipt. If you already ' +
+        'submitted proof, please wait while the clinic reviews it.',
+      isDuplicateReference: true,
+    };
+  }
+
+  const pendingBill = data?.billing_record_id;
+  const pendingText = Array.isArray(pendingBill) ? pendingBill.join(' ') : pendingBill;
+  if (pendingText?.toLowerCase().includes('pending review')) {
+    return {
+      message:
+        'You already have a payment proof pending review for this bill. Please wait for the clinic to review it.',
+      isDuplicateReference: false,
+    };
+  }
+
+  return {
+    message: parseApiError(error),
+    isDuplicateReference: false,
+  };
 }

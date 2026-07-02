@@ -1,0 +1,199 @@
+from decimal import Decimal
+
+from django.db import transaction
+from django.utils import timezone
+
+from appointments.models import Appointment
+from audit.models import AuditLog
+from audit.services import log_audit
+from notifications.services import (
+    notify_appointment_confirmed,
+    notify_payment_approved,
+    notify_payment_rejected,
+)
+
+from .models import BillingRecord, PaymentSubmission
+
+
+def confirm_pencil_appointment_if_paid(billing: BillingRecord):
+    """Promote pencil_booked → confirmed when the linked bill is fully paid."""
+    if billing.payment_status != BillingRecord.PaymentStatus.PAID:
+        return False
+    appointment = billing.appointment
+    if (
+        appointment
+        and appointment.status == Appointment.Status.PENCIL_BOOKED
+    ):
+        appointment.status = Appointment.Status.CONFIRMED
+        appointment.save(update_fields=["status", "updated_at"])
+        notify_appointment_confirmed(appointment)
+        return True
+    return False
+
+
+def build_payment_reference(billing_record_id):
+    return f"BDC-{billing_record_id}"
+
+
+def normalize_gcash_reference(reference: str) -> str:
+    return (reference or "").strip()
+
+
+def gcash_reference_already_used(reference: str, *, exclude_submission_id=None) -> bool:
+    """True if ref is on a pending or approved submission (rejected may reuse)."""
+    ref = normalize_gcash_reference(reference)
+    if not ref:
+        return False
+    qs = PaymentSubmission.objects.filter(reference_number__iexact=ref).exclude(
+        status=PaymentSubmission.Status.REJECTED
+    )
+    if exclude_submission_id:
+        qs = qs.exclude(pk=exclude_submission_id)
+    return qs.exists()
+
+
+def assert_gcash_reference_available(reference: str, *, exclude_submission_id=None) -> None:
+    if gcash_reference_already_used(reference, exclude_submission_id=exclude_submission_id):
+        raise ValueError(
+            "This GCash reference number is already used on another payment submission."
+        )
+
+
+def get_payment_info_payload(request):
+    from config.media_urls import absolute_media_url
+
+    from .models import ClinicPaymentConfig
+
+    config = ClinicPaymentConfig.get_solo()
+    qr_url = absolute_media_url(request, config.gcash_qr) if config.gcash_qr else None
+
+    return {
+        "gcash_number": config.gcash_number,
+        "gcash_account_name": config.gcash_account_name,
+        "gcash_qr_url": qr_url,
+        "is_configured": bool(
+            (config.gcash_number or "").strip()
+            and (config.gcash_account_name or "").strip()
+        ),
+        "has_qr": bool(config.gcash_qr),
+        "instructions": (
+            "Send the exact amount via GCash to the account below "
+            "(scan the QR or use Send Money with the number and name). "
+            "Then upload a clear screenshot of your receipt with the GCash reference number."
+        ),
+    }
+
+
+@transaction.atomic
+def approve_payment_submission(submission: PaymentSubmission, reviewer, *, ip_address=None):
+    if submission.status != PaymentSubmission.Status.PENDING:
+        raise ValueError("This submission has already been reviewed.")
+
+    assert_gcash_reference_available(
+        submission.reference_number,
+        exclude_submission_id=submission.pk,
+    )
+
+    billing = (
+        BillingRecord.objects.select_for_update()
+        .get(pk=submission.billing_record_id)
+    )
+    amount = Decimal(submission.amount)
+    if amount <= 0:
+        raise ValueError("Payment amount must be greater than zero.")
+
+    balance = billing.balance
+    if amount > balance:
+        raise ValueError(
+            f"Amount exceeds remaining balance (₱{balance})."
+        )
+
+    billing.amount_paid = billing.amount_paid + amount
+    billing.payment_method = BillingRecord.PaymentMethod.GCASH
+    billing.save()
+
+    submission.status = PaymentSubmission.Status.APPROVED
+    submission.reviewed_by = reviewer
+    submission.reviewed_at = timezone.now()
+    submission.rejection_reason = ""
+    submission.save(
+        update_fields=[
+            "status",
+            "reviewed_by",
+            "reviewed_at",
+            "rejection_reason",
+            "updated_at",
+        ]
+    )
+
+    confirm_pencil_appointment_if_paid(billing)
+
+    notify_payment_approved(submission, billing)
+
+    log_audit(
+        actor=reviewer,
+        action=AuditLog.Action.APPROVE,
+        module="billing",
+        resource_type="payment_submission",
+        resource_id=submission.pk,
+        summary=(
+            f"GCash payment #{submission.pk} approved — "
+            f"₱{submission.amount} ref {submission.reference_number} "
+            f"({submission.patient.email})"
+        ),
+        changes={
+            "amount": str(submission.amount),
+            "reference_number": submission.reference_number,
+            "patient_id": submission.patient_id,
+            "patient_email": submission.patient.email,
+            "billing_record_id": submission.billing_record_id,
+            "payment_status": billing.payment_status,
+        },
+        ip_address=ip_address,
+    )
+    return submission
+
+
+@transaction.atomic
+def reject_payment_submission(
+    submission: PaymentSubmission, reviewer, reason="", *, ip_address=None
+):
+    if submission.status != PaymentSubmission.Status.PENDING:
+        raise ValueError("This submission has already been reviewed.")
+
+    submission.status = PaymentSubmission.Status.REJECTED
+    submission.reviewed_by = reviewer
+    submission.reviewed_at = timezone.now()
+    submission.rejection_reason = (reason or "").strip()
+    submission.save(
+        update_fields=[
+            "status",
+            "reviewed_by",
+            "reviewed_at",
+            "rejection_reason",
+            "updated_at",
+        ]
+    )
+    notify_payment_rejected(submission, reason=submission.rejection_reason)
+
+    log_audit(
+        actor=reviewer,
+        action=AuditLog.Action.REJECT,
+        module="billing",
+        resource_type="payment_submission",
+        resource_id=submission.pk,
+        summary=(
+            f"GCash payment #{submission.pk} rejected — "
+            f"ref {submission.reference_number} ({submission.patient.email})"
+        ),
+        changes={
+            "amount": str(submission.amount),
+            "reference_number": submission.reference_number,
+            "patient_id": submission.patient_id,
+            "patient_email": submission.patient.email,
+            "billing_record_id": submission.billing_record_id,
+            "rejection_reason": submission.rejection_reason,
+        },
+        ip_address=ip_address,
+    )
+    return submission

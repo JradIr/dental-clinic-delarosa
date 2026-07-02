@@ -37,7 +37,7 @@ export const CLINIC_ANNOUNCEMENTS = [
   {
     id: 2,
     title: 'Clinic hours reminder',
-    body: 'We are open Monday through Saturday, 9 AM to 6 PM. Lunch break is 12–1 PM — no appointments during this time.',
+    body: 'We are open Monday through Saturday, 9 AM to 6 PM. View the clinic hours section for the full schedule.',
     date: '2026-06-15',
   },
 ];

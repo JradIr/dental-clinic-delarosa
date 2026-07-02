@@ -135,3 +135,10 @@ class StaffBillingRecordUpdateSerializer(StaffBillingAmountMixin, serializers.Mo
 
     def validate(self, attrs):
         return self.validate_billing_amounts(attrs, instance=self.instance)
+
+    def update(self, instance, validated_data):
+        from .payment_services import confirm_pencil_appointment_if_paid
+
+        instance = super().update(instance, validated_data)
+        confirm_pencil_appointment_if_paid(instance)
+        return instance

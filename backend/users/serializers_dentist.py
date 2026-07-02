@@ -1,15 +1,12 @@
 from rest_framework import serializers
 
+from config.media_urls import absolute_media_url
+
 from .models import DentistProfile, Role, User
 
 
 def resolve_user_avatar_url(user, request=None):
-    if user.avatar:
-        url = user.avatar.url
-        if request:
-            return request.build_absolute_uri(url)
-        return url
-    return user.avatar_url or None
+    return absolute_media_url(request, user.avatar) or user.avatar_url or None
 
 
 class DentistProfileSerializer(serializers.ModelSerializer):

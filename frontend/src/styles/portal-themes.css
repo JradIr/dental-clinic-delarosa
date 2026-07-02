@@ -1,0 +1,103 @@
+/* Portal accent tokens — overridden per data-portal on layout shells */
+
+:root,
+[data-portal='patient'] {
+  --portal-accent: #00a3a3;
+  --portal-accent-hover: #007c7c;
+  --portal-accent-muted: #e6f7f7;
+  --portal-accent-border: #b3e7e7;
+  --portal-accent-text: #005f5f;
+  --portal-gradient: linear-gradient(135deg, #007c7c, #009999);
+}
+
+[data-portal='receptionist'] {
+  --portal-accent: #2563eb;
+  --portal-accent-hover: #1d4ed8;
+  --portal-accent-muted: #eff6ff;
+  --portal-accent-border: #bfdbfe;
+  --portal-accent-text: #1e40af;
+  --portal-gradient: linear-gradient(135deg, #1d4ed8, #3b82f6);
+}
+
+[data-portal='dentist'] {
+  --portal-accent: #4f46e5;
+  --portal-accent-hover: #4338ca;
+  --portal-accent-muted: #eef2ff;
+  --portal-accent-border: #c7d2fe;
+  --portal-accent-text: #3730a3;
+  --portal-gradient: linear-gradient(135deg, #4338ca, #6366f1);
+}
+
+[data-portal='admin'] {
+  --portal-accent: #d97706;
+  --portal-accent-hover: #b45309;
+  --portal-accent-muted: #fffbeb;
+  --portal-accent-border: #fde68a;
+  --portal-accent-text: #92400e;
+  --portal-gradient: linear-gradient(135deg, #475569, #64748b);
+}
+
+.portal-shell {
+  --color-primary: var(--portal-accent);
+  --color-primary-mid: var(--portal-accent);
+  --color-secondary: var(--portal-accent-hover);
+  --color-bg: var(--portal-accent-muted);
+  --color-border: var(--portal-accent-border);
+  --gradient-brand: var(--portal-gradient);
+}
+
+.portal-accent-bar {
+  height: 4px;
+  background: var(--portal-gradient);
+  flex-shrink: 0;
+}
+
+.portal-sidebar-label {
+  color: var(--portal-accent-text);
+}
+
+.portal-nav-active {
+  background: var(--portal-accent-muted) !important;
+  color: var(--portal-accent-text) !important;
+  font-weight: 600;
+}
+
+.portal-nav-idle:hover {
+  background: var(--portal-accent-muted);
+}
+
+[data-theme='dark'][data-portal='patient'] {
+  --portal-accent: #2dd4d4;
+  --portal-accent-hover: #00a3a3;
+  --portal-accent-muted: #1a2e2e;
+  --portal-accent-border: #2d4a4a;
+  --portal-accent-text: #99f6e4;
+  --portal-gradient: linear-gradient(135deg, #007c7c, #00a3a3);
+}
+
+[data-theme='dark'][data-portal='receptionist'] {
+  --portal-accent: #60a5fa;
+  --portal-accent-hover: #3b82f6;
+  --portal-accent-muted: #1e293b;
+  --portal-accent-border: #334155;
+  --portal-accent-text: #bfdbfe;
+  --portal-gradient: linear-gradient(135deg, #1d4ed8, #3b82f6);
+}
+
+[data-theme='dark'][data-portal='dentist'] {
+  --portal-accent: #818cf8;
+  --portal-accent-hover: #6366f1;
+  --portal-accent-muted: #1e1b4b;
+  --portal-accent-border: #312e81;
+  --portal-accent-text: #c7d2fe;
+  --portal-gradient: linear-gradient(135deg, #4338ca, #6366f1);
+}
+
+[data-theme='dark'][data-portal='admin'] {
+  --portal-accent: #fbbf24;
+  --portal-accent-hover: #f59e0b;
+  --portal-accent-muted: #292524;
+  --portal-accent-border: #44403c;
+  --portal-accent-text: #fde68a;
+  --portal-gradient: linear-gradient(135deg, #475569, #64748b);
+}

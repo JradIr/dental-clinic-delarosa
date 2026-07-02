@@ -6,11 +6,51 @@ from .views_down_payment import (
     DownPaymentListCreateView,
     DownPaymentRejectView,
 )
+from .views_payment import (
+    ClinicPaymentConfigView,
+    ClinicPaymentQrUploadView,
+    PatientPaymentSubmissionListCreateView,
+    PaymentInfoView,
+    StaffPaymentSubmissionApproveView,
+    StaffPaymentSubmissionListView,
+    StaffPaymentSubmissionRejectView,
+)
 from .views_staff import StaffBillingDetailView, StaffBillingListCreateView
 
 app_name = "billing"
 
 urlpatterns = [
+    path("payment-info/", PaymentInfoView.as_view(), name="payment-info"),
+    path(
+        "payment-submissions/",
+        PatientPaymentSubmissionListCreateView.as_view(),
+        name="payment-submissions",
+    ),
+    path(
+        "staff/payment-config/",
+        ClinicPaymentConfigView.as_view(),
+        name="staff-payment-config",
+    ),
+    path(
+        "staff/payment-config/qr/",
+        ClinicPaymentQrUploadView.as_view(),
+        name="staff-payment-qr",
+    ),
+    path(
+        "staff/payment-submissions/",
+        StaffPaymentSubmissionListView.as_view(),
+        name="staff-payment-submissions",
+    ),
+    path(
+        "staff/payment-submissions/<int:pk>/approve/",
+        StaffPaymentSubmissionApproveView.as_view(),
+        name="staff-payment-approve",
+    ),
+    path(
+        "staff/payment-submissions/<int:pk>/reject/",
+        StaffPaymentSubmissionRejectView.as_view(),
+        name="staff-payment-reject",
+    ),
     path("staff/down-payments/", DownPaymentListCreateView.as_view(), name="down-payments"),
     path(
         "staff/down-payments/<int:pk>/approve/",

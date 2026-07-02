@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { FiMenu } from 'react-icons/fi';
 import Avatar from '../common/Avatar';
+import ThemeToggle from '../common/ThemeToggle';
 import { useAuth } from '../../hooks/useAuth';
 import { usePermission } from '../../hooks/usePermission';
 import { getLoginPortal, portalLoginPath } from '../../utils/storage';
@@ -16,7 +17,13 @@ export default function Header({ basePath = '', onMenuClick }) {
   };
 
   return (
-    <header className="flex items-center justify-between gap-3 border-b border-clinic-100 bg-white px-4 py-4 md:px-6">
+    <header
+      className="flex items-center justify-between gap-3 border-b px-4 py-4 md:px-6"
+      style={{
+        borderColor: 'var(--color-border)',
+        backgroundColor: 'var(--color-surface)',
+      }}
+    >
       <div className="flex min-w-0 items-center gap-3">
         {onMenuClick && (
           <button
@@ -37,6 +44,7 @@ export default function Header({ basePath = '', onMenuClick }) {
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2 md:gap-3">
+        <ThemeToggle />
         <Link to={`${basePath}/profile`} className="text-link text-sm">
           Profile
         </Link>

@@ -4,7 +4,12 @@ import { parseApiError } from '../../utils/formatters';
 import { AVATAR_ACCEPT, validateAvatarFile } from '../../utils/avatar';
 import Avatar from '../common/Avatar';
 
-export default function AvatarUploadSection({ user, onUpdated, onError, onMessage }) {
+export default function AvatarUploadSection({
+  user,
+  onUpdated,
+  onError = () => {},
+  onMessage = () => {},
+}) {
   const inputRef = useRef(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -44,8 +49,11 @@ export default function AvatarUploadSection({ user, onUpdated, onError, onMessag
     setUploading(true);
     try {
       const { data } = await authService.uploadAvatar(file);
-      setPreviewUrl(null);
+      if (data?.avatar_url) {
+        setPreviewUrl(data.avatar_url);
+      }
       await onUpdated();
+      setPreviewUrl(null);
       onMessage('Profile picture updated.');
     } catch (err) {
       setPreviewUrl(null);

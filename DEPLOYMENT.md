@@ -145,22 +145,33 @@ From the browser: open the Vercel app, try login/register, and confirm network r
 
 ---
 
-## Media / profile pictures (Phase 1)
+## Media uploads (avatars, GCash QR, payment proofs)
 
-Profile pictures are stored on the server filesystem under `backend/media/avatars/`.
+### Local development (default)
 
-### Local development
+Without `CLOUDINARY_URL`, files are stored on disk under `backend/media/` and served at `/media/...` when `DEBUG=True`.
 
-- `MEDIA_URL` and `MEDIA_ROOT` are configured in `backend/config/settings.py`.
-- Uploaded files are served at `/media/...` when `DEBUG=True`.
+### Production — Cloudinary (recommended)
 
-### Render (important)
+Render’s filesystem is **ephemeral**; uploads are lost on redeploy. Set Cloudinary on the **web service** (and reuse the same value on cron jobs if they ever handle media):
 
-Render’s filesystem is **ephemeral**:
+| Variable | Required | Example |
+|----------|----------|---------|
+| `CLOUDINARY_URL` | For persistent media | `cloudinary://API_KEY:API_SECRET@CLOUD_NAME` |
 
-- Uploaded avatars survive until the next **deploy** or **service restart**, then they are **lost**.
-- Phase 1 serves `/media/` from the app container (see `config/urls.py`). No extra env vars are required.
-- For production-grade persistence, plan Phase 2: object storage (e.g. S3, Cloudinary) with `django-storages`.
+Get the URL from [Cloudinary Console](https://cloudinary.com/) → Dashboard → API environment variable.
+
+When `CLOUDINARY_URL` is set (and not during `manage.py test`), Django uses `django-cloudinary-storage` for:
+
+- User avatars (`avatars/`)
+- Clinic GCash QR (`payment/gcash/`)
+- Patient payment proof screenshots (`payment/proofs/`)
+
+API responses return full `https://res.cloudinary.com/...` URLs automatically.
+
+### Fallback without Cloudinary
+
+Files still work until the next Render deploy/restart. Acceptable for local demo only — **not** for production defense with uploaded GCash proofs.
 
 ### API
 
@@ -168,8 +179,14 @@ Render’s filesystem is **ephemeral**:
 |--------|----------|---------|
 | `POST` | `/api/users/me/avatar/` | Upload (`multipart/form-data`, field `avatar`) |
 | `DELETE` | `/api/users/me/avatar/` | Remove custom avatar |
+| `GET/PATCH` | `/api/billing/staff/payment-config/` | GCash settings (admin) |
+| `POST/DELETE` | `/api/billing/staff/payment-config/qr/` | GCash QR image |
 
-Allowed types: JPG, PNG, WebP. Max size: 5 MB.
+Allowed image types: JPG, PNG, WebP. Max size: 5 MB (payment proofs).
+
+### GCash payments
+
+Manual verification only — see [DEMO_GCASH.md](./DEMO_GCASH.md) and [DEFENSE_CHECKLIST.md](./DEFENSE_CHECKLIST.md).
 
 ---
 

@@ -40,6 +40,7 @@ PERMISSIONS = [
     ("audit.export", "Export audit logs", "audit", "export", "Export audit logs"),
     # Braces / down payments
     ("billing.approve", "Approve down payments", "billing", "approve", "Approve braces down payments"),
+    ("billing.verify", "Verify GCash payments", "billing", "verify", "Approve or reject patient GCash payment proofs"),
     # Dentist directory
     ("dentists.view", "View dentist profiles", "dentists", "view", "View dentist directory"),
     ("dentists.manage", "Manage dentist profiles", "dentists", "manage", "Create and update dentist profiles"),
@@ -78,6 +79,7 @@ ROLE_PERMISSIONS = {
         "billing.view",
         "billing.create",
         "billing.update",
+        "billing.verify",
         "reports.view",
         "dentists.view",
         "dentists.manage",
