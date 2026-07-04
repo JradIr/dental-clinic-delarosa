@@ -44,4 +44,16 @@ export const clinicalService = {
 
   scheduleOrthodonticNext: (patientId, id) =>
     httpClient.post(`/patients/${patientId}/orthodontic/${id}/schedule-next/`),
+
+  getDentalChart: (patientId) => httpClient.get(`/patients/${patientId}/dental-chart/`),
+
+  updateDentalChart: (patientId, data) =>
+    httpClient.patch(`/patients/${patientId}/dental-chart/`, data),
+
+  getMyInformedConsent: () => httpClient.get('/users/me/informed-consent/'),
+
+  signInformedConsent: (data) => httpClient.post('/users/me/informed-consent/', data),
+
+  getPatientInformedConsent: (patientId) =>
+    httpClient.get(`/patients/${patientId}/informed-consent/`),
 };

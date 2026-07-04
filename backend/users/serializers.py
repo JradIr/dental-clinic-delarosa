@@ -6,6 +6,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .models import ClinicPermission, PatientProfile, Role, RolePermission, User, UserRole
 from .patient_account import get_patient_profile, patient_must_verify_email
+from .serializers_intake import INTAKE_FIELD_NAMES, PatientIntakeSerializer, extract_intake_data
 from .walk_in import generate_walk_in_email, is_walk_in_placeholder_email
 
 PATIENT_PROFILE_FIELD_NAMES = [
@@ -17,7 +18,7 @@ PATIENT_PROFILE_FIELD_NAMES = [
     "allergies",
     "emergency_contact_name",
     "emergency_contact_phone",
-]
+] + INTAKE_FIELD_NAMES
 
 
 def compute_age(date_of_birth):
@@ -155,6 +156,7 @@ class UserSerializer(serializers.ModelSerializer):
     sex = serializers.SerializerMethodField()
     civil_status = serializers.SerializerMethodField()
     address = serializers.SerializerMethodField()
+    patient_intake = serializers.SerializerMethodField()
     email_verification_required = serializers.SerializerMethodField()
 
     class Meta:
@@ -172,6 +174,7 @@ class UserSerializer(serializers.ModelSerializer):
             "sex",
             "civil_status",
             "address",
+            "patient_intake",
             "medical_history",
             "allergies",
             "emergency_contact_name",
@@ -249,6 +252,12 @@ class UserSerializer(serializers.ModelSerializer):
     def get_address(self, obj):
         profile = get_patient_profile(obj)
         return profile.address if profile else ""
+
+    def get_patient_intake(self, obj):
+        profile = get_patient_profile(obj)
+        if not profile:
+            return PatientIntakeSerializer(PatientProfile()).data
+        return PatientIntakeSerializer(profile).data
 
     def get_email_verification_required(self, obj):
         return patient_must_verify_email(obj)
@@ -450,6 +459,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
     allergies = serializers.CharField(required=False, allow_blank=True)
     emergency_contact_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
     emergency_contact_phone = serializers.CharField(required=False, allow_blank=True, max_length=20)
+    patient_intake = serializers.DictField(required=False)
 
     class Meta:
         model = User
@@ -467,6 +477,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
             "allergies",
             "emergency_contact_name",
             "emergency_contact_phone",
+            "patient_intake",
         ]
 
     def validate_email(self, value):
@@ -489,16 +500,29 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         return value
 
     def update(self, instance, validated_data):
+        intake_data = extract_intake_data(validated_data)
         profile_data = {}
         for field in PATIENT_PROFILE_FIELD_NAMES:
             if field in validated_data:
                 profile_data[field] = validated_data.pop(field)
+        profile_data.update(intake_data)
 
         if "email" in validated_data:
             instance.email = validated_data.pop("email")
 
         instance = super().update(instance, validated_data)
         upsert_patient_profile(instance, profile_data)
+
+        profile = get_patient_profile(instance)
+        if (
+            profile
+            and profile.is_walk_in_account
+            and instance.email
+            and not is_walk_in_placeholder_email(instance.email)
+        ):
+            profile.is_walk_in_account = False
+            profile.save(update_fields=["is_walk_in_account", "updated_at"])
+
         return instance
 
 

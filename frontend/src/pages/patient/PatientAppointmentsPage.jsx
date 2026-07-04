@@ -8,6 +8,7 @@ import AlertBanner from '../../components/common/AlertBanner';
 import QueryState from '../../components/common/QueryState';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import GcashPayModal from '../../components/payments/GcashPayModal';
+import CancelAppointmentModal from '../../components/patient/CancelAppointmentModal';
 import { CardListSkeleton } from '../../components/patient/PatientSkeletons';
 import {
   useAppointments,
@@ -17,17 +18,16 @@ import {
   useSlots,
 } from '../../hooks/useAppointments';
 import { useBilling } from '../../hooks/useBilling';
-import { parseApiError, formatDuration, formatPrice } from '../../utils/formatters';
+import { parseApiError, formatDuration } from '../../utils/formatters';
+import { buildCancelSuccessMessage } from '../../utils/cancellationBilling';
 import { toApiDate } from '../../utils/clinicDates';
 
-function buildCancelSuccessMessage(cancellationFee) {
-  const fee = Number(cancellationFee || 0);
-  let message =
-    'Your appointment has been cancelled successfully. It has been removed from your active schedule, and the clinic staff have been notified.';
-  if (fee > 0) {
-    message += ` A cancellation fee of ${formatPrice(fee)} has been added to your billing per clinic policy.`;
-  }
-  return message;
+function buildCancelSuccessMessageFromResponse(data, cancelTarget, billingByAppointment) {
+  return buildCancelSuccessMessage(
+    data?.cancellation_fee,
+    cancelTarget,
+    cancelTarget ? billingByAppointment[cancelTarget.id] : null,
+  );
 }
 
 export default function PatientAppointmentsPage() {
@@ -39,6 +39,8 @@ export default function PatientAppointmentsPage() {
   const [message, setMessage] = useState(location.state?.message || '');
   const [error, setError] = useState('');
   const [cancellingId, setCancellingId] = useState(null);
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelError, setCancelError] = useState('');
   const [payRecord, setPayRecord] = useState(null);
 
   const active = useAppointments('active');
@@ -63,26 +65,30 @@ export default function PatientAppointmentsPage() {
   const noShowFee = clinic.data?.no_show_fee || '300';
   const pencilHours = clinic.data?.pencil_booking_hours || 4;
 
-  const handleCancel = async (id) => {
-    const warnFee = `Are you sure you want to cancel this appointment? If you cancel within ${cancelHours} hours of your visit, a fee of ₱${noShowFee} may apply.`;
-    if (!window.confirm(warnFee)) return;
+  const handleCancelConfirm = async (cancelData) => {
+    if (!cancelTarget) return;
 
     setError('');
+    setCancelError('');
     setMessage('');
-    setCancellingId(id);
+    setCancellingId(cancelTarget.id);
 
     if (location.state?.message) {
       navigate(location.pathname, { replace: true, state: {} });
     }
 
     try {
-      const { data } = await cancelMutation.mutateAsync(id);
+      const { data } = await cancelMutation.mutateAsync({
+        id: cancelTarget.id,
+        data: cancelData,
+      });
+      setCancelTarget(null);
       setRescheduleId(null);
       setSelectedDate(null);
-      setMessage(buildCancelSuccessMessage(data?.cancellation_fee));
+      setMessage(buildCancelSuccessMessageFromResponse(data, cancelTarget, billingByAppointment));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
-      setError(parseApiError(err));
+      setCancelError(parseApiError(err));
     } finally {
       setCancellingId(null);
     }
@@ -166,7 +172,10 @@ export default function PatientAppointmentsPage() {
               <div key={appt.id}>
                 <AppointmentCard
                   appointment={appt}
-                  onCancel={() => handleCancel(appt.id)}
+                  onCancel={() => {
+                    setCancelError('');
+                    setCancelTarget(appt);
+                  }}
                   onPay={() => {
                     const record = billingByAppointment[appt.id];
                     if (record) setPayRecord(record);
@@ -226,6 +235,23 @@ export default function PatientAppointmentsPage() {
         open={Boolean(payRecord)}
         onClose={() => setPayRecord(null)}
         billingRecord={payRecord}
+      />
+
+      <CancelAppointmentModal
+        open={Boolean(cancelTarget)}
+        appointment={cancelTarget}
+        billingRecord={cancelTarget ? billingByAppointment[cancelTarget.id] : null}
+        cancelHours={cancelHours}
+        noShowFee={noShowFee}
+        onClose={() => {
+          if (!cancelMutation.isPending) {
+            setCancelTarget(null);
+            setCancelError('');
+          }
+        }}
+        onConfirm={handleCancelConfirm}
+        submitting={cancelMutation.isPending}
+        error={cancelError}
       />
     </div>
   );

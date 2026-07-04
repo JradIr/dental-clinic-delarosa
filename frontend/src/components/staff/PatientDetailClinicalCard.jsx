@@ -1,19 +1,32 @@
-import { formatDate, formatDateTime } from '../../utils/formatters';
+import { formatDate, formatDateTime, formatPrice } from '../../utils/formatters';
 import ClinicalRecordActions from '../clinical/ClinicalRecordActions';
 
 export function TreatmentRecordCard({ record, canUpdate, canDelete, onUpdate, onDelete }) {
+  const procedure = record.display_procedure || record.procedure || record.title;
   return (
     <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <p className="font-semibold text-clinic-heading">{record.title}</p>
+      <p className="font-semibold text-clinic-heading">{procedure}</p>
       <p className="mt-1 text-sm text-clinic-subtle">{formatDate(record.treatment_date)}</p>
+      {record.tooth_numbers && (
+        <p className="mt-1 text-sm text-clinic-body">Tooth: {record.tooth_numbers}</p>
+      )}
+      {(record.amount_charged > 0 || record.amount_paid > 0) && (
+        <p className="mt-1 text-sm text-clinic-body">
+          Charged {formatPrice(record.amount_charged)} · Paid {formatPrice(record.amount_paid)}
+        </p>
+      )}
       {record.notes && <p className="mt-2 text-sm text-clinic-body">{record.notes}</p>}
       {(canUpdate || canDelete) && (
         <div className="mt-4 border-t border-slate-100 pt-4 [&_.input]:w-full">
           <ClinicalRecordActions
             record={record}
             fields={[
-              { name: 'title', type: 'text' },
+              { name: 'procedure', type: 'text' },
               { name: 'treatment_date', type: 'date' },
+              { name: 'tooth_numbers', type: 'text' },
+              { name: 'amount_charged', type: 'number' },
+              { name: 'amount_paid', type: 'number' },
+              { name: 'next_appointment_date', type: 'date' },
               { name: 'notes', type: 'text' },
             ]}
             canUpdate={canUpdate}

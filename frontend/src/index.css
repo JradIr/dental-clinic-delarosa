@@ -228,4 +228,8 @@
   .text-muted {
     @apply text-clinic-muted;
   }
+
+  .clinical-muted-surface {
+    @apply border border-slate-200 bg-slate-50;
+  }
 }

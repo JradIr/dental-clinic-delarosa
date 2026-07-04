@@ -107,6 +107,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
     )
     dentist = AppointmentUserSummarySerializer(read_only=True)
     is_active = serializers.BooleanField(read_only=True)
+    cancellation_reason_label = serializers.SerializerMethodField()
 
     class Meta:
         model = Appointment
@@ -126,6 +127,9 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "notes",
             "pencil_expires_at",
             "cancellation_fee",
+            "cancellation_reason",
+            "cancellation_details",
+            "cancellation_reason_label",
             "is_active",
             "created_at",
         ]
@@ -137,8 +141,41 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "total_amount",
             "pencil_expires_at",
             "cancellation_fee",
+            "cancellation_reason",
+            "cancellation_details",
             "created_at",
         ]
+
+    def get_cancellation_reason_label(self, obj):
+        if not obj.cancellation_reason:
+            return ""
+        return obj.get_cancellation_reason_display()
+
+
+class AppointmentCancelSerializer(serializers.Serializer):
+    cancellation_reason = serializers.ChoiceField(
+        choices=Appointment.CancellationReason.choices,
+    )
+    cancellation_details = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        max_length=1000,
+        default="",
+    )
+
+    def validate(self, attrs):
+        reason = attrs.get("cancellation_reason")
+        details = (attrs.get("cancellation_details") or "").strip()
+        if reason == Appointment.CancellationReason.OTHER and not details:
+            raise serializers.ValidationError(
+                {
+                    "cancellation_details": (
+                        "Please provide details when selecting Other."
+                    )
+                }
+            )
+        attrs["cancellation_details"] = details
+        return attrs
 
 
 class AppointmentCreateSerializer(serializers.Serializer):

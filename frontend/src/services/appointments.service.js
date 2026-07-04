@@ -28,7 +28,7 @@ export const appointmentsService = {
 
   create: (data) => httpClient.post('/appointments/', data),
 
-  cancel: (id) => httpClient.post(`/appointments/${id}/cancel/`),
+  cancel: (id, data) => httpClient.post(`/appointments/${id}/cancel/`, data),
 
   reschedule: (id, data) => httpClient.post(`/appointments/${id}/reschedule/`, data),
 

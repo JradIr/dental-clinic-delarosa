@@ -12,6 +12,13 @@ const PERIODS = [
   { value: 'quarterly', label: 'This quarter' },
 ];
 
+const PAYMENT_METHOD_LABELS = {
+  gcash: 'GCash',
+  cash: 'Cash',
+  other: 'Other',
+  unknown: 'Unspecified',
+};
+
 export default function AdminReportsPage() {
   const [period, setPeriod] = useState('monthly');
   const report = useReports({ period });
@@ -27,7 +34,7 @@ export default function AdminReportsPage() {
             key={p.value}
             type="button"
             className={`rounded-lg px-4 py-2 text-sm font-medium ${
-              period === p.value ? 'bg-clinic-500 text-white' : 'bg-slate-100 text-clinic-body'
+              period === p.value ? 'bg-clinic-500 text-white' : 'clinical-muted-surface text-clinic-body'
             }`}
             onClick={() => setPeriod(p.value)}
           >
@@ -66,6 +73,28 @@ export default function AdminReportsPage() {
                 <p className="text-2xl font-bold text-red-600">{formatPrice(data.cancellation_fees)}</p>
               </div>
             </div>
+
+            {data.revenue_by_method && (
+              <div className="card space-y-4">
+                <h2 className="font-semibold text-clinic-heading">Income by payment source</h2>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {Object.entries(data.revenue_by_method).map(([method, amount]) => (
+                    <div key={method} className="clinical-muted-surface rounded-lg px-4 py-3">
+                      <p className="text-sm text-clinic-subtle">
+                        {PAYMENT_METHOD_LABELS[method] || method}
+                      </p>
+                      <p className="text-xl font-bold text-clinic-heading">{formatPrice(amount)}</p>
+                    </div>
+                  ))}
+                </div>
+                {data.gcash_verifications && (
+                  <p className="text-sm text-clinic-subtle">
+                    GCash verifications approved: {data.gcash_verifications.approved_count} (
+                    {formatPrice(data.gcash_verifications.approved_total)})
+                  </p>
+                )}
+              </div>
+            )}
 
             {data.daily_breakdown?.length > 0 && (
               <div className="card space-y-4">

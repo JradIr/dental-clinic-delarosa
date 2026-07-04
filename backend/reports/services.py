@@ -5,12 +5,41 @@ from django.db.models import Count, Sum
 from django.utils import timezone
 
 from appointments.models import Appointment, WaitingListEntry
-from billing.models import BillingRecord, DownPaymentRequest
+from billing.models import BillingRecord, DownPaymentRequest, PaymentSubmission
 from users.models import Role, User
 
 
 def _month_start(d: date) -> date:
     return d.replace(day=1)
+
+
+def _revenue_by_payment_method(billing_qs) -> dict:
+    """Sum amount_paid grouped by BillingRecord.payment_method."""
+    totals = {method: Decimal("0") for method, _ in BillingRecord.PaymentMethod.choices}
+    totals["unknown"] = Decimal("0")
+
+    for row in billing_qs.values("payment_method").annotate(total=Sum("amount_paid")):
+        method = row["payment_method"] or "unknown"
+        if method not in totals:
+            totals["unknown"] += row["total"] or Decimal("0")
+        else:
+            totals[method] = row["total"] or Decimal("0")
+
+    return {key: str(value) for key, value in totals.items()}
+
+
+def _approved_gcash_submissions(start: date, end: date) -> dict:
+    """Approved GCash payment verifications in the date range."""
+    qs = PaymentSubmission.objects.filter(
+        status=PaymentSubmission.Status.APPROVED,
+        reviewed_at__date__gte=start,
+        reviewed_at__date__lte=end,
+    )
+    stats = qs.aggregate(count=Count("id"), total=Sum("amount"))
+    return {
+        "approved_count": stats["count"] or 0,
+        "approved_total": str(stats["total"] or Decimal("0")),
+    }
 
 
 def get_dashboard_stats() -> dict:
@@ -141,6 +170,8 @@ def get_period_report(period: str, from_date: date | None, to_date: date | None)
         "patient_visits": completed,
         "revenue_collected": str(revenue["collected"] or Decimal("0")),
         "revenue_billed": str(revenue["billed"] or Decimal("0")),
+        "revenue_by_method": _revenue_by_payment_method(billing),
+        "gcash_verifications": _approved_gcash_submissions(start, end),
         "cancellation_fees": str(cancellation_fees),
         "daily_breakdown": daily_breakdown,
     }

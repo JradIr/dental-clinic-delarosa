@@ -85,6 +85,33 @@
   color: #fcd34d;
 }
 
+[data-theme='dark'] .bg-slate-50,
+[data-theme='dark'] .bg-slate-100 {
+  background-color: var(--color-clinic-50);
+}
+
+[data-theme='dark'] .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+[data-theme='dark'] .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--color-border);
+}
+
+[data-theme='dark'] .border-slate-100 {
+  border-color: var(--color-border);
+}
+
+[data-theme='dark'] .text-red-700 {
+  color: #fca5a5;
+}
+
+[data-theme='dark'] .text-emerald-700 {
+  color: #6ee7b7;
+}
+
+[data-theme='dark'] .clinical-muted-surface {
+  background-color: var(--color-clinic-50);
+  border-color: var(--color-border);
+}
+
 [data-theme='dark'] .divide-clinic-100 > :not([hidden]) ~ :not([hidden]) {
   border-color: var(--color-border);
 }

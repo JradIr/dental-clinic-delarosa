@@ -3,6 +3,7 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 
 from appointments.mixins import StaffPermissionMixin
+from config.pagination import PatientScopedListMixin
 
 from .models import BillingRecord
 from .serializers_staff import (
@@ -43,7 +44,7 @@ def _filter_billing(queryset, request):
     return qs
 
 
-class StaffBillingListCreateView(StaffPermissionMixin, generics.ListCreateAPIView):
+class StaffBillingListCreateView(PatientScopedListMixin, StaffPermissionMixin, generics.ListCreateAPIView):
     staff_permissions = {
         "GET": "billing.view",
         "POST": "billing.create",

@@ -84,6 +84,14 @@ class Appointment(models.Model):
         WALK_IN = "walk_in", "Walk-in"
         EMERGENCY = "emergency", "Emergency"
 
+    class CancellationReason(models.TextChoices):
+        SCHEDULE_CONFLICT = "schedule_conflict", "Schedule conflict"
+        NO_LONGER_NEEDED = "no_longer_needed", "No longer need treatment"
+        FINANCIAL = "financial", "Financial reasons"
+        OTHER_CLINIC = "other_clinic", "Found another clinic"
+        HEALTH_EMERGENCY = "health_emergency", "Health / emergency"
+        OTHER = "other", "Other"
+
     ACTIVE_STATUSES = (
         Status.PENDING,
         Status.PENCIL_BOOKED,
@@ -130,6 +138,12 @@ class Appointment(models.Model):
         decimal_places=2,
         default=0,
     )
+    cancellation_reason = models.CharField(
+        max_length=40,
+        choices=CancellationReason.choices,
+        blank=True,
+    )
+    cancellation_details = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -169,6 +183,15 @@ class Appointment(models.Model):
             self.save(update_fields=["status", "updated_at"])
             return True
         return False
+
+    def get_cancellation_summary(self):
+        if not self.cancellation_reason:
+            return ""
+        label = self.get_cancellation_reason_display()
+        details = (self.cancellation_details or "").strip()
+        if details:
+            return f"{label}: {details}"
+        return label
 
 
 class WaitingListEntry(models.Model):

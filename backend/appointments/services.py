@@ -1,4 +1,5 @@
 from datetime import date, datetime, time, timedelta
+from decimal import Decimal
 
 from django.utils import timezone
 
@@ -178,11 +179,16 @@ def get_slots_meta(appointment_date: date, duration_minutes: int):
 
 
 def calculate_cancellation_fee(appointment: Appointment):
+    from billing.services import is_uncommitted_booking
+
+    if is_uncommitted_booking(appointment):
+        return Decimal("0")
+
     appt_dt = _to_datetime(appointment.appointment_date, appointment.start_time)
     hours_until = (appt_dt - timezone.now()).total_seconds() / 3600
     if hours_until < get_cancellation_window_hours():
         return get_no_show_fee()
-    return 0
+    return Decimal("0")
 
 
 def get_procedure_duration_and_total(procedure_ids):

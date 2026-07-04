@@ -12,6 +12,7 @@ from users.permissions import IsPatientUser, IsPatientUserOrClinicStaff
 from .clinic_config import get_clinic_info
 from .models import Appointment, Procedure, ProcedurePackage, WaitingListEntry
 from .serializers import (
+    AppointmentCancelSerializer,
     AppointmentCreateSerializer,
     AppointmentRescheduleSerializer,
     AppointmentSerializer,
@@ -174,15 +175,31 @@ class AppointmentCancelView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        cancel_serializer = AppointmentCancelSerializer(data=request.data)
+        cancel_serializer.is_valid(raise_exception=True)
+        cancel_data = cancel_serializer.validated_data
+
         with transaction.atomic():
             fee = calculate_cancellation_fee(appointment)
             appointment.status = Appointment.Status.CANCELLED
             appointment.cancellation_fee = fee
-            appointment.save(update_fields=["status", "cancellation_fee", "updated_at"])
+            appointment.cancellation_reason = cancel_data["cancellation_reason"]
+            appointment.cancellation_details = cancel_data.get(
+                "cancellation_details", ""
+            )
+            appointment.save(
+                update_fields=[
+                    "status",
+                    "cancellation_fee",
+                    "cancellation_reason",
+                    "cancellation_details",
+                    "updated_at",
+                ]
+            )
 
-            from billing.services import post_cancellation_fee
+            from billing.services import apply_cancellation_billing
 
-            post_cancellation_fee(appointment)
+            apply_cancellation_billing(appointment, fee)
 
             notify_appointment_cancelled(appointment, fee)
             procedure_ids = list(appointment.procedures.values_list("id", flat=True))

@@ -94,11 +94,17 @@ def notify_appointment_confirmed(appointment):
     _try_send_email(appointment.patient.email, subject, text_body)
 
 
+def format_cancellation_summary(appointment):
+    return appointment.get_cancellation_summary()
+
+
 def notify_appointment_cancelled(appointment, fee=0):
     fee_msg = f" A cancellation fee of ₱{fee} applies." if fee else ""
+    reason_msg = format_cancellation_summary(appointment)
+    reason_line = f" Reason: {reason_msg}." if reason_msg else ""
     message = (
         f"Your appointment on {appointment.appointment_date} "
-        f"at {appointment.start_time.strftime('%I:%M %p')} was cancelled.{fee_msg}"
+        f"at {appointment.start_time.strftime('%I:%M %p')} was cancelled.{reason_line}{fee_msg}"
     )
     create_notification(
         user=appointment.patient,

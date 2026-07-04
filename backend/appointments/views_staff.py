@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 from notifications.services import notify_appointment_cancelled, notify_waiting_list_for_freed_slot
 
 from .mixins import StaffPermissionMixin
+from config.pagination import PatientScopedListMixin
 from .models import Appointment, WaitingListEntry
 from .serializers import AppointmentRescheduleSerializer, AvailableSlotsSerializer
 from .serializers_staff import (
@@ -56,7 +57,7 @@ def _filter_appointments(queryset, request):
     return qs
 
 
-class StaffAppointmentListCreateView(StaffPermissionMixin, generics.ListCreateAPIView):
+class StaffAppointmentListCreateView(PatientScopedListMixin, StaffPermissionMixin, generics.ListCreateAPIView):
     staff_permissions = {
         "GET": "appointments.view",
         "POST": "appointments.create",
@@ -134,9 +135,9 @@ class StaffAppointmentCancelView(StaffPermissionMixin, APIView):
             appointment.cancellation_fee = fee
             appointment.save(update_fields=["status", "cancellation_fee", "updated_at"])
 
-            from billing.services import post_cancellation_fee
+            from billing.services import apply_cancellation_billing
 
-            post_cancellation_fee(appointment)
+            apply_cancellation_billing(appointment, fee)
 
             notify_appointment_cancelled(appointment, fee)
             procedure_ids = list(appointment.procedures.values_list("id", flat=True))

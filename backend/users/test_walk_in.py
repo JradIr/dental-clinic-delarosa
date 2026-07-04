@@ -156,4 +156,4 @@ class WalkInPatientAPITestCase(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["email"], "walkin.real@test.com")
-        self.assertTrue(response.data["is_walk_in_account"])
+        self.assertFalse(response.data["is_walk_in_account"])

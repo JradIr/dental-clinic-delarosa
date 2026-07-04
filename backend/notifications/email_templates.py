@@ -22,10 +22,14 @@ def build_appointment_confirmed_email(appointment):
 def build_appointment_cancelled_email(appointment, fee=0):
     when = _appointment_when(appointment)
     fee_line = f"\nA cancellation fee of ₱{fee} has been added to your billing.\n" if fee else ""
+    reason_line = ""
+    summary = appointment.get_cancellation_summary()
+    if summary:
+        reason_line = f"\nReason: {summary}\n"
     subject = f"{CLINIC_NAME} — appointment cancelled"
     text_body = (
         f"Hello {appointment.patient.first_name},\n\n"
-        f"Your appointment on {when} was cancelled.{fee_line}\n"
+        f"Your appointment on {when} was cancelled.{reason_line}{fee_line}\n"
         f"— {CLINIC_NAME}"
     )
     return subject, text_body

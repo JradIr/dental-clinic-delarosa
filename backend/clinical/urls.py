@@ -8,6 +8,8 @@ from .views import (
     PatientTreatmentViewSet,
 )
 
+from .views_chart import StaffDentalChartView, StaffInformedConsentView
+
 router = DefaultRouter()
 router.register(
     r"(?P<patient_pk>[^/.]+)/treatments",
@@ -32,4 +34,14 @@ router.register(
 
 urlpatterns = [
     path("", include(router.urls)),
+    path(
+        "<int:patient_pk>/dental-chart/",
+        StaffDentalChartView.as_view(),
+        name="patient-dental-chart",
+    ),
+    path(
+        "<int:patient_pk>/informed-consent/",
+        StaffInformedConsentView.as_view(),
+        name="patient-informed-consent",
+    ),
 ]

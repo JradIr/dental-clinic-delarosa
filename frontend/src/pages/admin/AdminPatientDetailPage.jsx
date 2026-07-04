@@ -36,6 +36,7 @@ import {
   useDeletePrescription,
   useScheduleOrthodonticNext,
 } from '../../hooks/useClinical';
+import ClinicalChartPanel from '../../components/staff/ClinicalChartPanel';
 import ClinicalRecordActions from '../../components/clinical/ClinicalRecordActions';
 import TreatmentTimeline from '../../components/dentist/TreatmentTimeline';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
@@ -59,6 +60,7 @@ import {
 } from '../../utils/patientDemographics';
 
 const TABS = [
+  { id: 'clinical_chart', label: 'Clinical chart' },
   { id: 'profile', label: 'Profile' },
   { id: 'appointments', label: 'Appointments' },
   { id: 'billing', label: 'Billing' },
@@ -73,7 +75,7 @@ export default function AdminPatientDetailPage() {
   const { id } = useParams();
   const { path } = useStaffPaths();
   const { can } = usePermission();
-  const [tab, setTab] = useState('profile');
+  const [tab, setTab] = useState('clinical_chart');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [editForm, setEditForm] = useState(null);
@@ -88,9 +90,12 @@ export default function AdminPatientDetailPage() {
   );
   const billing = useStaffBilling(
     { patient_id: id },
-    { enabled: tab === 'billing' && Boolean(id) }
+    { enabled: (tab === 'billing' || tab === 'clinical_chart') && Boolean(id) }
   );
-  const treatments = usePatientTreatments(id, tab === 'treatments' || tab === 'timeline');
+  const treatments = usePatientTreatments(
+    id,
+    tab === 'treatments' || tab === 'timeline' || tab === 'clinical_chart'
+  );
   const orthodontic = usePatientOrthodontic(id, tab === 'orthodontic' || tab === 'timeline');
   const surgical = usePatientSurgical(id, tab === 'surgical' || tab === 'timeline');
   const prescriptions = usePatientPrescriptions(
@@ -253,6 +258,25 @@ export default function AdminPatientDetailPage() {
             ))}
           </div>
         </div>
+
+        {tab === 'clinical_chart' && p && (
+          <ClinicalChartPanel
+            patient={p}
+            patientId={id}
+            treatments={treatments}
+            billingRows={billRows}
+            canViewTreatments={can('treatments.view')}
+            canCreateTreatment={can('treatments.create')}
+            canUpdateTreatment={can('treatments.update')}
+            canDeleteTreatment={can('treatments.delete')}
+            canEditChart={can('treatments.update')}
+            createTreatment={createTreatment}
+            updateTreatment={updateTreatment}
+            deleteTreatment={deleteTreatment}
+            onMessage={setMessage}
+            onError={(err) => setError(parseApiError(err))}
+          />
+        )}
 
         {tab === 'profile' && p && (
           <div className="card space-y-4">
@@ -476,14 +500,19 @@ export default function AdminPatientDetailPage() {
           <QueryState isLoading={treatments.isLoading} isError={treatments.isError} error={treatments.error}>
             {can('treatments.create') && (
               <form
-                className="card mb-4 grid gap-3 sm:grid-cols-3"
+                className="card mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
                 onSubmit={async (e) => {
                   e.preventDefault();
                   const fd = new FormData(e.target);
                   try {
                     await createTreatment.mutateAsync({
-                      title: fd.get('title'),
+                      procedure: fd.get('procedure'),
+                      title: fd.get('procedure'),
                       treatment_date: fd.get('treatment_date'),
+                      tooth_numbers: fd.get('tooth_numbers'),
+                      amount_charged: fd.get('amount_charged') || 0,
+                      amount_paid: fd.get('amount_paid') || 0,
+                      next_appointment_date: fd.get('next_appointment_date') || null,
                       notes: fd.get('notes'),
                     });
                     setMessage('Treatment record added.');
@@ -493,16 +522,35 @@ export default function AdminPatientDetailPage() {
                   }
                 }}
               >
-                <input name="title" className="input" placeholder="Title" required />
+                <input name="procedure" className="input" placeholder="Procedure *" required />
                 <input name="treatment_date" type="date" className="input" required />
-                <input name="notes" className="input" placeholder="Notes" />
-                <button type="submit" className="btn-primary btn-sm sm:col-span-3">Add treatment</button>
+                <input name="tooth_numbers" className="input" placeholder="Tooth no." />
+                <input name="amount_charged" type="number" step="0.01" min="0" className="input" placeholder="Charged" />
+                <input name="amount_paid" type="number" step="0.01" min="0" className="input" placeholder="Paid" />
+                <input name="next_appointment_date" type="date" className="input" />
+                <input name="notes" className="input sm:col-span-2 lg:col-span-4" placeholder="Notes" />
+                <button type="submit" className="btn-primary btn-sm sm:col-span-2 lg:col-span-4">
+                  Add treatment
+                </button>
               </form>
             )}
             <DataTable
               columns={[
-                { key: 'title', label: 'Title' },
                 { key: 'treatment_date', label: 'Date', render: (r) => formatDate(r.treatment_date) },
+                { key: 'tooth_numbers', label: 'Tooth no.', render: (r) => r.tooth_numbers || '—' },
+                {
+                  key: 'procedure',
+                  label: 'Procedure',
+                  render: (r) => r.display_procedure || r.procedure || r.title || '—',
+                },
+                { key: 'dentist_name', label: 'Dentist', render: (r) => r.dentist_name || '—' },
+                { key: 'amount_charged', label: 'Charged', render: (r) => formatPrice(r.amount_charged) },
+                { key: 'amount_paid', label: 'Paid', render: (r) => formatPrice(r.amount_paid) },
+                {
+                  key: 'next_appointment_date',
+                  label: 'Next appt.',
+                  render: (r) => (r.next_appointment_date ? formatDate(r.next_appointment_date) : '—'),
+                },
                 { key: 'notes', label: 'Notes' },
                 {
                   key: 'actions',
@@ -511,8 +559,12 @@ export default function AdminPatientDetailPage() {
                     <ClinicalRecordActions
                       record={r}
                       fields={[
-                        { name: 'title', type: 'text' },
+                        { name: 'procedure', type: 'text' },
                         { name: 'treatment_date', type: 'date' },
+                        { name: 'tooth_numbers', type: 'text' },
+                        { name: 'amount_charged', type: 'number' },
+                        { name: 'amount_paid', type: 'number' },
+                        { name: 'next_appointment_date', type: 'date' },
                         { name: 'notes', type: 'text' },
                       ]}
                       canUpdate={can('treatments.update')}

@@ -93,7 +93,7 @@ export function useCreateAppointment() {
 export function useCancelAppointment() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id) => appointmentsService.cancel(id),
+    mutationFn: ({ id, data }) => appointmentsService.cancel(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       queryClient.invalidateQueries({ queryKey: ['staff-appointments'] });

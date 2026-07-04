@@ -1,6 +1,7 @@
 import { formatDate, formatDuration, formatPrice, formatTime } from '../../utils/formatters';
 import { getStatusBadgeClass, getStatusLabel } from '../../utils/appointmentStatus';
 import AppointmentParticipants from '../appointments/AppointmentParticipants';
+import CancellationReasonDisplay from '../appointments/CancellationReasonDisplay';
 import PencilCountdown from './PencilCountdown';
 
 const ACTIVE_FOR_ACTIONS = new Set(['pending', 'pencil_booked', 'pencil', 'confirmed']);
@@ -82,6 +83,7 @@ export function AppointmentHistoryItem({ appointment }) {
       <span className="text-body min-w-0 flex-1">
         {appointment.procedures?.map((p) => p.name).join(', ')}
       </span>
+      <CancellationReasonDisplay appointment={appointment} className="w-full sm:basis-full" />
     </li>
   );
 }

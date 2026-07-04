@@ -173,6 +173,24 @@ class PatientProfile(models.Model):
     allergies = models.TextField(blank=True)
     emergency_contact_name = models.CharField(max_length=150, blank=True)
     emergency_contact_phone = models.CharField(max_length=20, blank=True)
+    nickname = models.CharField(max_length=100, blank=True)
+    religion = models.CharField(max_length=100, blank=True)
+    nationality = models.CharField(max_length=100, blank=True)
+    occupation = models.CharField(max_length=150, blank=True)
+    dental_insurance = models.CharField(max_length=150, blank=True)
+    office_no = models.CharField(max_length=30, blank=True)
+    parent_guardian_name = models.CharField(max_length=150, blank=True)
+    referral_source = models.CharField(max_length=255, blank=True)
+    reason_for_consultation = models.TextField(blank=True)
+    dental_history = models.TextField(blank=True)
+    previous_physician = models.CharField(max_length=150, blank=True)
+    last_dental_visit = models.CharField(max_length=100, blank=True)
+    physician_name = models.CharField(max_length=150, blank=True)
+    physician_specialty = models.CharField(max_length=150, blank=True)
+    physician_office = models.CharField(max_length=30, blank=True)
+    blood_type = models.CharField(max_length=10, blank=True)
+    medical_questionnaire = models.JSONField(default=dict, blank=True)
+    medical_conditions = models.JSONField(default=list, blank=True)
     is_walk_in_account = models.BooleanField(
         default=False,
         help_text="Created by staff at the front desk; no patient portal login.",
@@ -185,6 +203,27 @@ class PatientProfile(models.Model):
 
     def __str__(self):
         return f"Profile — {self.user.email}"
+
+
+class PatientMedicalAttachment(models.Model):
+    """Patient-uploaded medical history files (images or PDF)."""
+
+    patient = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="medical_attachments",
+    )
+    file = models.FileField(upload_to="medical/%Y/%m/")
+    caption = models.CharField(max_length=255, blank=True)
+    original_filename = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "patient_medical_attachments"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Medical file #{self.id} — {self.patient.email}"
 
 
 class Role(models.Model):

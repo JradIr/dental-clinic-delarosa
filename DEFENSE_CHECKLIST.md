@@ -48,7 +48,7 @@ Use this before capstone demo / panel defense.
 ```bash
 cd backend
 python manage.py migrate
-python manage.py test users appointments billing
+python manage.py test users appointments billing clinical reports
 ```
 
 ```bash
@@ -62,14 +62,18 @@ npm run build
 
 1. **Public home** (`/`) — clinic intro
 2. **Patient register/login** — show email verification banner if unverified
-3. **Book appointment** — reserve slot → Pay with GCash modal (or show modal)
-4. **Pay with GCash** — copy name/number, upload proof (or show modal)
-5. **Admin/Receptionist** — Payment Verifications → approve
-6. **Patient** — confirmed appointment + notification
-7. **Receptionist schedule** — today's appointments
-8. **Admin settings** — clinic hours, procedures (brief)
-9. **Patient billing** — paid balance
-10. **Optional**: walk-in book, waiting list, dentist patient record
+3. **Patient profile** — GCash phone tip + upload medical file (optional)
+4. **Book appointment** — reserve slot → Pay with GCash modal (or show modal)
+5. **Pay with GCash** — copy name/number, upload proof (or show modal)
+6. **Admin/Receptionist** — Payment Verifications → approve
+7. **Patient** — confirmed appointment + notification
+8. **Admin Reports** — income by GCash / Cash / Other
+9. **Staff patient record** — **Clinical chart** (profile, patient info record, treatment table, dental chart, informed consent, attachments)
+10. **Patient profile** — Patient information record + informed consent signature
+11. **Receptionist schedule** — today's appointments
+11. **Admin settings** — clinic hours, procedures (brief)
+12. **Patient billing** — paid balance
+13. **Optional**: walk-in book, waiting list
 
 > Patient booking: **Reserve slot** → pay via GCash → staff **Payment Verifications** → slot confirmed.
 

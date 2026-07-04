@@ -8,6 +8,7 @@ import {
   canActOnAppointment,
   canRescheduleAppointment,
 } from '../../utils/staffAppointments';
+import CancellationReasonDisplay from '../appointments/CancellationReasonDisplay';
 
 export default function StaffAppointmentCard({
   appointment,
@@ -55,6 +56,8 @@ export default function StaffAppointmentCard({
         {(appointment.procedures || []).map((p) => p.name).join(', ') || '—'}
       </p>
       <p className="mt-1 text-sm font-medium text-clinic-heading">{formatPrice(appointment.total_amount)}</p>
+
+      <CancellationReasonDisplay appointment={appointment} className="mt-3" />
 
       {canAct && (
         <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">

@@ -26,6 +26,11 @@ from .views_dentist import (
     DentistDirectoryView,
     DentistProfileViewSet,
 )
+from .views_medical import (
+    PatientMedicalAttachmentDestroyView,
+    PatientMedicalAttachmentListCreateView,
+)
+from clinical.views_chart import PatientInformedConsentView
 
 app_name = "users"
 
@@ -44,6 +49,21 @@ urlpatterns = [
     path("token/logout/", LogoutView.as_view(), name="token-logout"),
     path("me/", CurrentUserView.as_view(), name="me"),
     path("me/avatar/", CurrentUserAvatarView.as_view(), name="me-avatar"),
+    path(
+        "me/medical-attachments/",
+        PatientMedicalAttachmentListCreateView.as_view(),
+        name="me-medical-attachments",
+    ),
+    path(
+        "me/medical-attachments/<int:pk>/",
+        PatientMedicalAttachmentDestroyView.as_view(),
+        name="me-medical-attachment-detail",
+    ),
+    path(
+        "me/informed-consent/",
+        PatientInformedConsentView.as_view(),
+        name="me-informed-consent",
+    ),
     path("me/dentist-profile/", CurrentDentistProfileView.as_view(), name="me-dentist-profile"),
     path("me/change-password/", ChangePasswordView.as_view(), name="change-password"),
     path("dentists/", DentistDirectoryView.as_view(), name="dentist-directory"),

@@ -15,3 +15,4 @@ export { downPaymentsService } from './down-payments.service';
 export { paymentService } from './payment.service';
 export { clinicalService } from './clinical.service';
 export { dentistsService } from './dentists.service';
+export { medicalService } from './medical.service';
