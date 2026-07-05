@@ -356,6 +356,88 @@ class AuditFixesTestCase(APITestCase):
             "Other: Traveling out of town",
         )
 
+    def test_staff_cancel_requires_reason(self):
+        appt = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=self.booking_date,
+            start_time=time(15, 0),
+            end_time=time(15, 30),
+            status=Appointment.Status.CONFIRMED,
+            total_duration_minutes=30,
+            total_amount=Decimal("500.00"),
+        )
+
+        self._auth(self.receptionist)
+        response = self.client.post(
+            f"/api/appointments/staff/{appt.id}/cancel/",
+            {},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_staff_cancel_saves_reason(self):
+        appt = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=self.booking_date,
+            start_time=time(15, 30),
+            end_time=time(16, 0),
+            status=Appointment.Status.CONFIRMED,
+            total_duration_minutes=30,
+            total_amount=Decimal("500.00"),
+        )
+
+        self._auth(self.receptionist)
+        with patch("notifications.services._try_send_email"):
+            response = self.client.post(
+                f"/api/appointments/staff/{appt.id}/cancel/",
+                {
+                    "cancellation_reason": "schedule_conflict",
+                    "cancellation_details": "Clinic rescheduled day",
+                },
+                format="json",
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        appt.refresh_from_db()
+        self.assertEqual(appt.cancellation_reason, "schedule_conflict")
+        self.assertEqual(appt.cancellation_details, "Clinic rescheduled day")
+
+    def test_patient_cancel_notifies_front_desk_staff(self):
+        appt = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=self.booking_date,
+            start_time=time(16, 0),
+            end_time=time(16, 30),
+            status=Appointment.Status.CONFIRMED,
+            dentist=self.dentist,
+            total_duration_minutes=30,
+            total_amount=Decimal("500.00"),
+        )
+
+        self._auth(self.patient)
+        with patch("notifications.services._try_send_email"):
+            response = self.client.post(
+                f"/api/appointments/{appt.id}/cancel/",
+                PATIENT_CANCEL_PAYLOAD,
+                format="json",
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(
+            Notification.objects.filter(
+                user=self.receptionist,
+                notification_type=Notification.Type.PATIENT_CANCELLED,
+                appointment=appt,
+            ).exists()
+        )
+        self.assertTrue(
+            Notification.objects.filter(
+                user=self.dentist,
+                notification_type=Notification.Type.PATIENT_CANCELLED,
+                appointment=appt,
+            ).exists()
+        )
+
     def test_no_show_creates_billing_fee(self):
         appt = Appointment.objects.create(
             patient=self.patient,
@@ -424,6 +506,22 @@ class AuditFixesTestCase(APITestCase):
         record = BillingRecord.objects.get(pk=response.data["id"])
         self.assertEqual(record.payment_method, "gcash")
 
+    def test_staff_billing_requires_payment_method_when_fully_paid(self):
+        record = BillingRecord.objects.create(
+            patient=self.patient,
+            description="Consultation",
+            total_amount=Decimal("500.00"),
+            amount_paid=Decimal("0"),
+        )
+        self._auth(self.receptionist)
+        response = self.client.patch(
+            f"/api/billing/staff/{record.id}/",
+            {"amount_paid": "500.00"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("payment_method", response.data)
+
     def test_email_settings_patch_rejected(self):
         self._auth(self.receptionist)
         response = self.client.patch(
@@ -444,6 +542,8 @@ class AuditFixesTestCase(APITestCase):
         second = self.client.post(f"/api/billing/staff/down-payments/{req.id}/approve/")
         self.assertEqual(first.status_code, status.HTTP_200_OK)
         self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
+        billing = BillingRecord.objects.get(patient=self.patient, total_amount=Decimal("1000.00"))
+        self.assertEqual(billing.payment_method, BillingRecord.PaymentMethod.CASH)
         self.assertEqual(
             BillingRecord.objects.filter(patient=self.patient, total_amount=Decimal("1000.00")).count(),
             1,

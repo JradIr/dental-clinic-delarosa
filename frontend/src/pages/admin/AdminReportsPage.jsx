@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import PageHeader from '../../components/common/PageHeader';
 import QueryState from '../../components/common/QueryState';
+import PaymentDetailsModal from '../../components/reports/PaymentDetailsModal';
 import BarChart from '../../components/reports/BarChart';
 import { useReports } from '../../hooks/useReports';
 import { formatDate, formatPrice } from '../../utils/formatters';
@@ -16,11 +17,13 @@ const PAYMENT_METHOD_LABELS = {
   gcash: 'GCash',
   cash: 'Cash',
   other: 'Other',
-  unknown: 'Unspecified',
 };
+
+const DISPLAY_PAYMENT_METHODS = ['cash', 'gcash', 'other'];
 
 export default function AdminReportsPage() {
   const [period, setPeriod] = useState('monthly');
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const report = useReports({ period });
   const data = report.data;
 
@@ -77,13 +80,15 @@ export default function AdminReportsPage() {
             {data.revenue_by_method && (
               <div className="card space-y-4">
                 <h2 className="font-semibold text-clinic-heading">Income by payment source</h2>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {Object.entries(data.revenue_by_method).map(([method, amount]) => (
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {DISPLAY_PAYMENT_METHODS.map((method) => (
                     <div key={method} className="clinical-muted-surface rounded-lg px-4 py-3">
                       <p className="text-sm text-clinic-subtle">
-                        {PAYMENT_METHOD_LABELS[method] || method}
+                        {PAYMENT_METHOD_LABELS[method]}
                       </p>
-                      <p className="text-xl font-bold text-clinic-heading">{formatPrice(amount)}</p>
+                      <p className="text-xl font-bold text-clinic-heading">
+                        {formatPrice(data.revenue_by_method[method] || 0)}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -93,6 +98,13 @@ export default function AdminReportsPage() {
                     {formatPrice(data.gcash_verifications.approved_total)})
                   </p>
                 )}
+                <button
+                  type="button"
+                  className="btn-outline btn-sm"
+                  onClick={() => setDetailsOpen(true)}
+                >
+                  View payment details
+                </button>
               </div>
             )}
 
@@ -124,6 +136,14 @@ export default function AdminReportsPage() {
           </>
         )}
       </QueryState>
+
+      <PaymentDetailsModal
+        open={detailsOpen}
+        onClose={() => setDetailsOpen(false)}
+        period={period}
+        fromDate={data?.from}
+        toDate={data?.to}
+      />
     </div>
   );
 }

@@ -26,6 +26,7 @@ import {
   canRescheduleAppointment,
 } from '../../utils/staffAppointments';
 import VisitOutcomeButtons from '../../components/staff/VisitOutcomeButtons';
+import CancelAppointmentModal from '../../components/patient/CancelAppointmentModal';
 
 export default function AppointmentsPage() {
   const location = useLocation();
@@ -34,6 +35,8 @@ export default function AppointmentsPage() {
   const [status, setStatus] = useState(searchParams.get('status') || '');
   const [search, setSearch] = useState('');
   const [rescheduleId, setRescheduleId] = useState(null);
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelError, setCancelError] = useState('');
   const [message, setMessage] = useState(location.state?.message || '');
   const [error, setError] = useState('');
   const { path } = useStaffPaths();
@@ -51,20 +54,29 @@ export default function AppointmentsPage() {
   const appointments = useStaffAppointments(params);
   const clinic = useClinicInfo();
   const noShowFee = clinic.data?.no_show_fee || '300';
+  const cancelHours = clinic.data?.cancellation_window_hours || 24;
   const { results: rows, totalPages } = usePaginatedData(appointments.data);
   const cancelMutation = useCancelStaffAppointment();
   const updateMutation = useUpdateStaffAppointment();
   const rescheduleAppt = rows.find((row) => row.id === rescheduleId);
 
-  const handleCancel = async (id) => {
-    if (!window.confirm('Cancel this appointment?')) return;
-    setError('');
+  const handleCancelRequest = (id) => {
+    const appt = rows.find((row) => row.id === id);
+    if (!appt) return;
+    setCancelError('');
+    setCancelTarget(appt);
+  };
+
+  const handleCancelConfirm = async (cancelData) => {
+    if (!cancelTarget) return;
+    setCancelError('');
     try {
-      await cancelMutation.mutateAsync(id);
-      if (rescheduleId === id) setRescheduleId(null);
+      await cancelMutation.mutateAsync({ id: cancelTarget.id, data: cancelData });
+      if (rescheduleId === cancelTarget.id) setRescheduleId(null);
+      setCancelTarget(null);
       setMessage('Appointment cancelled successfully.');
     } catch (err) {
-      setError(parseApiError(err));
+      setCancelError(parseApiError(err));
     }
   };
 
@@ -201,7 +213,7 @@ export default function AppointmentsPage() {
             <button
               type="button"
               className="btn-danger btn-sm"
-              onClick={() => handleCancel(row.id)}
+              onClick={() => handleCancelRequest(row.id)}
               disabled={cancelMutation.isPending}
             >
               Cancel
@@ -284,7 +296,7 @@ export default function AppointmentsPage() {
               onComplete={handleComplete}
               onNoShow={handleNoShow}
               noShowFee={noShowFee}
-              onCancel={handleCancel}
+              onCancel={handleCancelRequest}
               onReschedule={(id) => {
                 setRescheduleId(id);
                 setError('');
@@ -300,6 +312,23 @@ export default function AppointmentsPage() {
         />
         <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
       </QueryState>
+
+      <CancelAppointmentModal
+        open={Boolean(cancelTarget)}
+        appointment={cancelTarget}
+        cancelHours={cancelHours}
+        noShowFee={noShowFee}
+        variant="staff"
+        onClose={() => {
+          if (!cancelMutation.isPending) {
+            setCancelTarget(null);
+            setCancelError('');
+          }
+        }}
+        onConfirm={handleCancelConfirm}
+        submitting={cancelMutation.isPending}
+        error={cancelError}
+      />
     </div>
   );
 }

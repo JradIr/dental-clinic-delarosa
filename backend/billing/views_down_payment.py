@@ -117,6 +117,7 @@ class DownPaymentApproveView(StaffPermissionMixin, APIView):
             description=record.description or f"Braces down payment #{record.id}",
             total_amount=record.amount,
             amount_paid=record.amount,
+            payment_method=BillingRecord.PaymentMethod.CASH,
         )
         record.status = DownPaymentRequest.Status.APPROVED
         record.reviewed_by = request.user

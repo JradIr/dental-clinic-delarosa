@@ -1,5 +1,6 @@
 import { formatDate, formatPrice } from '../../utils/formatters';
 import { getPaymentStatusLabel } from '../../utils/appointmentStatus';
+import { PAYMENT_METHODS } from '../../utils/constants';
 
 const PAYMENT_STATUSES = ['unpaid', 'partial', 'paid'];
 
@@ -24,20 +25,27 @@ export default function StaffBillingCard({ record, onPaymentUpdate, updating }) 
         <p className="mt-2 text-sm text-clinic-body">{record.description}</p>
       )}
 
-      <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-        <div>
-          <span className="text-clinic-subtle">Method</span>
-          <p className="font-medium text-clinic-heading">
-            {record.payment_method ? record.payment_method.toUpperCase() : '—'}
-          </p>
-        </div>
-        <div>
-          <span className="text-clinic-subtle">Balance</span>
-          <p className="font-medium text-clinic-heading">{formatPrice(record.balance)}</p>
-        </div>
+      <div className="mt-3 text-sm">
+        <span className="text-clinic-subtle">Balance</span>
+        <p className="font-medium text-clinic-heading">{formatPrice(record.balance)}</p>
       </div>
 
       <div className="mt-4 space-y-3">
+        <label className="label">
+          Payment method
+          <select
+            className="input"
+            value={record.payment_method || ''}
+            disabled={updating}
+            onChange={(e) => onPaymentUpdate(record.id, 'payment_method', e.target.value)}
+          >
+            {PAYMENT_METHODS.map((m) => (
+              <option key={m.value || 'unset'} value={m.value}>
+                {m.label}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="label">
           Amount paid
           <input

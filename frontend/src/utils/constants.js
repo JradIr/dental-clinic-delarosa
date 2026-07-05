@@ -64,8 +64,11 @@ export const RECEPTIONIST_NAV_ITEMS = [
   { path: '/appointments/book', label: 'Book Appointment', permission: 'appointments.create' },
   { path: '/patients', label: 'Patients', permission: 'patients.view' },
   { path: '/billing', label: 'Billing', permission: 'billing.view' },
+  { path: '/braces-approvals', label: 'Braces Down Payments', permission: 'billing.view' },
   { path: '/payment-verifications', label: 'Payment Verifications', permission: 'billing.verify' },
   { path: '/waiting-list', label: 'Waiting List', permission: 'appointments.view' },
+  { path: '/reports', label: 'Reports', permission: 'reports.view' },
+  { path: '/notifications', label: 'Notifications', permission: null },
   { path: '/dentists', label: 'Dentist Directory', permission: 'dentists.view' },
   { path: '/users', label: 'Manage Accounts', permission: 'users.view' },
   {
@@ -87,8 +90,9 @@ export const DENTIST_NAV_ITEMS = [
   { path: '/appointments', label: 'Appointments', permission: 'appointments.view' },
   { path: '/patients', label: 'Patient Records', permission: 'patients.view' },
   { path: '/profile', label: 'My profile', permission: null },
-  { path: '/braces-approvals', label: 'Braces Approvals', permission: 'billing.approve' },
+  { path: '/braces-approvals', label: 'Braces Approvals', permission: 'billing.view' },
   { path: '/reports', label: 'Reports', permission: 'reports.view' },
+  { path: '/notifications', label: 'Notifications', permission: null },
 ];
 
 /** Admin portal sidebar */
@@ -101,9 +105,10 @@ export const ADMIN_NAV_ITEMS = [
   { path: '/dentists', label: 'Dentist Directory', permission: 'dentists.view' },
   { path: '/billing', label: 'Billing', permission: 'billing.view' },
   { path: '/payment-verifications', label: 'Payment Verifications', permission: 'billing.verify' },
-  { path: '/braces-approvals', label: 'Braces Approvals', permission: 'billing.approve' },
+  { path: '/braces-approvals', label: 'Braces Approvals', permission: 'billing.view' },
   { path: '/waiting-list', label: 'Waiting List', permission: 'appointments.view' },
   { path: '/reports', label: 'Reports', permission: 'reports.view' },
+  { path: '/notifications', label: 'Notifications', permission: null },
   { path: '/users', label: 'Manage Accounts', permission: 'users.view' },
   {
     path: '/users/create-staff',
@@ -147,6 +152,13 @@ export const PAYMENT_STATUS_FILTERS = [
   { value: 'unpaid', label: 'Unpaid' },
   { value: 'partial', label: 'Partial' },
   { value: 'paid', label: 'Paid' },
+];
+
+export const PAYMENT_METHODS = [
+  { value: '', label: '—' },
+  { value: 'cash', label: 'Cash' },
+  { value: 'gcash', label: 'GCash' },
+  { value: 'other', label: 'Other' },
 ];
 
 export const PATIENT_NAV_ITEMS = [

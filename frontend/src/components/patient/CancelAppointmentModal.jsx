@@ -17,6 +17,7 @@ export default function CancelAppointmentModal({
   onConfirm,
   submitting,
   error,
+  variant = 'patient',
 }) {
   const [reason, setReason] = useState('');
   const [details, setDetails] = useState('');
@@ -69,6 +70,8 @@ export default function CancelAppointmentModal({
     });
   };
 
+  const isStaff = variant === 'staff';
+
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center">
       <button
@@ -85,10 +88,12 @@ export default function CancelAppointmentModal({
         className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
       >
         <h2 id="cancel-appointment-title" className="text-xl font-bold text-clinic-heading">
-          Cancel appointment
+          {isStaff ? 'Cancel appointment (staff)' : 'Cancel appointment'}
         </h2>
         <p className="mt-1 text-sm text-clinic-subtle">
-          Tell the clinic why you are cancelling so they can assist you if needed.
+          {isStaff
+            ? 'Record why this appointment is being cancelled. The patient will be notified.'
+            : 'Tell the clinic why you are cancelling so they can assist you if needed.'}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">

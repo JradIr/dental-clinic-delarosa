@@ -3,22 +3,20 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from users.permissions import IsPatientUser
-
 from .models import Notification
 from .serializers import NotificationSerializer
 
 
 class NotificationListView(generics.ListAPIView):
     serializer_class = NotificationSerializer
-    permission_classes = [IsAuthenticated, IsPatientUser]
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         return Notification.objects.filter(user=self.request.user)
 
 
 class NotificationMarkReadView(APIView):
-    permission_classes = [IsAuthenticated, IsPatientUser]
+    permission_classes = [IsAuthenticated]
 
     def post(self, request, pk):
         try:
@@ -31,7 +29,7 @@ class NotificationMarkReadView(APIView):
 
 
 class NotificationMarkAllReadView(APIView):
-    permission_classes = [IsAuthenticated, IsPatientUser]
+    permission_classes = [IsAuthenticated]
 
     def post(self, request):
         Notification.objects.filter(user=request.user, is_read=False).update(

@@ -53,6 +53,43 @@ class StaffBillingAmountMixin:
             )
         return attrs
 
+    def validate_payment_method_when_paid(self, attrs, instance=None):
+        total = Decimal(
+            str(
+                attrs.get(
+                    "total_amount",
+                    instance.total_amount if instance else Decimal("0"),
+                )
+            )
+        )
+        paid = Decimal(
+            str(
+                attrs.get(
+                    "amount_paid",
+                    instance.amount_paid if instance else Decimal("0"),
+                )
+            )
+        )
+        method = attrs.get(
+            "payment_method",
+            instance.payment_method if instance else "",
+        )
+        status = attrs.get(
+            "payment_status",
+            instance.payment_status if instance else BillingRecord.PaymentStatus.UNPAID,
+        )
+        is_fully_paid = total > 0 and paid >= total
+        is_marked_paid = status == BillingRecord.PaymentStatus.PAID
+        if (is_fully_paid or is_marked_paid) and not method:
+            raise serializers.ValidationError(
+                {
+                    "payment_method": (
+                        "Select a payment method when the bill is fully paid."
+                    )
+                }
+            )
+        return attrs
+
 
 class StaffBillingRecordCreateSerializer(StaffBillingAmountMixin, serializers.ModelSerializer):
     patient_id = serializers.IntegerField()
@@ -102,7 +139,8 @@ class StaffBillingRecordCreateSerializer(StaffBillingAmountMixin, serializers.Mo
                     {"appointment_id": "Appointment not found for this patient."}
                 )
 
-        return self.validate_billing_amounts(attrs)
+        attrs = self.validate_billing_amounts(attrs)
+        return self.validate_payment_method_when_paid(attrs)
 
     def create(self, validated_data):
         patient_id = validated_data.pop("patient_id")
@@ -134,7 +172,8 @@ class StaffBillingRecordUpdateSerializer(StaffBillingAmountMixin, serializers.Mo
         return value
 
     def validate(self, attrs):
-        return self.validate_billing_amounts(attrs, instance=self.instance)
+        attrs = self.validate_billing_amounts(attrs, instance=self.instance)
+        return self.validate_payment_method_when_paid(attrs, instance=self.instance)
 
     def update(self, instance, validated_data):
         from .payment_services import confirm_pencil_appointment_if_paid

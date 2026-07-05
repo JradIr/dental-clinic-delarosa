@@ -23,3 +23,14 @@ export function useReports(params = {}) {
     },
   });
 }
+
+export function usePaymentDetails(params = {}, enabled = false) {
+  return useQuery({
+    queryKey: [...QUERY_KEYS.reports(params), 'payment-details'],
+    queryFn: async () => {
+      const { data } = await reportsService.getPaymentDetails(params);
+      return data;
+    },
+    enabled,
+  });
+}

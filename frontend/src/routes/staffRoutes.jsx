@@ -24,6 +24,7 @@ import AdminReportsPage from '../pages/admin/AdminReportsPage';
 import SystemSettingsPage from '../pages/admin/SystemSettingsPage';
 import AuditLogsPage from '../pages/admin/AuditLogsPage';
 import BracesApprovalPage from '../pages/admin/BracesApprovalPage';
+import StaffNotificationsPage from '../pages/staff/StaffNotificationsPage';
 import DentistDashboardPage from '../pages/dentist/DentistDashboardPage';
 import DentistPatientDetailPage from '../pages/dentist/DentistPatientDetailPage';
 import DentistReportsPage from '../pages/dentist/DentistReportsPage';
@@ -37,6 +38,7 @@ function dentistPageRoutes(prefix) {
       <Route path={`${prefix}/dashboard`} element={<DentistDashboardPage />} />
       <Route path={`${prefix}/profile`} element={<ProfilePage />} />
       <Route path={`${prefix}/profile/change-password`} element={<ChangePasswordPage />} />
+      <Route path={`${prefix}/notifications`} element={<StaffNotificationsPage />} />
 
       <Route element={<PermissionRoute permission="appointments.view" />}>
         <Route path={`${prefix}/schedule`} element={<ReceptionistSchedulePage />} />
@@ -52,7 +54,7 @@ function dentistPageRoutes(prefix) {
         <Route path={`${prefix}/patients/:id`} element={<DentistPatientDetailPage />} />
       </Route>
 
-      <Route element={<PermissionRoute permission="billing.approve" />}>
+      <Route element={<PermissionRoute permission="billing.view" />}>
         <Route path={`${prefix}/braces-approvals`} element={<BracesApprovalPage />} />
       </Route>
 
@@ -71,6 +73,7 @@ function staffPageRoutes(prefix) {
       <Route path={`${prefix}/dashboard`} element={<DashboardPage />} />
       <Route path={`${prefix}/profile`} element={<ProfilePage />} />
       <Route path={`${prefix}/profile/change-password`} element={<ChangePasswordPage />} />
+      <Route path={`${prefix}/notifications`} element={<StaffNotificationsPage />} />
 
       <Route element={<PermissionRoute permission="appointments.view" />}>
         <Route path={`${prefix}/schedule`} element={<ReceptionistSchedulePage />} />
@@ -90,7 +93,7 @@ function staffPageRoutes(prefix) {
         <Route path={`${prefix}/payment-verifications`} element={<PaymentVerificationsPage />} />
       </Route>
 
-      <Route element={<PermissionRoute permission="billing.approve" />}>
+      <Route element={<PermissionRoute permission="billing.view" />}>
         <Route path={`${prefix}/braces-approvals`} element={<BracesApprovalPage />} />
       </Route>
 

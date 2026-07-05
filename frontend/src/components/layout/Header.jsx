@@ -1,14 +1,17 @@
 import { Link } from 'react-router-dom';
-import { FiMenu } from 'react-icons/fi';
+import { FiBell, FiMenu } from 'react-icons/fi';
 import Avatar from '../common/Avatar';
 import ThemeToggle from '../common/ThemeToggle';
 import { useAuth } from '../../hooks/useAuth';
 import { usePermission } from '../../hooks/usePermission';
+import { useNotifications } from '../../hooks/useNotifications';
 import { getLoginPortal, portalLoginPath } from '../../utils/storage';
 
 export default function Header({ basePath = '', onMenuClick }) {
   const { user, logout } = useAuth();
   const { can } = usePermission();
+  const { data: notifications = [] } = useNotifications();
+  const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   const handleLogout = async () => {
     const portal = getLoginPortal();
@@ -45,6 +48,18 @@ export default function Header({ basePath = '', onMenuClick }) {
       </div>
       <div className="flex shrink-0 items-center gap-2 md:gap-3">
         <ThemeToggle />
+        <Link
+          to={`${basePath}/notifications`}
+          className="relative rounded-lg p-2 text-clinic-muted hover:bg-clinic-50"
+          aria-label="Notifications"
+        >
+          <FiBell className="h-5 w-5" />
+          {unreadCount > 0 && (
+            <span className="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
+          )}
+        </Link>
         <Link to={`${basePath}/profile`} className="text-link text-sm">
           Profile
         </Link>

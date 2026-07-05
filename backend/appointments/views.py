@@ -6,7 +6,11 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from notifications.services import notify_appointment_cancelled, notify_waiting_list_for_freed_slot
+from notifications.services import (
+    notify_appointment_cancelled,
+    notify_staff_patient_cancelled,
+    notify_waiting_list_for_freed_slot,
+)
 from users.permissions import IsPatientUser, IsPatientUserOrClinicStaff
 
 from .clinic_config import get_clinic_info
@@ -202,6 +206,7 @@ class AppointmentCancelView(APIView):
             apply_cancellation_billing(appointment, fee)
 
             notify_appointment_cancelled(appointment, fee)
+            notify_staff_patient_cancelled(appointment, fee)
             procedure_ids = list(appointment.procedures.values_list("id", flat=True))
             notify_waiting_list_for_freed_slot(appointment.appointment_date, procedure_ids)
 

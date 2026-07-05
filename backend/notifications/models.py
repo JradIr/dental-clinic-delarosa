@@ -11,6 +11,7 @@ class Notification(models.Model):
         WAITING_LIST_SLOT = "waiting_list_slot", "Waiting list slot available"
         PAYMENT_APPROVED = "payment_approved", "Payment approved"
         PAYMENT_REJECTED = "payment_rejected", "Payment rejected"
+        PATIENT_CANCELLED = "patient_cancelled_appointment", "Patient cancelled appointment"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,

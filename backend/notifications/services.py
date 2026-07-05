@@ -117,6 +117,52 @@ def notify_appointment_cancelled(appointment, fee=0):
     _try_send_email(appointment.patient.email, subject, text_body)
 
 
+def _front_desk_staff_users():
+    from users.models import Role, User
+
+    return User.objects.filter(
+        deleted_at__isnull=True,
+        is_active=True,
+        user_roles__role__slug__in=[Role.ADMIN, Role.RECEPTIONIST],
+    ).distinct()
+
+
+def notify_staff_patient_cancelled(appointment, fee=0):
+    """Alert reception/admin (and assigned dentist) when a patient cancels online."""
+    from users.models import User
+
+    patient_name = (
+        appointment.patient.full_name or appointment.patient.email
+    )
+    reason_msg = format_cancellation_summary(appointment)
+    reason_line = f" Reason: {reason_msg}." if reason_msg else ""
+    fee_line = f" Cancellation fee: ₱{fee}." if fee else ""
+    when = (
+        f"{appointment.appointment_date} at "
+        f"{appointment.start_time.strftime('%I:%M %p')}"
+    )
+    message = (
+        f"{patient_name} cancelled their appointment on {when}.{reason_line}{fee_line}"
+    )
+
+    recipient_ids = set(_front_desk_staff_users().values_list("id", flat=True))
+    if appointment.dentist_id:
+        recipient_ids.add(appointment.dentist_id)
+
+    for user_id in recipient_ids:
+        try:
+            staff_user = User.objects.get(pk=user_id, deleted_at__isnull=True, is_active=True)
+        except User.DoesNotExist:
+            continue
+        create_notification(
+            user=staff_user,
+            notification_type=Notification.Type.PATIENT_CANCELLED,
+            title="Patient cancelled appointment",
+            message=message,
+            appointment=appointment,
+        )
+
+
 def notify_waiting_list_slot(entry, appointment_date):
     message = (
         f"A slot opened on {appointment_date}. "

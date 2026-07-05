@@ -9,7 +9,7 @@ import Pagination from '../../components/common/Pagination';
 import { useStaffBilling, useCreateStaffBilling, useUpdateStaffBilling } from '../../hooks/useStaffBilling';
 import { usePatientList } from '../../hooks/usePatients';
 import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks/usePaginatedList';
-import { PAYMENT_STATUS_FILTERS } from '../../utils/constants';
+import { PAYMENT_METHODS, PAYMENT_STATUS_FILTERS } from '../../utils/constants';
 import { formatDate, formatPrice, parseApiError } from '../../utils/formatters';
 import { getPaymentStatusLabel } from '../../utils/appointmentStatus';
 
@@ -92,7 +92,19 @@ export default function BillingPage() {
     {
       key: 'payment_method',
       label: 'Method',
-      render: (row) => (row.payment_method ? row.payment_method.toUpperCase() : '—'),
+      render: (row) => (
+        <select
+          className="input w-auto py-1 text-xs"
+          value={row.payment_method || ''}
+          onChange={(e) => handlePaymentUpdate(row.id, 'payment_method', e.target.value)}
+        >
+          {PAYMENT_METHODS.map((m) => (
+            <option key={m.value || 'unset'} value={m.value}>
+              {m.label}
+            </option>
+          ))}
+        </select>
+      ),
     },
     {
       key: 'total',
@@ -220,9 +232,11 @@ export default function BillingPage() {
               value={form.payment_method}
               onChange={(e) => setForm((f) => ({ ...f, payment_method: e.target.value }))}
             >
-              <option value="cash">Cash</option>
-              <option value="gcash">GCash</option>
-              <option value="other">Other</option>
+              {PAYMENT_METHODS.filter((m) => m.value).map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
             </select>
           </label>
           <div className="sm:col-span-2">

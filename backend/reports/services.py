@@ -14,15 +14,12 @@ def _month_start(d: date) -> date:
 
 
 def _revenue_by_payment_method(billing_qs) -> dict:
-    """Sum amount_paid grouped by BillingRecord.payment_method."""
-    totals = {method: Decimal("0") for method, _ in BillingRecord.PaymentMethod.choices}
-    totals["unknown"] = Decimal("0")
+    """Sum amount_paid grouped by BillingRecord.payment_method (cash, gcash, other only)."""
+    totals = {method: Decimal("0") for method in DISPLAY_PAYMENT_METHODS}
 
     for row in billing_qs.values("payment_method").annotate(total=Sum("amount_paid")):
-        method = row["payment_method"] or "unknown"
-        if method not in totals:
-            totals["unknown"] += row["total"] or Decimal("0")
-        else:
+        method = row["payment_method"] or ""
+        if method in totals:
             totals[method] = row["total"] or Decimal("0")
 
     return {key: str(value) for key, value in totals.items()}
@@ -102,23 +99,85 @@ def get_dashboard_stats() -> dict:
     }
 
 
-def get_period_report(period: str, from_date: date | None, to_date: date | None) -> dict:
+DISPLAY_PAYMENT_METHODS = ("cash", "gcash", "other")
+
+
+def resolve_report_dates(
+    period: str, from_date: date | None, to_date: date | None
+) -> tuple[date, date]:
     today = timezone.localdate()
 
     if from_date and to_date:
-        start, end = from_date, to_date
-    elif period == "daily":
-        start, end = today, today
-    elif period == "weekly":
-        start, end = today - timedelta(days=today.weekday()), today
-    elif period == "monthly":
-        start, end = _month_start(today), today
-    elif period == "quarterly":
+        return from_date, to_date
+    if period == "daily":
+        return today, today
+    if period == "weekly":
+        return today - timedelta(days=today.weekday()), today
+    if period == "monthly":
+        return _month_start(today), today
+    if period == "quarterly":
         quarter_month = ((today.month - 1) // 3) * 3 + 1
-        start = today.replace(month=quarter_month, day=1)
-        end = today
-    else:
-        start, end = _month_start(today), today
+        return today.replace(month=quarter_month, day=1), today
+    return _month_start(today), today
+
+
+def get_payment_details_report(
+    period: str, from_date: date | None, to_date: date | None
+) -> dict:
+    """Collected payments in period, grouped for Cash / GCash / Other tabs."""
+    start, end = resolve_report_dates(period, from_date, to_date)
+    buckets = {method: [] for method in DISPLAY_PAYMENT_METHODS}
+
+    billing_qs = (
+        BillingRecord.objects.filter(
+            created_at__date__gte=start,
+            created_at__date__lte=end,
+            amount_paid__gt=0,
+        )
+        .select_related("patient", "appointment")
+        .prefetch_related("payment_submissions__reviewed_by")
+        .order_by("-created_at")
+    )
+
+    for record in billing_qs:
+        method = record.payment_method or ""
+        if method not in buckets:
+            continue
+
+        submission = (
+            record.payment_submissions.filter(status=PaymentSubmission.Status.APPROVED)
+            .order_by("-reviewed_at")
+            .first()
+        )
+        reviewer = submission.reviewed_by if submission else None
+        reviewed_at = submission.reviewed_at if submission else None
+
+        buckets[method].append(
+            {
+                "id": record.id,
+                "date": record.created_at.date().isoformat(),
+                "patient_name": record.patient.full_name,
+                "patient_email": record.patient.email,
+                "amount": str(record.amount_paid),
+                "description": record.description or "",
+                "reference_number": submission.reference_number if submission else "",
+                "reviewed_by": reviewer.full_name if reviewer else "",
+                "reviewed_at": reviewed_at.date().isoformat() if reviewed_at else "",
+                "appointment_id": record.appointment_id,
+            }
+        )
+
+    return {
+        "from": start.isoformat(),
+        "to": end.isoformat(),
+        "cash": buckets["cash"],
+        "gcash": buckets["gcash"],
+        "other": buckets["other"],
+    }
+
+
+def get_period_report(period: str, from_date: date | None, to_date: date | None) -> dict:
+    start, end = resolve_report_dates(period, from_date, to_date)
 
     appointments = Appointment.objects.filter(
         appointment_date__gte=start,

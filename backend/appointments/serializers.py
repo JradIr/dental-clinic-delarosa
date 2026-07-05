@@ -323,11 +323,15 @@ class AppointmentCreateSerializer(serializers.Serializer):
 
         from billing.models import BillingRecord
 
+        is_paid_booking = booking_type == Appointment.BookingType.PAID
         BillingRecord.objects.create(
             patient=user,
             appointment=appointment,
             total_amount=total_amount,
-            amount_paid=total_amount if booking_type == Appointment.BookingType.PAID else 0,
+            amount_paid=total_amount if is_paid_booking else 0,
+            payment_method=(
+                BillingRecord.PaymentMethod.CASH if is_paid_booking else ""
+            ),
         )
 
         return appointment

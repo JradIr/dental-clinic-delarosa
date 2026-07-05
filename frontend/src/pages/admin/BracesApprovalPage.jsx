@@ -102,7 +102,11 @@ export default function BracesApprovalPage() {
     <div className="space-y-6">
       <PageHeader
         title="Braces Down Payment Approvals"
-        subtitle="Review and approve orthodontic down payment requests"
+        subtitle={
+          can('billing.approve')
+            ? 'Review and approve orthodontic down payment requests'
+            : 'Submit braces down payment requests for dentist or admin approval'
+        }
         actions={
           can('billing.create') ? (
             <button type="button" className="btn-primary btn-sm" onClick={() => setShowForm((v) => !v)}>

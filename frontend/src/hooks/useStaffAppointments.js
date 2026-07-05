@@ -71,11 +71,12 @@ export function useUpdateStaffAppointment() {
 export function useCancelStaffAppointment() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id) => staffAppointmentsService.cancel(id),
+    mutationFn: ({ id, data }) => staffAppointmentsService.cancel(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['staff-appointments'] });
       queryClient.invalidateQueries({ queryKey: ['staff-schedule'] });
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      queryClient.invalidateQueries({ queryKey: ['staff-billing'] });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.notifications });
     },
   });

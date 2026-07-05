@@ -9,7 +9,7 @@ export const staffAppointmentsService = {
 
   update: (id, data) => httpClient.patch(`/appointments/staff/${id}/`, data),
 
-  cancel: (id) => httpClient.post(`/appointments/staff/${id}/cancel/`),
+  cancel: (id, data) => httpClient.post(`/appointments/staff/${id}/cancel/`, data),
 
   reschedule: (id, data) => httpClient.post(`/appointments/staff/${id}/reschedule/`, data),
 

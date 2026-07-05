@@ -11,7 +11,7 @@ from notifications.services import notify_appointment_cancelled, notify_waiting_
 from .mixins import StaffPermissionMixin
 from config.pagination import PatientScopedListMixin
 from .models import Appointment, WaitingListEntry
-from .serializers import AppointmentRescheduleSerializer, AvailableSlotsSerializer
+from .serializers import AppointmentCancelSerializer, AppointmentRescheduleSerializer, AvailableSlotsSerializer
 from .serializers_staff import (
     StaffAppointmentCreateSerializer,
     StaffAppointmentSerializer,
@@ -129,11 +129,27 @@ class StaffAppointmentCancelView(StaffPermissionMixin, APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        cancel_serializer = AppointmentCancelSerializer(data=request.data)
+        cancel_serializer.is_valid(raise_exception=True)
+        cancel_data = cancel_serializer.validated_data
+
         with transaction.atomic():
             fee = calculate_cancellation_fee(appointment)
             appointment.status = Appointment.Status.CANCELLED
             appointment.cancellation_fee = fee
-            appointment.save(update_fields=["status", "cancellation_fee", "updated_at"])
+            appointment.cancellation_reason = cancel_data["cancellation_reason"]
+            appointment.cancellation_details = cancel_data.get(
+                "cancellation_details", ""
+            )
+            appointment.save(
+                update_fields=[
+                    "status",
+                    "cancellation_fee",
+                    "cancellation_reason",
+                    "cancellation_details",
+                    "updated_at",
+                ]
+            )
 
             from billing.services import apply_cancellation_billing
 
