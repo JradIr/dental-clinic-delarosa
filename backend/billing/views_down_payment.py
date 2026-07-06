@@ -92,6 +92,14 @@ class DownPaymentListCreateView(StaffPermissionMixin, generics.ListCreateAPIView
         )
 
 
+class DownPaymentApproveSerializer(serializers.Serializer):
+    payment_method = serializers.ChoiceField(
+        choices=BillingRecord.PaymentMethod.choices,
+        default=BillingRecord.PaymentMethod.CASH,
+        required=False,
+    )
+
+
 class DownPaymentApproveView(StaffPermissionMixin, APIView):
     staff_permissions = {"POST": "billing.approve"}
 
@@ -112,12 +120,18 @@ class DownPaymentApproveView(StaffPermissionMixin, APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        body = DownPaymentApproveSerializer(data=request.data or {})
+        body.is_valid(raise_exception=True)
+        payment_method = body.validated_data.get(
+            "payment_method", BillingRecord.PaymentMethod.CASH
+        )
+
         billing = BillingRecord.objects.create(
             patient=record.patient,
             description=record.description or f"Braces down payment #{record.id}",
             total_amount=record.amount,
             amount_paid=record.amount,
-            payment_method=BillingRecord.PaymentMethod.CASH,
+            payment_method=payment_method,
         )
         record.status = DownPaymentRequest.Status.APPROVED
         record.reviewed_by = request.user

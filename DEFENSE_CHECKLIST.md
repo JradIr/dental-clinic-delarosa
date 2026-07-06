@@ -48,8 +48,10 @@ Use this before capstone demo / panel defense.
 ```bash
 cd backend
 python manage.py migrate
-python manage.py test users appointments billing clinical reports
+python manage.py test users appointments billing clinical reports config
 ```
+
+**Health check (after deploy):** `GET https://your-api.onrender.com/api/health/` should return `"status": "ok"` and `"database": "ok"`. If `media_storage` is `"local"` on Render, set `CLOUDINARY_URL` for persistent uploads.
 
 ```bash
 cd frontend
@@ -72,7 +74,7 @@ npm run build
 10. **Patient profile** — Patient information record + informed consent signature
 11. **Receptionist schedule** — today's appointments
 11. **Admin settings** — clinic hours, procedures (brief)
-12. **Patient billing** — paid balance
+12. **Patient billing** — paid balance; **Print receipt** → Save as PDF
 13. **Optional**: walk-in book, waiting list
 
 > Patient booking: **Reserve slot** → pay via GCash → staff **Payment Verifications** → slot confirmed.
@@ -95,4 +97,6 @@ npm run build
 | Payment settings empty | Admin save name + number |
 | Images missing after deploy | Set `CLOUDINARY_URL` |
 | API 401 | Log out, log in again |
+| API slow / timeout | Render cold start; wait ~30s or upgrade plan |
+| `/api/health/` fails | Check `DATABASE_URL` and Aiven connectivity |
 | Pencil expired | Re-book or extend via new booking |

@@ -268,6 +268,24 @@ class PaymentFlowTestCase(APITestCase):
             ).exists()
         )
 
+        detail = self.client.get(f"/api/billing/staff/{billing.id}/")
+        self.assertEqual(detail.status_code, status.HTTP_200_OK)
+        self.assertEqual(detail.data["gcash_reference"], "GCASH999")
+
+    def test_cash_billing_has_empty_gcash_reference(self):
+        _, billing = self._pencil_appointment_with_billing()
+        self._auth(self.receptionist)
+        response = self.client.patch(
+            f"/api/billing/staff/{billing.id}/",
+            {
+                "amount_paid": "800.00",
+                "payment_method": "cash",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["gcash_reference"], "")
+
     def test_staff_reject_payment_proof(self):
         _, billing = self._pencil_appointment_with_billing()
         submission = PaymentSubmission.objects.create(

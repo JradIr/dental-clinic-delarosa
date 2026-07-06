@@ -548,3 +548,19 @@ class AuditFixesTestCase(APITestCase):
             BillingRecord.objects.filter(patient=self.patient, total_amount=Decimal("1000.00")).count(),
             1,
         )
+
+    def test_down_payment_approve_accepts_payment_method(self):
+        req = DownPaymentRequest.objects.create(
+            patient=self.patient,
+            amount=Decimal("1500.00"),
+            description="Braces down payment GCash",
+        )
+        self._auth(self.dentist)
+        response = self.client.post(
+            f"/api/billing/staff/down-payments/{req.id}/approve/",
+            {"payment_method": "gcash"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        billing = BillingRecord.objects.get(patient=self.patient, total_amount=Decimal("1500.00"))
+        self.assertEqual(billing.payment_method, BillingRecord.PaymentMethod.GCASH)

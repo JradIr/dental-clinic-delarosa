@@ -20,7 +20,10 @@ from django.conf.urls.static import static
 from django.urls import include, path, re_path
 from django.views.static import serve
 
+from .views_health import health_check
+
 urlpatterns = [
+    path('api/health/', health_check, name='health-check'),
     path('admin/', admin.site.urls),
     path('api/users/', include('users.urls')),
     path('api/patients/', include('users.patient_urls')),

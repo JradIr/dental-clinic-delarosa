@@ -5,7 +5,7 @@ export const downPaymentsService = {
 
   create: (data) => httpClient.post('/billing/staff/down-payments/', data),
 
-  approve: (id) => httpClient.post(`/billing/staff/down-payments/${id}/approve/`),
+  approve: (id, data) => httpClient.post(`/billing/staff/down-payments/${id}/approve/`, data),
 
   reject: (id, data) => httpClient.post(`/billing/staff/down-payments/${id}/reject/`, data),
 };

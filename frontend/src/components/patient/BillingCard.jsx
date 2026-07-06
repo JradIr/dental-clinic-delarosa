@@ -1,7 +1,8 @@
 import { formatDate, formatPrice } from '../../utils/formatters';
 import { getStatusBadgeClass } from '../../utils/appointmentStatus';
+import ReceiptButton from '../billing/ReceiptButton';
 
-export default function BillingCard({ record, onPay }) {
+export default function BillingCard({ record, onPay, onPrintReceipt }) {
   const date = record.appointment_date
     ? formatDate(record.appointment_date)
     : formatDate(record.created_at?.slice(0, 10));
@@ -61,6 +62,16 @@ export default function BillingCard({ record, onPay }) {
         <button type="button" className="btn-primary btn-sm mt-4 w-full" onClick={() => onPay(record)}>
           {record.has_pending_payment ? 'View payment status' : 'Pay with GCash'}
         </button>
+      )}
+      {onPrintReceipt && (
+        <div className={hasBalance && onPay ? 'mt-2' : 'mt-4'}>
+          <ReceiptButton
+            record={record}
+            onClick={onPrintReceipt}
+            className="btn-outline w-full"
+            label="View receipt"
+          />
+        </div>
       )}
     </article>
   );

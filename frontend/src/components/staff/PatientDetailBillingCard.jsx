@@ -1,7 +1,8 @@
 import { formatDate, formatPrice } from '../../utils/formatters';
 import { getStatusBadgeClass, getPaymentStatusLabel } from '../../utils/appointmentStatus';
+import ReceiptButton from '../billing/ReceiptButton';
 
-export default function PatientDetailBillingCard({ record }) {
+export default function PatientDetailBillingCard({ record, onPrintReceipt }) {
   const date = record.appointment_date
     ? formatDate(record.appointment_date)
     : formatDate(record.created_at?.slice(0, 10));
@@ -31,6 +32,11 @@ export default function PatientDetailBillingCard({ record }) {
           <p className="font-medium text-clinic-heading">{formatPrice(record.balance)}</p>
         </div>
       </div>
+      {onPrintReceipt && (
+        <div className="mt-3">
+          <ReceiptButton record={record} onClick={onPrintReceipt} className="btn-outline w-full" />
+        </div>
+      )}
     </article>
   );
 }

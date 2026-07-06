@@ -90,6 +90,9 @@ def get_dashboard_stats() -> dict:
         "pending_down_payments": DownPaymentRequest.objects.filter(
             status=DownPaymentRequest.Status.PENDING
         ).count(),
+        "pending_payment_verifications": PaymentSubmission.objects.filter(
+            status=PaymentSubmission.Status.PENDING
+        ).count(),
         "revenue_today": str(revenue_today),
         "revenue_month": str(revenue_month),
         "outstanding_balance": str(outstanding_balance),

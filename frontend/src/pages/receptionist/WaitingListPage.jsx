@@ -14,6 +14,7 @@ import { staffAppointmentsService } from '../../services';
 import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks/usePaginatedList';
 import { usePermission } from '../../hooks/usePermission';
 import { formatDate, parseApiError } from '../../utils/formatters';
+import { WaitingListMobileCard } from '../../components/staff/ListMobileCards';
 
 export default function WaitingListPage() {
   const [search, setSearch] = useState('');
@@ -243,6 +244,17 @@ export default function WaitingListPage() {
           columns={columns}
           rows={entryRows}
           emptyMessage="No active waiting list entries."
+          renderMobileCard={(row) => (
+            <WaitingListMobileCard
+              row={row}
+              canBook={can('appointments.create')}
+              onBookSuggested={handleBookSuggested}
+              onBookSlot={setBookEntry}
+              onRemove={handleDeactivate}
+              booking={book.isPending}
+              removing={deactivate.isPending}
+            />
+          )}
         />
         <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
       </QueryState>

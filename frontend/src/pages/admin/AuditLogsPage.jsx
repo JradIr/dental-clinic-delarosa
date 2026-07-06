@@ -6,6 +6,7 @@ import Pagination from '../../components/common/Pagination';
 import { useAuditLogs } from '../../hooks/useAuditLogs';
 import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks/usePaginatedList';
 import { formatDateTime } from '../../utils/formatters';
+import { AuditLogMobileCard } from '../../components/staff/ListMobileCards';
 
 export default function AuditLogsPage() {
   const [module, setModule] = useState('');
@@ -71,7 +72,12 @@ export default function AuditLogsPage() {
       </div>
 
       <QueryState isLoading={logs.isLoading} isError={logs.isError} error={logs.error} onRetry={() => logs.refetch()}>
-        <DataTable columns={columns} rows={logRows} emptyMessage="No audit entries found." />
+        <DataTable
+          columns={columns}
+          rows={logRows}
+          emptyMessage="No audit entries found."
+          renderMobileCard={(row) => <AuditLogMobileCard entry={row} />}
+        />
         <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
       </QueryState>
     </div>

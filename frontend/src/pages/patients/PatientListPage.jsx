@@ -18,6 +18,7 @@ import { parseApiError } from '../../utils/formatters';
 import Avatar from '../../components/common/Avatar';
 import { ROLES } from '../../utils/constants';
 import WalkInPatientForm from '../../components/staff/WalkInPatientForm';
+import { PatientListMobileCard } from '../../components/staff/ListMobileCards';
 import { formatPatientEmail, isWalkInAccount } from '../../utils/patientAccount';
 
 const emptyForm = {
@@ -242,7 +243,20 @@ export default function PatientListPage() {
         error={patients.error}
         onRetry={() => patients.refetch()}
       >
-        <DataTable columns={columns} rows={rows} emptyMessage="No patients found." />
+        <DataTable
+          columns={columns}
+          rows={rows}
+          emptyMessage="No patients found."
+          renderMobileCard={(row) => (
+            <PatientListMobileCard
+              patient={row}
+              viewPath={path(`/patients/${row.id}`)}
+              onDeactivate={handleDelete}
+              canDelete={can('patients.delete')}
+              deleting={deleteMutation.isPending}
+            />
+          )}
+        />
         <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
       </QueryState>
     </div>

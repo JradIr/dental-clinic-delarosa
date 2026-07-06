@@ -27,7 +27,8 @@ export function useCreateDownPayment() {
 export function useApproveDownPayment() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id) => downPaymentsService.approve(id),
+    mutationFn: ({ id, payment_method = 'cash' }) =>
+      downPaymentsService.approve(id, { payment_method }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['down-payments'] });
       queryClient.invalidateQueries({ queryKey: ['staff-billing'] });

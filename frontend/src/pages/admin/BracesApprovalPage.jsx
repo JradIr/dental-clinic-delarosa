@@ -4,6 +4,8 @@ import ErrorMessage from '../../components/common/ErrorMessage';
 import PageHeader from '../../components/common/PageHeader';
 import AlertBanner from '../../components/common/AlertBanner';
 import QueryState from '../../components/common/QueryState';
+import ApproveBracesModal from '../../components/staff/ApproveBracesModal';
+import { BracesDownPaymentMobileCard } from '../../components/staff/ListMobileCards';
 import {
   useDownPayments,
   useCreateDownPayment,
@@ -18,7 +20,9 @@ export default function BracesApprovalPage() {
   const [status, setStatus] = useState('pending');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [approveError, setApproveError] = useState('');
   const [showForm, setShowForm] = useState(false);
+  const [approveTarget, setApproveTarget] = useState(null);
   const [form, setForm] = useState({ patient_id: '', amount: '', description: '' });
   const { can } = usePermission();
 
@@ -41,14 +45,15 @@ export default function BracesApprovalPage() {
     }
   };
 
-  const handleApprove = async (id) => {
-    if (!window.confirm('Approve this down payment and create billing record?')) return;
-    setError('');
+  const handleApproveConfirm = async ({ payment_method }) => {
+    if (!approveTarget) return;
+    setApproveError('');
     try {
-      await approve.mutateAsync(id);
+      await approve.mutateAsync({ id: approveTarget.id, payment_method });
+      setApproveTarget(null);
       setMessage('Down payment approved.');
     } catch (err) {
-      setError(parseApiError(err));
+      setApproveError(parseApiError(err));
     }
   };
 
@@ -85,7 +90,14 @@ export default function BracesApprovalPage() {
             render: (r) =>
               r.status === 'pending' ? (
                 <div className="flex gap-2">
-                  <button type="button" className="btn-primary btn-sm" onClick={() => handleApprove(r.id)}>
+                  <button
+                    type="button"
+                    className="btn-primary btn-sm"
+                    onClick={() => {
+                      setApproveError('');
+                      setApproveTarget(r);
+                    }}
+                  >
                     Approve
                   </button>
                   <button type="button" className="btn-danger btn-sm" onClick={() => handleReject(r.id)}>
@@ -142,7 +154,7 @@ export default function BracesApprovalPage() {
         </form>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {['pending', 'approved', 'rejected', ''].map((s) => (
           <button
             key={s || 'all'}
@@ -156,8 +168,37 @@ export default function BracesApprovalPage() {
       </div>
 
       <QueryState isLoading={records.isLoading} isError={records.isError} error={records.error} onRetry={() => records.refetch()}>
-        <DataTable columns={columns} rows={records.data || []} emptyMessage="No down payment requests." />
+        <DataTable
+          columns={columns}
+          rows={records.data || []}
+          emptyMessage="No down payment requests."
+          renderMobileCard={(r) => (
+            <BracesDownPaymentMobileCard
+              record={r}
+              canApprove={can('billing.approve')}
+              onApprove={(record) => {
+                setApproveError('');
+                setApproveTarget(record);
+              }}
+              onReject={handleReject}
+            />
+          )}
+        />
       </QueryState>
+
+      <ApproveBracesModal
+        open={Boolean(approveTarget)}
+        record={approveTarget}
+        onClose={() => {
+          if (!approve.isPending) {
+            setApproveTarget(null);
+            setApproveError('');
+          }
+        }}
+        onConfirm={handleApproveConfirm}
+        submitting={approve.isPending}
+        error={approveError}
+      />
     </div>
   );
 }

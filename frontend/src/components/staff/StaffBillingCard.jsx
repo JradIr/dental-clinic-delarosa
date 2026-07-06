@@ -1,10 +1,11 @@
 import { formatDate, formatPrice } from '../../utils/formatters';
 import { getPaymentStatusLabel } from '../../utils/appointmentStatus';
 import { PAYMENT_METHODS } from '../../utils/constants';
+import ReceiptButton from '../billing/ReceiptButton';
 
 const PAYMENT_STATUSES = ['unpaid', 'partial', 'paid'];
 
-export default function StaffBillingCard({ record, onPaymentUpdate, updating }) {
+export default function StaffBillingCard({ record, onPaymentUpdate, updating, onPrintReceipt }) {
   const date = record.appointment_date
     ? formatDate(record.appointment_date)
     : formatDate(record.created_at?.slice(0, 10));
@@ -78,6 +79,9 @@ export default function StaffBillingCard({ record, onPaymentUpdate, updating }) 
             ))}
           </select>
         </label>
+        {onPrintReceipt && (
+          <ReceiptButton record={record} onClick={onPrintReceipt} className="btn-outline w-full" />
+        )}
       </div>
     </article>
   );

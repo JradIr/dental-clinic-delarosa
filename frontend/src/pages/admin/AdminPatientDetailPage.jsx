@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import DataTable from '../../components/common/DataTable';
 import PatientDetailAppointmentCard from '../../components/staff/PatientDetailAppointmentCard';
 import PatientDetailBillingCard from '../../components/staff/PatientDetailBillingCard';
+import BillingReceiptModal from '../../components/billing/BillingReceiptModal';
+import ReceiptButton from '../../components/billing/ReceiptButton';
 import {
   TreatmentRecordCard,
   OrthodonticRecordCard,
@@ -78,6 +80,7 @@ export default function AdminPatientDetailPage() {
   const [tab, setTab] = useState('clinical_chart');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [receiptRecord, setReceiptRecord] = useState(null);
   const [editForm, setEditForm] = useState(null);
 
   const patient = usePatient(id);
@@ -216,6 +219,11 @@ export default function AdminPatientDetailPage() {
           {getPaymentStatusLabel(r.payment_status)}
         </span>
       ),
+    },
+    {
+      key: 'receipt',
+      label: '',
+      render: (r) => <ReceiptButton record={r} onClick={setReceiptRecord} />,
     },
   ];
 
@@ -934,15 +942,37 @@ export default function AdminPatientDetailPage() {
             error={billing.error}
             onRetry={() => billing.refetch()}
           >
+            {can('billing.view') && (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-clinic-subtle">
+                  View-only here. Record payments in Billing Desk.
+                </p>
+                <Link
+                  to={`${path('/billing')}?patient_id=${id}`}
+                  className="btn-primary btn-sm"
+                >
+                  Open in Billing Desk →
+                </Link>
+              </div>
+            )}
             <DataTable
               columns={billingColumns}
               rows={billRows}
               emptyMessage="No billing records found for this patient."
-              renderMobileCard={(r) => <PatientDetailBillingCard record={r} />}
+              renderMobileCard={(r) => (
+                <PatientDetailBillingCard record={r} onPrintReceipt={setReceiptRecord} />
+              )}
             />
           </QueryState>
         )}
       </QueryState>
+
+      <BillingReceiptModal
+        open={Boolean(receiptRecord)}
+        record={receiptRecord}
+        patientName={p?.full_name || p?.email}
+        onClose={() => setReceiptRecord(null)}
+      />
     </div>
   );
 }

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import DataTable from '../../components/common/DataTable';
 import StaffBillingCard from '../../components/staff/StaffBillingCard';
 import ErrorMessage from '../../components/common/ErrorMessage';
@@ -12,15 +13,23 @@ import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks
 import { PAYMENT_METHODS, PAYMENT_STATUS_FILTERS } from '../../utils/constants';
 import { formatDate, formatPrice, parseApiError } from '../../utils/formatters';
 import { getPaymentStatusLabel } from '../../utils/appointmentStatus';
+import BillingReceiptModal from '../../components/billing/BillingReceiptModal';
+import ReceiptButton from '../../components/billing/ReceiptButton';
 
 const PAYMENT_STATUSES = ['unpaid', 'partial', 'paid'];
 
 export default function BillingPage() {
-  const [paymentStatus, setPaymentStatus] = useState('');
+  const [searchParams] = useSearchParams();
+  const initialPatientId = searchParams.get('patient_id') || '';
+  const initialPaymentStatus = searchParams.get('payment_status') || '';
+
+  const [paymentStatus, setPaymentStatus] = useState(initialPaymentStatus);
+  const [patientId, setPatientId] = useState(initialPatientId);
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [receiptRecord, setReceiptRecord] = useState(null);
   const [form, setForm] = useState({
     patient_id: '',
     description: '',
@@ -30,11 +39,17 @@ export default function BillingPage() {
   });
 
   const { page, setPage } = useListPage();
-  useResetPageOnChange(page, setPage, paymentStatus, search);
+  useResetPageOnChange(page, setPage, paymentStatus, patientId, search);
+
+  useEffect(() => {
+    setPaymentStatus(searchParams.get('payment_status') || '');
+    setPatientId(searchParams.get('patient_id') || '');
+  }, [searchParams]);
 
   const params = {
     page,
     ...(paymentStatus ? { payment_status: paymentStatus } : {}),
+    ...(patientId ? { patient_id: patientId } : {}),
     ...(search.trim() ? { search: search.trim() } : {}),
   };
 
@@ -151,6 +166,11 @@ export default function BillingPage() {
           ))}
         </select>
       ),
+    },
+    {
+      key: 'receipt',
+      label: '',
+      render: (row) => <ReceiptButton record={row} onClick={setReceiptRecord} />,
     },
   ];
 
@@ -289,11 +309,18 @@ export default function BillingPage() {
               record={row}
               onPaymentUpdate={handlePaymentUpdate}
               updating={updateMutation.isPending}
+              onPrintReceipt={setReceiptRecord}
             />
           )}
         />
         <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
       </QueryState>
+
+      <BillingReceiptModal
+        open={Boolean(receiptRecord)}
+        record={receiptRecord}
+        onClose={() => setReceiptRecord(null)}
+      />
     </div>
   );
 }

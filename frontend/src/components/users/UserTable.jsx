@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import DataTable from '../common/DataTable';
 import Pagination from '../common/Pagination';
+import { UserListMobileCard } from '../staff/ListMobileCards';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 
 export default function UserTable({ users, page, totalPages, onPageChange }) {
@@ -35,7 +36,14 @@ export default function UserTable({ users, page, totalPages, onPageChange }) {
 
   return (
     <div>
-      <DataTable columns={columns} rows={users} emptyMessage="No users found." />
+      <DataTable
+        columns={columns}
+        rows={users}
+        emptyMessage="No users found."
+        renderMobileCard={(row) => (
+          <UserListMobileCard user={row} profilePath={path(`/users/${row.id}`)} />
+        )}
+      />
       <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} />
     </div>
   );

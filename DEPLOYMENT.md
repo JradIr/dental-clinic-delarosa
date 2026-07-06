@@ -19,6 +19,28 @@
 4. Migrations run via `preDeployCommand` and as a fallback in `buildCommand` (for free tier when Shell is unavailable).
 5. Create an admin user once after first deploy (see [Local migrate against Aiven](#local-migrate-against-aiven-no-render-shell)).
 
+### Health check
+
+After deploy, verify the API is reachable:
+
+```http
+GET https://your-api.onrender.com/api/health/
+```
+
+Expected (healthy):
+
+```json
+{
+  "status": "ok",
+  "database": "ok",
+  "media_storage": "cloudinary",
+  "debug": false
+}
+```
+
+- `media_storage: "local"` on Render means uploads may be lost on redeploy — set `CLOUDINARY_URL`.
+- HTTP `503` means the database connection failed — check `DATABASE_URL` and `sslmode=require`.
+
 ### Render environment variable checklist
 
 | Variable | Required | Example / notes |
