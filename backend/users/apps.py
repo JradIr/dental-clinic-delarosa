@@ -18,7 +18,7 @@ class UsersConfig(AppConfig):
 
         from django.conf import settings
 
-        from users.email_utils import is_smtp_ready, smtp_setup_hint
+        from users.email_utils import can_deliver_email, smtp_setup_hint
 
-        if not is_smtp_ready() and not settings.EMAIL_BACKEND.endswith("console.EmailBackend"):
+        if not can_deliver_email():
             logger.warning("EMAIL: %s", smtp_setup_hint())

@@ -3,7 +3,8 @@
 #
 # Set secret env vars in the Render dashboard (sync: false entries):
 #   ALLOWED_HOSTS, DATABASE_URL, CORS_ALLOWED_ORIGINS, FRONTEND_URL,
-#   CSRF_TRUSTED_ORIGINS (optional; defaults to CORS list), SMTP vars
+#   CSRF_TRUSTED_ORIGINS (optional; defaults to CORS list),
+#   RESEND_API_KEY + DEFAULT_FROM_EMAIL (recommended for email on Render)
 
 services:
   - type: web
@@ -46,6 +47,8 @@ services:
       - key: EMAIL_HOST_PASSWORD
         sync: false
       - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: RESEND_API_KEY
         sync: false
       - key: CLOUDINARY_URL
         sync: false
@@ -101,6 +104,8 @@ services:
         sync: false
       - key: DEFAULT_FROM_EMAIL
         sync: false
+      - key: RESEND_API_KEY
+        sync: false
 
   - type: cron
     name: barnabas-follow-up-reminders
@@ -133,4 +138,6 @@ services:
       - key: EMAIL_HOST_PASSWORD
         sync: false
       - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: RESEND_API_KEY
         sync: false

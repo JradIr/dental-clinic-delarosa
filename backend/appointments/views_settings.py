@@ -4,7 +4,10 @@ from rest_framework.views import APIView
 
 from users.email_utils import (
     SENSITIVE_SETTING_KEYS,
+    can_deliver_email,
+    get_from_email,
     get_smtp_credentials,
+    is_resend_ready,
     is_smtp_ready,
     send_clinic_email,
     smtp_setup_hint,
@@ -147,7 +150,10 @@ class EmailSettingsView(StaffPermissionMixin, APIView):
             {
                 "smtp_user": user,
                 "password_configured": bool(password),
+                "resend_ready": is_resend_ready(),
                 "smtp_ready": is_smtp_ready(),
+                "email_ready": can_deliver_email(),
+                "from_email": get_from_email(),
                 "configured_via": "environment",
                 "setup_hint": smtp_setup_hint(),
             }
@@ -165,8 +171,8 @@ class EmailSettingsView(StaffPermissionMixin, APIView):
         )
 
     def post(self, request):
-        """Send a test email to verify SMTP configuration."""
-        if not is_smtp_ready():
+        """Send a test email to verify email configuration."""
+        if not can_deliver_email():
             return Response(
                 {"detail": smtp_setup_hint()},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,

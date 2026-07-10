@@ -255,6 +255,10 @@ DEFAULT_FROM_EMAIL = (
     or "noreply@barnabasdental.com"
 )
 
-# Auto-enable Gmail SMTP when credentials are present in .env
-if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+# Production email via Resend HTTPS API (preferred on Render; SMTP ports often blocked).
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
+RESEND_REQUEST_TIMEOUT = int(os.environ.get("RESEND_REQUEST_TIMEOUT", "15"))
+
+# Auto-enable Gmail SMTP when credentials are present in .env (local dev fallback).
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD and not RESEND_API_KEY:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"

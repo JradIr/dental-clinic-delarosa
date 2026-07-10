@@ -52,12 +52,13 @@ Expected (healthy):
 | `CORS_ALLOWED_ORIGINS` | Yes | `https://your-app.vercel.app` (Vercel frontend URL, no trailing slash) |
 | `FRONTEND_URL` | Yes | Same Vercel URL as above |
 | `CSRF_TRUSTED_ORIGINS` | Recommended | Same as `CORS_ALLOWED_ORIGINS` if not set, Django defaults to CORS list |
-| `EMAIL_HOST` | For reminders | e.g. `smtp.gmail.com` |
+| `RESEND_API_KEY` | **Recommended (production)** | Resend API key (`re_...`) — HTTPS email; works on Render where SMTP often hangs |
+| `DEFAULT_FROM_EMAIL` | With Resend | e.g. `Barnabas Dental Clinic <onboarding@resend.dev>` (test) or verified domain sender |
+| `EMAIL_HOST` | Optional (local SMTP) | e.g. `smtp.gmail.com` — skip on Render if using Resend |
 | `EMAIL_PORT` | Set in yaml | `587` |
 | `EMAIL_USE_TLS` | Set in yaml | `True` |
-| `EMAIL_HOST_USER` | For reminders | Gmail address or SMTP user |
-| `EMAIL_HOST_PASSWORD` | For reminders | Gmail app password (not your login password) |
-| `DEFAULT_FROM_EMAIL` | For reminders | Sender address shown to recipients |
+| `EMAIL_HOST_USER` | Optional (local SMTP) | Gmail address — **remove on Render** when using Resend |
+| `EMAIL_HOST_PASSWORD` | Optional (local SMTP) | Gmail app password — **remove on Render** when using Resend |
 
 ### DATABASE_URL notes
 
