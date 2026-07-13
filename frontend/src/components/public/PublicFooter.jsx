@@ -15,55 +15,45 @@ export default function PublicFooter() {
   return (
     <footer className="public-site-footer">
       <div className="public-container">
-        <div className="public-footer-grid">
+        <div className="public-footer-main">
           <div className="public-footer-brand">
-            <div className="public-logo-icon">
-              <FaTooth aria-hidden />
+            <div className="public-logo-icon" aria-hidden>
+              <FaTooth />
             </div>
-            <h2>Barnabas Dental</h2>
-            <p>
-              Providing exceptional dental care with a personal touch. Your smile is our priority.
-            </p>
-            <div className="public-footer-social">
-              <a href="#" aria-label="Facebook">
-                <FaFacebookF aria-hidden />
-              </a>
-              <a href="#" aria-label="Instagram">
-                <FaInstagram aria-hidden />
-              </a>
-              <a href="#" aria-label="YouTube">
-                <FaYoutube aria-hidden />
-              </a>
-              <a href="#" aria-label="TikTok">
-                <FaTiktok aria-hidden />
-              </a>
+            <div>
+              <p className="public-footer-name">Barnabas Dental</p>
+              <p className="public-footer-tagline">Quality care, personal touch.</p>
             </div>
           </div>
 
-          <div className="public-footer-links">
-            <h4>Quick Links</h4>
-            <Link to="/about">About Us</Link>
-            <Link to="/about#services">Services</Link>
-            <Link to={bookPath}>Book Appointment</Link>
-            <Link to="/login">Patient Portal</Link>
-          </div>
+          <nav className="public-footer-nav" aria-label="Footer">
+            <a href="/#about">About</a>
+            <a href="/#services">Services</a>
+            <Link to={bookPath}>Book</Link>
+            <Link to="/login">Patient login</Link>
+            <Link to="/register">Register</Link>
+          </nav>
 
-          <div className="public-footer-links">
-            <h4>Support</h4>
-            <Link to="/about">Contact Us</Link>
-            <Link to="/about">Privacy Policy</Link>
-            <Link to="/about">Terms of Service</Link>
-            <Link to="/about">FAQ</Link>
+          <div className="public-footer-social">
+            <a href="#" aria-label="Facebook">
+              <FaFacebookF aria-hidden />
+            </a>
+            <a href="#" aria-label="Instagram">
+              <FaInstagram aria-hidden />
+            </a>
+            <a href="#" aria-label="YouTube">
+              <FaYoutube aria-hidden />
+            </a>
+            <a href="#" aria-label="TikTok">
+              <FaTiktok aria-hidden />
+            </a>
           </div>
         </div>
 
         <div className="public-footer-bottom">
-          <span>&copy; {new Date().getFullYear()} Barnabas Dental Clinic. All rights reserved.</span>
-          <div className="public-footer-links-inline">
-            <Link to="/about">About</Link>
-            <Link to="/login">Patient login</Link>
-            <Link to="/register">Register</Link>
-          </div>
+          <span>
+            &copy; {new Date().getFullYear()} Barnabas Dental Clinic. All rights reserved.
+          </span>
         </div>
       </div>
     </footer>

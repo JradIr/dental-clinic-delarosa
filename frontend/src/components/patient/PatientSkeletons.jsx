@@ -5,19 +5,8 @@ function Bone({ className = '' }) {
 export function DashboardSkeleton() {
   return (
     <div className="space-y-6">
-      <Bone className="h-32 w-full rounded-2xl" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Bone className="h-24" />
-        <Bone className="h-24" />
-        <Bone className="h-24" />
-      </div>
-      <Bone className="h-40" />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Bone className="h-24" />
-        <Bone className="h-24" />
-        <Bone className="h-24" />
-        <Bone className="h-24" />
-      </div>
+      <Bone className="h-40 w-full rounded-xl" />
+      <Bone className="h-16 w-full rounded-xl" />
     </div>
   );
 }

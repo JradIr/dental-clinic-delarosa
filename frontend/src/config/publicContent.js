@@ -5,11 +5,8 @@ export const CLINIC_VISION =
   'To be a private dental clinic recognised for delivering excellent, patient-centered care and creating confident, healthy smiles in the community.';
 
 export const CLINIC_STORY = [
-  'Barnabas Dental Clinic was founded with a simple yet meaningful purpose—to provide compassionate, high-quality dental care that improves lives one smile at a time. What began as a humble dream in 2006 has grown into a trusted private dental clinic built on perseverance, dedication, and genuine care for every patient.',
-  'The journey started shortly after our founder earned her dental license. While gaining valuable experience in hospitals and private clinics, she gradually built her own practice using limited resources and unwavering determination. From treating her first patients in a small boarding house with basic dental equipment to establishing a fully registered clinic in Cainta, every milestone reflected years of hard work, continuous learning, and commitment to excellence.',
-  'Inspired by the biblical meaning of "Barnabas," or "Son of Encouragement," our clinic was named to represent the kind of care we strive to provide—professional dental services delivered with compassion, trust, and encouragement. With the steadfast support of family, the clinic continued to grow, investing in modern equipment and creating a comfortable environment where patients feel welcomed, respected, and confident in their care.',
-  'Today, Barnabas Dental Clinic remains committed to its vision of being a private dental clinic recognized for delivering excellent, patient-centered care and creating confident, healthy smiles within the community. Guided by skilled professionals, modern technology, and a passion for oral health, we continue to provide quality and affordable dental services while building lasting relationships founded on trust, integrity, and genuine concern for every patient we serve.',
-  'As we continue to grow, our mission remains the same—to make every visit a positive experience and help every patient achieve a healthier smile that lasts a lifetime.',
+  'Founded in 2006, Barnabas Dental Clinic began with a clear purpose: deliver compassionate, high-quality dental care one patient at a time. From modest beginnings in Cainta, the practice has grown into a trusted private clinic built on skill, integrity, and genuine concern for every smile.',
+  'Named after “Barnabas”—meaning “Son of Encouragement”—we combine professional treatment with a welcoming environment. Today we continue that promise with modern equipment, affordable care, and lasting relationships rooted in trust.',
 ];
 
 export const CLINIC_CONTACT = {
@@ -37,7 +34,7 @@ export const CLINIC_ANNOUNCEMENTS = [
   {
     id: 2,
     title: 'Clinic hours reminder',
-    body: 'We are open Monday through Saturday, 9 AM to 6 PM. View the clinic hours section for the full schedule.',
+    body: 'We are open Monday through Saturday, 9 AM to 6 PM, with lunch from 12 PM to 1 PM.',
     date: '2026-06-15',
   },
 ];

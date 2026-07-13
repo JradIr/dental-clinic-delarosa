@@ -28,12 +28,9 @@ export default function PublicHeader() {
           <NavLink to="/" end className={navClass}>
             Home
           </NavLink>
-          <NavLink to="/about" className={navClass}>
-            About
-          </NavLink>
-          <NavLink to="/about#services" className={navClass}>
-            Services
-          </NavLink>
+          <a href="/#about">About</a>
+          <a href="/#services">Services</a>
+          <a href="/#hours">Hours</a>
           <NavLink to={bookPath} className="public-btn public-btn-primary public-btn-sm">
             <FaCalendarCheck aria-hidden />
             Book

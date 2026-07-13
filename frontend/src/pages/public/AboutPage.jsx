@@ -1,6 +1,5 @@
 import { FaCheck, FaBookOpen, FaInfoCircle } from 'react-icons/fa';
 import {
-  CLINIC_HOURS,
   CLINIC_MISSION,
   CLINIC_STORY,
   CLINIC_VISION,
@@ -48,10 +47,6 @@ export default function AboutPage() {
           {CLINIC_STORY.map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}
-          <p>
-            <strong>Clinic hours:</strong> {CLINIC_HOURS.days}, {CLINIC_HOURS.open} –{' '}
-            {CLINIC_HOURS.close} (lunch {CLINIC_HOURS.lunch})
-          </p>
         </div>
       </section>
 
