@@ -3,6 +3,11 @@
 @import './styles/portal-themes.css';
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
     @apply antialiased;
     background: var(--gradient-page);
@@ -11,6 +16,14 @@
     font-size: var(--font-size-sm);
     line-height: var(--line-height-normal);
     min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  #root {
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
   }
 
   h1,
@@ -170,43 +183,152 @@
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
   }
 
+  .patient-dashboard {
+    @apply mx-auto w-full max-w-6xl space-y-4 sm:space-y-5 md:space-y-6;
+  }
+
+  .patient-dashboard__stats {
+    @apply grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3;
+  }
+
+  .patient-dashboard__main {
+    @apply grid grid-cols-1 gap-5 md:grid-cols-5 md:gap-5 lg:gap-6;
+  }
+
   .patient-hero {
-    @apply rounded-xl border p-6 shadow-sm;
+    @apply rounded-xl border px-3.5 py-4 shadow-sm sm:px-5 sm:py-5 md:px-6 md:py-6;
     border-color: var(--color-border);
     background-color: var(--color-surface);
   }
 
   .stat-card {
-    @apply rounded-xl border p-4 shadow-sm;
+    @apply min-w-0 rounded-xl border p-3 shadow-sm sm:p-3.5 md:p-4;
     border-color: var(--color-border);
     background-color: var(--color-surface);
   }
 
   .quick-action {
-    @apply flex flex-col items-center gap-2 rounded-xl border p-4 text-center shadow-sm transition hover:shadow-md;
+    @apply flex min-h-11 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center transition-all duration-150 sm:min-h-12 sm:gap-2 sm:px-3 sm:py-3.5 md:py-4;
     border-color: var(--color-border);
     background-color: var(--color-surface);
     color: var(--color-text-body);
+    -webkit-tap-highlight-color: transparent;
   }
 
   .quick-action:hover {
     border-color: var(--color-clinic-300);
     color: var(--color-text-heading);
+    background-color: var(--portal-accent-muted);
   }
 
-  .nav-bottom {
-    @apply fixed bottom-0 left-0 right-0 z-50 border-t pb-[env(safe-area-inset-bottom)] md:hidden;
+  .quick-action:active {
+    transform: scale(0.98);
+  }
+
+  .quick-action__icon {
+    @apply flex h-8 w-8 items-center justify-center rounded-lg sm:h-9 sm:w-9;
+    background-color: var(--portal-accent-muted);
+    color: var(--portal-accent-text);
+  }
+
+  .dashboard-empty {
+    @apply flex flex-col items-center rounded-xl border border-dashed px-4 py-8 text-center sm:px-6 sm:py-10;
     border-color: var(--color-border);
     background-color: var(--color-surface);
   }
 
+  .dashboard-empty__icon {
+    @apply flex h-11 w-11 items-center justify-center rounded-full sm:h-12 sm:w-12;
+    background-color: var(--portal-accent-muted);
+    color: var(--portal-accent-text);
+  }
+
+  .dashboard-side-card {
+    @apply block rounded-xl border px-3.5 py-3.5 shadow-sm transition-colors sm:px-5 sm:py-4;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .dashboard-side-card:hover {
+    background-color: var(--portal-accent-muted);
+  }
+
+  .dashboard-side-card--due {
+    border-color: #fcd34d;
+    background-color: rgb(255 251 235 / 0.7);
+  }
+
+  .dashboard-side-card--due:hover {
+    background-color: rgb(254 243 199 / 0.85);
+  }
+
+  .dashboard-side-card--clear:hover {
+    background-color: var(--portal-accent-muted);
+  }
+
+  .dashboard-side-card__icon {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10;
+  }
+
+  .dashboard-policy {
+    @apply rounded-xl border px-3.5 py-3 sm:px-5 sm:py-3.5;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  .nav-bottom {
+    @apply fixed bottom-0 left-0 right-0 z-50 border-t md:hidden;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .nav-bottom__item {
+    @apply flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[10px] leading-tight sm:text-xs;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .portal-header {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .portal-main {
+    @apply mx-auto w-full max-w-6xl;
+    padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+    padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+    padding-top: 1rem;
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (min-width: 640px) {
+    .portal-main {
+      padding-left: max(1rem, env(safe-area-inset-left, 0px));
+      padding-right: max(1rem, env(safe-area-inset-right, 0px));
+      padding-top: 1.25rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .portal-main {
+      padding: 1.5rem;
+      padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+      padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+      padding-bottom: 1.5rem;
+    }
+  }
+
+  .more-sheet {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  }
+
   /* Typography utilities */
   .text-page-title {
-    @apply text-2xl font-bold tracking-tight text-clinic-heading;
+    @apply text-xl font-bold tracking-tight text-clinic-heading sm:text-2xl;
   }
 
   .text-section-title {
-    @apply text-lg font-semibold text-clinic-heading;
+    @apply text-base font-semibold text-clinic-heading sm:text-lg;
   }
 
   .text-body {

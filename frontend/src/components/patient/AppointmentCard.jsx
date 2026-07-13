@@ -19,19 +19,23 @@ export default function AppointmentCard({
   const showPay = PENCIL_STATUSES.has(appointment.status) && onPay;
 
   return (
-    <article className="card">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <article className="card min-w-0 overflow-hidden !p-3.5 sm:!p-5 md:!p-6">
+      <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 flex-1">
           <span className={`badge ${getStatusBadgeClass(appointment.status)}`}>
             {getStatusLabel(appointment.status)}
           </span>
-          <h3 className="mt-2 text-base font-semibold text-clinic-heading sm:text-lg">
-            {formatDate(appointment.appointment_date)} at {formatTime(appointment.start_time)}
+          <h3 className="mt-2 text-sm font-semibold leading-snug text-clinic-heading sm:text-base md:text-lg">
+            <span className="block sm:inline">{formatDate(appointment.appointment_date)}</span>
+            <span className="hidden text-clinic-subtle sm:inline"> · </span>
+            <span className="mt-0.5 block text-xs font-medium text-clinic-body sm:mt-0 sm:inline sm:text-base sm:font-semibold sm:text-clinic-heading">
+              {formatTime(appointment.start_time)}
+            </span>
           </h3>
-          <div className="mt-3">
+          <div className="mt-2.5 sm:mt-3">
             <AppointmentParticipants dentist={appointment.dentist} showPatient={false} />
           </div>
-          <p className="text-body mt-3">
+          <p className="text-body mt-2.5 break-words sm:mt-3">
             {appointment.procedures?.map((p) => p.name).join(', ')}
           </p>
           <p className="text-caption mt-1">
@@ -46,18 +50,18 @@ export default function AppointmentCard({
         {(showActions && (canManage || showPay)) && (
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row lg:flex-col lg:items-stretch xl:flex-row">
             {showPay && (
-              <button type="button" className="btn-primary btn-sm w-full sm:w-auto" onClick={onPay}>
+              <button type="button" className="btn-primary btn-sm min-h-10 w-full touch-manipulation sm:w-auto" onClick={onPay}>
                 Pay with GCash
               </button>
             )}
             {canManage && (
               <>
-            <button type="button" className="btn-outline btn-sm w-full sm:w-auto" onClick={onReschedule}>
+            <button type="button" className="btn-outline btn-sm min-h-10 w-full touch-manipulation sm:w-auto" onClick={onReschedule}>
               Reschedule
             </button>
             <button
               type="button"
-              className="btn-danger btn-sm w-full sm:w-auto"
+              className="btn-danger btn-sm min-h-10 w-full touch-manipulation sm:w-auto"
               onClick={onCancel}
               disabled={cancelling}
             >

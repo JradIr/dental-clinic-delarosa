@@ -6,10 +6,14 @@ export default function ClinicPolicyBanner({ clinicInfo }) {
   const noShowFee = clinicInfo.no_show_fee || '300';
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-clinic-body shadow-sm">
-      <strong className="text-clinic-heading">Clinic policy:</strong>{' '}
-      Reserve your slot for {pencilHours} hours, then pay via GCash on Appointments or Billing to
-      confirm. Cancelling within {cancelHours}hrs may incur ₱{noShowFee} fee.
-    </div>
+    <aside className="dashboard-policy" aria-label="Clinic policy">
+      <p className="text-xs font-semibold uppercase tracking-wider text-clinic-subtle">
+        Clinic policy
+      </p>
+      <p className="mt-1.5 text-sm leading-relaxed text-clinic-body">
+        Reserve your slot for {pencilHours} hours, then pay via GCash on Appointments or Billing to
+        confirm. Cancelling within {cancelHours}hrs may incur a ₱{noShowFee} fee.
+      </p>
+    </aside>
   );
 }

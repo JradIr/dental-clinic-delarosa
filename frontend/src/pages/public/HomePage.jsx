@@ -204,24 +204,26 @@ export default function HomePage() {
         </section>
 
         <section className="public-home-section public-home-cta" id="portal">
-          <div className="public-container public-home-cta-inner">
-            <div>
-              <p className="public-section-kicker">Patient portal</p>
-              <h2>Ready to book your visit?</h2>
-              <p>
-                Create an account or sign in to reserve a slot, track appointments, and manage
-                billing online.
-              </p>
-            </div>
-            <div className="public-hero-buttons">
-              <Link to={bookPath} className="public-btn public-btn-primary">
-                <FaCalendarCheck aria-hidden />
-                Book now
-              </Link>
-              <Link to="/register" className="public-btn public-btn-outline">
-                <FaUserPlus aria-hidden />
-                Register
-              </Link>
+          <div className="public-container">
+            <div className="public-home-cta-inner">
+              <div className="public-home-cta-copy">
+                <p className="public-section-kicker">Patient portal</p>
+                <h2>Ready to book your visit?</h2>
+                <p>
+                  Create an account or sign in to reserve a slot, track appointments, and manage
+                  billing online.
+                </p>
+              </div>
+              <div className="public-home-cta-actions">
+                <Link to={bookPath} className="public-btn public-btn-primary">
+                  <FaCalendarCheck aria-hidden />
+                  Book now
+                </Link>
+                <Link to="/register" className="public-btn public-btn-outline">
+                  <FaUserPlus aria-hidden />
+                  Register
+                </Link>
+              </div>
             </div>
           </div>
         </section>

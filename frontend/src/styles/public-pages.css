@@ -29,9 +29,19 @@ html:has(.public-site) {
 .public-container {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
   position: relative;
   z-index: 10;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .public-container {
+    padding-left: max(24px, env(safe-area-inset-left, 0px));
+    padding-right: max(24px, env(safe-area-inset-right, 0px));
+  }
 }
 
 /* Background animation */
@@ -575,33 +585,61 @@ a.public-contact-text:hover {
 }
 
 .public-home-cta {
-  padding-bottom: 64px;
+  padding-bottom: clamp(40px, 8vw, 72px);
 }
 
 .public-home-cta-inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-  padding: 28px 30px;
-  border-radius: 18px;
+  gap: clamp(16px, 3vw, 32px);
+  padding: clamp(20px, 4vw, 36px) clamp(18px, 3.5vw, 36px);
+  border-radius: clamp(14px, 2vw, 20px);
   border: 1px solid var(--public-border);
   background: var(--public-surface);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.04);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.public-home-cta-copy {
+  min-width: 0;
+}
+
+.public-home-cta-copy .public-section-kicker {
+  margin-bottom: 6px;
 }
 
 .public-home-cta-inner h2 {
   margin: 0 0 8px;
-  font-size: 1.45rem;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  line-height: 1.25;
   color: var(--public-heading);
+  overflow-wrap: anywhere;
 }
 
-.public-home-cta-inner p {
+.public-home-cta-inner .public-home-cta-copy > p:last-child {
   margin: 0;
-  max-width: 46ch;
+  max-width: 52ch;
   color: var(--public-body);
   line-height: 1.6;
+  font-size: clamp(0.875rem, 1.6vw, 0.95rem);
+}
+
+.public-home-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.public-home-cta-actions .public-btn {
+  min-height: 44px;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .public-back-to-top {
@@ -1159,8 +1197,18 @@ a.public-contact-text:hover {
   }
 
   .public-home-cta-inner {
-    flex-direction: column;
-    align-items: flex-start;
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .public-home-cta-actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .public-home-cta-actions .public-btn {
+    flex: 1 1 auto;
+    min-width: min(100%, 140px);
   }
 
   .public-back-to-top span {
@@ -1207,6 +1255,17 @@ a.public-contact-text:hover {
 
   .public-hero-buttons .public-btn {
     width: 100%;
+  }
+
+  .public-home-cta-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .public-home-cta-actions .public-btn {
+    width: 100%;
+    flex: none;
+    min-width: 0;
   }
 
   .public-hero-contact {

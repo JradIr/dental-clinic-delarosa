@@ -17,9 +17,11 @@ export default function ProfileCompletionBanner({ user, showLink = true }) {
         message={`Please complete your personal information to book appointments. Add your ${missing}.`}
       />
       {showLink && (
-        <Link to="/patient/profile" className="text-sm text-clinic-500 hover:text-clinic-700">
-          Complete profile →
-        </Link>
+        <div className="flex justify-end sm:justify-start">
+          <Link to="/patient/profile" className="text-link text-sm">
+            Complete profile →
+          </Link>
+        </div>
       )}
     </div>
   );
