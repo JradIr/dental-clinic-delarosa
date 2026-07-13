@@ -8,7 +8,18 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from appointments.models import Procedure
-from users.models import Role, User, UserRole
+from users.models import PatientProfile, Role, User, UserRole
+
+
+def _complete_booking_profile(user, phone="09171234567"):
+    User.objects.filter(pk=user.pk).update(phone=phone)
+    user.phone = phone
+    profile, _ = PatientProfile.objects.get_or_create(user=user)
+    profile.date_of_birth = date(1995, 5, 15)
+    profile.save(update_fields=["date_of_birth"])
+    # Avoid stale reverse OneToOne cache on the in-memory user.
+    user.__dict__.pop("patient_profile", None)
+    return user
 
 
 @override_settings(ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"])
@@ -24,6 +35,7 @@ class SecurityHardeningTestCase(APITestCase):
         )
         user_role = Role.objects.get(slug=Role.USER)
         UserRole.objects.create(user=cls.patient, role=user_role)
+        _complete_booking_profile(cls.patient)
 
         cls.receptionist = User.objects.create_user(
             email="reception@test.com",
@@ -113,6 +125,7 @@ class SecurityHardeningTestCase(APITestCase):
             last_name="Patient",
         )
         UserRole.objects.create(user=other, role=Role.objects.get(slug=Role.USER))
+        _complete_booking_profile(other, phone="09179876543")
         self._auth(other)
 
         second = self.client.post("/api/appointments/", payload, format="json")
@@ -135,4 +148,96 @@ class SecurityHardeningTestCase(APITestCase):
 
         billing = BillingRecord.objects.get(appointment=appt)
         self.assertEqual(billing.amount_paid, Decimal("0"))
+        mock_assert.assert_called_once()
+
+    @patch("appointments.serializers.assert_slot_available")
+    def test_second_pencil_booking_rejected_for_same_patient(self, mock_assert):
+        self._auth(self.patient)
+        first = self.client.post(
+            "/api/appointments/",
+            self._book_payload("09:00"),
+            format="json",
+        )
+        self.assertEqual(first.status_code, status.HTTP_201_CREATED)
+
+        second = self.client.post(
+            "/api/appointments/",
+            self._book_payload("11:00"),
+            format="json",
+        )
+        self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("pending pencil booking", str(second.data).lower())
+
+    @patch("appointments.serializers.assert_slot_available")
+    def test_pencil_cap_allows_booking_after_cancel(self, mock_assert):
+        from appointments.models import Appointment
+
+        self._auth(self.patient)
+        first = self.client.post(
+            "/api/appointments/",
+            self._book_payload("09:00"),
+            format="json",
+        )
+        self.assertEqual(first.status_code, status.HTTP_201_CREATED)
+
+        cancel = self.client.post(
+            f"/api/appointments/{first.data['id']}/cancel/",
+            {"cancellation_reason": "schedule_conflict"},
+            format="json",
+        )
+        self.assertEqual(cancel.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            Appointment.objects.get(pk=first.data["id"]).status,
+            Appointment.Status.CANCELLED,
+        )
+
+        second = self.client.post(
+            "/api/appointments/",
+            self._book_payload("11:00"),
+            format="json",
+        )
+        self.assertEqual(second.status_code, status.HTTP_201_CREATED)
+
+    @patch("appointments.serializers.assert_slot_available")
+    def test_online_booking_requires_phone_and_dob(self, mock_assert):
+        incomplete = User.objects.create_user(
+            email="incomplete@test.com",
+            password="TestPass123!",
+            first_name="In",
+            last_name="Complete",
+        )
+        UserRole.objects.create(user=incomplete, role=Role.objects.get(slug=Role.USER))
+        self._auth(incomplete)
+
+        response = self.client.post(
+            "/api/appointments/",
+            self._book_payload("09:00"),
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("phone number", str(response.data).lower())
+        self.assertIn("date of birth", str(response.data).lower())
+        mock_assert.assert_not_called()
+
+    @patch("appointments.serializers.assert_slot_available")
+    def test_staff_can_book_patient_without_phone_dob(self, mock_assert):
+        incomplete = User.objects.create_user(
+            email="walkin-incomplete@test.com",
+            password="TestPass123!",
+            first_name="Walk",
+            last_name="In",
+        )
+        UserRole.objects.create(user=incomplete, role=Role.objects.get(slug=Role.USER))
+        self._auth(self.receptionist)
+
+        response = self.client.post(
+            "/api/appointments/staff/",
+            {
+                **self._book_payload("14:00"),
+                "patient_id": incomplete.id,
+                "booking_source": "walk_in",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         mock_assert.assert_called_once()

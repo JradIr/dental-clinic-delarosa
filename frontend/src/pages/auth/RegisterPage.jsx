@@ -10,8 +10,6 @@ import Toast from '../../components/common/Toast';
 import { useAuth } from '../../hooks/useAuth';
 import { parseApiError } from '../../utils/formatters';
 
-const REDIRECT_DELAY_MS = 3000;
-
 function clearPasswords(prev) {
   return { ...prev, password: '', password_confirm: '' };
 }
@@ -27,7 +25,6 @@ export default function RegisterPage() {
     password_confirm: '',
   });
   const [loading, setLoading] = useState(false);
-  const [successToast, setSuccessToast] = useState(null);
   const [errorToast, setErrorToast] = useState(null);
 
   if (isAuthenticated) return <Navigate to="/patient/dashboard" replace />;
@@ -39,7 +36,6 @@ export default function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorToast(null);
-    setSuccessToast(null);
 
     if (form.password !== form.password_confirm) {
       setErrorToast({
@@ -53,42 +49,23 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       await register(form);
-
-      setSuccessToast({
-        title: 'Registration Successful',
-        message:
-          'Your account has been created. Check your email to verify your address, then sign in to book appointments.',
+      navigate('/login', {
+        replace: true,
+        state: { registrationSuccess: true },
       });
-
-      setTimeout(() => {
-        navigate('/login', {
-          replace: true,
-          state: { registrationSuccess: true, verifyEmail: true },
-        });
-      }, REDIRECT_DELAY_MS);
     } catch (err) {
       setErrorToast({
         title: 'Registration Failed',
         message: parseApiError(err),
       });
       setForm(clearPasswords);
+    } finally {
       setLoading(false);
     }
   };
 
-  const submitDisabled = loading || !!successToast;
-
   return (
     <>
-      {successToast && (
-        <Toast
-          variant="success"
-          title={successToast.title}
-          message={successToast.message}
-          onDismiss={() => setSuccessToast(null)}
-          position="bottom"
-        />
-      )}
       {errorToast && (
         <Toast
           variant="error"
@@ -113,7 +90,7 @@ export default function RegisterPage() {
             value={form.first_name}
             onChange={handleChange}
             autoComplete="given-name"
-            disabled={submitDisabled}
+            disabled={loading}
           />
 
           <PatientAuthField
@@ -123,7 +100,7 @@ export default function RegisterPage() {
             value={form.last_name}
             onChange={handleChange}
             autoComplete="family-name"
-            disabled={submitDisabled}
+            disabled={loading}
           />
 
           <PatientAuthField
@@ -134,7 +111,7 @@ export default function RegisterPage() {
             value={form.email}
             onChange={handleChange}
             autoComplete="email"
-            disabled={submitDisabled}
+            disabled={loading}
           />
 
           <div className="patient-auth-field">
@@ -149,7 +126,7 @@ export default function RegisterPage() {
                 value={form.password}
                 onChange={handleChange}
                 autoComplete="new-password"
-                disabled={submitDisabled}
+                disabled={loading}
                 variant="patient"
               />
             </div>
@@ -167,13 +144,13 @@ export default function RegisterPage() {
                 value={form.password_confirm}
                 onChange={handleChange}
                 autoComplete="new-password"
-                disabled={submitDisabled}
+                disabled={loading}
                 variant="patient"
               />
             </div>
           </div>
 
-          <PatientAuthButton loading={loading} icon={FaUserPlus} disabled={submitDisabled}>
+          <PatientAuthButton loading={loading} icon={FaUserPlus} disabled={loading}>
             {loading ? 'Creating Account...' : 'Create Account'}
           </PatientAuthButton>
         </form>

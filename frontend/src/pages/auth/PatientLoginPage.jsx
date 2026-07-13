@@ -86,8 +86,8 @@ export default function PatientLoginPage() {
 
         {registrationAlert && (
           <div className="patient-auth-alert patient-auth-alert--success" role="status">
-            <span className="block font-semibold">Account Created Successfully</span>
-            <span className="mt-1 block">Please sign in using your email and password.</span>
+            <span className="block font-semibold">Account created</span>
+            <span className="mt-1 block">Please sign in with your email and password.</span>
             <button
               type="button"
               onClick={() => setRegistrationAlert(false)}

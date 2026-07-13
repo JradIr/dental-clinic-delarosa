@@ -19,9 +19,15 @@ class AppointmentDentistFKTestCase(APITestCase):
             password="TestPass123!",
             first_name="Pat",
             last_name="Ient",
+            phone="09171234567",
             email_verified_at=timezone.now(),
         )
         UserRole.objects.create(user=cls.patient, role=Role.objects.get(slug=Role.USER))
+        from users.models import PatientProfile
+
+        profile, _ = PatientProfile.objects.get_or_create(user=cls.patient)
+        profile.date_of_birth = date(1995, 5, 15)
+        profile.save(update_fields=["date_of_birth"])
 
         cls.dentist = User.objects.create_user(
             email="dentist-appt@test.com",

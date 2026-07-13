@@ -1,5 +1,6 @@
-export function needsEmailVerification(user) {
-  return Boolean(user?.email_verification_required);
+export function needsEmailVerification(_user) {
+  // Email verification is optional and never blocks booking.
+  return false;
 }
 
 export const PROFILE_BOOKING_FIELDS = ['phone', 'date_of_birth'];
@@ -33,7 +34,7 @@ export function formatMissingProfileFields(user) {
 }
 
 export function isBookingBlocked(user) {
-  return needsEmailVerification(user) || needsProfileCompletion(user);
+  return needsProfileCompletion(user);
 }
 
 export const SEX_OPTIONS = [

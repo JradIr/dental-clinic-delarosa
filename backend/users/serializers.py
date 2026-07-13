@@ -5,7 +5,7 @@ from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .models import ClinicPermission, PatientProfile, Role, RolePermission, User, UserRole
-from .patient_account import get_patient_profile, patient_must_verify_email
+from .patient_account import get_patient_profile
 from .serializers_intake import INTAKE_FIELD_NAMES, PatientIntakeSerializer, extract_intake_data
 from .walk_in import generate_walk_in_email, is_walk_in_placeholder_email
 
@@ -260,7 +260,8 @@ class UserSerializer(serializers.ModelSerializer):
         return PatientIntakeSerializer(profile).data
 
     def get_email_verification_required(self, obj):
-        return patient_must_verify_email(obj)
+        # Verification is optional; never block booking or UI on this flag.
+        return False
 
 
 class WalkInPatientCreateSerializer(serializers.Serializer):

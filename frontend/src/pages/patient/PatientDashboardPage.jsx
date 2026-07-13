@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import QueryState from '../../components/common/QueryState';
-import EmailVerificationBanner from '../../components/patient/EmailVerificationBanner';
 import ProfileCompletionBanner from '../../components/patient/ProfileCompletionBanner';
 import PatientHero from '../../components/patient/PatientHero';
 import QuickActionGrid from '../../components/patient/QuickActionGrid';
@@ -56,7 +55,6 @@ export default function PatientDashboardPage() {
     <div className="space-y-6">
       <QueryState isError={isError} error={error} onRetry={refetchAll}>
         <PatientHero user={user} clinicInfo={clinic.data} />
-        <EmailVerificationBanner user={user} />
         <ProfileCompletionBanner user={user} />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

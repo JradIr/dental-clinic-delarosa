@@ -23,6 +23,40 @@ COMPLETABLE_STATUSES = (
     Appointment.Status.PENCIL_BOOKED,
 )
 
+ACTIVE_PENCIL_CAP_MESSAGE = (
+    "You already have a pending pencil booking. "
+    "Pay via GCash, cancel it, or wait for it to expire before booking again."
+)
+
+
+def expire_stale_pencils_for_patient(patient) -> int:
+    """Cancel expired pencil holds for a patient. Returns how many were expired."""
+    expired = 0
+    qs = Appointment.objects.filter(
+        patient=patient,
+        status=Appointment.Status.PENCIL_BOOKED,
+    )
+    for appt in qs:
+        if appt.expire_pencil_if_needed():
+            expired += 1
+    return expired
+
+
+def patient_has_active_pencil(patient, *, lock: bool = False) -> bool:
+    """True if the patient still has a non-expired pencil_booked appointment."""
+    qs = Appointment.objects.filter(
+        patient=patient,
+        status=Appointment.Status.PENCIL_BOOKED,
+    )
+    if lock:
+        qs = qs.select_for_update()
+    for appt in qs:
+        appt.expire_pencil_if_needed()
+    return Appointment.objects.filter(
+        patient=patient,
+        status=Appointment.Status.PENCIL_BOOKED,
+    ).exists()
+
 
 def is_clinic_day(d: date) -> bool:
     return d.weekday() < 6

@@ -7,9 +7,11 @@ from rest_framework import serializers
 from notifications.services import notify_appointment_cancelled, notify_appointment_confirmed
 
 from users.models import Role, User
+from users.patient_account import patient_booking_profile_incomplete_message
 
 from .models import Appointment, Procedure, ProcedurePackage, WaitingListEntry
 from .services import (
+    ACTIVE_PENCIL_CAP_MESSAGE,
     SlotUnavailableError,
     assert_slot_available,
     calculate_cancellation_fee,
@@ -17,6 +19,7 @@ from .services import (
     get_slots_meta,
     is_clinic_day,
     is_daily_capacity_full,
+    patient_has_active_pencil,
     resolve_booking_selection,
 )
 
@@ -204,12 +207,6 @@ class AppointmentCreateSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         user = self.context["request"].user
-        from users.patient_account import patient_must_verify_email
-
-        if patient_must_verify_email(user):
-            raise serializers.ValidationError(
-                "Please verify your email before booking appointments."
-            )
 
         booking_type = attrs.get("booking_type", Appointment.BookingType.PENCIL)
         if booking_type == Appointment.BookingType.PAID and not (
@@ -217,6 +214,22 @@ class AppointmentCreateSerializer(serializers.Serializer):
         ):
             # Online patients must pencil-book, then pay via GCash proof verification.
             attrs["booking_type"] = Appointment.BookingType.PENCIL
+
+        # Online patients only: require phone + DOB (staff bookings exempt).
+        if not (user.is_superuser or user.is_clinic_staff):
+            profile_error = patient_booking_profile_incomplete_message(user)
+            if profile_error:
+                raise serializers.ValidationError(profile_error)
+
+        # Online patients only: one unpaid pencil hold at a time (staff bookings exempt).
+        if (
+            attrs.get("booking_type", Appointment.BookingType.PENCIL)
+            == Appointment.BookingType.PENCIL
+            and not (user.is_superuser or user.is_clinic_staff)
+        ):
+            attrs["_enforce_active_pencil_cap"] = True
+            if patient_has_active_pencil(user):
+                raise serializers.ValidationError(ACTIVE_PENCIL_CAP_MESSAGE)
 
         package_id = attrs.get("package_id")
         procedure_ids = attrs.get("procedure_ids") or []
@@ -287,6 +300,7 @@ class AppointmentCreateSerializer(serializers.Serializer):
         total_duration = validated_data.pop("total_duration_minutes")
         total_amount = validated_data.pop("total_amount")
         end_time = validated_data.pop("end_time")
+        enforce_pencil_cap = validated_data.pop("_enforce_active_pencil_cap", False)
         appt_date = validated_data["appointment_date"]
         start_time = validated_data["start_time"]
 
@@ -300,6 +314,10 @@ class AppointmentCreateSerializer(serializers.Serializer):
             if booking_type == Appointment.BookingType.PAID
             else Appointment.Status.PENCIL_BOOKED
         )
+
+        if enforce_pencil_cap and status == Appointment.Status.PENCIL_BOOKED:
+            if patient_has_active_pencil(user, lock=True):
+                raise serializers.ValidationError(ACTIVE_PENCIL_CAP_MESSAGE)
 
         appointment = Appointment.objects.create(
             patient=user,

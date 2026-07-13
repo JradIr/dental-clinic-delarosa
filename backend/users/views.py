@@ -52,22 +52,9 @@ class RegisterView(generics.CreateAPIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
 
-        sent, error = send_email_verification(user)
+        send_email_verification(user)
         response_data = UserSerializer(user, context={"request": request}).data
-        if sent:
-            response_data["message"] = (
-                "Account created. Please check your email to verify your address before booking."
-            )
-        elif settings.DEBUG and error:
-            response_data["message"] = (
-                "Account created. Email verification could not be sent — "
-                f"check the backend console or configure SMTP. ({error})"
-            )
-        else:
-            response_data["message"] = (
-                "Account created. We could not send a verification email right now — "
-                "use Resend verification after signing in."
-            )
+        response_data["message"] = "Account created. Please sign in."
 
         return Response(response_data, status=status.HTTP_201_CREATED)
 
@@ -309,7 +296,7 @@ class VerifyEmailView(APIView):
 
         user.email_verified_at = timezone.now()
         user.save(update_fields=["email_verified_at", "updated_at"])
-        return Response({"detail": "Email verified successfully. You can now book appointments."})
+        return Response({"detail": "Email verified successfully."})
 
 
 class ResendVerificationView(APIView):

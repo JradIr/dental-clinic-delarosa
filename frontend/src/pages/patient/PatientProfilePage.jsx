@@ -4,7 +4,6 @@ import PageHeader from '../../components/common/PageHeader';
 import AlertBanner from '../../components/common/AlertBanner';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import AvatarUploadSection from '../../components/profile/AvatarUploadSection';
-import EmailVerificationBanner from '../../components/patient/EmailVerificationBanner';
 import ProfileCompletionBanner from '../../components/patient/ProfileCompletionBanner';
 import { ProfileSkeleton } from '../../components/patient/PatientSkeletons';
 import { authService } from '../../services';
@@ -202,7 +201,6 @@ export default function PatientProfilePage() {
     <div className="space-y-6">
       <PageHeader title="My Profile" subtitle="Manage your personal and medical information" />
 
-      <EmailVerificationBanner user={user} />
       <ProfileCompletionBanner user={user} showLink={false} />
 
       <div className="-mx-4 overflow-x-auto border-b border-slate-200 px-4 md:mx-0 md:px-0 [scrollbar-width:thin]">
@@ -259,9 +257,6 @@ export default function PatientProfilePage() {
           <h3 className="font-semibold text-clinic-heading">Change password</h3>
           <p className="text-sm text-clinic-subtle">
             Email: {user.email}
-            {!user.email_verified_at && (
-              <span className="ml-2 text-amber-700">— verify your email from the banner above to book.</span>
-            )}
           </p>
           <SectionFeedback
             message={passwordMessage}

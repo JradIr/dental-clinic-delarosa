@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import QueryState from '../../components/common/QueryState';
+import AlertBanner from '../../components/common/AlertBanner';
 import BookingForm from '../../components/patient/BookingForm';
 import ClinicPolicyBanner from '../../components/patient/ClinicPolicyBanner';
 import { FormSkeleton } from '../../components/patient/PatientSkeletons';
 import {
+  useAppointments,
   useClinicInfo,
   useProcedures,
   useProcedurePackages,
@@ -16,16 +18,16 @@ import {
 import { useDentistDirectory } from '../../hooks/useDentists';
 import DentistDirectoryPanel from '../../components/dentists/DentistDirectoryPanel';
 import AppointmentParticipants from '../../components/appointments/AppointmentParticipants';
-import EmailVerificationBanner from '../../components/patient/EmailVerificationBanner';
 import ProfileCompletionBanner from '../../components/patient/ProfileCompletionBanner';
 import { useAuth } from '../../hooks/useAuth';
 import { parseApiDate, toApiDate } from '../../utils/clinicDates';
 import { parseApiError } from '../../utils/formatters';
 import {
   isBookingBlocked,
-  needsEmailVerification,
   needsProfileCompletion,
 } from '../../utils/patientDemographics';
+
+const PENCIL_STATUSES = new Set(['pencil_booked', 'pencil']);
 
 export default function BookAppointmentPage() {
   const navigate = useNavigate();
@@ -46,6 +48,7 @@ export default function BookAppointmentPage() {
   const procedures = useProcedures();
   const packages = useProcedurePackages();
   const dentists = useDentistDirectory();
+  const activeAppointments = useAppointments('active');
   const createMutation = useCreateAppointment();
 
   const procList = procedures.data || [];
@@ -69,6 +72,10 @@ export default function BookAppointmentPage() {
   const slots = useCompatibleSlots(selectedProcedures, dateParam, selectedPackageId);
   const displayDate = selectedDate || (slots.data?.date ? parseApiDate(slots.data.date) : null);
 
+  const hasActivePencil = (activeAppointments.data || []).some((a) =>
+    PENCIL_STATUSES.has(a.status)
+  );
+
   const toggleProcedure = (id) => {
     const numId = Number(id);
     setSelectedPackageId(null);
@@ -86,6 +93,12 @@ export default function BookAppointmentPage() {
 
   const handleBook = async (bookingType, startTime) => {
     setError('');
+    if (hasActivePencil) {
+      setError(
+        'You already have a pending pencil booking. Pay via GCash, cancel it, or wait for it to expire before booking again.'
+      );
+      return;
+    }
     if (!displayDate || !startTime || (!selectedPackageId && selectedProcedures.length === 0)) {
       setError('Please select a package or procedure, date, and time.');
       return;
@@ -126,7 +139,7 @@ export default function BookAppointmentPage() {
   }, [dentistList[0]?.id, dentistList.length]);
 
   const pencilHours = clinic.data?.pencil_booking_hours || 4;
-  const bookingBlocked = isBookingBlocked(user);
+  const bookingBlocked = isBookingBlocked(user) || hasActivePencil;
 
   return (
     <div className="space-y-6">
@@ -135,18 +148,47 @@ export default function BookAppointmentPage() {
         subtitle="Choose procedures — reserve a slot, then pay with GCash to confirm"
       />
 
-      {needsEmailVerification(user) && <EmailVerificationBanner user={user} />}
       {needsProfileCompletion(user) && <ProfileCompletionBanner user={user} />}
+      {hasActivePencil && (
+        <div className="space-y-2">
+          <AlertBanner
+            variant="warning"
+            message={`You already have a pending pencil booking. Pay via GCash within ${pencilHours} hours, cancel it, or wait for it to expire before booking another slot.`}
+          />
+          <Link
+            to="/patient/appointments"
+            className="text-sm text-clinic-500 hover:text-clinic-700"
+          >
+            View my appointments →
+          </Link>
+        </div>
+      )}
 
       <QueryState
-        isLoading={clinic.isLoading || procedures.isLoading || packages.isLoading}
-        isError={clinic.isError || procedures.isError || packages.isError}
-        error={clinic.error || procedures.error || packages.error}
+        isLoading={
+          clinic.isLoading ||
+          procedures.isLoading ||
+          packages.isLoading ||
+          activeAppointments.isLoading
+        }
+        isError={
+          clinic.isError ||
+          procedures.isError ||
+          packages.isError ||
+          activeAppointments.isError
+        }
+        error={
+          clinic.error ||
+          procedures.error ||
+          packages.error ||
+          activeAppointments.error
+        }
         skeleton={<FormSkeleton />}
         onRetry={() => {
           clinic.refetch();
           procedures.refetch();
           packages.refetch();
+          activeAppointments.refetch();
         }}
       >
         <ErrorMessage message={error} />
