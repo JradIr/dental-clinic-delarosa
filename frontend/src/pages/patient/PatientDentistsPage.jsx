@@ -12,11 +12,11 @@ export default function PatientDentistsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={singleDentist ? 'Your dentist' : 'Our dentists'}
+        title={singleDentist ? 'Your dentist' : 'Dentists'}
         subtitle={
           singleDentist
-            ? 'Learn about your clinic dentist before you book'
-            : 'Learn about our dental team before you book'
+            ? 'Clinic dentist details'
+            : 'Meet the dental team'
         }
       />
 

@@ -19,8 +19,8 @@ export default function AppointmentCalendarPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Appointment Calendar"
-        subtitle="View your scheduled visits — tap a day to book"
+        title="Calendar"
+        subtitle="Your schedule — tap a day to book"
       />
 
       <QueryState

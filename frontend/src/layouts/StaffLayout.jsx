@@ -12,7 +12,11 @@ export default function StaffLayout({ rolePrefix }) {
   const portalId = getPortalIdFromPrefix(rolePrefix);
 
   return (
-    <div className="portal-shell flex min-h-screen flex-col" data-portal={portalId} data-theme={theme}>
+    <div
+      className="portal-shell flex min-h-screen min-h-[100dvh] flex-col overflow-x-clip"
+      data-portal={portalId}
+      data-theme={theme}
+    >
       <div className="portal-accent-bar" />
       <div className="flex min-h-0 flex-1">
         <Sidebar
@@ -30,7 +34,10 @@ export default function StaffLayout({ rolePrefix }) {
         )}
         <div className="flex min-w-0 flex-1 flex-col">
           <Header basePath={rolePrefix} onMenuClick={() => setSidebarOpen(true)} />
-          <main className="flex-1 overflow-auto p-4 md:p-6" style={{ background: 'var(--gradient-page)' }}>
+          <main
+            className="flex-1 overflow-auto p-3 sm:p-4 md:p-6"
+            style={{ background: 'var(--gradient-page)' }}
+          >
             <StaffPortalBanner rolePrefix={rolePrefix} />
             <Outlet />
           </main>

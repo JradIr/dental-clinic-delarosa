@@ -8,11 +8,11 @@ export default function ClinicPolicyBanner({ clinicInfo }) {
   return (
     <aside className="dashboard-policy" aria-label="Clinic policy">
       <p className="text-xs font-semibold uppercase tracking-wider text-clinic-subtle">
-        Clinic policy
+        Booking note
       </p>
       <p className="mt-1.5 text-sm leading-relaxed text-clinic-body">
-        Reserve your slot for {pencilHours} hours, then pay via GCash on Appointments or Billing to
-        confirm. Cancelling within {cancelHours}hrs may incur a ₱{noShowFee} fee.
+        Slots are held for {pencilHours} hours until GCash payment. Late cancellations
+        (within {cancelHours} hours) may include a ₱{noShowFee} fee.
       </p>
     </aside>
   );

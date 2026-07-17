@@ -37,12 +37,12 @@ export default function WaitingListPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Waiting List"
-        subtitle="Get notified when an appointment slot becomes available"
+        title="Waitlist"
+        subtitle="Get notified when a slot opens"
         actions={
           !showForm && (
             <button type="button" className="btn-primary btn-sm" onClick={() => setShowForm(true)}>
-              + Join waiting list
+              + Join waitlist
             </button>
           )
         }

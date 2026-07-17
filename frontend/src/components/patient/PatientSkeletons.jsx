@@ -4,23 +4,23 @@ function Bone({ className = '' }) {
 
 export function DashboardSkeleton() {
   return (
-    <div className="space-y-4 sm:space-y-5 md:space-y-6">
+    <div className="space-y-5 sm:space-y-6 lg:space-y-8">
       <div className="patient-dashboard__stats">
-        <Bone className="h-20 sm:h-24" />
-        <Bone className="h-20 sm:h-24" />
-        <Bone className="col-span-2 h-20 sm:col-span-1 sm:h-24" />
+        <Bone className="h-24 w-full" />
+        <Bone className="h-24 w-full" />
+        <Bone className="col-span-2 h-24 w-full sm:col-span-1" />
       </div>
-      <div className="patient-dashboard__main">
-        <Bone className="h-44 md:col-span-3 sm:h-48" />
-        <div className="space-y-4 md:col-span-2">
-          <Bone className="h-24 sm:h-28" />
-          <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
-            <Bone className="h-16 sm:h-20" />
-            <Bone className="h-16 sm:h-20" />
-            <Bone className="h-16 sm:h-20" />
-            <Bone className="h-16 sm:h-20" />
-          </div>
+      <div>
+        <Bone className="mb-3 h-5 w-28" />
+        <div className="quick-action-grid">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Bone key={i} className="h-[4.5rem] w-full sm:h-20" />
+          ))}
         </div>
+      </div>
+      <div className="patient-dashboard__content">
+        <Bone className="h-44 w-full lg:h-52" />
+        <Bone className="h-36 w-full lg:h-52" />
       </div>
     </div>
   );

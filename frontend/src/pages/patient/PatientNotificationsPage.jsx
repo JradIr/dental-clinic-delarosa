@@ -17,7 +17,7 @@ export default function PatientNotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Notifications" subtitle="Appointment updates and clinic alerts" />
+      <PageHeader title="Alerts" subtitle="Clinic updates and reminders" />
 
       <QueryState
         isLoading={notifications.isLoading}

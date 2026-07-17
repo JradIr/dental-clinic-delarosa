@@ -199,7 +199,7 @@ export default function PatientProfilePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="My Profile" subtitle="Manage your personal and medical information" />
+      <PageHeader title="Profile" subtitle="Personal and medical details" />
 
       <ProfileCompletionBanner user={user} showLink={false} />
 

@@ -943,9 +943,9 @@ a.public-contact-text:hover {
 .public-site-footer {
   background: var(--public-heading);
   color: var(--public-bg-start);
-  padding: 22px 0 16px;
-  border-radius: 20px 20px 0 0;
-  margin-top: 40px;
+  padding: 28px 0 22px;
+  border-radius: 16px 16px 0 0;
+  margin-top: 32px;
   position: relative;
   z-index: 10;
   overflow: hidden;
@@ -975,43 +975,36 @@ a.public-contact-text:hover {
   }
 }
 
-.public-footer-main {
+.public-footer-inner {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px 28px;
-  flex-wrap: wrap;
-  padding-bottom: 14px;
+  text-align: center;
+  gap: 16px;
 }
 
 .public-footer-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 0;
+  text-decoration: none;
 }
 
 .public-footer-brand .public-logo-icon {
   margin: 0;
   width: 32px;
   height: 32px;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   flex-shrink: 0;
 }
 
 .public-footer-name {
   color: #fff;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 700;
   margin: 0;
   line-height: 1.2;
-}
-
-.public-footer-tagline {
-  color: var(--public-border);
-  font-size: 0.78rem;
-  margin: 2px 0 0;
-  line-height: 1.3;
+  letter-spacing: 0.01em;
 }
 
 .public-footer-nav {
@@ -1019,14 +1012,24 @@ a.public-contact-text:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px 18px;
+  gap: 6px 4px;
+  max-width: 100%;
 }
 
 .public-footer-nav a {
-  color: var(--public-border);
-  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.84rem;
   text-decoration: none;
   transition: color 0.2s;
+  white-space: nowrap;
+  padding: 4px 10px;
+}
+
+.public-footer-nav a:not(:last-child)::after {
+  content: '·';
+  margin-left: 14px;
+  color: rgba(255, 255, 255, 0.28);
+  pointer-events: none;
 }
 
 .public-footer-nav a:hover {
@@ -1035,35 +1038,39 @@ a.public-contact-text:hover {
 
 .public-footer-social {
   display: flex;
-  gap: 8px;
-  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
 .public-footer-social a {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--public-bg-start);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
   font-size: 0.85rem;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
   text-decoration: none;
 }
 
 .public-footer-social a:hover {
   background: var(--public-primary);
   color: #fff;
+  transform: translateY(-1px);
 }
 
-.public-footer-bottom {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  padding-top: 12px;
-  font-size: 0.78rem;
+.public-footer-copy {
+  margin: 4px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  width: min(100%, 420px);
+  font-size: 0.75rem;
   color: var(--public-secondary-text);
-  text-align: center;
+  line-height: 1.4;
 }
 
 /* About / inner pages on public site */
@@ -1215,16 +1222,6 @@ a.public-contact-text:hover {
     display: none;
   }
 
-  .public-footer-main {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .public-footer-nav {
-    justify-content: flex-start;
-  }
-
   .public-bg-shape:nth-child(3),
   .public-bg-shape:nth-child(4) {
     display: none;
@@ -1239,10 +1236,33 @@ a.public-contact-text:hover {
   .public-header-inner {
     flex-direction: column;
     align-items: stretch;
+    gap: 10px;
   }
 
   .public-nav-links {
-    justify-content: center;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .public-nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .public-nav-links a:not(.public-btn) {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  .public-nav-links .public-btn-sm {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    flex-shrink: 0;
   }
 
   .public-hero {
@@ -1281,22 +1301,21 @@ a.public-contact-text:hover {
     font-size: 0.85rem;
   }
 
-  .public-footer-main {
-    align-items: center;
-    text-align: center;
+  .public-site-footer {
+    padding: 24px 0 20px;
   }
 
-  .public-footer-brand {
-    flex-direction: column;
-    text-align: center;
+  .public-footer-inner {
+    gap: 14px;
   }
 
-  .public-footer-nav {
-    justify-content: center;
+  .public-footer-nav a {
+    padding: 4px 8px;
+    font-size: 0.8rem;
   }
 
-  .public-footer-social {
-    margin-inline: auto;
+  .public-footer-nav a:not(:last-child)::after {
+    margin-left: 10px;
   }
 
   .public-cards-grid {

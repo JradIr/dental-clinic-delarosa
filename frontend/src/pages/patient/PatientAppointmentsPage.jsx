@@ -121,7 +121,7 @@ export default function PatientAppointmentsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="My Appointments" subtitle="View, reschedule, or cancel your appointments" />
+      <PageHeader title="Appointments" subtitle="View, reschedule, or cancel visits" />
 
       {message && (
         <AlertBanner message={message} variant="success" onDismiss={() => setMessage('')} />

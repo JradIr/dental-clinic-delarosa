@@ -24,8 +24,8 @@ export default function PatientBillingPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="My Billing"
-        subtitle="View balances, pay with GCash, and print receipts"
+        title="Billing"
+        subtitle="Balances, GCash payments, and receipts"
       />
 
       <BillingBalanceSummary totalBalance={totalBalance} />

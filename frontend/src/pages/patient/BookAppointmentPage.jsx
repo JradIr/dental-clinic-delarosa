@@ -144,8 +144,8 @@ export default function BookAppointmentPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Book Appointment"
-        subtitle="Choose procedures — reserve a slot, then pay with GCash to confirm"
+        title="Book appointment"
+        subtitle="Select a service, then confirm with GCash"
       />
 
       {needsProfileCompletion(user) && <ProfileCompletionBanner user={user} />}

@@ -14,12 +14,12 @@ export default function ProfileCompletionBanner({ user, showLink = true }) {
     <div className="space-y-2">
       <AlertBanner
         variant="warning"
-        message={`Please complete your personal information to book appointments. Add your ${missing}.`}
+        message={`Add your ${missing} to book appointments.`}
       />
       {showLink && (
-        <div className="flex justify-end sm:justify-start">
+        <div className="flex justify-start">
           <Link to="/patient/profile" className="text-link text-sm">
-            Complete profile →
+            Update profile →
           </Link>
         </div>
       )}

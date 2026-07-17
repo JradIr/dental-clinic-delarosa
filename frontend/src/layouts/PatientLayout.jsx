@@ -104,7 +104,7 @@ export default function PatientLayout() {
           </div>
         </div>
 
-        <nav className="mx-auto hidden max-w-6xl gap-1 overflow-x-auto px-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] md:flex [&::-webkit-scrollbar]:hidden">
+        <nav className="mx-auto hidden max-w-6xl gap-1 overflow-x-auto px-3 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] md:flex md:px-4 [&::-webkit-scrollbar]:hidden">
           {PATIENT_NAV_ITEMS.map((item) => (
             <NavLink
               key={item.path}
@@ -118,8 +118,7 @@ export default function PatientLayout() {
               }
             >
               <NavIcon name={item.icon} className="h-4 w-4" />
-              <span className="hidden lg:inline">{item.label}</span>
-              <span className="lg:hidden">{item.label.split(' ')[0]}</span>
+              {item.label}
               {item.badge && unreadCount > 0 && (
                 <span className="rounded-full bg-red-500 px-1.5 text-[10px] text-white">
                   {unreadCount}
@@ -132,7 +131,7 @@ export default function PatientLayout() {
 
       {!online && (
         <div className="border-b border-amber-200 bg-amber-50 px-3 py-2 text-center text-xs text-amber-800 sm:px-4 sm:text-sm">
-          You are offline. Some features may be unavailable until connection is restored.
+          You are offline. Some features may be unavailable.
         </div>
       )}
 
