@@ -63,8 +63,9 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="public-home">
-      <section className="public-hero" id="top">
+    <div className="public-home public-home--v2">
+      <section className="public-hero public-hero--v2" id="top">
+        <div className="public-hero-glow" aria-hidden />
         <div className="public-container public-hero-inner">
           <p className="public-hero-brand">Barnabas Dental</p>
           <h1>Care for your smile, made simple</h1>
@@ -77,7 +78,7 @@ export default function HomePage() {
               <FaCalendarCheck aria-hidden />
               Book appointment
             </Link>
-            <Link to="/login" className="public-btn public-btn-outline">
+            <Link to="/login" className="public-btn public-btn-ghost">
               <FaSignInAlt aria-hidden />
               Patient login
             </Link>
@@ -85,54 +86,57 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="public-visit-strip" id="visit" aria-label="Visit us">
-        <div className="public-container public-visit-strip-grid">
-          <div className="public-visit-item">
-            <FaMapPin aria-hidden />
-            <div>
-              <p className="public-visit-label">Address</p>
-              <p className="public-visit-value">
-                {CLINIC_CONTACT.addressLine1}, {CLINIC_CONTACT.addressLine2}
-              </p>
-            </div>
-          </div>
-          <div className="public-visit-item">
-            <FaPhoneAlt aria-hidden />
-            <div>
-              <p className="public-visit-label">Phone</p>
-              <a href={`tel:${CLINIC_CONTACT.phone}`} className="public-visit-value">
-                {CLINIC_CONTACT.phoneDisplay}
-              </a>
-            </div>
-          </div>
-          <div className="public-visit-item">
-            <FaEnvelope aria-hidden />
-            <div>
-              <p className="public-visit-label">Email</p>
-              <a href={`mailto:${CLINIC_CONTACT.email}`} className="public-visit-value">
-                {CLINIC_CONTACT.email}
-              </a>
-            </div>
-          </div>
-          <div className="public-visit-item">
-            <FaClock aria-hidden />
-            <div>
-              <p className="public-visit-label">Hours</p>
-              <p className="public-visit-value">
-                {CLINIC_HOURS.days} · {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
-              </p>
-            </div>
-          </div>
+      <section className="public-visit-strip public-visit-strip--v2" id="visit" aria-label="Visit us">
+        <div className="public-container">
+          <ul className="public-visit-meta">
+            <li>
+              <FaMapPin aria-hidden />
+              <div>
+                <span className="public-visit-label">Address</span>
+                <span className="public-visit-value">
+                  {CLINIC_CONTACT.addressLine1}, {CLINIC_CONTACT.addressLine2}
+                </span>
+              </div>
+            </li>
+            <li>
+              <FaPhoneAlt aria-hidden />
+              <div>
+                <span className="public-visit-label">Phone</span>
+                <a href={`tel:${CLINIC_CONTACT.phone}`} className="public-visit-value">
+                  {CLINIC_CONTACT.phoneDisplay}
+                </a>
+              </div>
+            </li>
+            <li>
+              <FaEnvelope aria-hidden />
+              <div>
+                <span className="public-visit-label">Email</span>
+                <a href={`mailto:${CLINIC_CONTACT.email}`} className="public-visit-value">
+                  {CLINIC_CONTACT.email}
+                </a>
+              </div>
+            </li>
+            <li>
+              <FaClock aria-hidden />
+              <div>
+                <span className="public-visit-label">Hours</span>
+                <span className="public-visit-value">
+                  {CLINIC_HOURS.days} · {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
+                </span>
+              </div>
+            </li>
+          </ul>
         </div>
       </section>
 
       <main>
-        <section className="public-home-section public-reveal" id="about">
-          <div className="public-container public-home-about">
-            <header className="public-home-section-header">
+        <section className="public-home-section public-about-v2" id="about">
+          <div className="public-container public-about-v2-inner">
+            <div className="public-about-v2-intro">
               <p className="public-section-kicker">About</p>
               <h2>Care you can trust</h2>
-            </header>
+              <div className="public-about-accent" aria-hidden />
+            </div>
             <div className="public-home-about-copy">
               {CLINIC_STORY.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
@@ -144,97 +148,98 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="public-home-section public-home-section--muted public-reveal" id="services">
+        <section className="public-home-section public-services-v2" id="services">
           <div className="public-container">
-            <header className="public-home-section-header public-home-section-header--center">
-              <p className="public-section-kicker">Services</p>
-              <h2>What we offer</h2>
+            <header className="public-services-v2-header">
+              <div>
+                <p className="public-section-kicker">Services</p>
+                <h2>What we offer</h2>
+              </div>
               <p className="public-home-section-lead">
                 Preventive, restorative, and cosmetic care for the whole family.
               </p>
             </header>
-            <ul className="public-home-services">
-              {DENTAL_SERVICES.map((service) => (
+            <ol className="public-services-v2-list">
+              {DENTAL_SERVICES.map((service, index) => (
                 <li key={service}>
-                  <span className="public-service-check" aria-hidden>
+                  <span className="public-services-v2-num" aria-hidden>
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="public-services-v2-name">{service}</span>
+                  <span className="public-services-v2-mark" aria-hidden>
                     <FaCheck />
                   </span>
-                  <span>{service}</span>
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
         </section>
 
-        <section className="public-home-section public-reveal" id="hours">
-          <div className="public-container public-home-split">
-            <article className="public-home-panel">
-              <header className="public-home-panel-header">
+        <section className="public-home-section public-info-v2" id="hours">
+          <div className="public-container public-info-v2-grid">
+            <article className="public-info-v2-hours">
+              <header>
                 <FaClock aria-hidden />
                 <h3>Clinic hours</h3>
               </header>
-              <table className="public-hours-table">
-                <tbody>
-                  <tr>
-                    <td className="public-hours-day">{CLINIC_HOURS.days}</td>
-                    <td className="public-hours-time">
-                      {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
-                    </td>
-                  </tr>
-                  <tr className="public-hours-lunch">
-                    <td className="public-hours-day">Lunch break</td>
-                    <td className="public-hours-time">{CLINIC_HOURS.lunch}</td>
-                  </tr>
-                </tbody>
-              </table>
+              <dl className="public-info-v2-schedule">
+                <div>
+                  <dt>{CLINIC_HOURS.days}</dt>
+                  <dd>
+                    {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Lunch break</dt>
+                  <dd>{CLINIC_HOURS.lunch}</dd>
+                </div>
+              </dl>
               <p className="public-hours-note-small">
                 <FaInfoCircle aria-hidden />
                 <span>No appointments during lunch break.</span>
               </p>
             </article>
 
-            <article className="public-home-panel">
-              <header className="public-home-panel-header">
+            <article className="public-info-v2-news">
+              <header>
                 <FaBullhorn aria-hidden />
                 <h3>Announcements</h3>
               </header>
-              <div className="public-home-announcements">
+              <div className="public-info-v2-timeline">
                 {CLINIC_ANNOUNCEMENTS.map((item) => (
-                  <div key={item.id} className="public-announce-item">
-                    <div className="public-announce-date">
+                  <article key={item.id} className="public-info-v2-item">
+                    <time dateTime={item.date}>
                       <FaCalendarAlt aria-hidden />
                       {formatDate(item.date)}
-                    </div>
+                    </time>
                     <h4>{item.title}</h4>
                     <p>{item.body}</p>
-                  </div>
+                  </article>
                 ))}
               </div>
             </article>
           </div>
         </section>
 
-        <section className="public-home-section public-home-cta public-reveal" id="portal">
-          <div className="public-container">
-            <div className="public-home-cta-inner">
-              <div className="public-home-cta-copy">
-                <p className="public-section-kicker">Patient portal</p>
-                <h2>Ready to book your visit?</h2>
-                <p>
-                  Create an account or sign in to reserve a slot, track appointments, and manage
-                  billing online.
-                </p>
-              </div>
-              <div className="public-home-cta-actions">
-                <Link to={bookPath} className="public-btn public-btn-primary">
-                  <FaCalendarCheck aria-hidden />
-                  Book now
-                </Link>
-                <Link to="/register" className="public-btn public-btn-outline">
-                  <FaUserPlus aria-hidden />
-                  Register
-                </Link>
-              </div>
+        <section className="public-cta-band" id="portal">
+          <div className="public-container public-cta-band-inner">
+            <div className="public-cta-band-copy">
+              <p className="public-cta-band-kicker">Patient portal</p>
+              <h2>Ready to book your visit?</h2>
+              <p>
+                Create an account or sign in to reserve a slot, track appointments, and manage
+                billing online.
+              </p>
+            </div>
+            <div className="public-cta-band-actions">
+              <Link to={bookPath} className="public-btn public-btn-on-teal">
+                <FaCalendarCheck aria-hidden />
+                Book now
+              </Link>
+              <Link to="/register" className="public-btn public-btn-ghost-light">
+                <FaUserPlus aria-hidden />
+                Register
+              </Link>
             </div>
           </div>
         </section>
