@@ -1,0 +1,163 @@
+/* Barnabas Dental — public API pages (home / 404 / 500) */
+
+:root {
+  --sp-bg: #e6f7f7;
+  --sp-bg-end: #ffffff;
+  --sp-surface: #ffffff;
+  --sp-border: #d4ecec;
+  --sp-text: #1a2e2e;
+  --sp-muted: #4f6666;
+  --sp-teal: #00a3a3;
+  --sp-teal-deep: #007c7c;
+  --sp-slate: #1e293b;
+  --sp-radius: 1rem;
+  --sp-shadow: 0 12px 40px rgb(15 23 42 / 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sp-bg: #0b1414;
+    --sp-bg-end: #122020;
+    --sp-surface: #1a2e2e;
+    --sp-border: #2d4a4a;
+    --sp-text: #e6f7f7;
+    --sp-muted: #94b8b8;
+    --sp-teal: #2dd4d4;
+    --sp-teal-deep: #5eead4;
+    --sp-slate: #0f172a;
+    --sp-shadow: 0 16px 48px rgb(0 0 0 / 0.4);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body.site-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--sp-text);
+  background:
+    radial-gradient(900px 420px at 12% -8%, rgb(0 163 163 / 0.18), transparent 55%),
+    linear-gradient(155deg, var(--sp-bg) 0%, var(--sp-bg-end) 100%);
+}
+
+.site-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 2rem 1.75rem 1.75rem;
+  background: var(--sp-surface);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius);
+  box-shadow: var(--sp-shadow);
+  text-align: center;
+}
+
+.site-eyebrow {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sp-teal-deep);
+  background: rgb(0 163 163 / 0.1);
+  border: 1px solid rgb(0 163 163 / 0.22);
+}
+
+.site-brand {
+  margin: 0 0 0.35rem;
+  font-size: 1.55rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: var(--sp-text);
+}
+
+.site-brand span {
+  color: var(--sp-teal);
+}
+
+.site-title {
+  margin: 0.85rem 0 0.45rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.site-copy {
+  margin: 0 auto 1.5rem;
+  max-width: 32ch;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--sp-muted);
+}
+
+.site-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.site-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 0.65rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: filter 0.15s ease, background 0.15s ease;
+}
+
+.site-btn:hover {
+  filter: brightness(1.04);
+}
+
+.site-btn-primary {
+  color: #ffffff;
+  background: linear-gradient(135deg, #007c7c, #00a3a3);
+  box-shadow: 0 8px 18px rgb(0 163 163 / 0.25);
+}
+
+.site-btn-secondary {
+  color: var(--sp-text);
+  background: transparent;
+  border: 1px solid var(--sp-border);
+}
+
+.site-btn-secondary:hover {
+  background: rgb(0 163 163 / 0.06);
+}
+
+.site-footer {
+  margin: 1.35rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sp-border);
+  font-size: 0.75rem;
+  color: var(--sp-muted);
+}
+
+.site-code {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 0.35rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.78rem;
+  background: rgb(0 163 163 / 0.08);
+  color: var(--sp-teal-deep);
+}

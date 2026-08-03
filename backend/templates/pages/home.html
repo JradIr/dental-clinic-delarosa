@@ -1,0 +1,25 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barnabas Dental · API</title>
+  <link rel="stylesheet" href="{% static 'css/site_pages.css' %}?v=1">
+</head>
+<body class="site-page">
+  <main class="site-card">
+    <div class="site-eyebrow">API server</div>
+    <h1 class="site-brand">Barnabas <span>Dental</span></h1>
+    <p class="site-copy">
+      Clinic management backend is running. Use the staff admin or open the patient app.
+    </p>
+    <div class="site-actions">
+      <a class="site-btn site-btn-primary" href="/admin/">Open admin</a>
+      <a class="site-btn site-btn-secondary" href="{{ frontend_url }}">Open clinic app</a>
+      <a class="site-btn site-btn-secondary" href="/api/health/">API health</a>
+    </div>
+    <p class="site-footer">Barnabas Dental Clinic · Internal API</p>
+  </main>
+</body>
+</html>
