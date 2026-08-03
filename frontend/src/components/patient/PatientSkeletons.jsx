@@ -7,22 +7,21 @@ export function DashboardSkeleton() {
     <div className="space-y-5 sm:space-y-6 lg:space-y-8">
       <div>
         <Bone className="mb-3 h-4 w-16" />
-        <Bone className="mb-3 h-5 w-28" />
+        <Bone className="mb-3 h-5 w-36" />
         <Bone className="h-44 w-full sm:h-52" />
       </div>
       <div>
         <Bone className="mb-3 h-4 w-16" />
-        <Bone className="mb-3 h-5 w-28" />
-        <div className="patient-dashboard__glance">
-          <Bone className="h-28 w-full" />
-          <Bone className="h-28 w-full" />
-        </div>
+        <Bone className="mb-3 h-5 w-24" />
+        <Bone className="h-28 w-full" />
       </div>
       <div>
-        <Bone className="mb-3 h-5 w-20" />
-        <div className="quick-action-grid quick-action-grid--four">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Bone key={i} className="h-[4.5rem] w-full sm:h-20" />
+        <Bone className="mb-2 h-4 w-20" />
+        <Bone className="mb-2 h-5 w-44" />
+        <Bone className="mb-4 h-10 w-full max-w-md" />
+        <div className="space-y-2.5">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Bone key={i} className="h-16 w-full" />
           ))}
         </div>
       </div>
