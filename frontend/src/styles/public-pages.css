@@ -1868,11 +1868,6 @@ a.public-visit-value:hover {
     width: 100%;
   }
 
-  .public-header-inner {
-    flex-direction: row;
-    align-items: center;
-  }
-
   .public-nav-links {
     display: none;
   }
@@ -2930,6 +2925,23 @@ a.public-visit-value:hover {
 }
 
 @media (max-width: 640px) {
+  .public-hero-v3 {
+    padding: clamp(40px, 10vw, 64px) 0 clamp(32px, 6vw, 48px);
+  }
+
+  .public-hero-v3-brand {
+    font-size: clamp(1.75rem, 9vw, 2.25rem);
+  }
+
+  .public-hero-v3-title {
+    font-size: clamp(1.15rem, 5vw, 1.4rem);
+  }
+
+  .public-hero-v3-lead {
+    font-size: 0.98rem;
+    margin-bottom: 22px;
+  }
+
   .public-hero-v3-actions {
     flex-direction: column;
   }
@@ -2937,10 +2949,31 @@ a.public-visit-value:hover {
   .public-hero-v3-actions .public-btn,
   .public-cta-band--v3 .public-cta-band-actions .public-btn {
     width: 100%;
+    min-height: 48px;
+  }
+
+  .public-home--v3 .public-block {
+    padding-block: clamp(40px, 8vw, 64px);
+  }
+
+  .public-home--v3 .public-block-title {
+    font-size: clamp(1.4rem, 6vw, 1.75rem);
+  }
+
+  .public-cta-band--v3 .public-cta-band-inner {
+    text-align: left;
+  }
+
+  .public-cta-band--v3 .public-cta-band-actions {
+    width: 100%;
   }
 
   .public-feature-panel__media {
     aspect-ratio: 16 / 11;
+  }
+
+  .public-site-footer {
+    padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
   }
 }
 
