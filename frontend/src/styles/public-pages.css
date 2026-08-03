@@ -2661,22 +2661,52 @@ a.public-visit-value:hover {
 
 .public-visit-v3-layout {
   display: grid;
-  gap: clamp(1.25rem, 3vw, 2rem);
+  grid-template-columns: 1fr;
+  gap: clamp(1rem, 2.5vw, 1.5rem);
+  align-items: stretch;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 800px) {
   .public-visit-v3-layout {
-    grid-template-columns: 1.05fr 0.95fr;
-    gap: clamp(1.5rem, 3vw, 2.25rem);
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(1.25rem, 2.5vw, 1.75rem);
   }
 }
 
-.public-visit-v3-contact {
+.public-visit-v3-contact-card,
+.public-visit-v3-hours {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
   min-width: 0;
+  height: 100%;
+  padding: clamp(1rem, 2vw, 1.35rem);
+  border: 1px solid rgba(0, 124, 124, 0.1);
+  border-radius: 1.1rem;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(0, 124, 124, 0.04);
+}
+
+.public-visit-v3-hours {
+  background: linear-gradient(145deg, #e6f7f7 0%, #ffffff 72%);
+}
+
+.public-visit-v3-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 1rem;
+}
+
+.public-visit-v3-card-head svg {
+  color: var(--public-primary);
+  flex-shrink: 0;
+}
+
+.public-visit-v3-card-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--public-heading);
 }
 
 .public-visit-v3-list {
@@ -2685,18 +2715,17 @@ a.public-visit-value:hover {
   padding: 0;
   display: grid;
   gap: 0;
-  border: 1px solid rgba(0, 124, 124, 0.1);
-  border-radius: 1.1rem;
-  background: #fff;
+  border: 1px solid rgba(0, 124, 124, 0.08);
+  border-radius: 0.9rem;
   overflow: hidden;
-  box-shadow: 0 10px 28px rgba(0, 124, 124, 0.04);
+  background: #fff;
 }
 
 .public-visit-v3-list li {
   display: flex;
-  gap: 0.9rem;
+  gap: 0.85rem;
   align-items: flex-start;
-  padding: clamp(0.95rem, 2vw, 1.15rem) clamp(1rem, 2vw, 1.2rem);
+  padding: clamp(0.9rem, 2vw, 1.1rem);
   border-bottom: 1px solid var(--public-border);
 }
 
@@ -2717,44 +2746,54 @@ a.public-visit-value:hover {
   font-size: 0.85rem;
 }
 
-.public-visit-v3-hours {
-  padding: clamp(1rem, 2vw, 1.25rem);
-  border: 1px solid rgba(0, 124, 124, 0.1);
-  border-radius: 1.1rem;
-  background: linear-gradient(145deg, #e6f7f7 0%, #ffffff 72%);
-  box-shadow: 0 10px 28px rgba(0, 124, 124, 0.04);
-}
-
-.public-visit-v3-hours header,
-.public-visit-v3-news header {
+.public-visit-copy {
   display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin-bottom: 0.85rem;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  flex: 1;
 }
 
-.public-visit-v3-hours header svg,
-.public-visit-v3-news header svg {
-  color: var(--public-primary);
-}
-
-.public-visit-v3-hours h3,
-.public-visit-v3-news h3 {
+.public-visit-v3 .public-visit-label {
+  display: block;
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 0.68rem;
   font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--public-secondary-text);
+  line-height: 1.3;
+}
+
+.public-visit-v3 .public-visit-value {
+  display: block;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  font-weight: 550;
   color: var(--public-heading);
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.public-visit-v3 a.public-visit-value:hover {
+  color: var(--public-secondary);
+  text-decoration: underline;
 }
 
 .public-visit-v3-hours dl {
   margin: 0;
+  display: grid;
+  gap: 0;
 }
 
 .public-visit-v3-hours dl > div {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.65rem 0;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  padding: 0.85rem 0;
   border-bottom: 1px solid rgba(212, 236, 236, 0.95);
 }
 
@@ -2770,85 +2809,23 @@ a.public-visit-value:hover {
 .public-visit-v3-hours dt {
   margin: 0;
   font-weight: 650;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--public-heading);
 }
 
 .public-visit-v3-hours dd {
   margin: 0;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--public-secondary);
   text-align: right;
-  white-space: nowrap;
 }
 
-.public-visit-v3-hours .public-hours-note-small {
-  margin-top: 0.85rem;
-}
-
-.public-visit-v3-news {
-  padding: clamp(1rem, 2vw, 1.35rem);
-  border: 1px solid rgba(0, 124, 124, 0.1);
-  border-radius: 1.1rem;
-  background: #fff;
-  box-shadow: 0 10px 28px rgba(0, 124, 124, 0.05);
-  min-width: 0;
-  height: 100%;
-}
-
-.public-visit-v3-timeline {
-  display: flex;
-  flex-direction: column;
-  border-left: 2px solid rgba(0, 163, 163, 0.25);
-  padding-left: 1.1rem;
-}
-
-.public-visit-v3-timeline article {
-  position: relative;
-  padding: 0 0 1.25rem;
-}
-
-.public-visit-v3-timeline article:last-child {
-  padding-bottom: 0;
-}
-
-.public-visit-v3-timeline article::before {
-  content: '';
-  position: absolute;
-  left: -1.4rem;
-  top: 0.35rem;
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background: var(--public-primary);
-  box-shadow: 0 0 0 3px rgba(0, 163, 163, 0.18);
-}
-
-.public-visit-v3-timeline time {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-bottom: 0.35rem;
-  font-size: 0.72rem;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--public-secondary-text);
-}
-
-.public-visit-v3-timeline h4 {
-  margin: 0 0 0.35rem;
-  font-size: 0.98rem;
-  font-weight: 700;
-  color: var(--public-heading);
-}
-
-.public-visit-v3-timeline p {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: var(--public-body);
+@media (max-width: 640px) {
+  .public-visit-v3-hours dd {
+    text-align: left;
+    width: 100%;
+  }
 }
 
 .public-cta-band--v3 {
@@ -2864,10 +2841,6 @@ a.public-visit-value:hover {
   .public-hero-v3-actions .public-btn,
   .public-cta-band--v3 .public-cta-band-actions .public-btn {
     width: 100%;
-  }
-
-  .public-visit-v3-hours dd {
-    white-space: normal;
   }
 
   .public-feature-panel__media {

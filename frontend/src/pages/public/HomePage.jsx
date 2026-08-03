@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FaArrowUp,
-  FaBullhorn,
-  FaCalendarAlt,
   FaCalendarCheck,
   FaCheck,
   FaClock,
@@ -14,14 +12,12 @@ import {
   FaUserPlus,
 } from 'react-icons/fa';
 import {
-  CLINIC_ANNOUNCEMENTS,
   CLINIC_CONTACT,
   CLINIC_HOURS,
   CLINIC_STORY,
   SERVICE_GROUPS,
 } from '../../config/publicContent';
 import { useAuth } from '../../hooks/useAuth';
-import { formatDate } from '../../utils/formatters';
 
 function BackToTopButton() {
   const [visible, setVisible] = useState(false);
@@ -176,20 +172,24 @@ export default function HomePage() {
                   <p className="public-section-kicker">Visit us</p>
                   <h2 className="public-block-title">Plan your visit</h2>
                   <p className="public-block-lead">
-                    Find us in Cainta, check clinic hours, and stay updated on announcements.
+                    Find us in Cainta and check when the clinic is open.
                   </p>
                 </header>
               </div>
             </div>
 
             <div className="public-visit-v3-layout">
-              <div className="public-visit-v3-contact">
+              <div className="public-visit-v3-contact-card">
+                <header className="public-visit-v3-card-head">
+                  <FaMapPin aria-hidden />
+                  <h3>Contact</h3>
+                </header>
                 <ul className="public-visit-v3-list">
                   <li>
                     <span className="public-visit-v3-icon" aria-hidden>
                       <FaMapPin />
                     </span>
-                    <div>
+                    <div className="public-visit-copy">
                       <span className="public-visit-label">Address</span>
                       <span className="public-visit-value">
                         {CLINIC_CONTACT.addressLine1}
@@ -202,7 +202,7 @@ export default function HomePage() {
                     <span className="public-visit-v3-icon" aria-hidden>
                       <FaPhoneAlt />
                     </span>
-                    <div>
+                    <div className="public-visit-copy">
                       <span className="public-visit-label">Phone</span>
                       <a href={`tel:${CLINIC_CONTACT.phone}`} className="public-visit-value">
                         {CLINIC_CONTACT.phoneDisplay}
@@ -213,7 +213,7 @@ export default function HomePage() {
                     <span className="public-visit-v3-icon" aria-hidden>
                       <FaEnvelope />
                     </span>
-                    <div>
+                    <div className="public-visit-copy">
                       <span className="public-visit-label">Email</span>
                       <a href={`mailto:${CLINIC_CONTACT.email}`} className="public-visit-value">
                         {CLINIC_CONTACT.email}
@@ -221,45 +221,26 @@ export default function HomePage() {
                     </div>
                   </li>
                 </ul>
-
-                <div className="public-visit-v3-hours" id="hours">
-                  <header>
-                    <FaClock aria-hidden />
-                    <h3>Clinic hours</h3>
-                  </header>
-                  <dl>
-                    <div>
-                      <dt>{CLINIC_HOURS.days}</dt>
-                      <dd>
-                        {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Lunch (no bookings)</dt>
-                      <dd>{CLINIC_HOURS.lunch}</dd>
-                    </div>
-                  </dl>
-                </div>
               </div>
 
-              <aside className="public-visit-v3-news" aria-label="Announcements">
-                <header>
-                  <FaBullhorn aria-hidden />
-                  <h3>Announcements</h3>
+              <div className="public-visit-v3-hours" id="hours">
+                <header className="public-visit-v3-card-head">
+                  <FaClock aria-hidden />
+                  <h3>Clinic hours</h3>
                 </header>
-                <div className="public-visit-v3-timeline">
-                  {CLINIC_ANNOUNCEMENTS.map((item) => (
-                    <article key={item.id}>
-                      <time dateTime={item.date}>
-                        <FaCalendarAlt aria-hidden />
-                        {formatDate(item.date)}
-                      </time>
-                      <h4>{item.title}</h4>
-                      <p>{item.body}</p>
-                    </article>
-                  ))}
-                </div>
-              </aside>
+                <dl>
+                  <div>
+                    <dt>{CLINIC_HOURS.days}</dt>
+                    <dd>
+                      {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Lunch (no bookings)</dt>
+                    <dd>{CLINIC_HOURS.lunch}</dd>
+                  </div>
+                </dl>
+              </div>
             </div>
           </div>
         </section>
