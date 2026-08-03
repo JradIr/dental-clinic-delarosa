@@ -943,91 +943,77 @@ a.public-contact-text:hover {
 .public-site-footer {
   background: var(--public-heading);
   color: var(--public-bg-start);
-  padding: 28px 0 22px;
-  border-radius: 16px 16px 0 0;
-  margin-top: 32px;
+  padding: 16px 0 14px;
+  margin-top: 24px;
   position: relative;
   z-index: 10;
-  overflow: hidden;
+  border-top: 3px solid var(--public-primary);
 }
 
 .public-site-footer::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--public-primary), var(--public-secondary), var(--public-primary));
-  background-size: 200% 100%;
-  animation: publicGradientMove 4s ease infinite;
-}
-
-@keyframes publicGradientMove {
-  0% {
-    background-position: 0% 0%;
-  }
-  50% {
-    background-position: 100% 0%;
-  }
-  100% {
-    background-position: 0% 0%;
-  }
+  display: none;
 }
 
 .public-footer-inner {
   display: flex;
   flex-direction: column;
+  gap: 12px;
+}
+
+.public-footer-top {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  text-align: center;
-  gap: 16px;
+  justify-content: space-between;
+  gap: 12px 20px;
 }
 
 .public-footer-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .public-footer-brand .public-logo-icon {
   margin: 0;
-  width: 32px;
-  height: 32px;
-  font-size: 0.85rem;
+  width: 28px;
+  height: 28px;
+  font-size: 0.75rem;
+  border-radius: 8px;
   flex-shrink: 0;
 }
 
 .public-footer-name {
   color: #fff;
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 700;
   margin: 0;
   line-height: 1.2;
-  letter-spacing: 0.01em;
 }
 
 .public-footer-nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: 2px 0;
+  flex: 1 1 auto;
   justify-content: center;
-  gap: 6px 4px;
-  max-width: 100%;
 }
 
 .public-footer-nav a {
   color: rgba(255, 255, 255, 0.72);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   text-decoration: none;
   transition: color 0.2s;
   white-space: nowrap;
-  padding: 4px 10px;
+  padding: 2px 8px;
 }
 
 .public-footer-nav a:not(:last-child)::after {
   content: '·';
-  margin-left: 14px;
+  margin-left: 8px;
   color: rgba(255, 255, 255, 0.28);
   pointer-events: none;
 }
@@ -1039,38 +1025,52 @@ a.public-contact-text:hover {
 .public-footer-social {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .public-footer-social a {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.85);
-  font-size: 0.85rem;
-  transition: background 0.2s, color 0.2s, transform 0.2s;
+  font-size: 0.75rem;
+  transition: background 0.2s, color 0.2s;
   text-decoration: none;
 }
 
 .public-footer-social a:hover {
   background: var(--public-primary);
   color: #fff;
-  transform: translateY(-1px);
+  transform: none;
 }
 
 .public-footer-copy {
-  margin: 4px 0 0;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  width: min(100%, 420px);
-  font-size: 0.75rem;
-  color: var(--public-secondary-text);
-  line-height: 1.4;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  width: 100%;
+  font-size: 0.72rem;
+  color: rgba(230, 247, 247, 0.55);
+  line-height: 1.35;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .public-footer-top {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .public-footer-nav {
+    justify-content: center;
+  }
 }
 
 /* About / inner pages on public site */
@@ -1302,20 +1302,21 @@ a.public-contact-text:hover {
   }
 
   .public-site-footer {
-    padding: 24px 0 20px;
+    padding: 14px 0 12px;
+    margin-top: 20px;
   }
 
   .public-footer-inner {
-    gap: 14px;
+    gap: 10px;
   }
 
   .public-footer-nav a {
-    padding: 4px 8px;
-    font-size: 0.8rem;
+    padding: 2px 6px;
+    font-size: 0.78rem;
   }
 
   .public-footer-nav a:not(:last-child)::after {
-    margin-left: 10px;
+    margin-left: 6px;
   }
 
   .public-cards-grid {

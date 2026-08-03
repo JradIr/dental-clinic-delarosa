@@ -15,34 +15,36 @@ export default function PublicFooter() {
   return (
     <footer className="public-site-footer">
       <div className="public-container public-footer-inner">
-        <Link to="/" className="public-footer-brand">
-          <div className="public-logo-icon" aria-hidden>
-            <FaTooth />
+        <div className="public-footer-top">
+          <Link to="/" className="public-footer-brand">
+            <div className="public-logo-icon" aria-hidden>
+              <FaTooth />
+            </div>
+            <p className="public-footer-name">Barnabas Dental</p>
+          </Link>
+
+          <nav className="public-footer-nav" aria-label="Footer">
+            <a href="/#about">About</a>
+            <a href="/#services">Services</a>
+            <a href="/#visit">Visit</a>
+            <Link to={bookPath}>Book</Link>
+            <Link to="/login">Login</Link>
+          </nav>
+
+          <div className="public-footer-social">
+            <a href="#" aria-label="Facebook">
+              <FaFacebookF aria-hidden />
+            </a>
+            <a href="#" aria-label="Instagram">
+              <FaInstagram aria-hidden />
+            </a>
+            <a href="#" aria-label="YouTube">
+              <FaYoutube aria-hidden />
+            </a>
+            <a href="#" aria-label="TikTok">
+              <FaTiktok aria-hidden />
+            </a>
           </div>
-          <p className="public-footer-name">Barnabas Dental</p>
-        </Link>
-
-        <nav className="public-footer-nav" aria-label="Footer">
-          <a href="/#about">About</a>
-          <a href="/#services">Services</a>
-          <a href="/#visit">Visit</a>
-          <Link to={bookPath}>Book</Link>
-          <Link to="/login">Login</Link>
-        </nav>
-
-        <div className="public-footer-social">
-          <a href="#" aria-label="Facebook">
-            <FaFacebookF aria-hidden />
-          </a>
-          <a href="#" aria-label="Instagram">
-            <FaInstagram aria-hidden />
-          </a>
-          <a href="#" aria-label="YouTube">
-            <FaYoutube aria-hidden />
-          </a>
-          <a href="#" aria-label="TikTok">
-            <FaTiktok aria-hidden />
-          </a>
         </div>
 
         <p className="public-footer-copy">
