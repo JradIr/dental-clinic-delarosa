@@ -25,9 +25,9 @@ export default function PublicFooter() {
         <nav className="public-footer-nav" aria-label="Footer">
           <a href="/#about">About</a>
           <a href="/#services">Services</a>
+          <a href="/#visit">Visit</a>
           <Link to={bookPath}>Book</Link>
           <Link to="/login">Login</Link>
-          <Link to="/register">Register</Link>
         </nav>
 
         <div className="public-footer-social">
