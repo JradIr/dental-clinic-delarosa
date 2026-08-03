@@ -12,7 +12,7 @@ export default function AdminStatsGrid({ stats, path }) {
       linkLabel: 'View schedule',
     },
     {
-      label: 'Pencil bookings',
+      label: 'Pencil (temporary)',
       value: stats.pencilCount,
       color: 'text-orange-600',
       link: path('/appointments') + '?status=pencil_booked',

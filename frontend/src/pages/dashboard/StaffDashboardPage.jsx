@@ -124,7 +124,7 @@ export default function StaffDashboardPage() {
               )}
               {can('appointments.view') && (
                 <QuickActionCard
-                  title="Pencil bookings"
+                  title="Pencil (temporary)"
                   value={statsData?.pencil_booked ?? 0}
                   subtitle="Awaiting payment"
                   to={`${path('/appointments')}?status=pencil_booked`}

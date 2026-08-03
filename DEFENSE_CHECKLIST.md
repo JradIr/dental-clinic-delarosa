@@ -86,6 +86,21 @@ npm run build
 - GCash is **manual proof + staff verify**, not PayMongo/Maya integration
 - "Book Now (Pay)" is **staff-only** (walk-in desk). Online patients reserve a slot, then pay via GCash proof.
 - Email reminders need SMTP configured
+- **REQ024 backups** are configured in the **Aiven** console (automated daily), not as an in-app button
+
+---
+
+## 7b. PDF term → app label (glossary)
+
+| Capstone paper wording | In this system |
+|------------------------|----------------|
+| Pencil / temporary booking | Status **Pencil (temporary)** (`pencil_booked`) — hold until GCash is verified (~4 hrs) |
+| Pending | Used for some staff/ortho flows; online patient book usually starts as pencil |
+| Lunch break 12:00–1:00 | Blocked in slot generation (`lunch_start` / `lunch_end`) |
+| Daily limit 8–10 patients | Setting **max daily patients** (default 10) |
+| Waiting list recommendation | Patient join waitlist; staff manually assign when a slot opens |
+| GCash payment | Manual proof upload + staff Payment Verifications |
+| Automated backups | Aiven PostgreSQL Backups tab |
 
 ---
 

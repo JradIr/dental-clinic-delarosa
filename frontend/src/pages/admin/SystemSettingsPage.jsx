@@ -22,6 +22,33 @@ import {
 import { usePermission } from '../../hooks/usePermission';
 import { parseApiError, formatPrice } from '../../utils/formatters';
 
+/** Capstone/PDF-aligned help text when DB description is empty or generic. */
+const SETTING_HELP = {
+  max_daily_patients:
+    'Clinic policy: about 8–10 patients per day (system default is 10).',
+  pencil_booking_hours:
+    'Pencil (temporary) hold length before the slot is released if unpaid (PDF: typically 4 hours).',
+  cancellation_window_hours:
+    'Hours before the visit when a late-cancellation fee may apply (PDF: typically 24 hours).',
+  no_show_fee: 'Fee in Philippine Peso (₱) applied for no-shows / late cancellations per clinic policy.',
+  clinic_open: 'Clinic opening time (24-hour format, e.g. 09:00). Monday–Saturday.',
+  clinic_close: 'Clinic closing time (24-hour format, e.g. 18:00).',
+  lunch_start: 'Lunch break start — no appointments overlap this window (PDF: 12:00).',
+  lunch_end: 'Lunch break end (PDF: 13:00).',
+};
+
+function settingLabel(key) {
+  return key.replace(/_/g, ' ');
+}
+
+function settingHelp(setting) {
+  const fromDb = (setting.description || '').trim();
+  if (fromDb && !/^maximum patients per day$/i.test(fromDb)) {
+    return fromDb;
+  }
+  return SETTING_HELP[setting.key] || fromDb;
+}
+
 export default function SystemSettingsPage() {
   const [tab, setTab] = useState('clinic');
   const [message, setMessage] = useState('');
@@ -215,14 +242,16 @@ export default function SystemSettingsPage() {
           <div className="card space-y-4">
             {(settings.data || []).map((s) => (
               <label key={s.key} className="label block">
-                {s.key.replace(/_/g, ' ')}
+                {settingLabel(s.key)}
                 <input
                   className="input max-w-md"
                   value={settingsDraft[s.key] ?? s.value}
                   onChange={(e) => setSettingsDraft((d) => ({ ...d, [s.key]: e.target.value }))}
                   disabled={!canManage}
                 />
-                {s.description && <span className="mt-1 block text-xs text-clinic-muted">{s.description}</span>}
+                {settingHelp(s) ? (
+                  <span className="mt-1 block text-xs text-clinic-muted">{settingHelp(s)}</span>
+                ) : null}
               </label>
             ))}
             {canManage && (

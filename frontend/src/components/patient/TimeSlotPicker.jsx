@@ -97,7 +97,7 @@ export default function TimeSlotPicker({
                       disabled={booking}
                       onClick={() => onBook('pencil', slot.start_time)}
                     >
-                      Pencil ({pencilHours}hrs)
+                      Pencil temporary ({pencilHours}hrs)
                     </button>
                   </>
                 ) : (
@@ -107,7 +107,7 @@ export default function TimeSlotPicker({
                     disabled={booking}
                     onClick={() => onBook('pencil', slot.start_time)}
                   >
-                    Reserve slot ({pencilHours}hrs)
+                    Reserve pencil slot ({pencilHours}hrs)
                   </button>
                 )}
               </div>

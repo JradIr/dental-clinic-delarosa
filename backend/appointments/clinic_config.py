@@ -66,7 +66,7 @@ def get_lunch_end_time():
 def get_clinic_info():
     return {
         "schedule": "Monday – Saturday, 9:00 AM – 6:00 PM",
-        "lunch_break": "12:00 PM – 1:00 PM (blocked)",
+        "lunch_break": "12:00 PM – 1:00 PM",
         "max_daily_patients": get_max_daily_patients(),
         "pencil_booking_hours": get_pencil_booking_hours(),
         "cancellation_window_hours": get_cancellation_window_hours(),

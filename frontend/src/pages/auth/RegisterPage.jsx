@@ -153,6 +153,13 @@ export default function RegisterPage() {
           <PatientAuthButton loading={loading} icon={FaUserPlus} disabled={loading}>
             {loading ? 'Creating Account...' : 'Create Account'}
           </PatientAuthButton>
+
+          <p className="patient-auth-privacy">
+            By creating an account, you agree that Barnabas Dental Clinic may store your
+            registration details to manage appointments and billing, in line with the
+            Philippine Data Privacy Act of 2012 (RA 10173). We limit access to authorized
+            clinic staff only.
+          </p>
         </form>
 
         <PatientAuthDivider />

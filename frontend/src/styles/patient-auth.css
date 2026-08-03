@@ -192,6 +192,14 @@
   color: var(--color-text-secondary);
 }
 
+.patient-auth-privacy {
+  margin: 1rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--color-text-muted, var(--color-text-secondary));
+  text-align: left;
+}
+
 .patient-auth-switch a {
   font-weight: 600;
   color: var(--color-text-link);

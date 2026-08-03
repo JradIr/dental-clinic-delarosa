@@ -69,7 +69,7 @@ class ProcedurePackage(models.Model):
 class Appointment(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
-        PENCIL_BOOKED = "pencil_booked", "Pencil Booked"
+        PENCIL_BOOKED = "pencil_booked", "Pencil (temporary)"
         CONFIRMED = "confirmed", "Confirmed"
         CANCELLED = "cancelled", "Cancelled"
         COMPLETED = "completed", "Completed"
@@ -77,7 +77,7 @@ class Appointment(models.Model):
 
     class BookingType(models.TextChoices):
         PAID = "paid", "Book Now (Pay)"
-        PENCIL = "pencil", "Pencil Booking (4 hrs)"
+        PENCIL = "pencil", "Pencil (temporary) hold"
 
     class BookingSource(models.TextChoices):
         ONLINE = "online", "Online"

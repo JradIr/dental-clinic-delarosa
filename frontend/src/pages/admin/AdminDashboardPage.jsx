@@ -91,7 +91,8 @@ export default function AdminDashboardPage() {
               className="card border-orange-200 bg-orange-50 hover:shadow-md"
             >
               <p className="font-semibold text-orange-900">
-                {stats.pencilCount} pencil booking{stats.pencilCount !== 1 ? 's' : ''} need review
+                {stats.pencilCount} pencil (temporary) booking
+                {stats.pencilCount !== 1 ? 's' : ''} need review
               </p>
             </Link>
           )}

@@ -16,8 +16,8 @@ export function getStatusBadgeClass(status) {
 
 export const APPOINTMENT_STATUS_LABELS = {
   pending: 'Pending',
-  pencil_booked: 'Pencil Booked',
-  pencil: 'Pencil Booked',
+  pencil_booked: 'Pencil (temporary)',
+  pencil: 'Pencil (temporary)',
   confirmed: 'Confirmed',
   cancelled: 'Cancelled',
   completed: 'Completed',
