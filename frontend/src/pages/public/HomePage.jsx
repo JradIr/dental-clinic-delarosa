@@ -249,18 +249,15 @@ export default function HomePage() {
           <div className="public-container public-cta-band-inner">
             <div className="public-cta-band-copy">
               <p className="public-cta-band-kicker">Patient portal</p>
-              <h2>Ready to book your visit?</h2>
-              <p>
-                Create an account or sign in to reserve a slot, track appointments, and manage
-                billing online.
-              </p>
+              <h2>Ready to book?</h2>
+              <p>Sign in to reserve a slot, track visits, and manage billing.</p>
             </div>
             <div className="public-cta-band-actions">
-              <Link to={bookPath} className="public-btn public-btn-on-teal">
+              <Link to={bookPath} className="public-btn public-btn-on-teal public-btn-sm">
                 <FaCalendarCheck aria-hidden />
                 Book now
               </Link>
-              <Link to="/register" className="public-btn public-btn-ghost-light">
+              <Link to="/register" className="public-btn public-btn-ghost-light public-btn-sm">
                 <FaUserPlus aria-hidden />
                 Register
               </Link>
