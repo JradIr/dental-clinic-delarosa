@@ -184,7 +184,19 @@
   }
 
   .patient-dashboard {
-    @apply mx-auto w-full max-w-3xl space-y-6 sm:space-y-7 lg:space-y-8;
+    @apply mx-auto w-full max-w-3xl space-y-5 overflow-x-clip sm:space-y-6 lg:max-w-4xl lg:space-y-8;
+  }
+
+  .patient-dashboard__primary {
+    @apply grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-5 lg:items-start lg:gap-6;
+  }
+
+  .patient-dashboard__primary > .patient-dashboard__focus {
+    @apply min-w-0 lg:col-span-3;
+  }
+
+  .patient-dashboard__primary > .patient-dashboard__section:not(.patient-dashboard__focus) {
+    @apply min-w-0 lg:col-span-2;
   }
 
   .patient-dashboard__section {
@@ -192,23 +204,31 @@
   }
 
   .patient-dashboard__section-head {
-    @apply mb-3 flex items-end justify-between gap-3 sm:mb-4;
+    @apply mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1.5 sm:mb-4;
   }
 
   .patient-dashboard__section-head--stack {
     @apply items-start;
   }
 
+  .patient-dashboard__head-link {
+    @apply shrink-0 text-sm font-medium text-clinic-500 hover:text-clinic-700;
+  }
+
   .patient-dashboard__kicker {
-    @apply mb-0.5 text-[11px] font-semibold uppercase tracking-wider text-clinic-subtle;
+    @apply mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-clinic-subtle sm:text-[11px];
   }
 
   .patient-dashboard__lead {
-    @apply mt-1.5 max-w-xl text-sm leading-relaxed text-clinic-subtle sm:text-[0.9375rem];
+    @apply mt-1 max-w-xl text-sm leading-relaxed text-clinic-subtle sm:mt-1.5;
   }
 
   .patient-dashboard__focus-hint {
-    @apply mt-3 text-sm text-clinic-subtle;
+    @apply mt-2.5 text-sm text-clinic-subtle sm:mt-3;
+  }
+
+  .patient-dashboard__focus-card {
+    @apply min-w-0;
   }
 
   .patient-dashboard__glance {
@@ -216,15 +236,15 @@
   }
 
   .glance-card--single {
-    @apply sm:max-w-none;
+    @apply h-full;
   }
 
   .patient-explore {
-    @apply m-0 list-none space-y-2 p-0 sm:space-y-2.5;
+    @apply m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2 sm:gap-2.5 lg:gap-3;
   }
 
   .patient-explore__card {
-    @apply flex min-h-[3.75rem] items-center gap-3 rounded-2xl border px-3.5 py-3 shadow-sm transition-colors sm:gap-3.5 sm:px-4 sm:py-3.5;
+    @apply flex h-full min-h-[3.5rem] items-start gap-3 rounded-2xl border px-3 py-3 shadow-sm transition-colors sm:min-h-[4rem] sm:items-center sm:gap-3.5 sm:px-4 sm:py-3.5;
     border-color: var(--color-border);
     background-color: var(--color-surface);
     -webkit-tap-highlight-color: transparent;
@@ -234,8 +254,12 @@
     background-color: var(--portal-accent-muted);
   }
 
+  .patient-explore__card:active {
+    transform: scale(0.99);
+  }
+
   .patient-explore__icon {
-    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10;
+    @apply mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:mt-0 sm:h-10 sm:w-10;
     background-color: var(--portal-accent-muted);
     color: var(--portal-accent-text);
   }
@@ -245,15 +269,15 @@
   }
 
   .patient-explore__label {
-    @apply block text-sm font-semibold text-clinic-heading;
+    @apply block text-[0.8125rem] font-semibold leading-snug text-clinic-heading sm:text-sm;
   }
 
   .patient-explore__hint {
-    @apply mt-0.5 block text-xs leading-snug text-clinic-subtle sm:text-[0.8125rem];
+    @apply mt-0.5 block text-[11px] leading-snug text-clinic-subtle sm:text-xs;
   }
 
   .patient-explore__arrow {
-    @apply shrink-0 text-sm font-medium text-clinic-subtle;
+    @apply mt-0.5 shrink-0 self-start text-sm font-medium text-clinic-subtle sm:mt-0 sm:self-center;
   }
 
   .patient-dashboard__stats {
@@ -273,7 +297,7 @@
   }
 
   .patient-hero {
-    @apply flex flex-col gap-4 rounded-2xl border px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-5 sm:py-5 md:px-6 md:py-6;
+    @apply flex flex-col gap-3.5 rounded-2xl border px-3.5 py-3.5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-5 sm:py-5 md:gap-6 md:px-6 md:py-6;
     border-color: var(--color-border);
     background-color: var(--color-surface);
   }
@@ -283,19 +307,19 @@
   }
 
   .patient-hero__eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-wider text-clinic-subtle sm:text-xs;
+    @apply text-[10px] font-semibold uppercase tracking-wider text-clinic-subtle sm:text-[11px] md:text-xs;
   }
 
   .patient-hero__title {
-    @apply mt-1 break-words text-xl font-bold tracking-tight text-clinic-heading sm:text-2xl lg:text-[1.75rem];
+    @apply mt-1 break-words text-lg font-bold tracking-tight text-clinic-heading sm:text-xl md:text-2xl lg:text-[1.75rem];
   }
 
   .patient-hero__meta {
-    @apply mt-1.5 max-w-xl text-sm leading-relaxed text-clinic-subtle sm:text-[0.9375rem];
+    @apply mt-1 max-w-xl text-xs leading-relaxed text-clinic-subtle sm:mt-1.5 sm:text-sm;
   }
 
   .patient-hero__cta {
-    @apply inline-flex w-full min-h-11 shrink-0 items-center justify-center gap-2 sm:w-auto sm:px-5;
+    @apply inline-flex w-full min-h-11 shrink-0 items-center justify-center gap-2 text-sm sm:w-auto sm:min-w-[10.5rem] sm:px-5;
   }
 
   .glance-card {
@@ -412,7 +436,7 @@
   }
 
   .dashboard-empty {
-    @apply flex h-full min-h-[12rem] flex-col items-center justify-center rounded-xl border border-dashed px-4 py-8 text-center sm:min-h-[14rem] sm:px-6 sm:py-10;
+    @apply flex h-full min-h-[11rem] flex-col items-center justify-center rounded-xl border border-dashed px-3.5 py-7 text-center sm:min-h-[13rem] sm:px-6 sm:py-9;
     border-color: var(--color-border);
     background-color: var(--color-surface);
   }
@@ -421,6 +445,14 @@
     @apply flex h-11 w-11 items-center justify-center rounded-full sm:h-12 sm:w-12;
     background-color: var(--portal-accent-muted);
     color: var(--portal-accent-text);
+  }
+
+  .dashboard-empty__title {
+    @apply mt-3 text-sm font-medium text-clinic-heading sm:text-base;
+  }
+
+  .dashboard-empty__text {
+    @apply mt-1 max-w-[18rem] text-xs leading-relaxed text-clinic-subtle sm:max-w-sm sm:text-sm;
   }
 
   .dashboard-side-card {

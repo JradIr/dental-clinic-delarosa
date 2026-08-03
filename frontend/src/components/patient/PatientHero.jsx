@@ -3,7 +3,7 @@ import { FiCalendar } from 'react-icons/fi';
 
 export default function PatientHero({ user, clinicInfo, bookPath = '/patient/book' }) {
   const firstName = user?.first_name?.trim();
-  const greeting = firstName ? `Hello, ${firstName}` : 'Hello';
+  const greeting = firstName ? `Hello, ${firstName}` : 'Welcome';
 
   return (
     <header className="patient-hero">
@@ -12,13 +12,13 @@ export default function PatientHero({ user, clinicInfo, bookPath = '/patient/boo
         <h1 className="patient-hero__title">{greeting}</h1>
         <p className="patient-hero__meta">
           {clinicInfo?.schedule
-            ? `${clinicInfo.schedule} — book online and care for your smile with confidence.`
-            : 'Care for your smile, made simple — book online and manage your visits with confidence.'}
+            ? clinicInfo.schedule
+            : 'Care for your smile — book and manage visits in one place.'}
         </p>
       </div>
       <Link to={bookPath} className="btn-primary patient-hero__cta">
-        <FiCalendar aria-hidden className="h-4 w-4" />
-        Book appointment
+        <FiCalendar aria-hidden className="h-4 w-4 shrink-0" />
+        <span>Book appointment</span>
       </Link>
     </header>
   );

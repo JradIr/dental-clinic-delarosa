@@ -5,23 +5,25 @@ function Bone({ className = '' }) {
 export function DashboardSkeleton() {
   return (
     <div className="space-y-5 sm:space-y-6 lg:space-y-8">
-      <div>
-        <Bone className="mb-3 h-4 w-16" />
-        <Bone className="mb-3 h-5 w-36" />
-        <Bone className="h-44 w-full sm:h-52" />
+      <div className="patient-dashboard__primary">
+        <div className="min-w-0 lg:col-span-3">
+          <Bone className="mb-2 h-3 w-20" />
+          <Bone className="mb-3 h-5 w-36" />
+          <Bone className="h-40 w-full sm:h-48" />
+        </div>
+        <div className="min-w-0 lg:col-span-2">
+          <Bone className="mb-2 h-3 w-16" />
+          <Bone className="mb-3 h-5 w-24" />
+          <Bone className="h-28 w-full sm:h-32" />
+        </div>
       </div>
       <div>
-        <Bone className="mb-3 h-4 w-16" />
-        <Bone className="mb-3 h-5 w-24" />
-        <Bone className="h-28 w-full" />
-      </div>
-      <div>
-        <Bone className="mb-2 h-4 w-20" />
-        <Bone className="mb-2 h-5 w-44" />
-        <Bone className="mb-4 h-10 w-full max-w-md" />
-        <div className="space-y-2.5">
+        <Bone className="mb-2 h-3 w-16" />
+        <Bone className="mb-2 h-5 w-48" />
+        <Bone className="mb-4 h-8 w-full max-w-md" />
+        <div className="patient-explore">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Bone key={i} className="h-16 w-full" />
+            <Bone key={i} className="h-16 w-full sm:h-[4.25rem]" />
           ))}
         </div>
       </div>

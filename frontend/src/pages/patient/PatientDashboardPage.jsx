@@ -10,36 +10,36 @@ import { useBilling } from '../../hooks/useBilling';
 import { useAppointments, useClinicInfo } from '../../hooks/useAppointments';
 import { formatPrice } from '../../utils/formatters';
 
-/** Soft prompts toward other portal areas (PDF: visits, billing, waitlist, alerts, dentists). */
+/** Soft prompts toward other portal areas (PDF-aligned). */
 const EXPLORE_LINKS = [
   {
     path: '/patient/appointments',
     label: 'My appointments',
-    hint: 'See status, reschedule, or cancel when you need to.',
+    hint: 'View status, reschedule, or cancel.',
     icon: FiCalendar,
   },
   {
     path: '/patient/billing',
     label: 'Billing',
-    hint: 'Check balances and payment details anytime.',
+    hint: 'Balances and payment history.',
     icon: FiCreditCard,
   },
   {
     path: '/patient/waiting-list',
     label: 'Waiting list',
-    hint: 'Preferred date full? Join the list and we will help you in.',
+    hint: 'Join when your preferred date is full.',
     icon: FiClock,
   },
   {
     path: '/patient/dentists',
     label: 'Our dentists',
-    hint: 'Get to know who may care for you on your visit.',
+    hint: 'Meet the team who may care for you.',
     icon: FiUsers,
   },
   {
     path: '/patient/notifications',
     label: 'Alerts',
-    hint: 'Confirmations, reminders, and clinic updates live here.',
+    hint: 'Reminders and clinic updates.',
     icon: FiBell,
   },
 ];
@@ -81,107 +81,112 @@ export default function PatientDashboardPage() {
         <PatientHero user={user} clinicInfo={clinic.data} />
         <ProfileCompletionBanner user={user} />
 
-        <section
-          aria-labelledby="next-appt-heading"
-          className="patient-dashboard__section patient-dashboard__focus"
-        >
-          <div className="patient-dashboard__section-head">
-            <div>
-              <p className="patient-dashboard__kicker">Your visit</p>
-              <h2 id="next-appt-heading" className="text-section-title">
-                Your next visit
-              </h2>
-            </div>
-            <Link to="/patient/appointments" className="text-link shrink-0 text-sm">
-              All appointments
-            </Link>
-          </div>
-
-          {activeAppt ? (
-            <div className="patient-dashboard__focus-card">
-              <AppointmentCard
-                appointment={activeAppt}
-                showActions={false}
-                onCancel={() => {}}
-                onReschedule={() => {}}
-              />
-              <p className="patient-dashboard__focus-hint">
-                {upcomingCount > 1 ? `${upcomingCount} upcoming · ` : null}
-                <Link to="/patient/appointments" className="text-link">
-                  Manage this visit →
-                </Link>
-              </p>
-            </div>
-          ) : (
-            <div className="dashboard-empty">
-              <span className="dashboard-empty__icon" aria-hidden>
-                <FiCalendar className="h-5 w-5 sm:h-6 sm:w-6" />
-              </span>
-              <p className="mt-3 text-sm font-medium text-clinic-heading sm:text-base">
-                No upcoming visits yet
-              </p>
-              <p className="mt-1 max-w-sm text-sm text-clinic-subtle">
-                When you are ready, book a slot that fits your day — we will guide you through
-                each step.
-              </p>
-              <Link to="/patient/book" className="btn-primary mt-4 inline-flex min-h-11 px-5">
-                Book appointment
+        <div className="patient-dashboard__primary">
+          <section
+            aria-labelledby="next-appt-heading"
+            className="patient-dashboard__section patient-dashboard__focus"
+          >
+            <div className="patient-dashboard__section-head">
+              <div className="min-w-0">
+                <p className="patient-dashboard__kicker">Appointments</p>
+                <h2 id="next-appt-heading" className="text-section-title">
+                  Your next visit
+                </h2>
+              </div>
+              <Link to="/patient/appointments" className="patient-dashboard__head-link">
+                View all
               </Link>
             </div>
-          )}
-        </section>
 
-        <section aria-labelledby="billing-heading" className="patient-dashboard__section">
-          <div className="patient-dashboard__section-head">
-            <div>
-              <p className="patient-dashboard__kicker">Payments</p>
-              <h2 id="billing-heading" className="text-section-title">
-                Billing
-              </h2>
+            {activeAppt ? (
+              <div className="patient-dashboard__focus-card">
+                <AppointmentCard
+                  appointment={activeAppt}
+                  showActions={false}
+                  onCancel={() => {}}
+                  onReschedule={() => {}}
+                />
+                <p className="patient-dashboard__focus-hint">
+                  {upcomingCount > 1 ? (
+                    <span>
+                      {upcomingCount} upcoming ·{' '}
+                    </span>
+                  ) : null}
+                  <Link to="/patient/appointments" className="text-link">
+                    Manage visit →
+                  </Link>
+                </p>
+              </div>
+            ) : (
+              <div className="dashboard-empty">
+                <span className="dashboard-empty__icon" aria-hidden>
+                  <FiCalendar className="h-5 w-5 sm:h-6 sm:w-6" />
+                </span>
+                <p className="dashboard-empty__title">No visits scheduled</p>
+                <p className="dashboard-empty__text">
+                  Book a time that works for you — we will walk you through each step.
+                </p>
+                <Link to="/patient/book" className="btn-primary mt-4 inline-flex min-h-11 w-full max-w-xs justify-center px-5 sm:w-auto">
+                  Book appointment
+                </Link>
+              </div>
+            )}
+          </section>
+
+          <section aria-labelledby="billing-heading" className="patient-dashboard__section">
+            <div className="patient-dashboard__section-head">
+              <div className="min-w-0">
+                <p className="patient-dashboard__kicker">Payments</p>
+                <h2 id="billing-heading" className="text-section-title">
+                  Billing
+                </h2>
+              </div>
+              <Link to="/patient/billing" className="patient-dashboard__head-link">
+                Details
+              </Link>
             </div>
-          </div>
 
-          <Link
-            to="/patient/billing"
-            className={`glance-card glance-card--single ${hasBalance ? 'glance-card--due' : 'glance-card--clear'}`}
-          >
-            <span
-              className={`glance-card__icon ${hasBalance ? 'glance-card__icon--due' : ''}`}
-              aria-hidden
+            <Link
+              to="/patient/billing"
+              className={`glance-card glance-card--single ${hasBalance ? 'glance-card--due' : 'glance-card--clear'}`}
             >
-              <FiCreditCard className="h-4 w-4" />
-            </span>
-            <div className="min-w-0">
-              <p className="glance-card__label">Balance</p>
-              <p className={`glance-card__value ${hasBalance ? 'glance-card__value--due' : ''}`}>
-                {formatPrice(totalBalance)}
-              </p>
-              <p className="glance-card__meta">
-                {hasBalance
-                  ? 'A balance is waiting — open billing when you are ready to review or pay.'
-                  : 'You are all clear. Open billing anytime to review past payments.'}
-              </p>
-            </div>
-          </Link>
-        </section>
+              <span
+                className={`glance-card__icon ${hasBalance ? 'glance-card__icon--due' : ''}`}
+                aria-hidden
+              >
+                <FiCreditCard className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="glance-card__label">Current balance</p>
+                <p className={`glance-card__value ${hasBalance ? 'glance-card__value--due' : ''}`}>
+                  {formatPrice(totalBalance)}
+                </p>
+                <p className="glance-card__meta">
+                  {hasBalance
+                    ? 'Open billing to review or pay when you are ready.'
+                    : 'All clear. Tap to review past payments.'}
+                </p>
+              </div>
+            </Link>
+          </section>
+        </div>
 
         <section aria-labelledby="explore-heading" className="patient-dashboard__section">
           <div className="patient-dashboard__section-head patient-dashboard__section-head--stack">
-            <div>
-              <p className="patient-dashboard__kicker">Here for you</p>
+            <div className="min-w-0">
+              <p className="patient-dashboard__kicker">More help</p>
               <h2 id="explore-heading" className="text-section-title">
-                Explore at your pace
+                Explore when you need it
               </h2>
               <p className="patient-dashboard__lead">
-                Everything you need for appointments, payments, and clinic updates — take a look
-                whenever it feels right.
+                Appointments, payments, and updates — open any section below.
               </p>
             </div>
           </div>
 
           <ul className="patient-explore">
             {EXPLORE_LINKS.map(({ path, label, hint, icon: Icon }) => (
-              <li key={path}>
+              <li key={path} className="min-w-0">
                 <Link to={path} className="patient-explore__card">
                   <span className="patient-explore__icon" aria-hidden>
                     <Icon className="h-4 w-4" />
