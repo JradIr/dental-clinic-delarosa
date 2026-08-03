@@ -1,0 +1,361 @@
+/*
+  Barnabas Dental — Django admin theme
+  Overrides Django CSS variables so login + dashboard share one brand.
+*/
+
+/* —— Light (default) —— */
+html[data-theme="light"],
+:root {
+  --primary: #00a3a3;
+  --secondary: #475569;
+  --accent: #fbbf24;
+  --primary-fg: #ffffff;
+
+  --body-fg: #2d4040;
+  --body-bg: #f4fbfb;
+  --body-quiet-color: #4f6666;
+  --body-medium-color: #3d5353;
+  --body-loud-color: #1a2e2e;
+
+  --header-color: #f8fafc;
+  --header-branding-color: #f8fafc;
+  --header-bg: #475569;
+  --header-link-color: #f1f5f9;
+
+  --breadcrumbs-fg: #e2e8f0;
+  --breadcrumbs-link-fg: #ffffff;
+  --breadcrumbs-bg: #334155;
+
+  --link-fg: #007c7c;
+  --link-hover-color: #005f5f;
+  --link-selected-fg: #00a3a3;
+
+  --hairline-color: #d4ecec;
+  --border-color: #b3e7e7;
+
+  --darkened-bg: #e6f7f7;
+  --selected-bg: #d5f0f0;
+  --selected-row: #fffbeb;
+
+  --button-fg: #ffffff;
+  --button-bg: #475569;
+  --button-hover-bg: #334155;
+  --default-button-bg: #00a3a3;
+  --default-button-hover-bg: #007c7c;
+  --close-button-bg: #64748b;
+  --close-button-hover-bg: #475569;
+  --delete-button-bg: #b91c1c;
+  --delete-button-hover-bg: #991b1b;
+
+  --object-tools-fg: #ffffff;
+  --object-tools-bg: #64748b;
+  --object-tools-hover-bg: #475569;
+
+  --bd-radius: 0.75rem;
+  --bd-shadow: 0 4px 16px rgb(0 124 124 / 0.1);
+}
+
+/* —— Dark —— */
+html[data-theme="dark"] {
+  --primary: #2dd4d4;
+  --secondary: #334155;
+  --accent: #fbbf24;
+  --primary-fg: #0f1a1a;
+
+  --body-fg: #b8d4d4;
+  --body-bg: #0f1a1a;
+  --body-quiet-color: #7a9e9e;
+  --body-medium-color: #94b8b8;
+  --body-loud-color: #e6f7f7;
+
+  --header-color: #f8fafc;
+  --header-branding-color: #f8fafc;
+  --header-bg: #1e293b;
+  --header-link-color: #e2e8f0;
+
+  --breadcrumbs-fg: #cbd5e1;
+  --breadcrumbs-link-fg: #f8fafc;
+  --breadcrumbs-bg: #0f172a;
+
+  --link-fg: #5eead4;
+  --link-hover-color: #99f6e4;
+  --link-selected-fg: #2dd4d4;
+
+  --hairline-color: #2d4a4a;
+  --border-color: #2d4a4a;
+
+  --darkened-bg: #1a2e2e;
+  --selected-bg: #1f3333;
+  --selected-row: #292524;
+
+  --button-fg: #ffffff;
+  --button-bg: #475569;
+  --button-hover-bg: #64748b;
+  --default-button-bg: #00a3a3;
+  --default-button-hover-bg: #2dd4d4;
+  --close-button-bg: #475569;
+  --close-button-hover-bg: #64748b;
+  --delete-button-bg: #dc2626;
+  --delete-button-hover-bg: #b91c1c;
+
+  --object-tools-fg: #ffffff;
+  --object-tools-bg: #475569;
+  --object-tools-hover-bg: #64748b;
+
+  --bd-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+}
+
+/* Override Django dark_mode.css when OS is dark / theme auto */
+@media (prefers-color-scheme: dark) {
+  :root,
+  html[data-theme="auto"] {
+    --primary: #2dd4d4;
+    --secondary: #334155;
+    --accent: #fbbf24;
+    --primary-fg: #0f1a1a;
+    --body-fg: #b8d4d4;
+    --body-bg: #0f1a1a;
+    --body-quiet-color: #7a9e9e;
+    --body-medium-color: #94b8b8;
+    --body-loud-color: #e6f7f7;
+    --header-color: #f8fafc;
+    --header-branding-color: #f8fafc;
+    --header-bg: #1e293b;
+    --header-link-color: #e2e8f0;
+    --breadcrumbs-fg: #cbd5e1;
+    --breadcrumbs-link-fg: #f8fafc;
+    --breadcrumbs-bg: #0f172a;
+    --link-fg: #5eead4;
+    --link-hover-color: #99f6e4;
+    --link-selected-fg: #2dd4d4;
+    --hairline-color: #2d4a4a;
+    --border-color: #2d4a4a;
+    --darkened-bg: #1a2e2e;
+    --selected-bg: #1f3333;
+    --selected-row: #292524;
+    --button-fg: #ffffff;
+    --button-bg: #475569;
+    --button-hover-bg: #64748b;
+    --default-button-bg: #00a3a3;
+    --default-button-hover-bg: #2dd4d4;
+    --close-button-bg: #475569;
+    --close-button-hover-bg: #64748b;
+    color-scheme: dark;
+  }
+}
+
+/* —— Global shell —— */
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+#header {
+  background: linear-gradient(135deg, var(--secondary), #64748b) !important;
+  border-bottom: none;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.08);
+}
+
+#branding h1,
+#branding h1 a:link,
+#branding h1 a:visited,
+#site-name a {
+  font-weight: 650 !important;
+  letter-spacing: -0.01em;
+  color: var(--header-branding-color) !important;
+}
+
+div.breadcrumbs {
+  background: var(--breadcrumbs-bg) !important;
+  color: var(--breadcrumbs-fg);
+  border-bottom: 1px solid var(--hairline-color);
+}
+
+.module {
+  border: 1px solid var(--hairline-color) !important;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.module caption,
+.module h2,
+.inline-group h2 {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.78rem !important;
+  padding: 0.65rem 0.85rem !important;
+}
+
+.module caption a,
+.module h2 a {
+  color: #ffffff !important;
+}
+
+.module table th,
+.module table td {
+  border-color: var(--hairline-color) !important;
+}
+
+#content-related .module h2 {
+  background: var(--secondary) !important;
+}
+
+a.addlink {
+  color: #047857 !important;
+}
+
+html[data-theme="dark"] a.addlink {
+  color: #6ee7b7 !important;
+}
+
+a.changelink {
+  color: #b45309 !important;
+}
+
+html[data-theme="dark"] a.changelink {
+  color: #fbbf24 !important;
+}
+
+.button.default,
+input[type="submit"].default,
+.submit-row input.default {
+  background: var(--default-button-bg) !important;
+}
+
+.button.default:hover,
+input[type="submit"].default:hover,
+.submit-row input.default:hover {
+  background: var(--default-button-hover-bg) !important;
+}
+
+/* —— Login —— */
+body.login {
+  min-height: 100vh;
+  background: linear-gradient(145deg, var(--darkened-bg) 0%, var(--body-bg) 100%) !important;
+}
+
+body.login #container {
+  width: 100%;
+  max-width: 420px;
+  min-width: 300px;
+  margin: 4.5rem auto !important;
+  background: var(--body-bg) !important;
+  border: 1px solid var(--hairline-color) !important;
+  border-radius: var(--bd-radius) !important;
+  box-shadow: var(--bd-shadow);
+  overflow: hidden;
+}
+
+body.login #header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.15rem 1.25rem !important;
+  background: linear-gradient(135deg, var(--secondary), #64748b) !important;
+}
+
+body.login #site-name a,
+body.login #branding h1,
+body.login #branding h1 a {
+  margin: 0;
+  font-size: 1.05rem !important;
+  font-weight: 650 !important;
+  color: #f8fafc !important;
+  text-decoration: none !important;
+}
+
+body.login #main,
+body.login #content {
+  padding: 1.5rem 1.5rem 1.75rem !important;
+}
+
+body.login #content-main {
+  float: none;
+  width: 100%;
+}
+
+body.login .form-row {
+  padding: 0.35rem 0 0.9rem !important;
+}
+
+body.login .form-row label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--body-quiet-color) !important;
+}
+
+body.login #id_username,
+body.login #id_password {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.7rem 0.8rem !important;
+  font-size: 0.95rem;
+  color: var(--body-loud-color);
+  background: var(--body-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 0.5rem !important;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.login #id_username:focus,
+body.login #id_password:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+body.login .submit-row {
+  padding: 0.85rem 0 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+body.login .submit-row input[type="submit"] {
+  width: 100%;
+  padding: 0.75rem 1rem !important;
+  font-size: 0.95rem !important;
+  font-weight: 650 !important;
+  color: #ffffff !important;
+  background: var(--default-button-bg) !important;
+  border: none !important;
+  border-radius: 0.5rem !important;
+  cursor: pointer;
+}
+
+body.login .submit-row input[type="submit"]:hover {
+  background: var(--default-button-hover-bg) !important;
+}
+
+body.login .errornote {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.85rem;
+  border-radius: 0.5rem;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+html[data-theme="dark"] body.login .errornote {
+  border-color: #44403c;
+  background: #292524;
+  color: #fde68a;
+}
+
+body.login .password-reset-link {
+  margin-top: 0.85rem;
+  text-align: center;
+}
+
+body.login .password-reset-link a {
+  font-size: 0.85rem;
+  font-weight: 500;
+}

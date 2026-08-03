@@ -22,6 +22,10 @@ from django.views.static import serve
 
 from .views_health import health_check
 
+admin.site.site_header = "Barnabas Dental"
+admin.site.site_title = "Barnabas Admin"
+admin.site.index_title = "Clinic administration"
+
 urlpatterns = [
     path('api/health/', health_check, name='health-check'),
     path('admin/', admin.site.urls),
