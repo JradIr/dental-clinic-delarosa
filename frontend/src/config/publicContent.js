@@ -39,6 +39,7 @@ export const CLINIC_ANNOUNCEMENTS = [
   },
 ];
 
+/** Flat list kept for About / other pages */
 export const DENTAL_SERVICES = [
   'Dental cleaning',
   'Oral prophylaxis',
@@ -50,4 +51,26 @@ export const DENTAL_SERVICES = [
   'Teeth whitening',
   'Dentures',
   'Pediatric dentistry',
+];
+
+/** Grouped for homepage — clearer than a long checklist */
+export const SERVICE_GROUPS = [
+  {
+    id: 'preventive',
+    title: 'Preventive',
+    description: 'Keep your smile healthy with routine care.',
+    items: ['Dental cleaning', 'Oral prophylaxis', 'Dental consultation', 'Pediatric dentistry'],
+  },
+  {
+    id: 'restorative',
+    title: 'Restorative',
+    description: 'Repair and protect teeth that need attention.',
+    items: ['Tooth extraction', 'Dental filling', 'Root canal treatment', 'Dentures'],
+  },
+  {
+    id: 'cosmetic',
+    title: 'Cosmetic & alignment',
+    description: 'Enhance confidence with smile-focused care.',
+    items: ['Braces / orthodontics', 'Teeth whitening'],
+  },
 ];

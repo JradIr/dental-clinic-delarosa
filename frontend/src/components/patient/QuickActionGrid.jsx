@@ -20,9 +20,12 @@ const ICONS = {
   billing: FiCreditCard,
 };
 
-export default function QuickActionGrid({ actions }) {
+export default function QuickActionGrid({ actions, columns = 'auto' }) {
+  const gridClass =
+    columns === 4 ? 'quick-action-grid quick-action-grid--four' : 'quick-action-grid';
+
   return (
-    <div className="quick-action-grid">
+    <div className={gridClass}>
       {actions.map((action) => {
         const Icon = ICONS[action.icon] || FiHome;
         return (

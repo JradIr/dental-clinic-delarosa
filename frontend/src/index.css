@@ -184,7 +184,7 @@
   }
 
   .patient-dashboard {
-    @apply mx-auto w-full max-w-5xl space-y-5 sm:space-y-6 lg:space-y-8;
+    @apply mx-auto w-full max-w-3xl space-y-6 sm:space-y-7 lg:space-y-8;
   }
 
   .patient-dashboard__section {
@@ -192,7 +192,19 @@
   }
 
   .patient-dashboard__section-head {
-    @apply mb-3 flex items-center justify-between gap-3 sm:mb-4;
+    @apply mb-3 flex items-end justify-between gap-3 sm:mb-4;
+  }
+
+  .patient-dashboard__kicker {
+    @apply mb-0.5 text-[11px] font-semibold uppercase tracking-wider text-clinic-subtle;
+  }
+
+  .patient-dashboard__focus-hint {
+    @apply mt-3 text-sm text-clinic-subtle;
+  }
+
+  .patient-dashboard__glance {
+    @apply grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3;
   }
 
   .patient-dashboard__stats {
@@ -212,9 +224,13 @@
   }
 
   .patient-hero {
-    @apply rounded-xl border px-4 py-4 shadow-sm sm:px-5 sm:py-5 md:px-6 md:py-6;
+    @apply flex flex-col gap-4 rounded-2xl border px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-5 sm:py-5 md:px-6 md:py-6;
     border-color: var(--color-border);
     background-color: var(--color-surface);
+  }
+
+  .patient-hero__copy {
+    @apply min-w-0 flex-1;
   }
 
   .patient-hero__eyebrow {
@@ -226,7 +242,57 @@
   }
 
   .patient-hero__meta {
-    @apply mt-1.5 max-w-2xl text-sm leading-relaxed text-clinic-subtle sm:text-[0.9375rem];
+    @apply mt-1.5 max-w-xl text-sm leading-relaxed text-clinic-subtle sm:text-[0.9375rem];
+  }
+
+  .patient-hero__cta {
+    @apply inline-flex w-full min-h-11 shrink-0 items-center justify-center gap-2 sm:w-auto sm:px-5;
+  }
+
+  .glance-card {
+    @apply flex min-w-0 items-start gap-3 rounded-2xl border px-3.5 py-3.5 shadow-sm transition-colors sm:px-4 sm:py-4;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .glance-card:hover {
+    background-color: var(--portal-accent-muted);
+  }
+
+  .glance-card--due {
+    border-color: #fcd34d;
+    background-color: rgb(255 251 235 / 0.7);
+  }
+
+  .glance-card--due:hover {
+    background-color: rgb(254 243 199 / 0.85);
+  }
+
+  .glance-card__icon {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10;
+    background-color: var(--portal-accent-muted);
+    color: var(--portal-accent-text);
+  }
+
+  .glance-card__icon--due {
+    @apply bg-amber-100 text-amber-700;
+  }
+
+  .glance-card__label {
+    @apply text-[11px] font-semibold uppercase tracking-wider text-clinic-subtle;
+  }
+
+  .glance-card__value {
+    @apply mt-0.5 break-words text-xl font-bold tracking-tight text-clinic-heading sm:text-2xl;
+  }
+
+  .glance-card__value--due {
+    @apply text-amber-800;
+  }
+
+  .glance-card__meta {
+    @apply mt-0.5 line-clamp-2 text-xs leading-snug text-clinic-subtle sm:text-[0.8125rem];
   }
 
   .stat-card {
@@ -262,6 +328,10 @@
 
   .quick-action-grid {
     @apply grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-6 lg:gap-3;
+  }
+
+  .quick-action-grid--four {
+    @apply grid-cols-2 sm:grid-cols-4 lg:grid-cols-4;
   }
 
   .quick-action {

@@ -19,7 +19,7 @@ import {
   CLINIC_CONTACT,
   CLINIC_HOURS,
   CLINIC_STORY,
-  DENTAL_SERVICES,
+  SERVICE_GROUPS,
 } from '../../config/publicContent';
 import { useAuth } from '../../hooks/useAuth';
 import { formatDate } from '../../utils/formatters';
@@ -63,17 +63,18 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="public-home public-home--v2">
-      <section className="public-hero public-hero--v2" id="top">
-        <div className="public-hero-glow" aria-hidden />
-        <div className="public-container public-hero-inner">
-          <p className="public-hero-brand">Barnabas Dental</p>
-          <h1>Care for your smile, made simple</h1>
-          <p className="public-hero-lead">
+    <div className="public-home public-home--v3">
+      {/* 1. Hero — brand + one job */}
+      <section className="public-hero-v3" id="top">
+        <div className="public-hero-v3-glow" aria-hidden />
+        <div className="public-container public-hero-v3-inner">
+          <p className="public-hero-v3-brand">Barnabas Dental</p>
+          <h1 className="public-hero-v3-title">Care for your smile, made simple</h1>
+          <p className="public-hero-v3-lead">
             Compassionate dental care in Cainta — book online and manage your visits with
             confidence.
           </p>
-          <div className="public-hero-buttons">
+          <div className="public-hero-v3-actions">
             <Link to={bookPath} className="public-btn public-btn-primary">
               <FaCalendarCheck aria-hidden />
               Book appointment
@@ -86,142 +87,155 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="public-visit-strip public-visit-strip--v2" id="visit" aria-label="Visit us">
-        <div className="public-container">
-          <ul className="public-visit-meta">
-            <li>
-              <FaMapPin aria-hidden />
-              <div>
-                <span className="public-visit-label">Address</span>
-                <span className="public-visit-value">
-                  {CLINIC_CONTACT.addressLine1}, {CLINIC_CONTACT.addressLine2}
-                </span>
-              </div>
-            </li>
-            <li>
-              <FaPhoneAlt aria-hidden />
-              <div>
-                <span className="public-visit-label">Phone</span>
-                <a href={`tel:${CLINIC_CONTACT.phone}`} className="public-visit-value">
-                  {CLINIC_CONTACT.phoneDisplay}
-                </a>
-              </div>
-            </li>
-            <li>
-              <FaEnvelope aria-hidden />
-              <div>
-                <span className="public-visit-label">Email</span>
-                <a href={`mailto:${CLINIC_CONTACT.email}`} className="public-visit-value">
-                  {CLINIC_CONTACT.email}
-                </a>
-              </div>
-            </li>
-            <li>
-              <FaClock aria-hidden />
-              <div>
-                <span className="public-visit-label">Hours</span>
-                <span className="public-visit-value">
-                  {CLINIC_HOURS.days} · {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
-                </span>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </section>
-
       <main>
-        <section className="public-home-section public-about-v2" id="about">
-          <div className="public-container public-about-v2-inner">
-            <div className="public-about-v2-intro">
-              <p className="public-section-kicker">About</p>
-              <h2>Care you can trust</h2>
-              <div className="public-about-accent" aria-hidden />
-            </div>
-            <div className="public-home-about-copy">
+        {/* 2. About — single readable column */}
+        <section className="public-block public-about-v3" id="about">
+          <div className="public-container public-about-v3-inner">
+            <p className="public-section-kicker">About the clinic</p>
+            <h2 className="public-block-title">Care you can trust since 2006</h2>
+            <div className="public-about-v3-rule" aria-hidden />
+            <div className="public-about-v3-copy">
               {CLINIC_STORY.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))}
-              <Link to="/about" className="public-text-link">
-                Full story &amp; mission →
-              </Link>
+            </div>
+            <Link to="/about" className="public-text-link">
+              Full story &amp; mission →
+            </Link>
+          </div>
+        </section>
+
+        {/* 3. Services — grouped, not a long checklist */}
+        <section className="public-block public-services-v3" id="services">
+          <div className="public-container">
+            <header className="public-block-header">
+              <p className="public-section-kicker">Services</p>
+              <h2 className="public-block-title">What we offer</h2>
+              <p className="public-block-lead">
+                Preventive, restorative, and cosmetic care for the whole family.
+              </p>
+            </header>
+
+            <div className="public-services-v3-grid">
+              {SERVICE_GROUPS.map((group) => (
+                <article key={group.id} className="public-service-group">
+                  <h3 className="public-service-group-title">{group.title}</h3>
+                  <p className="public-service-group-desc">{group.description}</p>
+                  <ul className="public-service-group-list">
+                    {group.items.map((item) => (
+                      <li key={item}>
+                        <span className="public-service-group-check" aria-hidden>
+                          <FaCheck />
+                        </span>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
             </div>
           </div>
         </section>
 
-        <section className="public-home-section public-services-v2" id="services">
+        {/* 4. Visit — contact + hours + news in one place */}
+        <section className="public-block public-visit-v3" id="visit">
           <div className="public-container">
-            <header className="public-services-v2-header">
-              <div>
-                <p className="public-section-kicker">Services</p>
-                <h2>What we offer</h2>
-              </div>
-              <p className="public-home-section-lead">
-                Preventive, restorative, and cosmetic care for the whole family.
+            <header className="public-block-header">
+              <p className="public-section-kicker">Visit us</p>
+              <h2 className="public-block-title">Plan your visit</h2>
+              <p className="public-block-lead">
+                Find us in Cainta, check clinic hours, and stay updated.
               </p>
             </header>
-            <ol className="public-services-v2-list">
-              {DENTAL_SERVICES.map((service, index) => (
-                <li key={service}>
-                  <span className="public-services-v2-num" aria-hidden>
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <span className="public-services-v2-name">{service}</span>
-                  <span className="public-services-v2-mark" aria-hidden>
-                    <FaCheck />
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
 
-        <section className="public-home-section public-info-v2" id="hours">
-          <div className="public-container public-info-v2-grid">
-            <article className="public-info-v2-hours">
-              <header>
-                <FaClock aria-hidden />
-                <h3>Clinic hours</h3>
-              </header>
-              <dl className="public-info-v2-schedule">
-                <div>
-                  <dt>{CLINIC_HOURS.days}</dt>
-                  <dd>
-                    {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Lunch break</dt>
-                  <dd>{CLINIC_HOURS.lunch}</dd>
-                </div>
-              </dl>
-              <p className="public-hours-note-small">
-                <FaInfoCircle aria-hidden />
-                <span>No appointments during lunch break.</span>
-              </p>
-            </article>
+            <div className="public-visit-v3-layout">
+              <div className="public-visit-v3-contact">
+                <ul className="public-visit-v3-list">
+                  <li>
+                    <span className="public-visit-v3-icon" aria-hidden>
+                      <FaMapPin />
+                    </span>
+                    <div>
+                      <span className="public-visit-label">Address</span>
+                      <span className="public-visit-value">
+                        {CLINIC_CONTACT.addressLine1}
+                        <br />
+                        {CLINIC_CONTACT.addressLine2}
+                      </span>
+                    </div>
+                  </li>
+                  <li>
+                    <span className="public-visit-v3-icon" aria-hidden>
+                      <FaPhoneAlt />
+                    </span>
+                    <div>
+                      <span className="public-visit-label">Phone</span>
+                      <a href={`tel:${CLINIC_CONTACT.phone}`} className="public-visit-value">
+                        {CLINIC_CONTACT.phoneDisplay}
+                      </a>
+                    </div>
+                  </li>
+                  <li>
+                    <span className="public-visit-v3-icon" aria-hidden>
+                      <FaEnvelope />
+                    </span>
+                    <div>
+                      <span className="public-visit-label">Email</span>
+                      <a href={`mailto:${CLINIC_CONTACT.email}`} className="public-visit-value">
+                        {CLINIC_CONTACT.email}
+                      </a>
+                    </div>
+                  </li>
+                </ul>
 
-            <article className="public-info-v2-news">
-              <header>
-                <FaBullhorn aria-hidden />
-                <h3>Announcements</h3>
-              </header>
-              <div className="public-info-v2-timeline">
-                {CLINIC_ANNOUNCEMENTS.map((item) => (
-                  <article key={item.id} className="public-info-v2-item">
-                    <time dateTime={item.date}>
-                      <FaCalendarAlt aria-hidden />
-                      {formatDate(item.date)}
-                    </time>
-                    <h4>{item.title}</h4>
-                    <p>{item.body}</p>
-                  </article>
-                ))}
+                <div className="public-visit-v3-hours" id="hours">
+                  <header>
+                    <FaClock aria-hidden />
+                    <h3>Clinic hours</h3>
+                  </header>
+                  <dl>
+                    <div>
+                      <dt>{CLINIC_HOURS.days}</dt>
+                      <dd>
+                        {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Lunch break</dt>
+                      <dd>{CLINIC_HOURS.lunch}</dd>
+                    </div>
+                  </dl>
+                  <p className="public-hours-note-small">
+                    <FaInfoCircle aria-hidden />
+                    <span>No appointments during lunch break.</span>
+                  </p>
+                </div>
               </div>
-            </article>
+
+              <aside className="public-visit-v3-news" aria-label="Announcements">
+                <header>
+                  <FaBullhorn aria-hidden />
+                  <h3>Announcements</h3>
+                </header>
+                <div className="public-visit-v3-timeline">
+                  {CLINIC_ANNOUNCEMENTS.map((item) => (
+                    <article key={item.id}>
+                      <time dateTime={item.date}>
+                        <FaCalendarAlt aria-hidden />
+                        {formatDate(item.date)}
+                      </time>
+                      <h4>{item.title}</h4>
+                      <p>{item.body}</p>
+                    </article>
+                  ))}
+                </div>
+              </aside>
+            </div>
           </div>
         </section>
 
-        <section className="public-cta-band" id="portal">
+        {/* 5. CTA */}
+        <section className="public-cta-band public-cta-band--v3" id="portal">
           <div className="public-container public-cta-band-inner">
             <div className="public-cta-band-copy">
               <p className="public-cta-band-kicker">Patient portal</p>
