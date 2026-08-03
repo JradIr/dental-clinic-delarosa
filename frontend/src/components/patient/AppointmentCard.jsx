@@ -14,9 +14,13 @@ export default function AppointmentCard({
   onPay,
   cancelling,
   showActions = true,
+  compactTime = false,
 }) {
   const canManage = ACTIVE_FOR_ACTIONS.has(appointment.status);
   const showPay = PENCIL_STATUSES.has(appointment.status) && onPay;
+  const startLabel = formatTime(appointment.start_time);
+  const endLabel = appointment.end_time ? formatTime(appointment.end_time) : null;
+  const timeLabel = endLabel ? `${startLabel} – ${endLabel}` : startLabel;
 
   return (
     <article className="card min-w-0 overflow-hidden !p-3.5 sm:!p-5 md:!p-6">
@@ -29,7 +33,7 @@ export default function AppointmentCard({
             <span className="block sm:inline">{formatDate(appointment.appointment_date)}</span>
             <span className="hidden text-clinic-subtle sm:inline"> · </span>
             <span className="mt-0.5 block text-xs font-medium text-clinic-body sm:mt-0 sm:inline sm:text-base sm:font-semibold sm:text-clinic-heading">
-              {formatTime(appointment.start_time)}
+              {timeLabel}
             </span>
           </h3>
           <div className="mt-2.5 sm:mt-3">
@@ -39,7 +43,9 @@ export default function AppointmentCard({
             {appointment.procedures?.map((p) => p.name).join(', ')}
           </p>
           <p className="text-caption mt-1">
-            {formatPrice(appointment.total_amount)} · {formatDuration(appointment.total_duration_minutes)}
+            {compactTime || endLabel
+              ? formatPrice(appointment.total_amount)
+              : `${formatPrice(appointment.total_amount)} · ${formatDuration(appointment.total_duration_minutes)}`}
           </p>
           {appointment.pencil_expires_at && (
             <div className="mt-2">

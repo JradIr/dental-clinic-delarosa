@@ -8,7 +8,6 @@ import {
   FaCheck,
   FaClock,
   FaEnvelope,
-  FaInfoCircle,
   FaMapPin,
   FaPhoneAlt,
   FaSignInAlt,
@@ -236,14 +235,10 @@ export default function HomePage() {
                       </dd>
                     </div>
                     <div>
-                      <dt>Lunch break</dt>
+                      <dt>Lunch (no bookings)</dt>
                       <dd>{CLINIC_HOURS.lunch}</dd>
                     </div>
                   </dl>
-                  <p className="public-hours-note-small">
-                    <FaInfoCircle aria-hidden />
-                    <span>No appointments during lunch break.</span>
-                  </p>
                 </div>
               </div>
 

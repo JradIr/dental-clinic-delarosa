@@ -7,7 +7,7 @@ import AppointmentCard from '../../components/patient/AppointmentCard';
 import { DashboardSkeleton } from '../../components/patient/PatientSkeletons';
 import { useAuth } from '../../hooks/useAuth';
 import { useBilling } from '../../hooks/useBilling';
-import { useAppointments, useClinicInfo } from '../../hooks/useAppointments';
+import { useAppointments } from '../../hooks/useAppointments';
 import { formatPrice } from '../../utils/formatters';
 
 /** Soft prompts toward other portal areas — each card has its own image. */
@@ -19,14 +19,6 @@ const EXPLORE_LINKS = [
     icon: FiCalendar,
     image: '/images/dash-appointments.jpg',
     alt: 'Appointment scheduling desk',
-  },
-  {
-    path: '/patient/billing',
-    label: 'Billing',
-    hint: 'Balances and payment history.',
-    icon: FiCreditCard,
-    image: '/images/dash-billing.jpg',
-    alt: 'Clinic billing and payment desk',
   },
   {
     path: '/patient/waiting-list',
@@ -56,13 +48,12 @@ const EXPLORE_LINKS = [
 
 export default function PatientDashboardPage() {
   const { user } = useAuth();
-  const clinic = useClinicInfo();
   const appointments = useAppointments('active');
   const billing = useBilling();
 
-  const isLoading = clinic.isLoading || appointments.isLoading || billing.isLoading;
-  const isError = clinic.isError || appointments.isError || billing.isError;
-  const error = clinic.error || appointments.error || billing.error;
+  const isLoading = appointments.isLoading || billing.isLoading;
+  const isError = appointments.isError || billing.isError;
+  const error = appointments.error || billing.error;
 
   const activeList = appointments.data || [];
   const activeAppt = activeList[0] || null;
@@ -71,7 +62,6 @@ export default function PatientDashboardPage() {
   const hasBalance = totalBalance > 0;
 
   const refetchAll = () => {
-    clinic.refetch();
     appointments.refetch();
     billing.refetch();
   };
@@ -79,7 +69,7 @@ export default function PatientDashboardPage() {
   if (isLoading) {
     return (
       <div className="patient-dashboard">
-        <PatientHero user={user} clinicInfo={null} />
+        <PatientHero user={user} />
         <DashboardSkeleton />
       </div>
     );
@@ -88,7 +78,7 @@ export default function PatientDashboardPage() {
   return (
     <div className="patient-dashboard">
       <QueryState isError={isError} error={error} onRetry={refetchAll}>
-        <PatientHero user={user} clinicInfo={clinic.data} />
+        <PatientHero user={user} />
         <ProfileCompletionBanner user={user} />
 
         <div className="patient-dashboard__primary">
@@ -113,6 +103,7 @@ export default function PatientDashboardPage() {
                 <AppointmentCard
                   appointment={activeAppt}
                   showActions={false}
+                  compactTime
                   onCancel={() => {}}
                   onReschedule={() => {}}
                 />
@@ -188,7 +179,7 @@ export default function PatientDashboardPage() {
                 Explore when you need it
               </h2>
               <p className="patient-dashboard__lead">
-                Appointments, payments, and updates — open any section below.
+                Appointments, waitlist, and updates — open any section below.
               </p>
             </div>
           </div>

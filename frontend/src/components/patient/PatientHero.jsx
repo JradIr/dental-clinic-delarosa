@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { FiCalendar } from 'react-icons/fi';
 
-export default function PatientHero({ user, clinicInfo, bookPath = '/patient/book' }) {
+export default function PatientHero({ user, bookPath = '/patient/book' }) {
   const firstName = user?.first_name?.trim();
   const greeting = firstName ? `Hello, ${firstName}` : 'Welcome';
 
@@ -11,9 +11,7 @@ export default function PatientHero({ user, clinicInfo, bookPath = '/patient/boo
         <p className="patient-hero__eyebrow">Barnabas Dental</p>
         <h1 className="patient-hero__title">{greeting}</h1>
         <p className="patient-hero__meta">
-          {clinicInfo?.schedule
-            ? clinicInfo.schedule
-            : 'Care for your smile — book and manage visits in one place.'}
+          Your visits and billing in one place — book when you are ready.
         </p>
       </div>
       <Link to={bookPath} className="btn-primary patient-hero__cta">
