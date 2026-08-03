@@ -6,7 +6,7 @@
 {% block extrastyle %}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'admin/css/login.css' %}">
-<link rel="stylesheet" href="{% static 'css/admin_brand.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/admin_brand.css' %}?v=5">
 {{ form.media }}
 {% endblock %}
 
@@ -17,6 +17,15 @@
 {% block nav-sidebar %}{% endblock %}
 {% block content_title %}{% endblock %}
 {% block nav-breadcrumbs %}{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <span class="bd-login-eyebrow">Clinic admin</span>
+  <a href="{% url 'admin:index' %}">{{ site_header|default:_('Barnabas Dental') }}</a>
+  <p class="bd-login-sub">{% translate "Secure staff access" %}</p>
+</div>
+{% include "admin/color_theme_toggle.html" %}
+{% endblock %}
 
 {% block content %}
 {% if form.errors and not form.non_field_errors %}
@@ -61,5 +70,7 @@
     <input type="submit" value="{% translate 'Log in' %}">
   </div>
 </form>
+
+<p class="bd-login-footer">Barnabas Dental Clinic · Internal use only</p>
 </div>
 {% endblock %}

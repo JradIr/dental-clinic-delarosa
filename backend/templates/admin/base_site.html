@@ -1,11 +1,11 @@
 {% extends "admin/base.html" %}
-{% load static %}
+{% load static i18n %}
 
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Barnabas Dental Admin') }}{% endblock %}
 
 {% block extrastyle %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'css/admin_brand.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/admin_brand.css' %}?v=5">
 {% endblock %}
 
 {% block branding %}

@@ -35,6 +35,8 @@ CORS_ALLOWED_ORIGINS = [
 ]
 
 INSTALLED_APPS = [
+    # Let runserver serve STATICFILES_DIRS in DEBUG (WhiteNoise alone 404s uncollected CSS)
+    "whitenoise.runserver_nostatic",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
