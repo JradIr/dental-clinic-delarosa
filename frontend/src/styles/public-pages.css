@@ -1412,19 +1412,49 @@ a.public-contact-text:hover {
 }
 
 .public-nav-link {
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-radius: 999px;
   font-weight: 500;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   color: var(--public-body);
   text-decoration: none;
   transition: color 0.2s ease, background 0.2s ease;
+  white-space: nowrap;
+}
+
+@media (min-width: 1100px) {
+  .public-nav-link {
+    padding: 8px 14px;
+    font-size: 0.88rem;
+  }
 }
 
 .public-nav-link:hover,
 .public-nav-link--active {
   color: var(--public-heading);
   background: rgba(0, 163, 163, 0.08);
+}
+
+.public-nav-link--drawer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.public-nav-link-label {
+  font-weight: 600;
+  color: var(--public-heading);
+}
+
+.public-nav-link-hint {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--public-secondary-text);
+}
+
+.public-nav-desktop .public-nav-link-hint {
+  display: none;
 }
 
 .public-header-actions {
@@ -1495,6 +1525,11 @@ body.public-menu-open {
 .public-nav-drawer-inner .public-nav-link {
   padding: 12px 14px;
   font-size: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  white-space: normal;
 }
 
 .public-nav-drawer-actions {
@@ -2446,9 +2481,60 @@ a.public-visit-value:hover {
 
 .public-about-v3-copy p {
   margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.8;
+  font-size: 1.02rem;
+  line-height: 1.75;
   color: var(--public-body);
+}
+
+/* Shared image + copy panels (About / Services / Visit) */
+.public-feature-panel {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: center;
+  margin-bottom: 1.75rem;
+}
+
+@media (min-width: 900px) {
+  .public-feature-panel {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 2.5rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .public-feature-panel--reverse .public-feature-panel__media {
+    order: 2;
+  }
+
+  .public-feature-panel--reverse .public-feature-panel__body {
+    order: 1;
+  }
+}
+
+.public-feature-panel__media {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid var(--public-border);
+  box-shadow: 0 16px 40px rgba(0, 124, 124, 0.08);
+  background: #e6f7f7;
+  aspect-ratio: 16 / 10;
+}
+
+.public-feature-panel__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.public-feature-panel__body {
+  min-width: 0;
+}
+
+.public-block-header--flush {
+  margin-bottom: 0;
 }
 
 /* --- Services --- */

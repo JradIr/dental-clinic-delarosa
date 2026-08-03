@@ -6,6 +6,13 @@ import { useAuth } from '../../hooks/useAuth';
 const navClass = ({ isActive }) =>
   isActive ? 'public-nav-link public-nav-link--active' : 'public-nav-link';
 
+const PUBLIC_NAV = [
+  { to: '/', end: true, label: 'Home', hint: 'Start here' },
+  { href: '/#about', label: 'Our clinic', hint: 'About Barnabas' },
+  { href: '/#services', label: 'Our services', hint: 'Care we offer' },
+  { href: '/#visit', label: 'Visit us', hint: 'Location & hours' },
+];
+
 export default function PublicHeader() {
   const { isAuthenticated } = useAuth();
   const bookPath = isAuthenticated ? '/patient/book' : '/login';
@@ -40,18 +47,17 @@ export default function PublicHeader() {
         </Link>
 
         <nav className="public-nav-desktop" aria-label="Primary">
-          <NavLink to="/" end className={navClass}>
-            Home
-          </NavLink>
-          <a href="/#about" className="public-nav-link">
-            About
-          </a>
-          <a href="/#services" className="public-nav-link">
-            Services
-          </a>
-          <a href="/#visit" className="public-nav-link">
-            Visit
-          </a>
+          {PUBLIC_NAV.map((item) =>
+            item.to ? (
+              <NavLink key={item.label} to={item.to} end={item.end} className={navClass} title={item.hint}>
+                {item.label}
+              </NavLink>
+            ) : (
+              <a key={item.label} href={item.href} className="public-nav-link" title={item.hint}>
+                {item.label}
+              </a>
+            ),
+          )}
         </nav>
 
         <div className="public-header-actions">
@@ -82,20 +88,33 @@ export default function PublicHeader() {
         hidden={!menuOpen}
       >
         <nav className="public-nav-drawer-inner" aria-label="Mobile">
-          <NavLink to="/" end className={navClass} onClick={closeMenu}>
-            Home
-          </NavLink>
-          <a href="/#about" className="public-nav-link" onClick={closeMenu}>
-            About
-          </a>
-          <a href="/#services" className="public-nav-link" onClick={closeMenu}>
-            Services
-          </a>
-          <a href="/#visit" className="public-nav-link" onClick={closeMenu}>
-            Visit
-          </a>
-          <a href="/#hours" className="public-nav-link" onClick={closeMenu}>
-            Hours
+          {PUBLIC_NAV.map((item) =>
+            item.to ? (
+              <NavLink
+                key={item.label}
+                to={item.to}
+                end={item.end}
+                className={navClass}
+                onClick={closeMenu}
+              >
+                <span className="public-nav-link-label">{item.label}</span>
+                <span className="public-nav-link-hint">{item.hint}</span>
+              </NavLink>
+            ) : (
+              <a
+                key={item.label}
+                href={item.href}
+                className="public-nav-link public-nav-link--drawer"
+                onClick={closeMenu}
+              >
+                <span className="public-nav-link-label">{item.label}</span>
+                <span className="public-nav-link-hint">{item.hint}</span>
+              </a>
+            ),
+          )}
+          <a href="/#hours" className="public-nav-link public-nav-link--drawer" onClick={closeMenu}>
+            <span className="public-nav-link-label">Clinic hours</span>
+            <span className="public-nav-link-hint">When we are open</span>
           </a>
           <div className="public-nav-drawer-actions">
             <Link to={bookPath} className="public-btn public-btn-primary" onClick={closeMenu}>

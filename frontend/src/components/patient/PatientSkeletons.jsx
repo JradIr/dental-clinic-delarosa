@@ -23,7 +23,7 @@ export function DashboardSkeleton() {
         <Bone className="mb-4 h-8 w-full max-w-md" />
         <div className="patient-explore">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Bone key={i} className="h-16 w-full sm:h-[4.25rem]" />
+            <Bone key={i} className="h-[4.75rem] w-full sm:h-[5.25rem]" />
           ))}
         </div>
       </div>

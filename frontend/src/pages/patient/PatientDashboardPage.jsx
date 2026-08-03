@@ -10,37 +10,47 @@ import { useBilling } from '../../hooks/useBilling';
 import { useAppointments, useClinicInfo } from '../../hooks/useAppointments';
 import { formatPrice } from '../../utils/formatters';
 
-/** Soft prompts toward other portal areas (PDF-aligned). */
+/** Soft prompts toward other portal areas — each card has its own image. */
 const EXPLORE_LINKS = [
   {
     path: '/patient/appointments',
     label: 'My appointments',
     hint: 'View status, reschedule, or cancel.',
     icon: FiCalendar,
+    image: '/images/dash-appointments.jpg',
+    alt: 'Appointment scheduling desk',
   },
   {
     path: '/patient/billing',
     label: 'Billing',
     hint: 'Balances and payment history.',
     icon: FiCreditCard,
+    image: '/images/dash-billing.jpg',
+    alt: 'Clinic billing and payment desk',
   },
   {
     path: '/patient/waiting-list',
     label: 'Waiting list',
     hint: 'Join when your preferred date is full.',
     icon: FiClock,
+    image: '/images/home-visit.jpg',
+    alt: 'Clinic reception waiting area',
   },
   {
     path: '/patient/dentists',
     label: 'Our dentists',
     hint: 'Meet the team who may care for you.',
     icon: FiUsers,
+    image: '/images/dash-dentists.jpg',
+    alt: 'Dentist at Barnabas Dental Clinic',
   },
   {
     path: '/patient/notifications',
     label: 'Alerts',
     hint: 'Reminders and clinic updates.',
     icon: FiBell,
+    image: '/images/home-services.jpg',
+    alt: 'Dental care preparation',
   },
 ];
 
@@ -107,11 +117,7 @@ export default function PatientDashboardPage() {
                   onReschedule={() => {}}
                 />
                 <p className="patient-dashboard__focus-hint">
-                  {upcomingCount > 1 ? (
-                    <span>
-                      {upcomingCount} upcoming ·{' '}
-                    </span>
-                  ) : null}
+                  {upcomingCount > 1 ? <span>{upcomingCount} upcoming · </span> : null}
                   <Link to="/patient/appointments" className="text-link">
                     Manage visit →
                   </Link>
@@ -126,7 +132,10 @@ export default function PatientDashboardPage() {
                 <p className="dashboard-empty__text">
                   Book a time that works for you — we will walk you through each step.
                 </p>
-                <Link to="/patient/book" className="btn-primary mt-4 inline-flex min-h-11 w-full max-w-xs justify-center px-5 sm:w-auto">
+                <Link
+                  to="/patient/book"
+                  className="btn-primary mt-4 inline-flex min-h-11 w-full max-w-xs justify-center px-5 sm:w-auto"
+                >
                   Book appointment
                 </Link>
               </div>
@@ -185,11 +194,14 @@ export default function PatientDashboardPage() {
           </div>
 
           <ul className="patient-explore">
-            {EXPLORE_LINKS.map(({ path, label, hint, icon: Icon }) => (
+            {EXPLORE_LINKS.map(({ path, label, hint, icon: Icon, image, alt }) => (
               <li key={path} className="min-w-0">
-                <Link to={path} className="patient-explore__card">
-                  <span className="patient-explore__icon" aria-hidden>
-                    <Icon className="h-4 w-4" />
+                <Link to={path} className="patient-explore__card patient-explore__card--media">
+                  <span className="patient-explore__thumb">
+                    <img src={image} alt={alt} width={160} height={120} loading="lazy" />
+                    <span className="patient-explore__icon" aria-hidden>
+                      <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    </span>
                   </span>
                   <span className="patient-explore__copy">
                     <span className="patient-explore__label">{label}</span>

@@ -240,7 +240,7 @@
   }
 
   .patient-explore {
-    @apply m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2 sm:gap-2.5 lg:gap-3;
+    @apply m-0 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-2 sm:gap-3 lg:gap-3.5;
   }
 
   .patient-explore__card {
@@ -248,6 +248,10 @@
     border-color: var(--color-border);
     background-color: var(--color-surface);
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .patient-explore__card--media {
+    @apply items-stretch sm:items-stretch;
   }
 
   .patient-explore__card:hover {
@@ -258,14 +262,23 @@
     transform: scale(0.99);
   }
 
-  .patient-explore__icon {
-    @apply mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:mt-0 sm:h-10 sm:w-10;
+  .patient-explore__thumb {
+    @apply relative block h-[4.25rem] w-[5.25rem] shrink-0 overflow-hidden rounded-xl sm:h-[4.75rem] sm:w-[6rem];
     background-color: var(--portal-accent-muted);
+  }
+
+  .patient-explore__thumb img {
+    @apply h-full w-full object-cover object-center;
+  }
+
+  .patient-explore__icon {
+    @apply absolute bottom-1.5 left-1.5 flex h-7 w-7 items-center justify-center rounded-lg shadow-sm sm:h-8 sm:w-8;
+    background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
     color: var(--portal-accent-text);
   }
 
   .patient-explore__copy {
-    @apply min-w-0 flex-1;
+    @apply flex min-w-0 flex-1 flex-col justify-center py-0.5;
   }
 
   .patient-explore__label {
@@ -277,7 +290,7 @@
   }
 
   .patient-explore__arrow {
-    @apply mt-0.5 shrink-0 self-start text-sm font-medium text-clinic-subtle sm:mt-0 sm:self-center;
+    @apply shrink-0 self-center text-sm font-medium text-clinic-subtle;
   }
 
   .patient-dashboard__stats {

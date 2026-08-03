@@ -64,7 +64,6 @@ export default function HomePage() {
 
   return (
     <div className="public-home public-home--v3">
-      {/* 1. Hero — brand + one job */}
       <section className="public-hero-v3" id="top">
         <div className="public-hero-v3-glow" aria-hidden />
         <div className="public-container public-hero-v3-inner">
@@ -88,33 +87,57 @@ export default function HomePage() {
       </section>
 
       <main>
-        {/* 2. About — single readable column */}
         <section className="public-block public-about-v3" id="about">
-          <div className="public-container public-about-v3-inner">
-            <p className="public-section-kicker">About the clinic</p>
-            <h2 className="public-block-title">Care you can trust since 2006</h2>
-            <div className="public-about-v3-rule" aria-hidden />
-            <div className="public-about-v3-copy">
-              {CLINIC_STORY.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
+          <div className="public-container">
+            <div className="public-feature-panel">
+              <figure className="public-feature-panel__media">
+                <img
+                  src="/images/home-about.jpg"
+                  alt="Bright treatment room at Barnabas Dental Clinic"
+                  width={960}
+                  height={540}
+                  loading="lazy"
+                />
+              </figure>
+              <div className="public-feature-panel__body">
+                <p className="public-section-kicker">Our clinic</p>
+                <h2 className="public-block-title">Care you can trust since 2006</h2>
+                <div className="public-about-v3-rule" aria-hidden />
+                <div className="public-about-v3-copy">
+                  {CLINIC_STORY.map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+                </div>
+                <Link to="/about" className="public-text-link">
+                  Full story &amp; mission →
+                </Link>
+              </div>
             </div>
-            <Link to="/about" className="public-text-link">
-              Full story &amp; mission →
-            </Link>
           </div>
         </section>
 
-        {/* 3. Services — grouped, not a long checklist */}
         <section className="public-block public-services-v3" id="services">
           <div className="public-container">
-            <header className="public-block-header">
-              <p className="public-section-kicker">Services</p>
-              <h2 className="public-block-title">What we offer</h2>
-              <p className="public-block-lead">
-                Preventive, restorative, and cosmetic care for the whole family.
-              </p>
-            </header>
+            <div className="public-feature-panel public-feature-panel--reverse">
+              <figure className="public-feature-panel__media">
+                <img
+                  src="/images/home-services.jpg"
+                  alt="Professional dental care instruments prepared for treatment"
+                  width={960}
+                  height={540}
+                  loading="lazy"
+                />
+              </figure>
+              <div className="public-feature-panel__body">
+                <header className="public-block-header public-block-header--flush">
+                  <p className="public-section-kicker">Our services</p>
+                  <h2 className="public-block-title">What we offer</h2>
+                  <p className="public-block-lead">
+                    Preventive, restorative, and cosmetic care for the whole family.
+                  </p>
+                </header>
+              </div>
+            </div>
 
             <div className="public-services-v3-grid">
               {SERVICE_GROUPS.map((group) => (
@@ -137,16 +160,28 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 4. Visit — contact + hours + news in one place */}
         <section className="public-block public-visit-v3" id="visit">
           <div className="public-container">
-            <header className="public-block-header">
-              <p className="public-section-kicker">Visit us</p>
-              <h2 className="public-block-title">Plan your visit</h2>
-              <p className="public-block-lead">
-                Find us in Cainta, check clinic hours, and stay updated.
-              </p>
-            </header>
+            <div className="public-feature-panel">
+              <figure className="public-feature-panel__media">
+                <img
+                  src="/images/home-visit.jpg"
+                  alt="Welcoming reception area at Barnabas Dental Clinic"
+                  width={960}
+                  height={540}
+                  loading="lazy"
+                />
+              </figure>
+              <div className="public-feature-panel__body">
+                <header className="public-block-header public-block-header--flush">
+                  <p className="public-section-kicker">Visit us</p>
+                  <h2 className="public-block-title">Plan your visit</h2>
+                  <p className="public-block-lead">
+                    Find us in Cainta, check clinic hours, and stay updated on announcements.
+                  </p>
+                </header>
+              </div>
+            </div>
 
             <div className="public-visit-v3-layout">
               <div className="public-visit-v3-contact">
@@ -234,7 +269,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 5. CTA */}
         <section className="public-cta-band public-cta-band--v3" id="portal">
           <div className="public-container public-cta-band-inner">
             <div className="public-cta-band-copy">
