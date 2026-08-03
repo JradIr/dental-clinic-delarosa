@@ -8,9 +8,9 @@ const navClass = ({ isActive }) =>
 
 const PUBLIC_NAV = [
   { to: '/', end: true, label: 'Home', hint: 'Start here' },
-  { href: '/#about', label: 'Our clinic', hint: 'About Barnabas' },
-  { href: '/#services', label: 'Our services', hint: 'Care we offer' },
-  { href: '/#visit', label: 'Visit us', hint: 'Location & hours' },
+  { href: '/#about', label: 'About', hint: 'Our clinic' },
+  { href: '/#services', label: 'Services', hint: 'Care we offer' },
+  { href: '/#visit', label: 'Visit', hint: 'Location & hours' },
 ];
 
 export default function PublicHeader() {
@@ -61,13 +61,19 @@ export default function PublicHeader() {
         </nav>
 
         <div className="public-header-actions">
-          <Link to={bookPath} className="public-btn public-btn-primary public-btn-sm">
+          <Link
+            to={bookPath}
+            className="public-btn public-btn-primary public-btn-sm public-header-book"
+          >
             <FaCalendarCheck aria-hidden />
-            Book
+            <span className="public-header-book-label">Book</span>
           </Link>
-          <Link to="/login" className="public-btn public-btn-outline public-btn-sm public-header-login">
+          <Link
+            to="/login"
+            className="public-btn public-btn-outline public-btn-sm public-header-login"
+          >
             <FaSignInAlt aria-hidden />
-            Login
+            <span>Login</span>
           </Link>
           <button
             type="button"
@@ -112,10 +118,6 @@ export default function PublicHeader() {
               </a>
             ),
           )}
-          <a href="/#hours" className="public-nav-link public-nav-link--drawer" onClick={closeMenu}>
-            <span className="public-nav-link-label">Clinic hours</span>
-            <span className="public-nav-link-hint">When we are open</span>
-          </a>
           <div className="public-nav-drawer-actions">
             <Link to={bookPath} className="public-btn public-btn-primary" onClick={closeMenu}>
               <FaCalendarCheck aria-hidden />

@@ -15,12 +15,15 @@ export default function PublicFooter() {
   return (
     <footer className="public-site-footer">
       <div className="public-container public-footer-inner">
-        <div className="public-footer-top">
+        <div className="public-footer-grid">
           <Link to="/" className="public-footer-brand">
             <div className="public-logo-icon" aria-hidden>
               <FaTooth />
             </div>
-            <p className="public-footer-name">Barnabas Dental</p>
+            <div className="public-footer-brand-text">
+              <p className="public-footer-name">Barnabas Dental</p>
+              <p className="public-footer-tagline">Quality care, close to home</p>
+            </div>
           </Link>
 
           <nav className="public-footer-nav" aria-label="Footer">
@@ -31,7 +34,7 @@ export default function PublicFooter() {
             <Link to="/login">Login</Link>
           </nav>
 
-          <div className="public-footer-social">
+          <div className="public-footer-social" aria-label="Social media">
             <a href="#" aria-label="Facebook">
               <FaFacebookF aria-hidden />
             </a>

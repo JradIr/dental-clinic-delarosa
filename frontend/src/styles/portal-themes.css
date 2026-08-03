@@ -2,12 +2,12 @@
 
 :root,
 [data-portal='patient'] {
-  --portal-accent: #00a3a3;
-  --portal-accent-hover: #007c7c;
-  --portal-accent-muted: #e6f7f7;
-  --portal-accent-border: #b3e7e7;
-  --portal-accent-text: #005f5f;
-  --portal-gradient: linear-gradient(135deg, #007c7c, #009999);
+  --portal-accent: #0a8f8f;
+  --portal-accent-hover: #067272;
+  --portal-accent-muted: #eef7f7;
+  --portal-accent-border: #c5e4e4;
+  --portal-accent-text: #045858;
+  --portal-gradient: linear-gradient(135deg, #067272, #0a8f8f);
 }
 
 [data-portal='receptionist'] {
@@ -29,19 +29,19 @@
 }
 
 [data-portal='admin'] {
-  --portal-accent: #d97706;
-  --portal-accent-hover: #b45309;
-  --portal-accent-muted: #fffbeb;
-  --portal-accent-border: #fde68a;
-  --portal-accent-text: #92400e;
+  --portal-accent: #475569;
+  --portal-accent-hover: #334155;
+  --portal-accent-muted: #f8fafc;
+  --portal-accent-border: #e2e8f0;
+  --portal-accent-text: #334155;
   --portal-gradient: linear-gradient(135deg, #475569, #64748b);
+  --portal-warn: #d97706;
 }
 
 .portal-shell {
   --color-primary: var(--portal-accent);
   --color-primary-mid: var(--portal-accent);
   --color-secondary: var(--portal-accent-hover);
-  --color-bg: var(--portal-accent-muted);
   --color-border: var(--portal-accent-border);
   --gradient-brand: var(--portal-gradient);
 }
@@ -66,20 +66,21 @@
   background: var(--portal-accent-muted);
 }
 
+/* Dark — softer accents, dimmed paper surfaces */
 [data-theme='dark'][data-portal='patient'] {
-  --portal-accent: #2dd4d4;
-  --portal-accent-hover: #00a3a3;
-  --portal-accent-muted: #1a2e2e;
-  --portal-accent-border: #2d4a4a;
-  --portal-accent-text: #99f6e4;
-  --portal-gradient: linear-gradient(135deg, #007c7c, #00a3a3);
+  --portal-accent: #3dbdbd;
+  --portal-accent-hover: #2aa8a8;
+  --portal-accent-muted: #1a2c2c;
+  --portal-accent-border: #2e3f3f;
+  --portal-accent-text: #7ddddd;
+  --portal-gradient: linear-gradient(135deg, #067272, #2aa8a8);
 }
 
 [data-theme='dark'][data-portal='receptionist'] {
   --portal-accent: #60a5fa;
   --portal-accent-hover: #3b82f6;
-  --portal-accent-muted: #1e293b;
-  --portal-accent-border: #334155;
+  --portal-accent-muted: #1a2332;
+  --portal-accent-border: #2d3a4d;
   --portal-accent-text: #bfdbfe;
   --portal-gradient: linear-gradient(135deg, #1d4ed8, #3b82f6);
 }
@@ -87,17 +88,18 @@
 [data-theme='dark'][data-portal='dentist'] {
   --portal-accent: #818cf8;
   --portal-accent-hover: #6366f1;
-  --portal-accent-muted: #1e1b4b;
-  --portal-accent-border: #312e81;
+  --portal-accent-muted: #1c1a33;
+  --portal-accent-border: #2e2a52;
   --portal-accent-text: #c7d2fe;
   --portal-gradient: linear-gradient(135deg, #4338ca, #6366f1);
 }
 
 [data-theme='dark'][data-portal='admin'] {
-  --portal-accent: #fbbf24;
-  --portal-accent-hover: #f59e0b;
-  --portal-accent-muted: #292524;
-  --portal-accent-border: #44403c;
-  --portal-accent-text: #fde68a;
+  --portal-accent: #94a3b8;
+  --portal-accent-hover: #cbd5e1;
+  --portal-accent-muted: #1c1f24;
+  --portal-accent-border: #333940;
+  --portal-accent-text: #e2e8f0;
   --portal-gradient: linear-gradient(135deg, #475569, #64748b);
+  --portal-warn: #fbbf24;
 }

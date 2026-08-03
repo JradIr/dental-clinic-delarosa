@@ -21,8 +21,9 @@ export default function Sidebar({ basePath = '', mobileOpen = false, onClose }) 
     }));
 
   const asideClass = [
-    'flex w-64 flex-col border-r',
-    'fixed inset-y-0 left-0 z-50 transition-transform duration-200 md:static md:translate-x-0',
+    'flex w-64 max-w-[85vw] flex-col border-r',
+    'fixed inset-y-0 left-0 z-50 transition-transform duration-200 md:static md:max-w-none md:translate-x-0',
+    'pt-[env(safe-area-inset-top,0px)]',
     mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
   ].join(' ');
 

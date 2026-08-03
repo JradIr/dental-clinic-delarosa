@@ -21,7 +21,7 @@ export default function Header({ basePath = '', onMenuClick }) {
 
   return (
     <header
-      className="flex items-center justify-between gap-3 border-b px-4 py-4 md:px-6"
+      className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-3 sm:gap-3 sm:px-4 md:px-6 md:py-4"
       style={{
         borderColor: 'var(--color-border)',
         backgroundColor: 'var(--color-surface)',
@@ -60,7 +60,7 @@ export default function Header({ basePath = '', onMenuClick }) {
             </span>
           )}
         </Link>
-        <Link to={`${basePath}/profile`} className="text-link text-sm">
+        <Link to={`${basePath}/profile`} className="text-link hidden text-sm sm:inline">
           Profile
         </Link>
         {can('users.create') && (
@@ -71,7 +71,7 @@ export default function Header({ basePath = '', onMenuClick }) {
             Add Staff
           </Link>
         )}
-        <button type="button" className="btn-ghost btn-sm" onClick={handleLogout}>
+        <button type="button" className="btn-ghost btn-sm min-h-10 shrink-0 px-2 sm:px-3" onClick={handleLogout}>
           Logout
         </button>
       </div>

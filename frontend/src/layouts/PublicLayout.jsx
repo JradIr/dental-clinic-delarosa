@@ -8,7 +8,9 @@ export default function PublicLayout() {
     <div className="public-site">
       <PublicBackground />
       <PublicHeader />
-      <Outlet />
+      <div className="public-site-main">
+        <Outlet />
+      </div>
       <PublicFooter />
     </div>
   );

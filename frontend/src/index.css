@@ -18,6 +18,15 @@
     min-height: 100vh;
     min-height: 100dvh;
     overflow-x: clip;
+    transition:
+      background-color var(--theme-transition-duration, 200ms) ease,
+      color var(--theme-transition-duration, 200ms) ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body {
+      transition: none;
+    }
   }
 
   #root {

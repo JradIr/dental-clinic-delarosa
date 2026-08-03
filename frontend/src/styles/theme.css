@@ -1,30 +1,33 @@
 :root {
-  /* Barnabas Dental Clinic brand palette */
-  --color-primary: #00a3a3;
-  --color-primary-mid: #009999;
-  --color-secondary: #007c7c;
-  --color-bg: #e6f7f7;
+  /* Barnabas Dental — light mode (soft, long-session friendly) */
+  color-scheme: light;
+
+  --color-primary: #0a8f8f;
+  --color-primary-mid: #089494;
+  --color-secondary: #067272;
+  --color-bg: #f4fafa;
   --color-bg-end: #ffffff;
   --color-surface: #ffffff;
-  --color-border: #d4ecec;
+  --color-surface-subtle: #eef7f7;
+  --color-border: #d5e8e8;
 
   /* Typography — readable hierarchy */
-  --color-text-heading: #1a2e2e;
-  --color-text-body: #2d4040;
-  --color-text-secondary: #4f6666;
-  --color-text-muted: #647a7a;
+  --color-text-heading: #152828;
+  --color-text-body: #2a3f3f;
+  --color-text-secondary: #5a7373;
+  --color-text-muted: #6b8282;
   --color-text-label: #3d5353;
-  --color-text-link: #007c7c;
-  --color-text-link-hover: #005f5f;
+  --color-text-link: #067272;
+  --color-text-link-hover: #045858;
   --color-text: var(--color-text-body);
   --color-text-inverse: #ffffff;
 
-  --color-success: #047857;
+  --color-success: #0f766e;
   --color-warning: #b45309;
   --color-danger: #b91c1c;
 
-  --gradient-page: linear-gradient(145deg, #e6f7f7 0%, #ffffff 100%);
-  --gradient-brand: linear-gradient(135deg, #007c7c, #009999);
+  --gradient-page: linear-gradient(145deg, #f4fafa 0%, #ffffff 100%);
+  --gradient-brand: linear-gradient(135deg, #067272, #0a8f8f);
 
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
@@ -40,82 +43,122 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
-  --shadow-sm: 0 1px 2px 0 rgb(0 124 124 / 0.06);
-  --shadow-md: 0 4px 12px rgb(0 124 124 / 0.08);
+  --shadow-sm: 0 1px 2px 0 rgb(6 114 114 / 0.06);
+  --shadow-md: 0 4px 12px rgb(6 114 114 / 0.08);
 
-  --alert-success-border: #a7f3d0;
-  --alert-success-bg: #ecfdf5;
-  --alert-success-text: #065f46;
+  --alert-success-border: #99d6c9;
+  --alert-success-bg: #ecfdf8;
+  --alert-success-text: #0f766e;
   --alert-warning-border: #fde68a;
   --alert-warning-bg: #fffbeb;
   --alert-warning-text: #92400e;
-  --alert-info-border: #b3e7e7;
-  --alert-info-bg: #e6f7f7;
-  --alert-info-text: #007c7c;
+  --alert-info-border: #c5e4e4;
+  --alert-info-bg: #eef7f7;
+  --alert-info-text: #067272;
+
+  --theme-transition-duration: 200ms;
 }
 
 [data-theme='dark'] {
-  --color-primary: #2dd4d4;
-  --color-primary-mid: #00a3a3;
-  --color-secondary: #5eead4;
-  --color-bg: #0f1a1a;
-  --color-bg-end: #1a2e2e;
-  --color-surface: #1f3333;
-  --color-border: #2d4a4a;
+  /* Soft charcoal-teal — not pure black / not neon cyan */
+  color-scheme: dark;
 
-  --color-text-heading: #e6f7f7;
-  --color-text-body: #b8d4d4;
-  --color-text-secondary: #94b8b8;
-  --color-text-muted: #7a9e9e;
-  --color-text-label: #a8cccc;
-  --color-text-link: #5eead4;
-  --color-text-link-hover: #99f6e4;
+  --color-primary: #3dbdbd;
+  --color-primary-mid: #2aa8a8;
+  --color-secondary: #5bcfcf;
+  --color-bg: #121a1a;
+  --color-bg-end: #1a2424;
+  --color-surface: #1a2424;
+  --color-surface-subtle: #222e2e;
+  --color-border: #2e3f3f;
 
-  --gradient-page: linear-gradient(145deg, #0f1a1a 0%, #1a2e2e 100%);
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.25);
-  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.35);
+  --color-text-heading: #e8f2f2;
+  --color-text-body: #b7c9c9;
+  --color-text-secondary: #849999;
+  --color-text-muted: #6f8585;
+  --color-text-label: #9eb3b3;
+  --color-text-link: #5bcfcf;
+  --color-text-link-hover: #7ddddd;
 
-  --alert-success-border: #047857;
-  --alert-success-bg: #064e3b;
-  --alert-success-text: #a7f3d0;
-  --alert-warning-border: #92400e;
-  --alert-warning-bg: #451a03;
-  --alert-warning-text: #fcd34d;
-  --alert-info-border: #2d4a4a;
-  --alert-info-bg: #1a2e2e;
-  --alert-info-text: #b8d4d4;
+  --color-success: #6ee7b7;
+  --color-warning: #fbbf24;
+  --color-danger: #fca5a5;
 
-  --color-clinic-50: #1a2e2e;
-  --color-clinic-100: #243d3d;
-  --color-clinic-200: #2d4a4a;
-  --color-clinic-300: #3d6363;
-  --color-clinic-400: #4dbbbb;
-  --color-clinic-500: #2dd4d4;
-  --color-clinic-600: #00a3a3;
-  --color-clinic-700: #5eead4;
-  --color-clinic-800: #99f6e4;
-  --color-clinic-heading: #e6f7f7;
-  --color-clinic-body: #b8d4d4;
-  --color-clinic-subtle: #94b8b8;
-  --color-clinic-muted: #7a9e9e;
-  --color-clinic-label: #a8cccc;
-  --color-clinic-link: #5eead4;
+  --gradient-page: linear-gradient(145deg, #121a1a 0%, #1a2424 100%);
+  --gradient-brand: linear-gradient(135deg, #067272, #2aa8a8);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.28);
+  --shadow-md: 0 4px 14px rgb(0 0 0 / 0.38);
+
+  --alert-success-border: #0b3d32;
+  --alert-success-bg: #0b3d32;
+  --alert-success-text: #6ee7b7;
+  --alert-warning-border: #3b2a0a;
+  --alert-warning-bg: #3b2a0a;
+  --alert-warning-text: #fbbf24;
+  --alert-info-border: #2e3f3f;
+  --alert-info-bg: #222e2e;
+  --alert-info-text: #b7c9c9;
+
+  --color-clinic-50: #1a2424;
+  --color-clinic-100: #222e2e;
+  --color-clinic-200: #2e3f3f;
+  --color-clinic-300: #3d5555;
+  --color-clinic-400: #4aa8a8;
+  --color-clinic-500: #3dbdbd;
+  --color-clinic-600: #2aa8a8;
+  --color-clinic-700: #5bcfcf;
+  --color-clinic-800: #7ddddd;
+  --color-clinic-heading: #e8f2f2;
+  --color-clinic-body: #b7c9c9;
+  --color-clinic-subtle: #849999;
+  --color-clinic-muted: #6f8585;
+  --color-clinic-label: #9eb3b3;
+  --color-clinic-link: #5bcfcf;
 }
 
 @theme {
-  --color-clinic-50: #e6f7f7;
-  --color-clinic-100: #ccefef;
-  --color-clinic-200: #b3e7e7;
-  --color-clinic-300: #80d4d4;
+  --color-clinic-50: #eef7f7;
+  --color-clinic-100: #dceeee;
+  --color-clinic-200: #c5e4e4;
+  --color-clinic-300: #8fcbcb;
   --color-clinic-400: #4dbbbb;
-  --color-clinic-500: #00a3a3;
-  --color-clinic-600: #009999;
-  --color-clinic-700: #007c7c;
-  --color-clinic-800: #005f5f;
-  --color-clinic-heading: #1a2e2e;
-  --color-clinic-body: #2d4040;
-  --color-clinic-subtle: #4f6666;
-  --color-clinic-muted: #647a7a;
+  --color-clinic-500: #0a8f8f;
+  --color-clinic-600: #089494;
+  --color-clinic-700: #067272;
+  --color-clinic-800: #045858;
+  --color-clinic-heading: #152828;
+  --color-clinic-body: #2a3f3f;
+  --color-clinic-subtle: #5a7373;
+  --color-clinic-muted: #6b8282;
   --color-clinic-label: #3d5353;
-  --color-clinic-link: #007c7c;
+  --color-clinic-link: #067272;
+}
+
+/* Smooth theme switch on portal shells (respect reduced motion) */
+.portal-shell,
+.portal-shell .portal-header,
+.portal-shell .portal-main,
+.portal-shell .nav-bottom,
+.portal-shell .card,
+.portal-shell .btn-primary,
+.portal-shell .btn-outline,
+.portal-shell .btn-ghost {
+  transition:
+    background-color var(--theme-transition-duration) ease,
+    color var(--theme-transition-duration) ease,
+    border-color var(--theme-transition-duration) ease,
+    box-shadow var(--theme-transition-duration) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-shell,
+  .portal-shell .portal-header,
+  .portal-shell .portal-main,
+  .portal-shell .nav-bottom,
+  .portal-shell .card,
+  .portal-shell .btn-primary,
+  .portal-shell .btn-outline,
+  .portal-shell .btn-ghost {
+    transition: none;
+  }
 }

@@ -39,15 +39,15 @@
 }
 
 [data-theme='dark'] .alert-banner--success {
-  border-color: #047857;
-  background: #064e3b;
-  color: #a7f3d0;
+  border-color: #0b3d32;
+  background: #0b3d32;
+  color: #6ee7b7;
 }
 
 [data-theme='dark'] .alert-banner--warning {
-  border-color: #92400e;
-  background: #451a03;
-  color: #fcd34d;
+  border-color: #3b2a0a;
+  background: #3b2a0a;
+  color: #fbbf24;
 }
 
 [data-theme='dark'] .alert-banner--info {
@@ -80,37 +80,37 @@
 }
 
 [data-theme='dark'] .border-amber-200.bg-amber-50 {
-  border-color: #92400e;
-  background-color: #451a03;
-  color: #fcd34d;
+  border-color: #3b2a0a;
+  background-color: #3b2a0a;
+  color: #fbbf24;
 }
 
 [data-theme='dark'] .stat-card--due,
 [data-theme='dark'] .dashboard-side-card--due,
 [data-theme='dark'] .glance-card--due {
-  border-color: #92400e;
-  background-color: rgb(69 26 3 / 0.55);
+  border-color: #5c4518;
+  background-color: rgb(59 42 10 / 0.55);
 }
 
 [data-theme='dark'] .dashboard-side-card--due:hover,
 [data-theme='dark'] .glance-card--due:hover {
-  background-color: rgb(69 26 3 / 0.75);
+  background-color: rgb(59 42 10 / 0.75);
 }
 
 [data-theme='dark'] .dashboard-side-card__icon--due,
 [data-theme='dark'] .glance-card__icon--due {
-  background-color: rgb(120 53 15 / 0.7);
-  color: #fcd34d;
+  background-color: rgb(59 42 10 / 0.9);
+  color: #fbbf24;
 }
 
 [data-theme='dark'] .dashboard-side-card__amount--due,
 [data-theme='dark'] .stat-card__value--due,
 [data-theme='dark'] .glance-card__value--due {
-  color: #fcd34d;
+  color: #fbbf24;
 }
 
 [data-theme='dark'] .stat-card__subtext--due {
-  color: rgb(253 230 138 / 0.9);
+  color: rgb(253 230 138 / 0.85);
 }
 
 [data-theme='dark'] .bg-slate-50,

@@ -42,6 +42,10 @@ export function ThemeProvider({ children }) {
     } catch {
       /* ignore */
     }
+
+    const root = document.documentElement;
+    root.setAttribute('data-theme', theme);
+    root.style.colorScheme = theme;
   }, [theme]);
 
   const value = useMemo(
