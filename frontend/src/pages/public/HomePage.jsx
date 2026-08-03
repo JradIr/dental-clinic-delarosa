@@ -236,7 +236,7 @@ export default function HomePage() {
                     </dd>
                   </div>
                   <div>
-                    <dt>Lunch (no bookings)</dt>
+                    <dt>Lunch break</dt>
                     <dd>{CLINIC_HOURS.lunch}</dd>
                   </div>
                 </dl>
