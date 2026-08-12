@@ -16,8 +16,9 @@
 1. Connect the repo and apply `render.yaml` (`rootDir: backend` for web + cron services).
 2. Set environment variables in the Render dashboard (see checklist below).
 3. `DEBUG` is set to `False` in `render.yaml`.
-4. Migrations run via `preDeployCommand` (build only installs deps + `collectstatic`, so a temporary DB outage does not block the image build).
-5. Create an admin user once after first deploy (see [Local migrate against Aiven](#local-migrate-against-aiven-no-render-shell)).
+4. The **web service** uses a **Dockerfile** (`backend/Dockerfile`) that installs **Tesseract OCR** for GCash receipt scanning. Cron jobs stay on native Python (they do not need OCR).
+5. Migrations run via `preDeployCommand` after the Docker image is built.
+6. Create an admin user once after first deploy (see [Local migrate against Aiven](#local-migrate-against-aiven-no-render-shell)).
 
 ### Health check
 
@@ -34,11 +35,16 @@ Expected (healthy):
   "status": "ok",
   "database": "ok",
   "media_storage": "cloudinary",
+  "ocr": {
+    "available": true,
+    "version": "5.3.0"
+  },
   "debug": false
 }
 ```
 
 - `media_storage: "local"` on Render means uploads may be lost on redeploy — set `CLOUDINARY_URL`.
+- `ocr.available: false` means receipt scanning is down — patients can still enter the GCash reference manually. The web service Docker image includes Tesseract; if OCR is unavailable, check deploy logs or set `TESSERACT_CMD=/usr/bin/tesseract` on Linux.
 - HTTP `503` means the database connection failed — check `DATABASE_URL` and `sslmode=require`.
 
 ### Render environment variable checklist
@@ -181,6 +187,7 @@ Render’s filesystem is **ephemeral**; uploads are lost on redeploy. Set Cloudi
 | Variable | Required | Example |
 |----------|----------|---------|
 | `CLOUDINARY_URL` | For persistent media | `cloudinary://API_KEY:API_SECRET@CLOUD_NAME` |
+| `TESSERACT_CMD` | Optional on Render Docker | `/usr/bin/tesseract` (usually auto-detected) |
 
 Get the URL from [Cloudinary Console](https://cloudinary.com/) → Dashboard → API environment variable.
 
@@ -212,10 +219,24 @@ Allowed image types: JPG, PNG, WebP. Max size: 5 MB (payment proofs).
 
 Manual verification only — see [DEMO_GCASH.md](./DEMO_GCASH.md) and [DEFENSE_CHECKLIST.md](./DEFENSE_CHECKLIST.md).
 
-**Receipt OCR (optional assist):** patients can upload a GCash receipt screenshot and the API will try to prefill the reference number and amount via Tesseract. Staff approval is still required.
+**Receipt OCR (optional assist):** patients can upload a GCash receipt screenshot and the API will try to prefill the reference number and amount via Tesseract. Staff approval is still required. Staff see an **amount mismatch** warning when the patient-entered amount differs from the OCR-read receipt amount.
 
-- Python package: `pytesseract` (listed in `requirements.txt` / `requirements-prod.txt`)
-- System binary: install [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) on the host (Windows installer or `apt install tesseract-ocr` on Linux). Without the binary, the OCR endpoint returns `503` and patients enter fields manually.
+| Environment | OCR setup |
+|-------------|-----------|
+| **Render (production)** | Included in `backend/Dockerfile` (`tesseract-ocr`). Verify with `/api/health/` → `ocr.available: true`. |
+| **Local Windows** | Install [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) or `winget install UB-Mannheim.TesseractOCR`. Auto-detected at `C:\Program Files\Tesseract-OCR\tesseract.exe`. |
+| **Local Linux** | `sudo apt install tesseract-ocr` |
+
+- Python package: `pytesseract` (in `requirements-prod.txt`)
+- Without the Tesseract binary, the OCR endpoint returns `503` and patients enter the reference manually (payment flow still works).
+- Optional override: `TESSERACT_CMD=/usr/bin/tesseract` (Linux) or full path on Windows.
+
+**After deploy — OCR smoke test:**
+
+```bash
+curl -s https://your-api.onrender.com/api/health/ | jq .ocr
+# Expect: { "available": true, "version": "..." }
+```
 
 ---
 
@@ -280,7 +301,8 @@ npm run build
 | Frontend `npm run build` | OK |
 | `package-lock.json` committed | Yes (required for Vercel) |
 | No merge conflicts / no `.env` in repo | OK |
-| `render.yaml` migrations (preDeploy) | Configured |
+| Render web service uses Docker + Tesseract | Configured (`backend/Dockerfile`) |
+| Health check includes `ocr.available` | Configured |
 | `DATABASE_URL` sslmode typo guard in settings | Configured |
 
 ### First deploy order
@@ -301,3 +323,5 @@ npm run build
 | CORS errors | `CORS_ALLOWED_ORIGINS` must exactly match Vercel URL (`https://…`, no trailing slash) |
 | 403 on admin Create Staff | Log in at `/admin` as superuser with `admin` clinic role |
 | Render build fails on migrate | Set `DATABASE_URL` in dashboard before triggering deploy |
+| OCR unavailable after Docker deploy | Check `/api/health/` → `ocr`; set `TESSERACT_CMD=/usr/bin/tesseract` if needed |
+| Switching native Python → Docker on Render | Update service in dashboard or re-apply `render.yaml`; first Docker build takes longer |

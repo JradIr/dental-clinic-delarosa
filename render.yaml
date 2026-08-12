@@ -9,12 +9,9 @@
 services:
   - type: web
     name: barnabas-api
-    runtime: python
+    runtime: docker
     rootDir: backend
-    # Build must not depend on DB (Aiven outages were failing every deploy at migrate).
-    # Migrations run in preDeployCommand once the release is ready.
-    buildCommand: pip install -r requirements-prod.txt && python manage.py collectstatic --noinput
-    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    dockerfilePath: ./Dockerfile
     preDeployCommand: python manage.py migrate --noinput
     healthCheckPath: /api/health/
     envVars:
