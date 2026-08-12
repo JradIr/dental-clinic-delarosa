@@ -1,4 +1,5 @@
 import { formatDateTime, formatPrice } from '../../utils/formatters';
+import PaymentAmountMismatchAlert from './PaymentAmountMismatchAlert';
 
 export default function PaymentSubmissionCard({
   submission,
@@ -43,6 +44,8 @@ export default function PaymentSubmissionCard({
           </dd>
         </div>
       </dl>
+
+      <PaymentAmountMismatchAlert submission={submission} className="mt-3" />
 
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" className="btn-outline btn-sm" onClick={() => onViewProof(submission)}>

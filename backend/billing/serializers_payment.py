@@ -8,7 +8,12 @@ from config.media_urls import absolute_media_url
 from .models import ClinicPaymentConfig, PaymentSubmission
 from .ocr_services import OcrUnavailableError, ocr_payment_proof
 from .payment_proof import validate_payment_proof_file
-from .payment_services import build_payment_reference, gcash_reference_already_used, normalize_gcash_reference
+from .payment_services import (
+    build_payment_reference,
+    gcash_reference_already_used,
+    normalize_gcash_reference,
+    payment_amount_mismatch,
+)
 
 
 class ClinicPaymentConfigSerializer(serializers.ModelSerializer):
@@ -44,6 +49,7 @@ class PaymentSubmissionSerializer(serializers.ModelSerializer):
     billing_total = serializers.SerializerMethodField()
     payment_reference = serializers.SerializerMethodField()
     appointment_id = serializers.SerializerMethodField()
+    amount_mismatch = serializers.SerializerMethodField()
 
     class Meta:
         model = PaymentSubmission
@@ -52,6 +58,9 @@ class PaymentSubmissionSerializer(serializers.ModelSerializer):
             "patient",
             "billing_record",
             "amount",
+            "ocr_amount",
+            "ocr_confidence",
+            "amount_mismatch",
             "reference_number",
             "proof_image_url",
             "status",
@@ -84,6 +93,9 @@ class PaymentSubmissionSerializer(serializers.ModelSerializer):
         appt = obj.billing_record.appointment_id
         return appt
 
+    def get_amount_mismatch(self, obj):
+        return payment_amount_mismatch(obj.amount, obj.ocr_amount)
+
 
 class PaymentProofOcrSerializer(serializers.Serializer):
     """Accept a receipt screenshot for OCR assist (does not create a submission)."""
@@ -99,6 +111,12 @@ class PatientPaymentSubmissionCreateSerializer(serializers.Serializer):
     billing_record_id = serializers.IntegerField()
     amount = serializers.DecimalField(max_digits=10, decimal_places=2)
     reference_number = serializers.CharField(max_length=64, required=False, allow_blank=True)
+    ocr_amount = serializers.DecimalField(
+        max_digits=10, decimal_places=2, required=False, allow_null=True
+    )
+    ocr_confidence = serializers.CharField(
+        max_length=10, required=False, allow_blank=True, default=""
+    )
     proof_image = serializers.ImageField()
 
     def validate_proof_image(self, value):
@@ -121,6 +139,25 @@ class PatientPaymentSubmissionCreateSerializer(serializers.Serializer):
             if hasattr(uploaded_file, "seek"):
                 uploaded_file.seek(0)
         return normalize_gcash_reference(result.get("reference_number") or "")
+
+    def _capture_ocr_metadata(self, attrs):
+        """Fill ocr_amount/confidence from client OCR or a server-side read."""
+        if attrs.get("ocr_amount") is not None and attrs.get("ocr_confidence"):
+            return
+        uploaded = attrs.get("proof_image")
+        if not uploaded:
+            return
+        try:
+            result = ocr_payment_proof(uploaded)
+        except OcrUnavailableError:
+            return
+        finally:
+            if hasattr(uploaded, "seek"):
+                uploaded.seek(0)
+        if attrs.get("ocr_amount") is None and result.get("amount"):
+            attrs["ocr_amount"] = Decimal(result["amount"])
+        if not attrs.get("ocr_confidence"):
+            attrs["ocr_confidence"] = result.get("confidence") or ""
 
     def validate(self, attrs):
         from .models import BillingRecord
@@ -188,13 +225,17 @@ class PatientPaymentSubmissionCreateSerializer(serializers.Serializer):
             )
         attrs["reference_number"] = ref
         attrs["billing_record"] = billing
+        self._capture_ocr_metadata(attrs)
+        attrs.setdefault("ocr_confidence", "")
         return attrs
 
     def create(self, validated_data):
         billing = validated_data.pop("billing_record")
         validated_data.pop("billing_record_id", None)
+        ocr_confidence = validated_data.pop("ocr_confidence", "") or ""
         return PaymentSubmission.objects.create(
             patient=self.context["request"].user,
             billing_record=billing,
+            ocr_confidence=ocr_confidence,
             **validated_data,
         )

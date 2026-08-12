@@ -7,6 +7,8 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from billing.ocr_services import check_tesseract_available
+
 
 @api_view(["GET"])
 @permission_classes([AllowAny])
@@ -28,10 +30,12 @@ def health_check(_request):
     ).lower()
 
     overall = "ok" if db_ok else "degraded"
+    ocr_status = check_tesseract_available()
     payload = {
         "status": overall,
         "database": "ok" if db_ok else "error",
         "media_storage": "cloudinary" if using_cloudinary else "local",
+        "ocr": ocr_status,
         "debug": settings.DEBUG,
     }
     if db_error and not settings.DEBUG:

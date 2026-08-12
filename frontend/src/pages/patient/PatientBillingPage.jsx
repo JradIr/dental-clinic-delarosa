@@ -6,6 +6,7 @@ import BillingCard from '../../components/patient/BillingCard';
 import GcashPayModal from '../../components/payments/GcashPayModal';
 import BillingReceiptModal from '../../components/billing/BillingReceiptModal';
 import ReceiptButton from '../../components/billing/ReceiptButton';
+import PaymentSubmissionHistory from '../../components/payments/PaymentSubmissionHistory';
 import { CardListSkeleton, TableSkeleton } from '../../components/patient/PatientSkeletons';
 import { useBilling } from '../../hooks/useBilling';
 import { useAuth } from '../../hooks/useAuth';
@@ -117,6 +118,8 @@ export default function PatientBillingPage() {
           </table>
         </div>
       </QueryState>
+
+      <PaymentSubmissionHistory />
 
       <GcashPayModal
         open={Boolean(payRecord)}

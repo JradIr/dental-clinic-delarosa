@@ -11,7 +11,7 @@ from rest_framework.test import APIRequestFactory, APITestCase
 
 from appointments.models import Appointment, Procedure
 from billing.models import BillingRecord, ClinicPaymentConfig, PaymentSubmission
-from billing.payment_services import get_payment_info_payload
+from billing.payment_services import get_payment_info_payload, payment_amount_mismatch
 from notifications.models import Notification
 from users.models import ClinicPermission, Role, User, UserRole
 from audit.models import AuditLog
@@ -141,6 +141,32 @@ class PaymentFlowTestCase(APITestCase):
         self.assertEqual(PaymentSubmission.objects.count(), 1)
         submission = PaymentSubmission.objects.get()
         self.assertEqual(submission.status, PaymentSubmission.Status.PENDING)
+
+    def test_submit_stores_ocr_metadata(self):
+        _, billing = self._pencil_appointment_with_billing()
+        self._auth(self.patient)
+        response = self.client.post(
+            "/api/billing/payment-submissions/",
+            {
+                "billing_record_id": billing.id,
+                "amount": "800.00",
+                "reference_number": "GCASH123456",
+                "ocr_amount": "750.00",
+                "ocr_confidence": "high",
+                "proof_image": _make_image("ocrmeta.jpg"),
+            },
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        submission = PaymentSubmission.objects.get()
+        self.assertEqual(submission.ocr_amount, Decimal("750.00"))
+        self.assertEqual(submission.ocr_confidence, "high")
+        self.assertTrue(response.data["amount_mismatch"])
+
+    def test_payment_amount_mismatch_helper(self):
+        self.assertFalse(payment_amount_mismatch(Decimal("800"), None))
+        self.assertFalse(payment_amount_mismatch(Decimal("800"), Decimal("800")))
+        self.assertTrue(payment_amount_mismatch(Decimal("800"), Decimal("750")))
 
     def test_duplicate_gcash_reference_blocked_on_submit(self):
         _, billing = self._pencil_appointment_with_billing()

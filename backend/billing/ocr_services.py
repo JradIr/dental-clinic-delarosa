@@ -232,3 +232,29 @@ def ocr_payment_proof(uploaded_file) -> dict:
     parsed = parse_gcash_receipt(text)
     parsed["success"] = bool(parsed["reference_number"] or parsed["amount"])
     return parsed
+
+
+def check_tesseract_available() -> dict:
+    """Probe whether Tesseract OCR is installed (for health checks)."""
+    try:
+        import pytesseract
+        from pytesseract import TesseractNotFoundError
+    except ImportError:
+        return {
+            "available": False,
+            "detail": "pytesseract is not installed.",
+        }
+
+    _configure_tesseract(pytesseract)
+    try:
+        version = pytesseract.get_tesseract_version()
+        return {"available": True, "version": str(version)}
+    except TesseractNotFoundError:
+        return {
+            "available": False,
+            "detail": (
+                "Tesseract binary not found. Install Tesseract or set TESSERACT_CMD."
+            ),
+        }
+    except Exception as exc:  # noqa: BLE001 — health probe should not crash
+        return {"available": False, "detail": str(exc)}

@@ -51,6 +51,8 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
   const [referenceError, setReferenceError] = useState(false);
   const [success, setSuccess] = useState(false);
   const [ocrHint, setOcrHint] = useState('');
+  const [ocrConfidence, setOcrConfidence] = useState('');
+  const [ocrDetectedAmount, setOcrDetectedAmount] = useState(null);
 
   const balance = billingRecord ? Number(billingRecord.balance) : 0;
   const reference = billingRecord?.payment_reference || '';
@@ -65,6 +67,8 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
     setReferenceError(false);
     setSuccess(false);
     setOcrHint('');
+    setOcrConfidence('');
+    setOcrDetectedAmount(null);
     ocr.reset();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset form when modal opens for a bill
   }, [open, billingRecord, balance]);
@@ -97,8 +101,17 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
   const info = paymentInfo.data;
   const configured = info?.is_configured;
 
+  const confidenceHint = (level) => {
+    if (level === 'high') return 'Receipt read clearly.';
+    if (level === 'medium') return 'Receipt partially read — please double-check the details.';
+    if (level === 'low') return 'Receipt was hard to read — verify the reference and amount.';
+    return '';
+  };
+
   const applyOcrResult = (data) => {
     if (!data) return;
+    setOcrConfidence(data.confidence || '');
+    setOcrDetectedAmount(data.amount != null && data.amount !== '' ? data.amount : null);
     if (data.reference_number) {
       setReferenceNumber(data.reference_number);
       setReferenceError(false);
@@ -112,9 +125,10 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
       }
     }
     if (data.reference_number) {
-      setOcrHint('Receipt read. You can submit this for verification.');
+      const hint = confidenceHint(data.confidence);
+      setOcrHint(hint ? `${hint} You can submit this for verification.` : 'Receipt read. You can submit this for verification.');
     } else {
-      setOcrHint('Could not read this receipt. You may enter the reference number instead.');
+      setOcrHint('Could not read this receipt. Enter the reference number from your GCash receipt.');
     }
   };
 
@@ -123,6 +137,8 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
     setProofFile(file);
     setReferenceNumber('');
     setOcrHint('');
+    setOcrConfidence('');
+    setOcrDetectedAmount(null);
     setError('');
     setReferenceError(false);
     if (!file) return;
@@ -132,11 +148,13 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
       applyOcrResult(data);
     } catch (err) {
       setReferenceNumber('');
+      setOcrConfidence('');
+      setOcrDetectedAmount(null);
       const statusCode = err?.response?.status;
       if (statusCode === 503) {
-        setOcrHint('Receipt scanning is unavailable. You may enter the reference number instead.');
+        setOcrHint('Receipt scanning is unavailable. Enter the reference number from your GCash receipt.');
       } else {
-        setOcrHint('Could not read this receipt. You may enter the reference number instead.');
+        setOcrHint('Could not read this receipt. Enter the reference number from your GCash receipt.');
       }
     }
   };
@@ -158,6 +176,12 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
     formData.append('amount', amount);
     formData.append('reference_number', referenceNumber.trim());
     formData.append('proof_image', proofFile);
+    if (ocrDetectedAmount != null && ocrDetectedAmount !== '') {
+      formData.append('ocr_amount', String(ocrDetectedAmount));
+    }
+    if (ocrConfidence) {
+      formData.append('ocr_confidence', ocrConfidence);
+    }
     try {
       await submit.mutateAsync(formData);
       setSuccess(true);
@@ -279,6 +303,12 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
             {ocrHint && !ocr.isPending && (
               <p className="text-sm text-clinic-muted">{ocrHint}</p>
             )}
+            {ocrConfidence && ocrConfidence !== 'none' && !ocr.isPending && (
+              <p className="text-caption text-clinic-muted">
+                Scan confidence:{' '}
+                <span className="font-medium capitalize text-clinic-body">{ocrConfidence}</span>
+              </p>
+            )}
             {referenceError && (
               <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
                 This receipt was already used for another payment. Please upload a different GCash
@@ -302,7 +332,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
             </label>
 
             <label className="label">
-              Reference number (optional)
+              Reference number
               <input
                 type="text"
                 className={`input font-mono ${referenceError ? 'border-red-400 ring-1 ring-red-300' : ''}`}
@@ -319,8 +349,8 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
                 autoComplete="off"
               />
               <p className="mt-1 text-xs text-clinic-muted">
-                Optional. Use this if the receipt is blurry and could not be read automatically.
-                Copy the Ref No. from your GCash receipt.
+                Filled automatically from your receipt when possible. If scanning failed, copy
+                the Ref No. from your GCash receipt.
               </p>
             </label>
 

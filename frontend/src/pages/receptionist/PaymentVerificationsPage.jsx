@@ -10,6 +10,7 @@ import {
   useStaffPaymentSubmissions,
 } from '../../hooks/usePayments';
 import PaymentSubmissionCard from '../../components/payments/PaymentSubmissionCard';
+import PaymentAmountMismatchAlert from '../../components/payments/PaymentAmountMismatchAlert';
 import { formatDateTime, formatPrice, parseApiError } from '../../utils/formatters';
 
 const STATUS_FILTERS = [
@@ -137,7 +138,14 @@ export default function PaymentVerificationsPage() {
     {
       key: 'amount',
       label: 'Amount',
-      render: (row) => formatPrice(row.amount),
+      render: (row) => (
+        <div>
+          <span>{formatPrice(row.amount)}</span>
+          {row.amount_mismatch && (
+            <p className="text-caption mt-0.5 font-medium text-amber-700">Mismatch</p>
+          )}
+        </div>
+      ),
     },
     {
       key: 'reference',
@@ -295,7 +303,14 @@ export default function PaymentVerificationsPage() {
                   <dd className="text-sm text-red-800">{preview.rejection_reason}</dd>
                 </div>
               )}
+              {preview.ocr_amount != null && (
+                <div>
+                  <dt className="text-caption text-clinic-muted">Amount on receipt (OCR)</dt>
+                  <dd className="font-medium text-clinic-heading">{formatPrice(preview.ocr_amount)}</dd>
+                </div>
+              )}
             </dl>
+            <PaymentAmountMismatchAlert submission={preview} className="mt-4" />
             {preview.proof_image_url && !imageError ? (
               <img
                 src={preview.proof_image_url}

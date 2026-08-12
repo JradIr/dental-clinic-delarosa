@@ -13,3 +13,5 @@ class HealthCheckTests(TestCase):
         self.assertEqual(response.data["status"], "ok")
         self.assertEqual(response.data["database"], "ok")
         self.assertIn("media_storage", response.data)
+        self.assertIn("ocr", response.data)
+        self.assertIn("available", response.data["ocr"])

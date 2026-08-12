@@ -74,6 +74,16 @@ export function useOcrPaymentProof() {
   });
 }
 
+export function usePatientPaymentSubmissions() {
+  return useQuery({
+    queryKey: QUERY_KEYS.paymentSubmissions,
+    queryFn: async () => {
+      const { data } = await paymentService.listSubmissions();
+      return unwrapList(data);
+    },
+  });
+}
+
 export function useStaffPaymentSubmissions(params = {}) {
   return useQuery({
     queryKey: QUERY_KEYS.staffPaymentSubmissions(params),

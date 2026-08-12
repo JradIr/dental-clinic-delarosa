@@ -43,6 +43,13 @@ def normalize_gcash_reference(reference: str) -> str:
     return re.sub(r"[^A-Z0-9]", "", (reference or "").upper())
 
 
+def payment_amount_mismatch(submitted_amount, ocr_amount) -> bool:
+    """True when patient-entered amount differs from OCR-read receipt amount."""
+    if ocr_amount is None:
+        return False
+    return abs(Decimal(submitted_amount) - Decimal(ocr_amount)) > Decimal("0.01")
+
+
 def gcash_reference_already_used(reference: str, *, exclude_submission_id=None) -> bool:
     """True if ref is on a pending or approved submission (rejected may reuse)."""
     ref = normalize_gcash_reference(reference)

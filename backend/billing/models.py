@@ -170,6 +170,19 @@ class PaymentSubmission(models.Model):
     )
     reviewed_at = models.DateTimeField(null=True, blank=True)
     rejection_reason = models.TextField(blank=True)
+    ocr_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Amount read from receipt OCR at submit time (staff comparison).",
+    )
+    ocr_confidence = models.CharField(
+        max_length=10,
+        blank=True,
+        default="",
+        help_text="OCR confidence: high, medium, low, or none.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
