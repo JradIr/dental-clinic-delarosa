@@ -36,6 +36,18 @@ class ParseGcashReceiptTests(APITestCase):
         self.assertEqual(parsed["amount"], "1250.00")
         self.assertEqual(parsed["confidence"], "high")
 
+    def test_extracts_spaced_gcash_reference(self):
+        text = """
+        Sent via GCash
+        Amount 500.00
+        Total Amount Sent ₱ 500.00
+        Ref No. 0038 084 460119
+        Feb 22, 2026 10:04 PM
+        """
+        parsed = parse_gcash_receipt(text)
+        self.assertEqual(parsed["reference_number"], "0038084460119")
+        self.assertEqual(parsed["amount"], "500.00")
+
     def test_finds_long_numeric_reference_without_label(self):
         text = "Payment successful\n202401011234567\nThank you"
         parsed = parse_gcash_receipt(text)

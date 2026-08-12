@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import logging
+import os
 import re
+import shutil
 from decimal import Decimal, InvalidOperation
 from io import BytesIO
 
@@ -14,12 +16,21 @@ from .payment_proof import validate_payment_proof_file
 
 logger = logging.getLogger(__name__)
 
+_WINDOWS_TESSERACT_PATHS = (
+    r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+    r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
+)
+
 # Common GCash / e-wallet labels near the reference field.
+# GCash prints refs with spaces, e.g. "0038 084 460119".
 _REF_LABEL_RE = re.compile(
     r"(?:ref(?:erence)?(?:\s*(?:no\.?|number|#))?|trans(?:action)?(?:\s*(?:no\.?|id|#))?)"
-    r"\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\-]{5,31})",
+    r"\s*[:.\-]?\s*((?:[A-Z0-9][ \t]*){8,20})",
     re.IGNORECASE,
 )
+
+# 4-3-6 (or similar) grouped digits used on GCash receipts.
+_GCASH_GROUPED_REF_RE = re.compile(r"\b(\d{4}\s+\d{3}\s+\d{5,8})\b")
 
 # Standalone long numeric / alphanumeric tokens (typical GCash refs are 9–16+ chars).
 _REF_CANDIDATE_RE = re.compile(r"\b([0-9]{9,16}|[A-Z0-9]{10,20})\b", re.IGNORECASE)
@@ -46,6 +57,23 @@ _REF_BLOCKLIST = frozenset(
 
 class OcrUnavailableError(RuntimeError):
     """Raised when Tesseract is not installed or cannot run."""
+
+
+def _configure_tesseract(pytesseract) -> None:
+    """Point pytesseract at the Tesseract binary (PATH is often missing on Windows)."""
+    env_cmd = (os.environ.get("TESSERACT_CMD") or "").strip()
+    candidates = []
+    if env_cmd:
+        candidates.append(env_cmd)
+    candidates.extend(_WINDOWS_TESSERACT_PATHS)
+    path_cmd = shutil.which("tesseract")
+    if path_cmd:
+        candidates.append(path_cmd)
+
+    for cmd in candidates:
+        if cmd and os.path.isfile(cmd):
+            pytesseract.pytesseract.tesseract_cmd = cmd
+            return
 
 
 def _open_image(uploaded_file) -> Image.Image:
@@ -86,8 +114,9 @@ def extract_text_from_image(uploaded_file) -> str:
         ) from exc
 
     image = _preprocess_for_ocr(_open_image(uploaded_file))
+    _configure_tesseract(pytesseract)
     try:
-        text = pytesseract.image_to_string(image)
+        text = pytesseract.image_to_string(image, config="--psm 6")
     except TesseractNotFoundError as exc:
         raise OcrUnavailableError(
             "Tesseract OCR is not installed on this server. "
@@ -115,16 +144,18 @@ def _parse_amount_token(token: str) -> Decimal | None:
     return value.quantize(Decimal("0.01"))
 
 
+def _normalize_reference(token: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", (token or "").upper())
+
+
 def _is_plausible_reference(token: str) -> bool:
-    ref = (token or "").strip().upper()
+    ref = _normalize_reference(token)
     if len(ref) < 8 or len(ref) > 32:
         return False
-    if ref.lower() in {b.lower() for b in _REF_BLOCKLIST}:
+    if ref in {b.upper() for b in _REF_BLOCKLIST}:
         return False
-    # Prefer tokens with digits (GCash refs are numeric / alphanumeric).
     if not any(ch.isdigit() for ch in ref):
         return False
-    # Reject pure phone-like 11-digit PH mobiles starting with 09.
     if re.fullmatch(r"09\d{9}", ref):
         return False
     return True
@@ -150,19 +181,26 @@ def parse_gcash_receipt(text: str) -> dict:
     reference = None
     amount = None
 
-    label_match = _REF_LABEL_RE.search(normalized) or _REF_LABEL_RE.search(flat)
-    if label_match:
-        candidate = label_match.group(1).strip().upper()
+    grouped = _GCASH_GROUPED_REF_RE.search(normalized) or _GCASH_GROUPED_REF_RE.search(flat)
+    if grouped:
+        candidate = _normalize_reference(grouped.group(1))
         if _is_plausible_reference(candidate):
             reference = candidate
 
     if not reference:
+        label_match = _REF_LABEL_RE.search(normalized) or _REF_LABEL_RE.search(flat)
+        if label_match:
+            candidate = _normalize_reference(label_match.group(1))
+            if _is_plausible_reference(candidate):
+                reference = candidate
+
+    if not reference:
+        compact = _normalize_reference(flat)
         candidates = []
-        for match in _REF_CANDIDATE_RE.finditer(flat.upper()):
-            token = match.group(1).upper()
+        for match in _REF_CANDIDATE_RE.finditer(compact):
+            token = match.group(1)
             if _is_plausible_reference(token):
                 candidates.append(token)
-        # Prefer longer digit-heavy tokens.
         candidates.sort(key=lambda t: (sum(c.isdigit() for c in t), len(t)), reverse=True)
         if candidates:
             reference = candidates[0]
