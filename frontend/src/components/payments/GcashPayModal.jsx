@@ -51,7 +51,6 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
   const [referenceError, setReferenceError] = useState(false);
   const [success, setSuccess] = useState(false);
   const [ocrHint, setOcrHint] = useState('');
-  const [showManualRef, setShowManualRef] = useState(false);
 
   const balance = billingRecord ? Number(billingRecord.balance) : 0;
   const reference = billingRecord?.payment_reference || '';
@@ -66,7 +65,6 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
     setReferenceError(false);
     setSuccess(false);
     setOcrHint('');
-    setShowManualRef(false);
     ocr.reset();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset form when modal opens for a bill
   }, [open, billingRecord, balance]);
@@ -115,10 +113,8 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
     }
     if (data.reference_number) {
       setOcrHint('Receipt read. You can submit this for verification.');
-      setShowManualRef(false);
     } else {
       setOcrHint('Could not read this receipt. You may enter the reference number instead.');
-      setShowManualRef(true);
     }
   };
 
@@ -129,7 +125,6 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
     setOcrHint('');
     setError('');
     setReferenceError(false);
-    setShowManualRef(false);
     if (!file) return;
 
     try {
@@ -137,7 +132,6 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
       applyOcrResult(data);
     } catch (err) {
       setReferenceNumber('');
-      setShowManualRef(true);
       const statusCode = err?.response?.status;
       if (statusCode === 503) {
         setOcrHint('Receipt scanning is unavailable. You may enter the reference number instead.');
@@ -157,7 +151,6 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
     }
     if (!referenceNumber.trim()) {
       setError('Upload a clearer receipt, or enter the GCash reference number.');
-      setShowManualRef(true);
       return;
     }
     const formData = new FormData();
@@ -286,39 +279,6 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
             {ocrHint && !ocr.isPending && (
               <p className="text-sm text-clinic-muted">{ocrHint}</p>
             )}
-            {proofFile && !ocr.isPending && !showManualRef && (
-              <button
-                type="button"
-                className="text-left text-sm font-medium text-clinic-heading underline-offset-2 hover:underline"
-                onClick={() => setShowManualRef(true)}
-              >
-                Receipt too blurry? Enter reference number
-              </button>
-            )}
-            {showManualRef && (
-              <label className="label">
-                Reference number (optional)
-                <input
-                  type="text"
-                  className={`input font-mono ${referenceError ? 'border-red-400 ring-1 ring-red-300' : ''}`}
-                  placeholder="GCash Ref No."
-                  value={referenceNumber}
-                  onChange={(e) => {
-                    setReferenceNumber(e.target.value);
-                    if (referenceError) {
-                      setReferenceError(false);
-                      setError('');
-                    }
-                  }}
-                  disabled={!configured}
-                  autoComplete="off"
-                />
-                <p className="mt-1 text-xs text-clinic-muted">
-                  Use this if the receipt or QR is blurry and could not be read. Copy the Ref No.
-                  from your GCash receipt.
-                </p>
-              </label>
-            )}
             {referenceError && (
               <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
                 This receipt was already used for another payment. Please upload a different GCash
@@ -339,6 +299,29 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
                 required
                 disabled={!configured}
               />
+            </label>
+
+            <label className="label">
+              Reference number (optional)
+              <input
+                type="text"
+                className={`input font-mono ${referenceError ? 'border-red-400 ring-1 ring-red-300' : ''}`}
+                placeholder="GCash Ref No."
+                value={referenceNumber}
+                onChange={(e) => {
+                  setReferenceNumber(e.target.value);
+                  if (referenceError) {
+                    setReferenceError(false);
+                    setError('');
+                  }
+                }}
+                disabled={!configured}
+                autoComplete="off"
+              />
+              <p className="mt-1 text-xs text-clinic-muted">
+                Optional. Use this if the receipt is blurry and could not be read automatically.
+                Copy the Ref No. from your GCash receipt.
+              </p>
             </label>
 
             {billingRecord.has_pending_payment && (
