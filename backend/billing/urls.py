@@ -11,6 +11,7 @@ from .views_payment import (
     ClinicPaymentQrUploadView,
     PatientPaymentSubmissionListCreateView,
     PaymentInfoView,
+    PaymentProofOcrView,
     StaffPaymentSubmissionApproveView,
     StaffPaymentSubmissionListView,
     StaffPaymentSubmissionRejectView,
@@ -21,6 +22,11 @@ app_name = "billing"
 
 urlpatterns = [
     path("payment-info/", PaymentInfoView.as_view(), name="payment-info"),
+    path(
+        "payment-submissions/ocr/",
+        PaymentProofOcrView.as_view(),
+        name="payment-proof-ocr",
+    ),
     path(
         "payment-submissions/",
         PatientPaymentSubmissionListCreateView.as_view(),

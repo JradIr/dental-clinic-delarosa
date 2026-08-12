@@ -204,12 +204,18 @@ Files still work until the next Render deploy/restart. Acceptable for local demo
 | `DELETE` | `/api/users/me/avatar/` | Remove custom avatar |
 | `GET/PATCH` | `/api/billing/staff/payment-config/` | GCash settings (admin) |
 | `POST/DELETE` | `/api/billing/staff/payment-config/qr/` | GCash QR image |
+| `POST` | `/api/billing/payment-submissions/ocr/` | OCR assist on receipt screenshot (patient) |
 
 Allowed image types: JPG, PNG, WebP. Max size: 5 MB (payment proofs).
 
 ### GCash payments
 
 Manual verification only — see [DEMO_GCASH.md](./DEMO_GCASH.md) and [DEFENSE_CHECKLIST.md](./DEFENSE_CHECKLIST.md).
+
+**Receipt OCR (optional assist):** patients can upload a GCash receipt screenshot and the API will try to prefill the reference number and amount via Tesseract. Staff approval is still required.
+
+- Python package: `pytesseract` (listed in `requirements.txt` / `requirements-prod.txt`)
+- System binary: install [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) on the host (Windows installer or `apt install tesseract-ocr` on Linux). Without the binary, the OCR endpoint returns `503` and patients enter fields manually.
 
 ---
 

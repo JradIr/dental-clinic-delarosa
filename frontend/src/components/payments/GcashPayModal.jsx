@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import ErrorMessage from '../common/ErrorMessage';
-import { usePaymentInfo, useSubmitPayment } from '../../hooks/usePayments';
+import { useOcrPaymentProof, usePaymentInfo, useSubmitPayment } from '../../hooks/usePayments';
 import { formatPrice, parsePaymentSubmitError } from '../../utils/formatters';
 
 function CopyValueRow({ label, value, mono = false }) {
@@ -41,6 +41,7 @@ function CopyValueRow({ label, value, mono = false }) {
 export default function GcashPayModal({ open, onClose, billingRecord }) {
   const paymentInfo = usePaymentInfo();
   const submit = useSubmitPayment();
+  const ocr = useOcrPaymentProof();
 
   const [amount, setAmount] = useState('');
   const [referenceNumber, setReferenceNumber] = useState('');
@@ -49,6 +50,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
   const [error, setError] = useState('');
   const [referenceError, setReferenceError] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [ocrHint, setOcrHint] = useState('');
 
   const balance = billingRecord ? Number(billingRecord.balance) : 0;
   const reference = billingRecord?.payment_reference || '';
@@ -62,6 +64,9 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
     setError('');
     setReferenceError(false);
     setSuccess(false);
+    setOcrHint('');
+    ocr.reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset form when modal opens for a bill
   }, [open, billingRecord, balance]);
 
   useEffect(() => {
@@ -91,6 +96,59 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
 
   const info = paymentInfo.data;
   const configured = info?.is_configured;
+
+  const applyOcrResult = (data) => {
+    if (!data) return;
+    const filled = [];
+    if (data.reference_number) {
+      setReferenceNumber(data.reference_number);
+      setReferenceError(false);
+      filled.push('reference number');
+    }
+    if (data.amount != null && data.amount !== '') {
+      const ocrAmount = Number(data.amount);
+      if (Number.isFinite(ocrAmount) && ocrAmount > 0) {
+        const capped = Math.min(ocrAmount, balance);
+        setAmount(String(capped));
+        filled.push('amount');
+      }
+    }
+    if (filled.length) {
+      setOcrHint(
+        `Filled from receipt: ${filled.join(' and ')}. Please review before submitting.`
+      );
+    } else {
+      setOcrHint(
+        'Could not read reference or amount from this image. Enter them from your GCash receipt.'
+      );
+    }
+  };
+
+  const handleProofChange = async (e) => {
+    const file = e.target.files?.[0] || null;
+    setProofFile(file);
+    setOcrHint('');
+    setError('');
+    if (!file) return;
+
+    try {
+      const { data } = await ocr.mutateAsync(file);
+      applyOcrResult(data);
+    } catch (err) {
+      const statusCode = err?.response?.status;
+      const detail = err?.response?.data?.detail;
+      if (statusCode === 503) {
+        setOcrHint(
+          detail ||
+            'Receipt scanning is unavailable right now. Enter the reference number manually.'
+        );
+      } else {
+        setOcrHint(
+          'Could not scan this image. Enter the amount and reference number from your receipt.'
+        );
+      }
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -202,6 +260,33 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
             )}
 
             <label className="label">
+              Upload receipt screenshot
+              <input
+                type="file"
+                className="input"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleProofChange}
+                required
+                disabled={!configured || ocr.isPending}
+              />
+            </label>
+            {previewUrl && (
+              <img
+                src={previewUrl}
+                alt="Receipt preview"
+                className="max-h-40 rounded-lg border border-clinic-100 object-contain"
+              />
+            )}
+            {ocr.isPending && (
+              <p className="text-sm text-clinic-muted">Reading reference number from receipt…</p>
+            )}
+            {ocrHint && !ocr.isPending && (
+              <p className="rounded-lg border border-clinic-100 bg-clinic-50 px-3 py-2 text-sm text-clinic-body">
+                {ocrHint}
+              </p>
+            )}
+
+            <label className="label">
               Amount paid (₱)
               <input
                 type="number"
@@ -242,25 +327,6 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
               )}
             </label>
 
-            <label className="label">
-              Upload receipt screenshot
-              <input
-                type="file"
-                className="input"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => setProofFile(e.target.files?.[0] || null)}
-                required
-                disabled={!configured}
-              />
-            </label>
-            {previewUrl && (
-              <img
-                src={previewUrl}
-                alt="Receipt preview"
-                className="max-h-40 rounded-lg border border-clinic-100 object-contain"
-              />
-            )}
-
             {billingRecord.has_pending_payment && (
               <p className="text-sm text-amber-700">
                 You already have a payment proof pending review for this bill.
@@ -277,6 +343,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
                 disabled={
                   !configured ||
                   submit.isPending ||
+                  ocr.isPending ||
                   billingRecord.has_pending_payment
                 }
               >

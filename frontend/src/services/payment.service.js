@@ -7,6 +7,14 @@ export const paymentService = {
 
   submitPayment: (formData) => httpClient.post('/billing/payment-submissions/', formData),
 
+  ocrProof: (file) => {
+    const formData = new FormData();
+    formData.append('proof_image', file);
+    return httpClient.post('/billing/payment-submissions/ocr/', formData, {
+      timeout: 60000,
+    });
+  },
+
   getPaymentConfig: () => httpClient.get('/billing/staff/payment-config/'),
 
   updatePaymentConfig: (data) => httpClient.patch('/billing/staff/payment-config/', data),

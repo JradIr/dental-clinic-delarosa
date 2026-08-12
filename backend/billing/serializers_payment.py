@@ -84,6 +84,16 @@ class PaymentSubmissionSerializer(serializers.ModelSerializer):
         return appt
 
 
+class PaymentProofOcrSerializer(serializers.Serializer):
+    """Accept a receipt screenshot for OCR assist (does not create a submission)."""
+
+    proof_image = serializers.ImageField()
+
+    def validate_proof_image(self, value):
+        validate_payment_proof_file(value)
+        return value
+
+
 class PatientPaymentSubmissionCreateSerializer(serializers.Serializer):
     billing_record_id = serializers.IntegerField()
     amount = serializers.DecimalField(max_digits=10, decimal_places=2)

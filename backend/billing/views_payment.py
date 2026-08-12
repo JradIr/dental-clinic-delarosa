@@ -15,10 +15,12 @@ from .payment_services import (
     get_payment_info_payload,
     reject_payment_submission,
 )
+from .ocr_services import OcrUnavailableError, ocr_payment_proof
 from .serializers_payment import (
     ClinicPaymentConfigSerializer,
     PatientPaymentSubmissionCreateSerializer,
     PaymentInfoSerializer,
+    PaymentProofOcrSerializer,
     PaymentSubmissionSerializer,
 )
 
@@ -125,6 +127,47 @@ class PatientPaymentSubmissionListCreateView(generics.ListCreateAPIView):
         return Response(
             PaymentSubmissionSerializer(record, context={"request": request}).data,
             status=status.HTTP_201_CREATED,
+        )
+
+
+class PaymentProofOcrView(APIView):
+    """OCR assist: extract GCash reference / amount from a receipt screenshot."""
+
+    permission_classes = [IsAuthenticated, IsPatientUser]
+
+    def post(self, request):
+        serializer = PaymentProofOcrSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        uploaded = serializer.validated_data["proof_image"]
+        try:
+            result = ocr_payment_proof(uploaded)
+        except DjangoValidationError as exc:
+            return Response(
+                {"proof_image": exc.messages},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except OcrUnavailableError as exc:
+            return Response(
+                {
+                    "detail": str(exc),
+                    "success": False,
+                    "reference_number": None,
+                    "amount": None,
+                    "confidence": "none",
+                    "raw_text": "",
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        return Response(
+            {
+                "success": result["success"],
+                "reference_number": result["reference_number"],
+                "amount": result["amount"],
+                "confidence": result["confidence"],
+                # raw_text helps debugging during defense/demo; keep short in serializer path
+                "raw_text": result.get("raw_text") or "",
+            }
         )
 
 

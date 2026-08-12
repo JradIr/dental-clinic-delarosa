@@ -68,6 +68,12 @@ export function useSubmitPayment() {
   });
 }
 
+export function useOcrPaymentProof() {
+  return useMutation({
+    mutationFn: (file) => paymentService.ocrProof(file),
+  });
+}
+
 export function useStaffPaymentSubmissions(params = {}) {
   return useQuery({
     queryKey: QUERY_KEYS.staffPaymentSubmissions(params),
