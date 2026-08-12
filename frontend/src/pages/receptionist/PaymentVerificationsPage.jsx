@@ -104,8 +104,12 @@ export default function PaymentVerificationsPage() {
     setError('');
     setModalError('');
     try {
-      await reject.mutateAsync({ id, rejection_reason: text });
-      setMessage('Payment rejected. The appointment was cancelled and the patient was notified.');
+      const data = await reject.mutateAsync({ id, rejection_reason: text });
+      setMessage(
+        data?.appointment_cancelled
+          ? 'Payment rejected. The appointment was cancelled and the patient was notified.'
+          : 'Payment rejected. The patient was notified.',
+      );
       setPreview(null);
       setShowRejectForm(false);
       setRejectReason('');

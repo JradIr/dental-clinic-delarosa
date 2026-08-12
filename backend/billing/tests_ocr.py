@@ -215,3 +215,23 @@ class PaymentSubmitOcrTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("proof_image", response.data)
         self.assertEqual(PaymentSubmission.objects.count(), 0)
+
+    @patch("billing.serializers_payment.ocr_payment_proof")
+    def test_submit_when_ocr_unavailable_prompts_manual_reference(self, mock_ocr):
+        from billing.ocr_services import OcrUnavailableError
+
+        mock_ocr.side_effect = OcrUnavailableError("Tesseract not installed")
+        billing = self._create_billing()
+        response = self.client.post(
+            "/api/billing/payment-submissions/",
+            {
+                "billing_record_id": billing.id,
+                "amount": "800.00",
+                "proof_image": _make_image(),
+            },
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("reference_number", response.data)
+        self.assertIn("unavailable", response.data["reference_number"][0].lower())
+        self.assertEqual(PaymentSubmission.objects.count(), 0)

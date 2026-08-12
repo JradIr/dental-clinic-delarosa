@@ -101,8 +101,10 @@ export function useApprovePaymentSubmission() {
 export function useRejectPaymentSubmission() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, rejection_reason }) =>
-      paymentService.rejectSubmission(id, rejection_reason),
+    mutationFn: async ({ id, rejection_reason }) => {
+      const { data } = await paymentService.rejectSubmission(id, rejection_reason);
+      return data;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['staff-payment-submissions'] });
       queryClient.invalidateQueries({ queryKey: ['staff-billing'] });

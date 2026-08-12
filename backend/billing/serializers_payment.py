@@ -111,8 +111,9 @@ class PatientPaymentSubmissionCreateSerializer(serializers.Serializer):
         except OcrUnavailableError as exc:
             raise serializers.ValidationError(
                 {
-                    "proof_image": (
-                        "Could not read this receipt. Please upload a clearer GCash receipt."
+                    "reference_number": (
+                        "Receipt scanning is unavailable. Please enter the GCash "
+                        "reference number manually."
                     )
                 }
             ) from exc

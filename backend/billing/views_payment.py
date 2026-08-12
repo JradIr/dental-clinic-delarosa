@@ -233,7 +233,7 @@ class StaffPaymentSubmissionRejectView(StaffPermissionMixin, APIView):
 
         reason = request.data.get("rejection_reason", "")
         try:
-            reject_payment_submission(
+            submission, cancelled_appointment = reject_payment_submission(
                 submission,
                 request.user,
                 reason=reason,
@@ -243,6 +243,8 @@ class StaffPaymentSubmissionRejectView(StaffPermissionMixin, APIView):
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
         submission.refresh_from_db()
-        return Response(
-            PaymentSubmissionSerializer(submission, context={"request": request}).data
-        )
+        payload = PaymentSubmissionSerializer(
+            submission, context={"request": request}
+        ).data
+        payload["appointment_cancelled"] = cancelled_appointment is not None
+        return Response(payload)

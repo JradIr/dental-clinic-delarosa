@@ -197,6 +197,65 @@ class PaymentFlowTestCase(APITestCase):
         self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("reference_number", second.data)
 
+    def test_duplicate_gcash_reference_blocked_with_different_formatting(self):
+        _, billing = self._pencil_appointment_with_billing()
+        self._auth(self.patient)
+        first = self.client.post(
+            "/api/billing/payment-submissions/",
+            {
+                "billing_record_id": billing.id,
+                "amount": "400.00",
+                "reference_number": "GCASH-123-456",
+                "proof_image": _make_image("fmt1.jpg"),
+            },
+            format="multipart",
+        )
+        self.assertEqual(first.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(
+            PaymentSubmission.objects.get().reference_number,
+            "GCASH123456",
+        )
+
+        other_patient = User.objects.create_user(
+            email="paypatient3@test.com",
+            password="TestPass123!",
+            first_name="Pay3",
+            last_name="Patient",
+            email_verified_at=timezone.now(),
+        )
+        UserRole.objects.create(user=other_patient, role=Role.objects.get(slug=Role.USER))
+        appt2 = Appointment.objects.create(
+            patient=other_patient,
+            appointment_date=timezone.localdate() + timedelta(days=4),
+            start_time="12:00",
+            end_time="12:30",
+            status=Appointment.Status.PENCIL_BOOKED,
+            booking_type=Appointment.BookingType.PENCIL,
+            total_duration_minutes=30,
+            total_amount=Decimal("800.00"),
+        )
+        appt2.procedures.add(self.procedure)
+        billing2 = BillingRecord.objects.create(
+            patient=other_patient,
+            appointment=appt2,
+            total_amount=Decimal("800.00"),
+            amount_paid=Decimal("0"),
+        )
+
+        self._auth(other_patient)
+        second = self.client.post(
+            "/api/billing/payment-submissions/",
+            {
+                "billing_record_id": billing2.id,
+                "amount": "400.00",
+                "reference_number": "gcash123456",
+                "proof_image": _make_image("fmt2.jpg"),
+            },
+            format="multipart",
+        )
+        self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("reference_number", second.data)
+
     def test_rejected_reference_can_be_resubmitted(self):
         _, billing = self._pencil_appointment_with_billing()
         submission = PaymentSubmission.objects.create(
@@ -222,7 +281,7 @@ class PaymentFlowTestCase(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(
             PaymentSubmission.objects.filter(
-                reference_number__iexact="GCASH-RETRY",
+                reference_number="GCASHRETRY",
                 status=PaymentSubmission.Status.PENDING,
             ).count(),
             1,
@@ -326,6 +385,62 @@ class PaymentFlowTestCase(APITestCase):
                 resource_type="payment_submission",
                 resource_id=str(submission.pk),
                 actor=self.receptionist,
+            ).exists()
+        )
+        self.assertTrue(response.data.get("appointment_cancelled"))
+
+    def test_reject_requires_comment(self):
+        _, billing = self._pencil_appointment_with_billing()
+        submission = PaymentSubmission.objects.create(
+            patient=self.patient,
+            billing_record=billing,
+            amount=Decimal("800.00"),
+            reference_number="GCASH888",
+            proof_image=_make_image("nocomment.jpg"),
+        )
+        self._auth(self.receptionist)
+        response = self.client.post(
+            f"/api/billing/staff/payment-submissions/{submission.id}/reject/",
+            {},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("comment", response.data["detail"].lower())
+        submission.refresh_from_db()
+        self.assertEqual(submission.status, PaymentSubmission.Status.PENDING)
+
+    def test_reject_partial_payment_keeps_appointment(self):
+        appt, billing = self._pencil_appointment_with_billing()
+        billing.amount_paid = Decimal("400.00")
+        billing.total_amount = Decimal("800.00")
+        billing.save()
+        submission = PaymentSubmission.objects.create(
+            patient=self.patient,
+            billing_record=billing,
+            amount=Decimal("400.00"),
+            reference_number="GCASHPARTIAL",
+            proof_image=_make_image("partial.jpg"),
+        )
+        self._auth(self.receptionist)
+        response = self.client.post(
+            f"/api/billing/staff/payment-submissions/{submission.id}/reject/",
+            {"rejection_reason": "Wrong receipt image"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(response.data.get("appointment_cancelled"))
+        appt.refresh_from_db()
+        self.assertEqual(appt.status, Appointment.Status.PENCIL_BOOKED)
+        rejected = Notification.objects.get(
+            user=self.patient,
+            notification_type="payment_rejected",
+        )
+        self.assertNotIn("was cancelled", rejected.message.lower())
+        self.assertIn("still scheduled", rejected.message.lower())
+        self.assertFalse(
+            Notification.objects.filter(
+                user=self.patient,
+                notification_type="appointment_cancelled",
             ).exists()
         )
 

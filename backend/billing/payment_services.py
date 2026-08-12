@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal
 
 from django.db import transaction
@@ -38,8 +39,8 @@ def build_payment_reference(billing_record_id):
 
 
 def normalize_gcash_reference(reference: str) -> str:
-    """Trim and remove spaces so '0038 084 460119' matches '0038084460119'."""
-    return "".join((reference or "").split())
+    """Canonical form: uppercase letters and digits only."""
+    return re.sub(r"[^A-Z0-9]", "", (reference or "").upper())
 
 
 def gcash_reference_already_used(reference: str, *, exclude_submission_id=None) -> bool:
@@ -47,12 +48,15 @@ def gcash_reference_already_used(reference: str, *, exclude_submission_id=None) 
     ref = normalize_gcash_reference(reference)
     if not ref:
         return False
-    qs = PaymentSubmission.objects.filter(reference_number__iexact=ref).exclude(
+    qs = PaymentSubmission.objects.exclude(
         status=PaymentSubmission.Status.REJECTED
-    )
+    ).only("pk", "reference_number")
     if exclude_submission_id:
         qs = qs.exclude(pk=exclude_submission_id)
-    return qs.exists()
+    for submission in qs.iterator():
+        if normalize_gcash_reference(submission.reference_number) == ref:
+            return True
+    return False
 
 
 def assert_gcash_reference_available(reference: str, *, exclude_submission_id=None) -> None:
@@ -199,10 +203,14 @@ def reject_payment_submission(
     if submission.status != PaymentSubmission.Status.PENDING:
         raise ValueError("This submission has already been reviewed.")
 
+    rejection_reason = (reason or "").strip()
+    if not rejection_reason:
+        raise ValueError("A rejection comment is required.")
+
     submission.status = PaymentSubmission.Status.REJECTED
     submission.reviewed_by = reviewer
     submission.reviewed_at = timezone.now()
-    submission.rejection_reason = (reason or "").strip()
+    submission.rejection_reason = rejection_reason
     submission.save(
         update_fields=[
             "status",
@@ -212,9 +220,13 @@ def reject_payment_submission(
             "updated_at",
         ]
     )
-    notify_payment_rejected(submission, reason=submission.rejection_reason)
-    cancel_unpaid_appointment_for_rejected_proof(
+    cancelled_appointment = cancel_unpaid_appointment_for_rejected_proof(
         submission, reason=submission.rejection_reason
+    )
+    notify_payment_rejected(
+        submission,
+        reason=submission.rejection_reason,
+        appointment_cancelled=cancelled_appointment is not None,
     )
 
     log_audit(
@@ -237,4 +249,4 @@ def reject_payment_submission(
         },
         ip_address=ip_address,
     )
-    return submission
+    return submission, cancelled_appointment

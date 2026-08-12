@@ -232,19 +232,28 @@ def notify_payment_approved(submission, billing):
     )
 
 
-def notify_payment_rejected(submission, reason=""):
+def notify_payment_rejected(submission, reason="", *, appointment_cancelled=False):
     ref = submission.reference_number
     reason_text = f" Staff comment: {reason}" if reason else ""
     appointment = submission.billing_record.appointment
     schedule_text = ""
-    if appointment:
+    if appointment_cancelled and appointment:
         schedule_text = (
             f" Your appointment on {appointment.appointment_date} "
             f"at {appointment.start_time.strftime('%I:%M %p')} was cancelled."
+            " You may book a new slot if you still need a visit."
+        )
+    elif (
+        appointment
+        and appointment.status in appointment.ACTIVE_STATUSES
+    ):
+        schedule_text = (
+            " Your appointment is still scheduled."
+            " Please submit a corrected payment proof or contact the clinic."
         )
     message = (
         f"Your GCash payment proof (ref: {ref}, ₱{submission.amount}) was not accepted."
-        f"{reason_text}{schedule_text} You may book a new slot if you still need a visit."
+        f"{reason_text}{schedule_text}"
     )
     create_notification(
         user=submission.patient,

@@ -13,6 +13,7 @@ from django.core.exceptions import ValidationError
 from PIL import Image, ImageOps
 
 from .payment_proof import validate_payment_proof_file
+from .payment_services import normalize_gcash_reference
 
 logger = logging.getLogger(__name__)
 
@@ -144,12 +145,8 @@ def _parse_amount_token(token: str) -> Decimal | None:
     return value.quantize(Decimal("0.01"))
 
 
-def _normalize_reference(token: str) -> str:
-    return re.sub(r"[^A-Z0-9]", "", (token or "").upper())
-
-
 def _is_plausible_reference(token: str) -> bool:
-    ref = _normalize_reference(token)
+    ref = normalize_gcash_reference(token)
     if len(ref) < 8 or len(ref) > 32:
         return False
     if ref in {b.upper() for b in _REF_BLOCKLIST}:
@@ -183,24 +180,24 @@ def parse_gcash_receipt(text: str) -> dict:
 
     grouped = _GCASH_GROUPED_REF_RE.search(normalized) or _GCASH_GROUPED_REF_RE.search(flat)
     if grouped:
-        candidate = _normalize_reference(grouped.group(1))
+        candidate = normalize_gcash_reference(grouped.group(1))
         if _is_plausible_reference(candidate):
             reference = candidate
 
     if not reference:
         label_match = _REF_LABEL_RE.search(normalized) or _REF_LABEL_RE.search(flat)
         if label_match:
-            candidate = _normalize_reference(label_match.group(1))
+            candidate = normalize_gcash_reference(label_match.group(1))
             if _is_plausible_reference(candidate):
                 reference = candidate
 
     if not reference:
         candidates = []
         for match in _REF_CANDIDATE_RE.finditer(flat.upper()):
-            token = _normalize_reference(match.group(1))
+            token = normalize_gcash_reference(match.group(1))
             if _is_plausible_reference(token):
                 candidates.append(token)
-        for token in re.findall(r"\d{9,16}", _normalize_reference(flat)):
+        for token in re.findall(r"\d{9,16}", normalize_gcash_reference(flat)):
             if _is_plausible_reference(token):
                 candidates.append(token)
         candidates.sort(key=lambda t: (sum(c.isdigit() for c in t), len(t)), reverse=True)
