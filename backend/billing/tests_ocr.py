@@ -1,3 +1,4 @@
+from decimal import Decimal
 from io import BytesIO
 from unittest.mock import patch
 
@@ -8,6 +9,8 @@ from PIL import Image
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from appointments.models import Appointment, Procedure
+from billing.models import BillingRecord, ClinicPaymentConfig, PaymentSubmission
 from billing.ocr_services import parse_gcash_receipt
 from users.models import Role, User, UserRole
 
@@ -101,3 +104,102 @@ class PaymentProofOcrApiTests(APITestCase):
             response.status_code,
             (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN),
         )
+
+
+@override_settings(ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"])
+class PaymentSubmitOcrTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.patient = User.objects.create_user(
+            email="ocrsubmit@test.com",
+            password="TestPass123!",
+            first_name="Ocr",
+            last_name="Submit",
+            email_verified_at=timezone.now(),
+        )
+        UserRole.objects.create(user=cls.patient, role=Role.objects.get(slug=Role.USER))
+        cls.procedure, _ = Procedure.objects.get_or_create(
+            slug="ocr-submit-cleaning",
+            defaults={
+                "name": "Cleaning",
+                "category": "minor",
+                "duration_minutes": 30,
+                "price": Decimal("800.00"),
+            },
+        )
+
+    def setUp(self):
+        ClinicPaymentConfig.objects.all().delete()
+        PaymentSubmission.objects.all().delete()
+        config = ClinicPaymentConfig.get_solo()
+        config.gcash_number = "09171234567"
+        config.gcash_account_name = "Barnabas Dental Clinic"
+        config.save()
+        self.client.force_authenticate(user=self.patient)
+
+    def _create_billing(self):
+        from datetime import timedelta
+
+        appt = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=timezone.localdate() + timedelta(days=2),
+            start_time="10:00",
+            end_time="10:30",
+            status=Appointment.Status.PENCIL_BOOKED,
+            booking_type=Appointment.BookingType.PENCIL,
+            total_duration_minutes=30,
+            total_amount=Decimal("800.00"),
+        )
+        appt.procedures.add(self.procedure)
+        return BillingRecord.objects.create(
+            patient=self.patient,
+            appointment=appt,
+            total_amount=Decimal("800.00"),
+            amount_paid=Decimal("0"),
+        )
+
+    @patch("billing.serializers_payment.ocr_payment_proof")
+    def test_submit_without_reference_reads_receipt(self, mock_ocr):
+        mock_ocr.return_value = {
+            "success": True,
+            "reference_number": "0038084460119",
+            "amount": "800.00",
+            "confidence": "high",
+            "raw_text": "Ref No. 0038084460119",
+        }
+        billing = self._create_billing()
+        response = self.client.post(
+            "/api/billing/payment-submissions/",
+            {
+                "billing_record_id": billing.id,
+                "amount": "800.00",
+                "proof_image": _make_image(),
+            },
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        submission = PaymentSubmission.objects.get()
+        self.assertEqual(submission.reference_number, "0038084460119")
+
+    @patch("billing.serializers_payment.ocr_payment_proof")
+    def test_submit_without_readable_reference_is_rejected(self, mock_ocr):
+        mock_ocr.return_value = {
+            "success": False,
+            "reference_number": None,
+            "amount": None,
+            "confidence": "none",
+            "raw_text": "",
+        }
+        billing = self._create_billing()
+        response = self.client.post(
+            "/api/billing/payment-submissions/",
+            {
+                "billing_record_id": billing.id,
+                "amount": "800.00",
+                "proof_image": _make_image(),
+            },
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("proof_image", response.data)
+        self.assertEqual(PaymentSubmission.objects.count(), 0)

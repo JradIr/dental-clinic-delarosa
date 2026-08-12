@@ -99,53 +99,44 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
 
   const applyOcrResult = (data) => {
     if (!data) return;
-    const filled = [];
     if (data.reference_number) {
       setReferenceNumber(data.reference_number);
       setReferenceError(false);
-      filled.push('reference number');
+    } else {
+      setReferenceNumber('');
     }
     if (data.amount != null && data.amount !== '') {
       const ocrAmount = Number(data.amount);
       if (Number.isFinite(ocrAmount) && ocrAmount > 0) {
-        const capped = Math.min(ocrAmount, balance);
-        setAmount(String(capped));
-        filled.push('amount');
+        setAmount(String(Math.min(ocrAmount, balance)));
       }
     }
-    if (filled.length) {
-      setOcrHint(
-        `Filled from receipt: ${filled.join(' and ')}. Check that the GCash Ref No. matches your screenshot.`
-      );
+    if (data.reference_number) {
+      setOcrHint('Receipt read. You can submit this for verification.');
     } else {
-      setOcrHint(
-        'Could not read the GCash Ref No. from this image. Type the Ref No. shown on your receipt.'
-      );
+      setOcrHint('Could not read this receipt. Please upload a clearer GCash receipt.');
     }
   };
 
   const handleProofChange = async (e) => {
     const file = e.target.files?.[0] || null;
     setProofFile(file);
+    setReferenceNumber('');
     setOcrHint('');
     setError('');
+    setReferenceError(false);
     if (!file) return;
 
     try {
       const { data } = await ocr.mutateAsync(file);
       applyOcrResult(data);
     } catch (err) {
+      setReferenceNumber('');
       const statusCode = err?.response?.status;
-      const detail = err?.response?.data?.detail;
       if (statusCode === 503) {
-        setOcrHint(
-          detail ||
-            'Receipt scanning is unavailable right now. Enter the reference number manually.'
-        );
+        setOcrHint('Receipt scanning is unavailable. Please try again in a moment.');
       } else {
-        setOcrHint(
-          'Could not scan this image. Enter the amount and reference number from your receipt.'
-        );
+        setOcrHint('Could not read this receipt. Please upload a clearer GCash receipt.');
       }
     }
   };
@@ -158,10 +149,13 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
       setError('Please upload your GCash receipt screenshot.');
       return;
     }
+    if (!referenceNumber.trim()) {
+      setError('Could not read the reference number. Please upload a clearer GCash receipt.');
+      return;
+    }
     const formData = new FormData();
     formData.append('billing_record_id', String(billingRecord.id));
     formData.append('amount', amount);
-    formData.append('reference_number', referenceNumber.trim());
     formData.append('proof_image', proofFile);
     try {
       await submit.mutateAsync(formData);
@@ -188,7 +182,8 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
       >
         <h2 className="text-xl font-bold text-clinic-heading">Pay with GCash</h2>
         <p className="mt-1 text-sm text-clinic-subtle">
-          Send payment to the clinic, then upload your proof for verification.
+          Send payment to the clinic, then upload your GCash receipt. The reference number is read
+          automatically.
         </p>
 
         {success ? (
@@ -210,7 +205,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
               <p className="text-2xl font-bold text-clinic-heading">{formatPrice(balance)}</p>
               {reference && (
                 <div className="mt-3">
-                  <CopyValueRow label="Clinic bill no. (optional note in GCash)" value={reference} mono />
+                  <CopyValueRow label="Bill number" value={reference} mono />
                 </div>
               )}
             </div>
@@ -278,11 +273,15 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
               />
             )}
             {ocr.isPending && (
-              <p className="text-sm text-clinic-muted">Reading reference number from receipt…</p>
+              <p className="text-sm text-clinic-muted">Reading receipt…</p>
             )}
             {ocrHint && !ocr.isPending && (
-              <p className="rounded-lg border border-clinic-100 bg-clinic-50 px-3 py-2 text-sm text-clinic-body">
-                {ocrHint}
+              <p className="text-sm text-clinic-muted">{ocrHint}</p>
+            )}
+            {referenceError && (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                This receipt was already used for another payment. Please upload a different GCash
+                receipt.
               </p>
             )}
 
@@ -299,43 +298,6 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
                 required
                 disabled={!configured}
               />
-            </label>
-
-            <label className="label">
-              GCash Ref No. (from your receipt)
-              <input
-                type="text"
-                className={`input font-mono text-lg tracking-wide ${
-                  referenceError
-                    ? 'border-red-400 ring-1 ring-red-300'
-                    : referenceNumber
-                      ? 'border-emerald-300 bg-emerald-50/60'
-                      : ''
-                }`}
-                placeholder="e.g. 1234 567 890123"
-                value={referenceNumber}
-                onChange={(e) => {
-                  setReferenceNumber(e.target.value);
-                  if (referenceError) {
-                    setReferenceError(false);
-                    setError('');
-                  }
-                }}
-                required
-                disabled={!configured}
-                aria-invalid={referenceError}
-                autoComplete="off"
-              />
-              <p className="mt-1.5 text-xs leading-relaxed text-clinic-muted">
-                Copy the <strong>Ref No.</strong> on your GCash receipt screenshot. This is not the
-                clinic bill number{reference ? ` (${reference})` : ''}.
-              </p>
-              {referenceError && (
-                <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-                  Duplicate reference — this number cannot be used. Check your GCash receipt for the
-                  correct Ref No.
-                </p>
-              )}
             </label>
 
             {billingRecord.has_pending_payment && (
@@ -355,6 +317,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
                   !configured ||
                   submit.isPending ||
                   ocr.isPending ||
+                  !referenceNumber.trim() ||
                   billingRecord.has_pending_payment
                 }
               >

@@ -6,6 +6,7 @@ from appointments.serializers_staff import PatientSummarySerializer
 from config.media_urls import absolute_media_url
 
 from .models import ClinicPaymentConfig, PaymentSubmission
+from .ocr_services import OcrUnavailableError, ocr_payment_proof
 from .payment_proof import validate_payment_proof_file
 from .payment_services import build_payment_reference, gcash_reference_already_used, normalize_gcash_reference
 
@@ -97,12 +98,28 @@ class PaymentProofOcrSerializer(serializers.Serializer):
 class PatientPaymentSubmissionCreateSerializer(serializers.Serializer):
     billing_record_id = serializers.IntegerField()
     amount = serializers.DecimalField(max_digits=10, decimal_places=2)
-    reference_number = serializers.CharField(max_length=64)
+    reference_number = serializers.CharField(max_length=64, required=False, allow_blank=True)
     proof_image = serializers.ImageField()
 
     def validate_proof_image(self, value):
         validate_payment_proof_file(value)
         return value
+
+    def _reference_from_receipt(self, uploaded_file) -> str:
+        try:
+            result = ocr_payment_proof(uploaded_file)
+        except OcrUnavailableError as exc:
+            raise serializers.ValidationError(
+                {
+                    "proof_image": (
+                        "Could not read this receipt. Please upload a clearer GCash receipt."
+                    )
+                }
+            ) from exc
+        finally:
+            if hasattr(uploaded_file, "seek"):
+                uploaded_file.seek(0)
+        return normalize_gcash_reference(result.get("reference_number") or "")
 
     def validate(self, attrs):
         from .models import BillingRecord
@@ -149,8 +166,15 @@ class PatientPaymentSubmissionCreateSerializer(serializers.Serializer):
 
         ref = normalize_gcash_reference(attrs.get("reference_number") or "")
         if not ref:
+            ref = self._reference_from_receipt(attrs["proof_image"])
+        if not ref:
             raise serializers.ValidationError(
-                {"reference_number": "Reference number is required."}
+                {
+                    "proof_image": (
+                        "Could not read the reference number from this receipt. "
+                        "Please upload a clearer GCash receipt."
+                    )
+                }
             )
         if gcash_reference_already_used(ref):
             raise serializers.ValidationError(

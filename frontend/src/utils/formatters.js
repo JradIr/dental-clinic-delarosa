@@ -88,9 +88,7 @@ export function parsePaymentSubmitError(error) {
   if (refText && refText.toLowerCase().includes('already used')) {
     return {
       message:
-        'This GCash reference number cannot be used — it is a duplicate or was already used for ' +
-        'another payment. Enter the correct reference from your GCash receipt. If you already ' +
-        'submitted proof, please wait while the clinic reviews it.',
+        'This GCash receipt was already used for another payment. Please upload a different receipt.',
       isDuplicateReference: true,
     };
   }

@@ -76,18 +76,18 @@ export default function PaymentVerificationsPage() {
     },
     {
       key: 'reference',
-      label: 'GCash Ref No.',
+      label: 'Reference',
       render: (row) => (
-        <span className="inline-block rounded-md bg-slate-100 px-2 py-1 font-mono text-sm font-semibold tracking-wide text-clinic-heading">
+        <span className="font-mono text-sm font-medium text-clinic-heading">
           {row.reference_number}
         </span>
       ),
     },
     {
       key: 'bill',
-      label: 'Bill no.',
+      label: 'Bill',
       render: (row) => (
-        <span className="font-mono text-xs text-clinic-muted">{row.payment_reference}</span>
+        <span className="font-mono text-sm text-clinic-body">{row.payment_reference}</span>
       ),
     },
     {
@@ -198,22 +198,28 @@ export default function PaymentVerificationsPage() {
           />
           <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
             <h3 className="text-lg font-bold text-clinic-heading">Payment proof</h3>
-            <p className="mt-1 text-sm text-clinic-body">
-              {preview.patient?.full_name} · {formatPrice(preview.amount)}
-            </p>
-            <div className="mt-3 rounded-xl border border-clinic-100 bg-clinic-50 px-3 py-3">
-              <p className="text-caption font-medium uppercase text-clinic-muted">
-                GCash Ref No. (from receipt)
-              </p>
-              <p className="mt-1 break-all font-mono text-xl font-bold tracking-wide text-clinic-heading">
-                {preview.reference_number}
-              </p>
+            <dl className="mt-4 space-y-3 text-sm">
+              <div>
+                <dt className="text-caption text-clinic-muted">Patient</dt>
+                <dd className="font-medium text-clinic-heading">{preview.patient?.full_name}</dd>
+              </div>
+              <div>
+                <dt className="text-caption text-clinic-muted">Amount</dt>
+                <dd className="font-medium text-clinic-heading">{formatPrice(preview.amount)}</dd>
+              </div>
+              <div>
+                <dt className="text-caption text-clinic-muted">Reference number</dt>
+                <dd className="font-mono text-base font-semibold text-clinic-heading">
+                  {preview.reference_number}
+                </dd>
+              </div>
               {preview.payment_reference && (
-                <p className="mt-2 text-xs text-clinic-muted">
-                  Clinic bill no. {preview.payment_reference}
-                </p>
+                <div>
+                  <dt className="text-caption text-clinic-muted">Bill number</dt>
+                  <dd className="font-mono text-sm text-clinic-body">{preview.payment_reference}</dd>
+                </div>
               )}
-            </div>
+            </dl>
             {preview.proof_image_url && (
               <img
                 src={preview.proof_image_url}
