@@ -120,7 +120,7 @@ export default function BookAppointmentPage() {
       navigate('/patient/appointments', {
         replace: true,
         state: {
-          message: `Pencil (temporary) booking saved! Pay via GCash within ${clinic.data?.pencil_booking_hours || 4} hours to confirm your slot.`,
+          message: `Your slot is on hold! Pay via GCash within ${clinic.data?.pencil_booking_hours || 4} hours to confirm your appointment.`,
         },
       });
     } catch (err) {

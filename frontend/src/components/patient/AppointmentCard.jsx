@@ -1,5 +1,5 @@
 import { formatDate, formatDuration, formatPrice, formatTime } from '../../utils/formatters';
-import { getStatusBadgeClass, getStatusLabel } from '../../utils/appointmentStatus';
+import { getStatusBadgeClass, getPatientStatusLabel, getPatientNextStepHint } from '../../utils/appointmentStatus';
 import AppointmentParticipants from '../appointments/AppointmentParticipants';
 import CancellationReasonDisplay from '../appointments/CancellationReasonDisplay';
 import PencilCountdown from './PencilCountdown';
@@ -25,6 +25,7 @@ export default function AppointmentCard({
     onPay &&
     billBalance != null &&
     billBalance > 0;
+  const nextStep = getPatientNextStepHint(appointment, { paymentPending, billBalance });
   const startLabel = formatTime(appointment.start_time);
   const endLabel = appointment.end_time ? formatTime(appointment.end_time) : null;
   const timeLabel = endLabel ? `${startLabel} – ${endLabel}` : startLabel;
@@ -34,7 +35,7 @@ export default function AppointmentCard({
       <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 flex-1">
           <span className={`badge ${getStatusBadgeClass(appointment.status)}`}>
-            {getStatusLabel(appointment.status)}
+            {getPatientStatusLabel(appointment.status)}
           </span>
           <h3 className="mt-2 text-sm font-semibold leading-snug text-clinic-heading sm:text-base md:text-lg">
             <span className="block sm:inline">{formatDate(appointment.appointment_date)}</span>
@@ -59,9 +60,10 @@ export default function AppointmentCard({
               <PencilCountdown expiresAt={appointment.pencil_expires_at} />
             </div>
           )}
-          {paymentPending && (
-            <p className="mt-2 text-xs font-medium text-amber-700">
-              Payment proof submitted — waiting for clinic verification.
+          {nextStep && (
+            <p className="mt-2 rounded-lg border border-clinic-100 bg-clinic-50/80 px-3 py-2 text-xs leading-relaxed text-clinic-body sm:text-sm">
+              <span className="font-medium text-clinic-heading">Next: </span>
+              {nextStep}
             </p>
           )}
         </div>
@@ -107,7 +109,7 @@ export function AppointmentHistoryItem({ appointment }) {
     <li className="flex flex-col gap-2 rounded-lg border border-clinic-100 bg-white px-4 py-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
       <span className="font-medium text-clinic-heading">{formatDate(appointment.appointment_date)}</span>
       <span className={`badge w-fit ${getStatusBadgeClass(appointment.status)}`}>
-        {getStatusLabel(appointment.status)}
+        {getPatientStatusLabel(appointment.status)}
       </span>
       <AppointmentParticipants dentist={appointment.dentist} showPatient={false} compact />
       <span className="text-body min-w-0 flex-1">

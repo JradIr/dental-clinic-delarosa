@@ -36,6 +36,12 @@ export const setLoginPortal = (role) => {
 
 export const getLoginPortal = () => localStorage.getItem(PORTAL_KEY);
 
+const WELCOME_TIP_KEY = 'barnabas_patient_welcome_dismissed';
+
+export const isWelcomeTipDismissed = () => localStorage.getItem(WELCOME_TIP_KEY) === '1';
+
+export const dismissWelcomeTip = () => localStorage.setItem(WELCOME_TIP_KEY, '1');
+
 export const portalLoginPath = (role) => LOGIN_PATHS[role] || '/';
 
 /** Where to send unauthenticated users based on the route they tried to open. */

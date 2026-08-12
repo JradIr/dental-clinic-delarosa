@@ -17,7 +17,7 @@ export default function PatientNotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Alerts" subtitle="Clinic updates and reminders" />
+      <PageHeader title="Notifications" subtitle="Clinic updates and reminders" />
 
       <QueryState
         isLoading={notifications.isLoading}
@@ -25,7 +25,7 @@ export default function PatientNotificationsPage() {
         error={notifications.error}
         isEmpty={list.length === 0}
         emptyTitle="No notifications yet"
-        emptyDescription="Alerts about appointments, billing, and waiting list updates will appear here."
+        emptyDescription="Notifications about appointments, billing, and waiting list updates will appear here."
         skeleton={<CardListSkeleton count={4} />}
         onRetry={() => notifications.refetch()}
       >

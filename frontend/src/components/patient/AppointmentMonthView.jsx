@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { getStatusBadgeClass, getStatusLabel } from '../../utils/appointmentStatus';
+import { getStatusBadgeClass, getPatientStatusLabel } from '../../utils/appointmentStatus';
 import { formatDate, formatTime } from '../../utils/formatters';
 import { toApiDate } from '../../utils/clinicDates';
 
@@ -160,7 +160,7 @@ export default function AppointmentMonthView({ appointments = [], onDateClick, s
                 <li key={a.id} className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
                   <div className="flex items-center gap-2">
                     <span className={`badge ${getStatusBadgeClass(a.status)}`}>
-                      {getStatusLabel(a.status)}
+                      {getPatientStatusLabel(a.status)}
                     </span>
                     <span className="font-medium">{formatTime(a.start_time)}</span>
                   </div>

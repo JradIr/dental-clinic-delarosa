@@ -140,7 +140,7 @@ export default function PatientAppointmentsPage() {
             }`}
             onClick={() => setTab(t)}
           >
-            {t}
+            {t === 'active' ? 'Upcoming' : 'Past'}
           </button>
         ))}
       </div>
@@ -153,7 +153,7 @@ export default function PatientAppointmentsPage() {
         emptyTitle={tab === 'active' ? 'No active appointments' : 'No appointment history'}
         emptyDescription={
           tab === 'active'
-            ? 'Book your next visit on the Book page.'
+            ? 'Book your next appointment from the Book page.'
             : 'Cancelled and completed visits will appear here.'
         }
         skeleton={<CardListSkeleton count={2} />}

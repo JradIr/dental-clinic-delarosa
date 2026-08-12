@@ -24,8 +24,52 @@ export const APPOINTMENT_STATUS_LABELS = {
   no_show: 'No Show',
 };
 
+/** Plain-language labels shown in the patient portal only. */
+export const PATIENT_APPOINTMENT_STATUS_LABELS = {
+  pending: 'Pending review',
+  pencil_booked: 'On hold — pay to confirm',
+  pencil: 'On hold — pay to confirm',
+  confirmed: 'Confirmed',
+  cancelled: 'Cancelled',
+  completed: 'Completed',
+  no_show: 'Missed visit',
+};
+
+const PENCIL_STATUSES = new Set(['pencil_booked', 'pencil']);
+
 export function getStatusLabel(status) {
   return APPOINTMENT_STATUS_LABELS[status] || status;
+}
+
+export function getPatientStatusLabel(status) {
+  return PATIENT_APPOINTMENT_STATUS_LABELS[status] || getStatusLabel(status);
+}
+
+/** Short “what happens next?” copy for patient appointment cards. */
+export function getPatientNextStepHint(appointment, { paymentPending = false, billBalance = null } = {}) {
+  if (!appointment) return null;
+
+  const { status } = appointment;
+
+  if (PENCIL_STATUSES.has(status)) {
+    if (paymentPending) {
+      return 'The clinic is reviewing your GCash receipt. You will be notified when it is approved.';
+    }
+    if (billBalance != null && billBalance > 0) {
+      return 'Pay with GCash to confirm this slot before the hold expires.';
+    }
+    return 'Complete GCash payment to keep this slot.';
+  }
+
+  if (status === 'confirmed') {
+    return 'Your visit is confirmed. See you at the clinic!';
+  }
+
+  if (status === 'pending') {
+    return 'Your booking is being processed. Check back soon for updates.';
+  }
+
+  return null;
 }
 
 export const PAYMENT_STATUS_LABELS = {

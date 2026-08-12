@@ -11,9 +11,9 @@ export default function ClinicPolicyBanner({ clinicInfo }) {
         Booking note
       </p>
       <p className="mt-1.5 text-sm leading-relaxed text-clinic-body">
-        A pencil (temporary) hold keeps your slot for {pencilHours} hours until GCash
-        payment is verified. Late cancellations (within {cancelHours} hours) may include
-        a ₱{noShowFee} fee.
+        After you book, your slot stays on hold for {pencilHours} hours while you pay via GCash.
+        Staff verify your receipt before the visit is confirmed. Late cancellations (within{' '}
+        {cancelHours} hours) may include a ₱{noShowFee} fee.
       </p>
     </aside>
   );

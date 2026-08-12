@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { FiBell, FiCalendar, FiClock, FiCreditCard, FiUsers } from 'react-icons/fi';
 import QueryState from '../../components/common/QueryState';
 import ProfileCompletionBanner from '../../components/patient/ProfileCompletionBanner';
+import PatientWelcomeTip from '../../components/patient/PatientWelcomeTip';
 import PatientHero from '../../components/patient/PatientHero';
 import AppointmentCard from '../../components/patient/AppointmentCard';
 import { DashboardSkeleton } from '../../components/patient/PatientSkeletons';
@@ -38,7 +39,7 @@ const EXPLORE_LINKS = [
   },
   {
     path: '/patient/notifications',
-    label: 'Alerts',
+    label: 'Notifications',
     hint: 'Reminders and clinic updates.',
     icon: FiBell,
     image: '/images/home-services.jpg',
@@ -80,6 +81,7 @@ export default function PatientDashboardPage() {
       <QueryState isError={isError} error={error} onRetry={refetchAll}>
         <PatientHero user={user} />
         <ProfileCompletionBanner user={user} />
+        <PatientWelcomeTip />
 
         <div className="patient-dashboard__primary">
           <section
@@ -110,7 +112,7 @@ export default function PatientDashboardPage() {
                 <p className="patient-dashboard__focus-hint">
                   {upcomingCount > 1 ? <span>{upcomingCount} upcoming · </span> : null}
                   <Link to="/patient/appointments" className="text-link">
-                    Manage visit →
+                    Manage appointment →
                   </Link>
                 </p>
               </div>

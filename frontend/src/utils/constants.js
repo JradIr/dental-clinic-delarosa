@@ -58,26 +58,27 @@ export const LOGIN_PORTALS = [
 ];
 
 export const RECEPTIONIST_NAV_ITEMS = [
-  { path: '/dashboard', label: 'Dashboard', permission: null },
-  { path: '/schedule', label: 'Schedule', permission: 'appointments.view' },
-  { path: '/appointments', label: 'Appointments', permission: 'appointments.view' },
-  { path: '/appointments/book', label: 'Book Appointment', permission: 'appointments.create' },
-  { path: '/patients', label: 'Patients', permission: 'patients.view' },
-  { path: '/billing', label: 'Billing', permission: 'billing.view' },
-  { path: '/braces-approvals', label: 'Braces Down Payments', permission: 'billing.view' },
-  { path: '/payment-verifications', label: 'Payment Verifications', permission: 'billing.verify' },
-  { path: '/waiting-list', label: 'Waiting List', permission: 'appointments.view' },
-  { path: '/reports', label: 'Reports', permission: 'reports.view' },
-  { path: '/notifications', label: 'Notifications', permission: null },
-  { path: '/dentists', label: 'Dentist Directory', permission: 'dentists.view' },
-  { path: '/users', label: 'Manage Accounts', permission: 'users.view' },
+  { path: '/dashboard', label: 'Dashboard', permission: null, section: 'Overview' },
+  { path: '/schedule', label: 'Schedule', permission: 'appointments.view', section: 'Scheduling' },
+  { path: '/appointments', label: 'Appointments', permission: 'appointments.view', section: 'Scheduling' },
+  { path: '/appointments/book', label: 'Book Appointment', permission: 'appointments.create', section: 'Scheduling' },
+  { path: '/waiting-list', label: 'Waiting List', permission: 'appointments.view', section: 'Scheduling' },
+  { path: '/patients', label: 'Patients', permission: 'patients.view', section: 'Patients' },
+  { path: '/billing', label: 'Billing', permission: 'billing.view', section: 'Billing' },
+  { path: '/payment-verifications', label: 'Payment Verifications', permission: 'billing.verify', section: 'Billing' },
+  { path: '/braces-approvals', label: 'Braces Approvals', permission: 'billing.view', section: 'Billing' },
+  { path: '/reports', label: 'Reports', permission: 'reports.view', section: 'Reports' },
+  { path: '/notifications', label: 'Notifications', permission: null, section: 'Clinic' },
+  { path: '/dentists', label: 'Dentist Directory', permission: 'dentists.view', section: 'Clinic' },
+  { path: '/users', label: 'Manage Accounts', permission: 'users.view', section: 'Administration' },
   {
     path: '/users/create-staff',
     label: 'Add Staff',
     permission: 'users.create',
+    section: 'Administration',
   },
-  { path: '/roles', label: 'Roles', permission: 'roles.view' },
-  { path: '/permissions', label: 'Permissions', permission: 'permissions.view' },
+  { path: '/roles', label: 'Roles', permission: 'roles.view', section: 'Administration' },
+  { path: '/permissions', label: 'Permissions', permission: 'permissions.view', section: 'Administration' },
 ];
 
 /** @deprecated Use RECEPTIONIST_NAV_ITEMS */
@@ -85,40 +86,41 @@ export const STAFF_NAV_ITEMS = RECEPTIONIST_NAV_ITEMS;
 
 /** Dentist clinical portal sidebar */
 export const DENTIST_NAV_ITEMS = [
-  { path: '/dashboard', label: 'Dashboard', permission: null },
-  { path: '/schedule', label: "Today's Schedule", permission: 'appointments.view' },
-  { path: '/appointments', label: 'Appointments', permission: 'appointments.view' },
-  { path: '/patients', label: 'Patient Records', permission: 'patients.view' },
-  { path: '/profile', label: 'My profile', permission: null },
-  { path: '/braces-approvals', label: 'Braces Approvals', permission: 'billing.view' },
-  { path: '/reports', label: 'Reports', permission: 'reports.view' },
-  { path: '/notifications', label: 'Notifications', permission: null },
+  { path: '/dashboard', label: 'Dashboard', permission: null, section: 'Overview' },
+  { path: '/schedule', label: "Today's Schedule", permission: 'appointments.view', section: 'Clinical' },
+  { path: '/appointments', label: 'Appointments', permission: 'appointments.view', section: 'Clinical' },
+  { path: '/patients', label: 'Patient Records', permission: 'patients.view', section: 'Clinical' },
+  { path: '/profile', label: 'My profile', permission: null, section: 'Clinical' },
+  { path: '/braces-approvals', label: 'Braces Approvals', permission: 'billing.view', section: 'Billing' },
+  { path: '/reports', label: 'Reports', permission: 'reports.view', section: 'Reports' },
+  { path: '/notifications', label: 'Notifications', permission: null, section: 'Clinic' },
 ];
 
 /** Admin portal sidebar */
 export const ADMIN_NAV_ITEMS = [
-  { path: '/dashboard', label: 'Dashboard', permission: null },
-  { path: '/appointments', label: 'Appointments', permission: 'appointments.view' },
-  { path: '/schedule', label: 'Daily Schedule', permission: 'appointments.view' },
-  { path: '/appointments/book', label: 'Book Appointment', permission: 'appointments.create' },
-  { path: '/patients', label: 'Patient Records', permission: 'patients.view' },
-  { path: '/dentists', label: 'Dentist Directory', permission: 'dentists.view' },
-  { path: '/billing', label: 'Billing', permission: 'billing.view' },
-  { path: '/payment-verifications', label: 'Payment Verifications', permission: 'billing.verify' },
-  { path: '/braces-approvals', label: 'Braces Approvals', permission: 'billing.view' },
-  { path: '/waiting-list', label: 'Waiting List', permission: 'appointments.view' },
-  { path: '/reports', label: 'Reports', permission: 'reports.view' },
-  { path: '/notifications', label: 'Notifications', permission: null },
-  { path: '/users', label: 'Manage Accounts', permission: 'users.view' },
+  { path: '/dashboard', label: 'Dashboard', permission: null, section: 'Overview' },
+  { path: '/appointments', label: 'Appointments', permission: 'appointments.view', section: 'Scheduling' },
+  { path: '/schedule', label: 'Daily Schedule', permission: 'appointments.view', section: 'Scheduling' },
+  { path: '/appointments/book', label: 'Book Appointment', permission: 'appointments.create', section: 'Scheduling' },
+  { path: '/waiting-list', label: 'Waiting List', permission: 'appointments.view', section: 'Scheduling' },
+  { path: '/patients', label: 'Patient Records', permission: 'patients.view', section: 'Patients' },
+  { path: '/dentists', label: 'Dentist Directory', permission: 'dentists.view', section: 'Clinic' },
+  { path: '/billing', label: 'Billing', permission: 'billing.view', section: 'Billing' },
+  { path: '/payment-verifications', label: 'Payment Verifications', permission: 'billing.verify', section: 'Billing' },
+  { path: '/braces-approvals', label: 'Braces Approvals', permission: 'billing.view', section: 'Billing' },
+  { path: '/reports', label: 'Reports', permission: 'reports.view', section: 'Reports' },
+  { path: '/notifications', label: 'Notifications', permission: null, section: 'Clinic' },
+  { path: '/users', label: 'Manage Accounts', permission: 'users.view', section: 'Administration' },
   {
     path: '/users/create-staff',
     label: 'Add Staff',
     permission: 'users.create',
+    section: 'Administration',
   },
-  { path: '/roles', label: 'Roles', permission: 'roles.view' },
-  { path: '/permissions', label: 'Permissions', permission: 'permissions.view' },
-  { path: '/settings', label: 'System Settings', permission: 'settings.view' },
-  { path: '/audit-logs', label: 'Audit Logs', permission: 'audit.view' },
+  { path: '/roles', label: 'Roles', permission: 'roles.view', section: 'Administration' },
+  { path: '/permissions', label: 'Permissions', permission: 'permissions.view', section: 'Administration' },
+  { path: '/settings', label: 'System Settings', permission: 'settings.view', section: 'Administration' },
+  { path: '/audit-logs', label: 'Audit Logs', permission: 'audit.view', section: 'Administration' },
 ];
 
 /** @deprecated Use RECEPTIONIST_NAV_ITEMS or role-specific nav */
@@ -168,15 +170,15 @@ export const PATIENT_NAV_ITEMS = [
   { path: '/patient/calendar', label: 'Calendar', icon: 'calendar' },
   { path: '/patient/appointments', label: 'Appointments', icon: 'clipboard' },
   { path: '/patient/billing', label: 'Billing', icon: 'credit-card' },
-  { path: '/patient/waiting-list', label: 'Waitlist', icon: 'clock' },
-  { path: '/patient/notifications', label: 'Alerts', icon: 'bell', badge: true },
+  { path: '/patient/waiting-list', label: 'Waiting list', icon: 'clock' },
+  { path: '/patient/notifications', label: 'Notifications', icon: 'bell', badge: true },
   { path: '/patient/profile', label: 'Profile', icon: 'user' },
 ];
 
 export const PATIENT_BOTTOM_NAV = [
   { path: '/patient/dashboard', label: 'Home', icon: 'home' },
   { path: '/patient/book', label: 'Book', icon: 'calendar-plus' },
-  { path: '/patient/appointments', label: 'Visits', icon: 'clipboard' },
+  { path: '/patient/appointments', label: 'Appointments', icon: 'clipboard' },
   { path: '/patient/billing', label: 'Billing', icon: 'credit-card' },
   { path: 'more', label: 'More', icon: 'menu' },
 ];
@@ -184,8 +186,8 @@ export const PATIENT_BOTTOM_NAV = [
 export const PATIENT_MORE_NAV = [
   { path: '/patient/calendar', label: 'Calendar', icon: 'calendar' },
   { path: '/patient/dentists', label: 'Dentists', icon: 'user-md' },
-  { path: '/patient/waiting-list', label: 'Waitlist', icon: 'clock' },
-  { path: '/patient/notifications', label: 'Alerts', icon: 'bell', badge: true },
+  { path: '/patient/waiting-list', label: 'Waiting list', icon: 'clock' },
+  { path: '/patient/notifications', label: 'Notifications', icon: 'bell', badge: true },
   { path: '/patient/profile', label: 'Profile', icon: 'user' },
 ];
 
