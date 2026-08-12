@@ -33,12 +33,14 @@ export default function PaymentSubmissionCard({
           <dd className="font-semibold text-clinic-heading">{formatPrice(submission.amount)}</dd>
         </div>
         <div>
-          <dt className="text-caption text-clinic-muted">Bill ref</dt>
-          <dd className="font-mono text-xs text-clinic-body">{submission.payment_reference}</dd>
+          <dt className="text-caption text-clinic-muted">Bill no.</dt>
+          <dd className="font-mono text-xs text-clinic-muted">{submission.payment_reference}</dd>
         </div>
-        <div className="col-span-2">
-          <dt className="text-caption text-clinic-muted">GCash reference</dt>
-          <dd className="font-mono text-xs break-all text-clinic-body">
+        <div className="col-span-2 rounded-lg bg-clinic-50 px-3 py-2">
+          <dt className="text-caption font-medium uppercase text-clinic-muted">
+            GCash Ref No. (from receipt)
+          </dt>
+          <dd className="mt-0.5 break-all font-mono text-base font-bold tracking-wide text-clinic-heading">
             {submission.reference_number}
           </dd>
         </div>

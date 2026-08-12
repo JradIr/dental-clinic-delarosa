@@ -76,13 +76,19 @@ export default function PaymentVerificationsPage() {
     },
     {
       key: 'reference',
-      label: 'Reference',
-      render: (row) => <span className="font-mono text-xs">{row.reference_number}</span>,
+      label: 'GCash Ref No.',
+      render: (row) => (
+        <span className="inline-block rounded-md bg-slate-100 px-2 py-1 font-mono text-sm font-semibold tracking-wide text-clinic-heading">
+          {row.reference_number}
+        </span>
+      ),
     },
     {
       key: 'bill',
-      label: 'Bill ref',
-      render: (row) => row.payment_reference,
+      label: 'Bill no.',
+      render: (row) => (
+        <span className="font-mono text-xs text-clinic-muted">{row.payment_reference}</span>
+      ),
     },
     {
       key: 'status',
@@ -193,9 +199,21 @@ export default function PaymentVerificationsPage() {
           <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
             <h3 className="text-lg font-bold text-clinic-heading">Payment proof</h3>
             <p className="mt-1 text-sm text-clinic-body">
-              {preview.patient?.full_name} · {formatPrice(preview.amount)} ·{' '}
-              <span className="font-mono">{preview.reference_number}</span>
+              {preview.patient?.full_name} · {formatPrice(preview.amount)}
             </p>
+            <div className="mt-3 rounded-xl border border-clinic-100 bg-clinic-50 px-3 py-3">
+              <p className="text-caption font-medium uppercase text-clinic-muted">
+                GCash Ref No. (from receipt)
+              </p>
+              <p className="mt-1 break-all font-mono text-xl font-bold tracking-wide text-clinic-heading">
+                {preview.reference_number}
+              </p>
+              {preview.payment_reference && (
+                <p className="mt-2 text-xs text-clinic-muted">
+                  Clinic bill no. {preview.payment_reference}
+                </p>
+              )}
+            </div>
             {preview.proof_image_url && (
               <img
                 src={preview.proof_image_url}

@@ -115,11 +115,11 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
     }
     if (filled.length) {
       setOcrHint(
-        `Filled from receipt: ${filled.join(' and ')}. Please review before submitting.`
+        `Filled from receipt: ${filled.join(' and ')}. Check that the GCash Ref No. matches your screenshot.`
       );
     } else {
       setOcrHint(
-        'Could not read reference or amount from this image. Enter them from your GCash receipt.'
+        'Could not read the GCash Ref No. from this image. Type the Ref No. shown on your receipt.'
       );
     }
   };
@@ -210,7 +210,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
               <p className="text-2xl font-bold text-clinic-heading">{formatPrice(balance)}</p>
               {reference && (
                 <div className="mt-3">
-                  <CopyValueRow label="Bill reference (optional note in GCash)" value={reference} mono />
+                  <CopyValueRow label="Clinic bill no. (optional note in GCash)" value={reference} mono />
                 </div>
               )}
             </div>
@@ -302,11 +302,17 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
             </label>
 
             <label className="label">
-              GCash reference no.
+              GCash Ref No. (from your receipt)
               <input
                 type="text"
-                className={`input font-mono ${referenceError ? 'border-red-400 ring-1 ring-red-300' : ''}`}
-                placeholder="e.g. 123456789012"
+                className={`input font-mono text-lg tracking-wide ${
+                  referenceError
+                    ? 'border-red-400 ring-1 ring-red-300'
+                    : referenceNumber
+                      ? 'border-emerald-300 bg-emerald-50/60'
+                      : ''
+                }`}
+                placeholder="e.g. 1234 567 890123"
                 value={referenceNumber}
                 onChange={(e) => {
                   setReferenceNumber(e.target.value);
@@ -318,11 +324,16 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
                 required
                 disabled={!configured}
                 aria-invalid={referenceError}
+                autoComplete="off"
               />
+              <p className="mt-1.5 text-xs leading-relaxed text-clinic-muted">
+                Copy the <strong>Ref No.</strong> on your GCash receipt screenshot. This is not the
+                clinic bill number{reference ? ` (${reference})` : ''}.
+              </p>
               {referenceError && (
                 <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
                   Duplicate reference — this number cannot be used. Check your GCash receipt for the
-                  correct reference number.
+                  correct Ref No.
                 </p>
               )}
             </label>
