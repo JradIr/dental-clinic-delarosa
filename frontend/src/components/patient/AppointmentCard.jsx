@@ -19,6 +19,7 @@ export default function AppointmentCard({
 }) {
   const canManage = ACTIVE_FOR_ACTIONS.has(appointment.status);
   const billBalance = billingRecord ? Number(billingRecord.balance) : null;
+  const paymentPending = Boolean(billingRecord?.has_pending_payment);
   const showPay =
     PENCIL_STATUSES.has(appointment.status) &&
     onPay &&
@@ -58,12 +59,25 @@ export default function AppointmentCard({
               <PencilCountdown expiresAt={appointment.pencil_expires_at} />
             </div>
           )}
+          {paymentPending && (
+            <p className="mt-2 text-xs font-medium text-amber-700">
+              Payment proof submitted — waiting for clinic verification.
+            </p>
+          )}
         </div>
         {(showActions && (canManage || showPay)) && (
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row lg:flex-col lg:items-stretch xl:flex-row">
             {showPay && (
-              <button type="button" className="btn-primary btn-sm min-h-10 w-full touch-manipulation sm:w-auto" onClick={onPay}>
-                Pay with GCash
+              <button
+                type="button"
+                className={
+                  paymentPending
+                    ? 'btn-outline btn-sm min-h-10 w-full touch-manipulation border-amber-300 text-amber-900 sm:w-auto'
+                    : 'btn-primary btn-sm min-h-10 w-full touch-manipulation sm:w-auto'
+                }
+                onClick={onPay}
+              >
+                {paymentPending ? 'View payment status' : 'Pay with GCash'}
               </button>
             )}
             {canManage && (

@@ -243,6 +243,28 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
               Done
             </button>
           </div>
+        ) : liveRecord?.has_pending_payment ? (
+          <div className="mt-6 space-y-4">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <p className="font-semibold">Payment proof pending review</p>
+              <p className="mt-1 text-amber-800">
+                The clinic is verifying your GCash receipt. You will be notified once it is
+                approved. Your slot stays on hold until staff approve or reject the proof.
+              </p>
+            </div>
+            <div className="rounded-xl border border-clinic-100 bg-clinic-50/60 p-4">
+              <p className="text-caption font-medium uppercase text-clinic-muted">Amount due</p>
+              <p className="text-2xl font-bold text-clinic-heading">{formatPrice(balance)}</p>
+              {reference && (
+                <div className="mt-3">
+                  <CopyValueRow label="Bill number" value={reference} mono />
+                </div>
+              )}
+            </div>
+            <button type="button" className="btn-primary w-full" onClick={onClose}>
+              Done
+            </button>
+          </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <ErrorMessage message={error} />
@@ -383,12 +405,6 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
               </p>
             </label>
 
-            {liveRecord?.has_pending_payment && (
-              <p className="text-sm text-amber-700">
-                You already have a payment proof pending review for this bill.
-              </p>
-            )}
-
             <div className="flex gap-2 pt-2">
               <button type="button" className="btn-ghost flex-1" onClick={onClose}>
                 Cancel
@@ -401,8 +417,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
                   submit.isPending ||
                   ocr.isPending ||
                   !referenceNumber.trim() ||
-                  cannotPay ||
-                  liveRecord?.has_pending_payment
+                  cannotPay
                 }
               >
                 {submit.isPending ? 'Submitting…' : 'Submit proof'}
