@@ -136,3 +136,121 @@ npm run build
 | API slow / timeout | Render cold start; wait ~30s or upgrade plan |
 | `/api/health/` fails | Check `DATABASE_URL` and Aiven connectivity |
 | Pencil expired | Re-book or extend via new booking |
+
+---
+
+## 9. Responsive demo dry run (~10 min, device checklist)
+
+Run this **once** before defense. Use **real devices** if possible; otherwise Chrome DevTools device toolbar.
+
+### Setup (2 min)
+
+- [ ] Backend running (`python manage.py runserver` or production URL)
+- [ ] Frontend running (`npm run dev` or Vercel URL)
+- [ ] Patient + receptionist accounts ready (see §1)
+- [ ] GCash settings saved (see §4)
+- [ ] Hard refresh each device after deploy (`Ctrl+Shift+R`)
+
+| Device | How to simulate | Primary role |
+|--------|-----------------|--------------|
+| **Phone** | iPhone SE (375×667) or any phone | Patient |
+| **Tablet** | iPad (768×1024) or DevTools “iPad Mini” | Patient + light staff |
+| **Laptop** | 1366×768 window (not maximized) | Receptionist / Admin |
+
+---
+
+### Phone — patient portal (~4 min)
+
+**Goal:** Prove mobile-first UX (bottom nav, touch targets, GCash sheet).
+
+| Step | Route / action | Pass if… |
+|------|----------------|----------|
+| 1 | `/login` → patient login | Form fits screen; no horizontal scroll |
+| 2 | `/patient/dashboard` | **Bottom nav** visible (Home, Book, Appts, Billing, More) |
+| 3 | Tap **More** | Bottom sheet opens; links tappable; closes on backdrop |
+| 4 | `/patient/book` | Procedure list scrolls; slot picker usable with thumb |
+| 5 | Reserve slot → **Pay with GCash** | Modal slides from **bottom** (not tiny centered box) |
+| 6 | `/patient/appointments` | Appointment card buttons **full-width** on phone |
+| 7 | `/patient/billing` | **Cards** (not wide table) on narrow width |
+| 8 | `/patient/notifications` | List readable; badge count in header |
+
+**Say if asked:** *“Patient portal uses bottom navigation and touch-friendly buttons on mobile; staff views use a collapsible sidebar.”*
+
+**Red flags to fix before defense:**
+
+- Content hidden behind bottom nav → scroll main area
+- Horizontal scrollbar on dashboard → note page name for fix
+- GCash modal cut off → test on smallest phone width
+
+---
+
+### Tablet — hybrid (~2 min)
+
+**Goal:** Show layout adapts between phone and desktop patterns.
+
+| Step | Width | Pass if… |
+|------|-------|----------|
+| 1 | 768px portrait | Patient: top nav **or** bottom nav (both OK); content not cramped |
+| 2 | `/patient/calendar` | Month grid tappable; day detail readable |
+| 3 | `/receptionist` login → dashboard | Sidebar **collapsed** (hamburger); tap menu → sidebar slides in |
+| 4 | `/receptionist/appointments` | Table **or** cards; filters wrap without overlap |
+
+**Skip on tablet unless asked:** Admin reports charts (works but best on laptop).
+
+---
+
+### Laptop — staff portal (~4 min)
+
+**Goal:** Full workflow on desktop; sidebar always visible.
+
+| Step | Route / action | Pass if… |
+|------|----------------|----------|
+| 1 | `/receptionist` login | Sidebar **fixed left**; no hamburger needed at ≥768px |
+| 2 | **Payment Verifications** | Table with columns; **View proof** modal fits viewport |
+| 3 | Approve payment | Success message; no layout jump |
+| 4 | `/admin/reports` | Stat cards in grid (2–4 columns); chart visible |
+| 5 | `/admin/patients` → open one record | Tabs scroll horizontally if needed; clinical sections load |
+| 6 | Resize window to **~900px** | Sidebar becomes hamburger; content still usable |
+
+**Say if asked:** *“Lists switch to card layout on small screens; desktop keeps full tables for staff efficiency.”*
+
+---
+
+### 10-minute defense timing (suggested)
+
+| Time | Device | What to show |
+|------|--------|--------------|
+| 0:00–0:45 | Laptop browser | Public home `/` — intro, Book CTA |
+| 0:45–3:30 | **Phone** (or narrow window) | Patient: login → book → GCash upload → billing history |
+| 3:30–6:00 | **Laptop** | Receptionist: Payment Verifications → approve |
+| 6:00–7:30 | **Phone** | Patient: confirmed status + notification |
+| 7:30–9:00 | **Laptop** | Admin: Reports (GCash revenue) OR patient clinical record (brief) |
+| 9:00–10:00 | Either | Limitations + Q&A (§7) |
+
+**Tip:** Do **not** resize mid-flow during the live demo — switch devices between “patient story” and “staff story” so transitions look intentional.
+
+---
+
+### Quick responsive pass/fail
+
+| Check | Phone | Tablet | Laptop |
+|-------|-------|--------|--------|
+| No accidental horizontal page scroll | ☐ | ☐ | ☐ |
+| Primary nav reachable without zoom | ☐ | ☐ | ☐ |
+| GCash / modals fully visible | ☐ | ☐ | ☐ |
+| Tables OR cards (not broken layout) | ☐ | ☐ | ☐ |
+| Logout works from header | ☐ | ☐ | ☐ |
+
+**Known acceptable gaps** (don’t panic if panel finds these):
+
+- **Permissions** page: horizontal scroll table only (admin-only, rarely shown)
+- **Clinical treatment table** on phone: scrollable table (dentist usually on desktop)
+- **No page transition animations** — SPA is instant; that’s normal
+
+---
+
+### If panel asks “Is it responsive?”
+
+One sentence:
+
+> “Yes — the patient portal is mobile-first with bottom navigation and safe-area support; staff portals use a responsive sidebar and card layouts on small screens, with full tables on desktop for reception and admin work.”
