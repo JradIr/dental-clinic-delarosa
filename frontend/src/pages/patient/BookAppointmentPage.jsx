@@ -28,8 +28,6 @@ import {
 } from '../../utils/patientDemographics';
 import { getUpcomingBookingBlock } from '../../utils/patientBooking';
 
-const PENCIL_STATUSES = new Set(['pencil_booked', 'pencil']);
-
 export default function BookAppointmentPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -75,7 +73,6 @@ export default function BookAppointmentPage() {
 
   const activeList = activeAppointments.data || [];
   const bookingBlock = getUpcomingBookingBlock(activeList, clinic.data?.pencil_booking_hours || 4);
-  const hasActivePencil = activeList.some((a) => PENCIL_STATUSES.has(a.status));
 
   const toggleProcedure = (id) => {
     const numId = Number(id);

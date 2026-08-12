@@ -12,8 +12,9 @@ export default function ClinicPolicyBanner({ clinicInfo }) {
       </p>
       <p className="mt-1.5 text-sm leading-relaxed text-clinic-body">
         After you book, your slot stays on hold for {pencilHours} hours while you pay via GCash.
-        Staff verify your receipt before the visit is confirmed. Late cancellations (within{' '}
-        {cancelHours} hours) may include a ₱{noShowFee} fee.
+        Staff verify your receipt before the visit is confirmed. You may only have one upcoming
+        appointment at a time — cancel or complete it before booking again. Late cancellations
+        (within {cancelHours} hours) may include a ₱{noShowFee} fee.
       </p>
     </aside>
   );
