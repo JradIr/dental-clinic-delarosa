@@ -26,6 +26,7 @@ import {
   isBookingBlocked,
   needsProfileCompletion,
 } from '../../utils/patientDemographics';
+import { getUpcomingBookingBlock } from '../../utils/patientBooking';
 
 const PENCIL_STATUSES = new Set(['pencil_booked', 'pencil']);
 
@@ -72,9 +73,9 @@ export default function BookAppointmentPage() {
   const slots = useCompatibleSlots(selectedProcedures, dateParam, selectedPackageId);
   const displayDate = selectedDate || (slots.data?.date ? parseApiDate(slots.data.date) : null);
 
-  const hasActivePencil = (activeAppointments.data || []).some((a) =>
-    PENCIL_STATUSES.has(a.status)
-  );
+  const activeList = activeAppointments.data || [];
+  const bookingBlock = getUpcomingBookingBlock(activeList, clinic.data?.pencil_booking_hours || 4);
+  const hasActivePencil = activeList.some((a) => PENCIL_STATUSES.has(a.status));
 
   const toggleProcedure = (id) => {
     const numId = Number(id);
@@ -93,10 +94,8 @@ export default function BookAppointmentPage() {
 
   const handleBook = async (bookingType, startTime) => {
     setError('');
-    if (hasActivePencil) {
-      setError(
-        'You already have a pending pencil booking. Pay via GCash, cancel it, or wait for it to expire before booking again.'
-      );
+    if (bookingBlock) {
+      setError(bookingBlock.message);
       return;
     }
     if (!displayDate || !startTime || (!selectedPackageId && selectedProcedures.length === 0)) {
@@ -139,7 +138,7 @@ export default function BookAppointmentPage() {
   }, [dentistList[0]?.id, dentistList.length]);
 
   const pencilHours = clinic.data?.pencil_booking_hours || 4;
-  const bookingBlocked = isBookingBlocked(user) || hasActivePencil;
+  const bookingBlocked = isBookingBlocked(user) || Boolean(bookingBlock);
 
   return (
     <div className="space-y-6">
@@ -149,12 +148,9 @@ export default function BookAppointmentPage() {
       />
 
       {needsProfileCompletion(user) && <ProfileCompletionBanner user={user} />}
-      {hasActivePencil && (
+      {bookingBlock && (
         <div className="space-y-2">
-          <AlertBanner
-            variant="warning"
-            message={`You already have a pending pencil booking. Pay via GCash within ${pencilHours} hours, cancel it, or wait for it to expire before booking another slot.`}
-          />
+          <AlertBanner variant="warning" message={bookingBlock.message} />
           <Link
             to="/patient/appointments"
             className="text-sm text-clinic-500 hover:text-clinic-700"

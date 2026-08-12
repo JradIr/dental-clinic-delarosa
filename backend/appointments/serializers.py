@@ -11,15 +11,14 @@ from users.patient_account import patient_booking_profile_incomplete_message
 
 from .models import Appointment, Procedure, ProcedurePackage, WaitingListEntry
 from .services import (
-    ACTIVE_PENCIL_CAP_MESSAGE,
     SlotUnavailableError,
     assert_slot_available,
     calculate_cancellation_fee,
+    check_patient_can_book_online,
     generate_time_slots,
     get_slots_meta,
     is_clinic_day,
     is_daily_capacity_full,
-    patient_has_active_pencil,
     resolve_booking_selection,
 )
 
@@ -221,15 +220,12 @@ class AppointmentCreateSerializer(serializers.Serializer):
             if profile_error:
                 raise serializers.ValidationError(profile_error)
 
-        # Online patients only: one unpaid pencil hold at a time (staff bookings exempt).
-        if (
-            attrs.get("booking_type", Appointment.BookingType.PENCIL)
-            == Appointment.BookingType.PENCIL
-            and not (user.is_superuser or user.is_clinic_staff)
-        ):
-            attrs["_enforce_active_pencil_cap"] = True
-            if patient_has_active_pencil(user):
-                raise serializers.ValidationError(ACTIVE_PENCIL_CAP_MESSAGE)
+        # Online patients only: one upcoming appointment at a time (staff bookings exempt).
+        if not (user.is_superuser or user.is_clinic_staff):
+            attrs["_enforce_online_booking_cap"] = True
+            block_message = check_patient_can_book_online(user)
+            if block_message:
+                raise serializers.ValidationError(block_message)
 
         package_id = attrs.get("package_id")
         procedure_ids = attrs.get("procedure_ids") or []
@@ -300,7 +296,7 @@ class AppointmentCreateSerializer(serializers.Serializer):
         total_duration = validated_data.pop("total_duration_minutes")
         total_amount = validated_data.pop("total_amount")
         end_time = validated_data.pop("end_time")
-        enforce_pencil_cap = validated_data.pop("_enforce_active_pencil_cap", False)
+        enforce_booking_cap = validated_data.pop("_enforce_online_booking_cap", False)
         appt_date = validated_data["appointment_date"]
         start_time = validated_data["start_time"]
 
@@ -315,9 +311,10 @@ class AppointmentCreateSerializer(serializers.Serializer):
             else Appointment.Status.PENCIL_BOOKED
         )
 
-        if enforce_pencil_cap and status == Appointment.Status.PENCIL_BOOKED:
-            if patient_has_active_pencil(user, lock=True):
-                raise serializers.ValidationError(ACTIVE_PENCIL_CAP_MESSAGE)
+        if enforce_booking_cap:
+            block_message = check_patient_can_book_online(user, lock=True)
+            if block_message:
+                raise serializers.ValidationError(block_message)
 
         appointment = Appointment.objects.create(
             patient=user,
