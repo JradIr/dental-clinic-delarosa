@@ -287,7 +287,7 @@ class PaymentFlowTestCase(APITestCase):
         self.assertEqual(response.data["gcash_reference"], "")
 
     def test_staff_reject_payment_proof(self):
-        _, billing = self._pencil_appointment_with_billing()
+        appt, billing = self._pencil_appointment_with_billing()
         submission = PaymentSubmission.objects.create(
             patient=self.patient,
             billing_record=billing,
@@ -305,6 +305,21 @@ class PaymentFlowTestCase(APITestCase):
         submission.refresh_from_db()
         self.assertEqual(submission.status, PaymentSubmission.Status.REJECTED)
         self.assertEqual(submission.rejection_reason, "Amount mismatch")
+        appt.refresh_from_db()
+        self.assertEqual(appt.status, Appointment.Status.CANCELLED)
+        self.assertEqual(appt.cancellation_details, "Amount mismatch")
+        self.assertTrue(
+            Notification.objects.filter(
+                user=self.patient,
+                notification_type="payment_rejected",
+            ).exists()
+        )
+        self.assertTrue(
+            Notification.objects.filter(
+                user=self.patient,
+                notification_type="appointment_cancelled",
+            ).exists()
+        )
         self.assertTrue(
             AuditLog.objects.filter(
                 action=AuditLog.Action.REJECT,

@@ -106,7 +106,9 @@ export function useRejectPaymentSubmission() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['staff-payment-submissions'] });
       queryClient.invalidateQueries({ queryKey: ['staff-billing'] });
+      queryClient.invalidateQueries({ queryKey: ['staff-appointments'] });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.billing });
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
     },
   });
 }

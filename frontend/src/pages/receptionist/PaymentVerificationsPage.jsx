@@ -33,6 +33,7 @@ export default function PaymentVerificationsPage() {
   const [rejectReason, setRejectReason] = useState('');
   const [showRejectForm, setShowRejectForm] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const [modalError, setModalError] = useState('');
 
   const submissions = useStaffPaymentSubmissions(status ? { status } : {});
   const approve = useApprovePaymentSubmission();
@@ -45,6 +46,7 @@ export default function PaymentVerificationsPage() {
     setShowRejectForm(rejectMode);
     setImageError(false);
     setError('');
+    setModalError('');
   };
 
   const closePreview = () => {
@@ -53,6 +55,7 @@ export default function PaymentVerificationsPage() {
     setShowRejectForm(false);
     setRejectReason('');
     setImageError(false);
+    setModalError('');
   };
 
   useEffect(() => {
@@ -73,20 +76,24 @@ export default function PaymentVerificationsPage() {
       return;
     }
     setError('');
+    setModalError('');
     try {
       await approve.mutateAsync(id);
       setMessage('Payment approved.');
       setPreview(null);
       setShowRejectForm(false);
+      await submissions.refetch();
     } catch (err) {
-      setError(parseApiError(err));
+      const detail = parseApiError(err);
+      setError(detail);
+      setModalError(detail);
     }
   };
 
   const handleReject = async (id, reason) => {
     const text = (reason || '').trim();
     if (!text) {
-      setError('Please enter a reason for rejection.');
+      setModalError('Please enter a comment for the patient.');
       setShowRejectForm(true);
       if (!preview) {
         const row = (submissions.data || []).find((item) => item.id === id);
@@ -95,14 +102,18 @@ export default function PaymentVerificationsPage() {
       return;
     }
     setError('');
+    setModalError('');
     try {
       await reject.mutateAsync({ id, rejection_reason: text });
-      setMessage('Payment rejected.');
+      setMessage('Payment rejected. The appointment was cancelled and the patient was notified.');
       setPreview(null);
       setShowRejectForm(false);
       setRejectReason('');
+      await submissions.refetch();
     } catch (err) {
-      setError(parseApiError(err));
+      const detail = parseApiError(err);
+      setError(detail);
+      setModalError(detail);
     }
   };
 
@@ -295,14 +306,18 @@ export default function PaymentVerificationsPage() {
             )}
             {preview.status === 'pending' && (
               <div className="mt-4 space-y-3">
+                <ErrorMessage message={modalError} />
                 {showRejectForm && (
                   <label className="label">
-                    Reason for rejection
+                    Comment for the patient
                     <textarea
                       className="input min-h-[88px]"
                       value={rejectReason}
-                      onChange={(e) => setRejectReason(e.target.value)}
-                      placeholder="Shown to the patient"
+                      onChange={(e) => {
+                        setRejectReason(e.target.value);
+                        if (modalError) setModalError('');
+                      }}
+                      placeholder="Explain why the proof was rejected. This is sent to the patient."
                       disabled={busy}
                     />
                   </label>
@@ -319,14 +334,7 @@ export default function PaymentVerificationsPage() {
                   <button
                     type="button"
                     className="btn-outline flex-1 border-red-300 text-red-700"
-                    onClick={() => {
-                      if (!showRejectForm) {
-                        setShowRejectForm(true);
-                        setError('');
-                        return;
-                      }
-                      handleReject(preview.id, rejectReason);
-                    }}
+                    onClick={() => handleReject(preview.id, rejectReason)}
                     disabled={busy}
                   >
                     {reject.isPending ? 'Rejecting…' : 'Reject'}

@@ -7,9 +7,11 @@ from appointments.models import Appointment
 from audit.models import AuditLog
 from audit.services import log_audit
 from notifications.services import (
+    notify_appointment_cancelled,
     notify_appointment_confirmed,
     notify_payment_approved,
     notify_payment_rejected,
+    notify_waiting_list_for_freed_slot,
 )
 
 from .models import BillingRecord, PaymentSubmission
@@ -156,6 +158,40 @@ def approve_payment_submission(submission: PaymentSubmission, reviewer, *, ip_ad
     return submission
 
 
+def cancel_unpaid_appointment_for_rejected_proof(submission, reason=""):
+    """Cancel the linked unpaid reservation and notify the patient with staff comments."""
+    billing = submission.billing_record
+    appointment = getattr(billing, "appointment", None)
+    if not appointment or appointment.status not in Appointment.ACTIVE_STATUSES:
+        return None
+    if billing.amount_paid > 0:
+        return None
+
+    from appointments.services import calculate_cancellation_fee
+    from billing.services import apply_cancellation_billing
+
+    comment = (reason or "").strip() or "Payment proof rejected."
+    fee = calculate_cancellation_fee(appointment)
+    appointment.status = Appointment.Status.CANCELLED
+    appointment.cancellation_fee = fee
+    appointment.cancellation_reason = Appointment.CancellationReason.OTHER
+    appointment.cancellation_details = comment
+    appointment.save(
+        update_fields=[
+            "status",
+            "cancellation_fee",
+            "cancellation_reason",
+            "cancellation_details",
+            "updated_at",
+        ]
+    )
+    apply_cancellation_billing(appointment, fee)
+    notify_appointment_cancelled(appointment, fee)
+    procedure_ids = list(appointment.procedures.values_list("id", flat=True))
+    notify_waiting_list_for_freed_slot(appointment.appointment_date, procedure_ids)
+    return appointment
+
+
 @transaction.atomic
 def reject_payment_submission(
     submission: PaymentSubmission, reviewer, reason="", *, ip_address=None
@@ -177,6 +213,9 @@ def reject_payment_submission(
         ]
     )
     notify_payment_rejected(submission, reason=submission.rejection_reason)
+    cancel_unpaid_appointment_for_rejected_proof(
+        submission, reason=submission.rejection_reason
+    )
 
     log_audit(
         actor=reviewer,

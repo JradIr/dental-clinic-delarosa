@@ -226,6 +226,7 @@ class StaffPaymentSubmissionRejectView(StaffPermissionMixin, APIView):
             submission = PaymentSubmission.objects.select_related(
                 "patient",
                 "billing_record",
+                "billing_record__appointment",
             ).get(pk=pk)
         except PaymentSubmission.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
