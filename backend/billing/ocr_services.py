@@ -195,10 +195,12 @@ def parse_gcash_receipt(text: str) -> dict:
                 reference = candidate
 
     if not reference:
-        compact = _normalize_reference(flat)
         candidates = []
-        for match in _REF_CANDIDATE_RE.finditer(compact):
-            token = match.group(1)
+        for match in _REF_CANDIDATE_RE.finditer(flat.upper()):
+            token = _normalize_reference(match.group(1))
+            if _is_plausible_reference(token):
+                candidates.append(token)
+        for token in re.findall(r"\d{9,16}", _normalize_reference(flat)):
             if _is_plausible_reference(token):
                 candidates.append(token)
         candidates.sort(key=lambda t: (sum(c.isdigit() for c in t), len(t)), reverse=True)

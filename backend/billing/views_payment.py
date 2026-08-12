@@ -174,6 +174,7 @@ class PaymentProofOcrView(APIView):
 class StaffPaymentSubmissionListView(StaffPermissionMixin, generics.ListAPIView):
     staff_permissions = {"GET": "billing.verify"}
     serializer_class = PaymentSubmissionSerializer
+    pagination_class = None
 
     def get_queryset(self):
         qs = (

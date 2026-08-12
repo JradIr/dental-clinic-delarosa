@@ -61,7 +61,7 @@ export default function PaymentSubmissionCard({
             <button
               type="button"
               className="btn-outline btn-sm border-red-300 text-red-700"
-              onClick={() => onReject(submission.id)}
+              onClick={onReject}
               disabled={rejectPending}
             >
               Reject

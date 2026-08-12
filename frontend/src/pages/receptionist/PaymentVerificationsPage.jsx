@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import DataTable from '../../components/common/DataTable';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import PageHeader from '../../components/common/PageHeader';
@@ -19,18 +19,57 @@ const STATUS_FILTERS = [
   { value: '', label: 'All' },
 ];
 
+function statusBadgeClass(status) {
+  if (status === 'approved') return 'bg-emerald-100 text-emerald-800';
+  if (status === 'rejected') return 'bg-red-100 text-red-800';
+  return 'bg-amber-100 text-amber-800';
+}
+
 export default function PaymentVerificationsPage() {
   const [status, setStatus] = useState('pending');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [preview, setPreview] = useState(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const [showRejectForm, setShowRejectForm] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   const submissions = useStaffPaymentSubmissions(status ? { status } : {});
   const approve = useApprovePaymentSubmission();
   const reject = useRejectPaymentSubmission();
+  const busy = approve.isPending || reject.isPending;
+
+  const openPreview = (row, { rejectMode = false } = {}) => {
+    setPreview(row);
+    setRejectReason('');
+    setShowRejectForm(rejectMode);
+    setImageError(false);
+    setError('');
+  };
+
+  const closePreview = () => {
+    if (busy) return;
+    setPreview(null);
+    setShowRejectForm(false);
+    setRejectReason('');
+    setImageError(false);
+  };
+
+  useEffect(() => {
+    if (!preview) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape' && !busy) closePreview();
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [preview, busy]);
 
   const handleApprove = async (id) => {
-    if (!window.confirm('Approve this payment? Verify the amount and reference in GCash first.')) {
+    if (!window.confirm('Approve this payment? Verify the amount and reference on the receipt first.')) {
       return;
     }
     setError('');
@@ -38,19 +77,30 @@ export default function PaymentVerificationsPage() {
       await approve.mutateAsync(id);
       setMessage('Payment approved.');
       setPreview(null);
+      setShowRejectForm(false);
     } catch (err) {
       setError(parseApiError(err));
     }
   };
 
-  const handleReject = async (id) => {
-    const reason = window.prompt('Reason for rejection (shown to patient):') || '';
-    if (!reason.trim()) return;
+  const handleReject = async (id, reason) => {
+    const text = (reason || '').trim();
+    if (!text) {
+      setError('Please enter a reason for rejection.');
+      setShowRejectForm(true);
+      if (!preview) {
+        const row = (submissions.data || []).find((item) => item.id === id);
+        if (row) openPreview(row, { rejectMode: true });
+      }
+      return;
+    }
     setError('');
     try {
-      await reject.mutateAsync({ id, rejection_reason: reason.trim() });
+      await reject.mutateAsync({ id, rejection_reason: text });
       setMessage('Payment rejected.');
       setPreview(null);
+      setShowRejectForm(false);
+      setRejectReason('');
     } catch (err) {
       setError(parseApiError(err));
     }
@@ -94,17 +144,7 @@ export default function PaymentVerificationsPage() {
       key: 'status',
       label: 'Status',
       render: (row) => (
-        <span
-          className={`badge ${
-            row.status === 'approved'
-              ? 'bg-emerald-100 text-emerald-800'
-              : row.status === 'rejected'
-                ? 'bg-red-100 text-red-800'
-                : 'bg-amber-100 text-amber-800'
-          }`}
-        >
-          {row.status}
-        </span>
+        <span className={`badge ${statusBadgeClass(row.status)}`}>{row.status}</span>
       ),
     },
     {
@@ -112,7 +152,7 @@ export default function PaymentVerificationsPage() {
       label: 'Actions',
       render: (row) => (
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn-outline btn-sm" onClick={() => setPreview(row)}>
+          <button type="button" className="btn-outline btn-sm" onClick={() => openPreview(row)}>
             View proof
           </button>
           {row.status === 'pending' && (
@@ -121,15 +161,15 @@ export default function PaymentVerificationsPage() {
                 type="button"
                 className="btn-primary btn-sm"
                 onClick={() => handleApprove(row.id)}
-                disabled={approve.isPending}
+                disabled={busy}
               >
                 Approve
               </button>
               <button
                 type="button"
                 className="btn-outline btn-sm border-red-300 text-red-700"
-                onClick={() => handleReject(row.id)}
-                disabled={reject.isPending}
+                onClick={() => openPreview(row, { rejectMode: true })}
+                disabled={busy}
               >
                 Reject
               </button>
@@ -178,11 +218,11 @@ export default function PaymentVerificationsPage() {
           renderMobileCard={(row) => (
             <PaymentSubmissionCard
               submission={row}
-              onViewProof={setPreview}
+              onViewProof={() => openPreview(row)}
               onApprove={handleApprove}
-              onReject={handleReject}
-              approvePending={approve.isPending}
-              rejectPending={reject.isPending}
+              onReject={() => openPreview(row, { rejectMode: true })}
+              approvePending={busy}
+              rejectPending={busy}
             />
           )}
         />
@@ -193,15 +233,30 @@ export default function PaymentVerificationsPage() {
           <button
             type="button"
             className="absolute inset-0 bg-black/50"
-            onClick={() => setPreview(null)}
+            onClick={closePreview}
             aria-label="Close"
+            disabled={busy}
           />
-          <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-clinic-heading">Payment proof</h3>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="payment-proof-title"
+            className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <h3 id="payment-proof-title" className="text-lg font-bold text-clinic-heading">
+                Payment proof
+              </h3>
+              <span className={`badge shrink-0 ${statusBadgeClass(preview.status)}`}>
+                {preview.status}
+              </span>
+            </div>
             <dl className="mt-4 space-y-3 text-sm">
               <div>
                 <dt className="text-caption text-clinic-muted">Patient</dt>
-                <dd className="font-medium text-clinic-heading">{preview.patient?.full_name}</dd>
+                <dd className="font-medium text-clinic-heading">
+                  {preview.patient?.full_name || preview.patient?.email || '—'}
+                </dd>
               </div>
               <div>
                 <dt className="text-caption text-clinic-muted">Amount</dt>
@@ -210,7 +265,7 @@ export default function PaymentVerificationsPage() {
               <div>
                 <dt className="text-caption text-clinic-muted">Reference number</dt>
                 <dd className="font-mono text-base font-semibold text-clinic-heading">
-                  {preview.reference_number}
+                  {preview.reference_number || '—'}
                 </dd>
               </div>
               {preview.payment_reference && (
@@ -219,33 +274,72 @@ export default function PaymentVerificationsPage() {
                   <dd className="font-mono text-sm text-clinic-body">{preview.payment_reference}</dd>
                 </div>
               )}
+              {preview.status === 'rejected' && preview.rejection_reason && (
+                <div>
+                  <dt className="text-caption text-clinic-muted">Rejection reason</dt>
+                  <dd className="text-sm text-red-800">{preview.rejection_reason}</dd>
+                </div>
+              )}
             </dl>
-            {preview.proof_image_url && (
+            {preview.proof_image_url && !imageError ? (
               <img
                 src={preview.proof_image_url}
-                alt="GCash proof"
-                className="mt-4 max-h-96 w-full rounded-lg border object-contain"
+                alt="GCash payment receipt"
+                className="mt-4 max-h-96 w-full rounded-lg border object-contain bg-clinic-50"
+                onError={() => setImageError(true)}
               />
+            ) : (
+              <p className="mt-4 rounded-lg border border-clinic-100 bg-clinic-50 px-3 py-3 text-sm text-clinic-muted">
+                Proof image could not be displayed. Ask the patient to resubmit a clearer receipt.
+              </p>
             )}
             {preview.status === 'pending' && (
-              <div className="mt-4 flex gap-2">
-                <button
-                  type="button"
-                  className="btn-primary flex-1"
-                  onClick={() => handleApprove(preview.id)}
-                >
-                  Approve
-                </button>
-                <button
-                  type="button"
-                  className="btn-outline flex-1 border-red-300 text-red-700"
-                  onClick={() => handleReject(preview.id)}
-                >
-                  Reject
-                </button>
+              <div className="mt-4 space-y-3">
+                {showRejectForm && (
+                  <label className="label">
+                    Reason for rejection
+                    <textarea
+                      className="input min-h-[88px]"
+                      value={rejectReason}
+                      onChange={(e) => setRejectReason(e.target.value)}
+                      placeholder="Shown to the patient"
+                      disabled={busy}
+                    />
+                  </label>
+                )}
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className="btn-primary flex-1"
+                    onClick={() => handleApprove(preview.id)}
+                    disabled={busy}
+                  >
+                    {approve.isPending ? 'Approving…' : 'Approve'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-outline flex-1 border-red-300 text-red-700"
+                    onClick={() => {
+                      if (!showRejectForm) {
+                        setShowRejectForm(true);
+                        setError('');
+                        return;
+                      }
+                      handleReject(preview.id, rejectReason);
+                    }}
+                    disabled={busy}
+                  >
+                    {reject.isPending ? 'Rejecting…' : 'Reject'}
+                  </button>
+                </div>
               </div>
             )}
-            <button type="button" className="btn-ghost mt-3 w-full" onClick={() => setPreview(null)}>
+            <button
+              type="button"
+              className="btn-ghost mt-3 w-full"
+              onClick={closePreview}
+              disabled={busy}
+            >
               Close
             </button>
           </div>

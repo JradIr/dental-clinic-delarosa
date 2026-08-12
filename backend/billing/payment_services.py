@@ -36,7 +36,8 @@ def build_payment_reference(billing_record_id):
 
 
 def normalize_gcash_reference(reference: str) -> str:
-    return (reference or "").strip()
+    """Trim and remove spaces so '0038 084 460119' matches '0038084460119'."""
+    return "".join((reference or "").split())
 
 
 def gcash_reference_already_used(reference: str, *, exclude_submission_id=None) -> bool:
