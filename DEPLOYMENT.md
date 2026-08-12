@@ -16,7 +16,7 @@
 1. Connect the repo and apply `render.yaml` (`rootDir: backend` for web + cron services).
 2. Set environment variables in the Render dashboard (see checklist below).
 3. `DEBUG` is set to `False` in `render.yaml`.
-4. Migrations run via `preDeployCommand` and as a fallback in `buildCommand` (for free tier when Shell is unavailable).
+4. Migrations run via `preDeployCommand` (build only installs deps + `collectstatic`, so a temporary DB outage does not block the image build).
 5. Create an admin user once after first deploy (see [Local migrate against Aiven](#local-migrate-against-aiven-no-render-shell)).
 
 ### Health check
@@ -274,7 +274,7 @@ npm run build
 | Frontend `npm run build` | OK |
 | `package-lock.json` committed | Yes (required for Vercel) |
 | No merge conflicts / no `.env` in repo | OK |
-| `render.yaml` migrations (build + preDeploy) | Configured |
+| `render.yaml` migrations (preDeploy) | Configured |
 | `DATABASE_URL` sslmode typo guard in settings | Configured |
 
 ### First deploy order

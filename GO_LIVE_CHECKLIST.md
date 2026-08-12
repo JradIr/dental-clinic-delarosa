@@ -29,10 +29,18 @@ Use this when deploying **API (Render) + frontend (Vercel) + DB (Aiven)**.
 }
 ```
 
-**Blockers on the already-deployed API:**
+**Why Render deploys show “Exited with status 1”:**  
+The old build ran `migrate` during **build**. Aiven is unreachable, so migrate exits `1` and the whole deploy fails. Vercel can still be **Ready** because the frontend does not need the DB at build time.
 
-1. **`DATABASE_URL` / Aiven** — DB unreachable from Render (wrong URI, SSL typo, paused Aiven plan, or exhausted connections). Fix in Render env + Aiven console until health returns `"database":"ok"`.
-2. **`CLOUDINARY_URL` missing** — `"media_storage":"local"` means uploads will not persist on Render. Add Cloudinary before demoing GCash proofs.
+**Fix order:**
+
+1. In **Aiven** — confirm Postgres is Running (not powered off / suspended).
+2. In **Render → barnabas-api → Environment** — set a valid `DATABASE_URL`:
+   - Paste Aiven **Service URI**
+   - Must include `?sslmode=require` (equals `=`, not hyphen `-`)
+3. Set `CLOUDINARY_URL` (uploads).
+4. Set `CORS_ALLOWED_ORIGINS` / `FRONTEND_URL` to your Vercel URL (no trailing slash).
+5. **Manual Deploy** after pushing the updated `render.yaml` (migrate moved to pre-deploy; build only installs + collectstatic).
 
 Do **not** treat the site as production-ready until health is:
 

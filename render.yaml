@@ -11,10 +11,12 @@ services:
     name: barnabas-api
     runtime: python
     rootDir: backend
-    buildCommand: pip install -r requirements-prod.txt && python manage.py migrate --noinput && python manage.py collectstatic --noinput
+    # Build must not depend on DB (Aiven outages were failing every deploy at migrate).
+    # Migrations run in preDeployCommand once the release is ready.
+    buildCommand: pip install -r requirements-prod.txt && python manage.py collectstatic --noinput
     startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
     preDeployCommand: python manage.py migrate --noinput
-    healthCheckPath: /admin/login/
+    healthCheckPath: /api/health/
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.8"

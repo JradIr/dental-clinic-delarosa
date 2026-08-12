@@ -68,6 +68,7 @@
   position: absolute;
   left: 0.875rem;
   top: 50%;
+  z-index: 1;
   transform: translateY(-50%);
   color: var(--color-text-secondary);
   font-size: 0.9rem;
