@@ -103,6 +103,14 @@ export function parsePaymentSubmitError(error) {
     };
   }
 
+  if (pendingText?.toLowerCase().includes('no remaining balance')) {
+    return {
+      message:
+        'This bill no longer has a balance to pay. Your appointment may have been cancelled or already paid. Refresh the page and book again if needed.',
+      isDuplicateReference: false,
+    };
+  }
+
   return {
     message: parseApiError(error),
     isDuplicateReference: false,

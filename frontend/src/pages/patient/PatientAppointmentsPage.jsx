@@ -172,6 +172,7 @@ export default function PatientAppointmentsPage() {
               <div key={appt.id}>
                 <AppointmentCard
                   appointment={appt}
+                  billingRecord={billingByAppointment[appt.id]}
                   onCancel={() => {
                     setCancelError('');
                     setCancelTarget(appt);

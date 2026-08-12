@@ -9,6 +9,7 @@ const PENCIL_STATUSES = new Set(['pencil_booked', 'pencil']);
 
 export default function AppointmentCard({
   appointment,
+  billingRecord,
   onCancel,
   onReschedule,
   onPay,
@@ -17,7 +18,12 @@ export default function AppointmentCard({
   compactTime = false,
 }) {
   const canManage = ACTIVE_FOR_ACTIONS.has(appointment.status);
-  const showPay = PENCIL_STATUSES.has(appointment.status) && onPay;
+  const billBalance = billingRecord ? Number(billingRecord.balance) : null;
+  const showPay =
+    PENCIL_STATUSES.has(appointment.status) &&
+    onPay &&
+    billBalance != null &&
+    billBalance > 0;
   const startLabel = formatTime(appointment.start_time);
   const endLabel = appointment.end_time ? formatTime(appointment.end_time) : null;
   const timeLabel = endLabel ? `${startLabel} – ${endLabel}` : startLabel;

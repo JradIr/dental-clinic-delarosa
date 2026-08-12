@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import ErrorMessage from '../common/ErrorMessage';
+import { useBilling } from '../../hooks/useBilling';
 import { useOcrPaymentProof, usePaymentInfo, useSubmitPayment } from '../../hooks/usePayments';
+import { QUERY_KEYS } from '../../utils/constants';
 import { formatPrice, parsePaymentSubmitError } from '../../utils/formatters';
 
 function CopyValueRow({ label, value, mono = false }) {
@@ -39,6 +42,8 @@ function CopyValueRow({ label, value, mono = false }) {
 }
 
 export default function GcashPayModal({ open, onClose, billingRecord }) {
+  const queryClient = useQueryClient();
+  const billingQuery = useBilling();
   const paymentInfo = usePaymentInfo();
   const submit = useSubmitPayment();
   const ocr = useOcrPaymentProof();
@@ -54,12 +59,23 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
   const [ocrConfidence, setOcrConfidence] = useState('');
   const [ocrDetectedAmount, setOcrDetectedAmount] = useState(null);
 
-  const balance = billingRecord ? Number(billingRecord.balance) : 0;
-  const reference = billingRecord?.payment_reference || '';
+  const liveRecord =
+    open && billingRecord
+      ? (billingQuery.data || []).find((b) => b.id === billingRecord.id) || billingRecord
+      : billingRecord;
+  const balance = liveRecord ? Number(liveRecord.balance) : 0;
+  const reference = liveRecord?.payment_reference || '';
+  const cannotPay = balance <= 0;
 
   useEffect(() => {
     if (!open || !billingRecord) return;
-    setAmount(String(balance));
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.billing });
+    queryClient.invalidateQueries({ queryKey: ['appointments'] });
+  }, [open, billingRecord, queryClient]);
+
+  useEffect(() => {
+    if (!open || !billingRecord) return;
+    setAmount(String(balance > 0 ? balance : ''));
     setReferenceNumber('');
     setProofFile(null);
     setPreviewUrl('');
@@ -167,12 +183,18 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
       setError('Please upload your GCash receipt screenshot.');
       return;
     }
+    if (cannotPay) {
+      setError(
+        'This bill no longer has a balance to pay. Refresh the page — your appointment may have been cancelled.',
+      );
+      return;
+    }
     if (!referenceNumber.trim()) {
       setError('Upload a clearer receipt, or enter the GCash reference number.');
       return;
     }
     const formData = new FormData();
-    formData.append('billing_record_id', String(billingRecord.id));
+    formData.append('billing_record_id', String(liveRecord.id));
     formData.append('amount', amount);
     formData.append('reference_number', referenceNumber.trim());
     formData.append('proof_image', proofFile);
@@ -224,6 +246,13 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <ErrorMessage message={error} />
+
+            {cannotPay && (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                This bill has no remaining balance. Your appointment may have been cancelled or
+                already paid. Close this dialog and refresh the page.
+              </p>
+            )}
 
             <div className="rounded-xl border border-clinic-100 bg-clinic-50/60 p-4">
               <p className="text-caption font-medium uppercase text-clinic-muted">Amount due</p>
@@ -311,8 +340,8 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
             )}
             {referenceError && (
               <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-                This receipt was already used for another payment. Please upload a different GCash
-                receipt.
+                This GCash receipt was already used for another payment. Upload a different
+                receipt with a new reference number, or pay again and screenshot that transaction.
               </p>
             )}
 
@@ -354,7 +383,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
               </p>
             </label>
 
-            {billingRecord.has_pending_payment && (
+            {liveRecord?.has_pending_payment && (
               <p className="text-sm text-amber-700">
                 You already have a payment proof pending review for this bill.
               </p>
@@ -372,7 +401,8 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
                   submit.isPending ||
                   ocr.isPending ||
                   !referenceNumber.trim() ||
-                  billingRecord.has_pending_payment
+                  cannotPay ||
+                  liveRecord?.has_pending_payment
                 }
               >
                 {submit.isPending ? 'Submitting…' : 'Submit proof'}
