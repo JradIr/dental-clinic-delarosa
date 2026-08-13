@@ -9,26 +9,14 @@ export const CLINIC_STORY = [
   'Named after “Barnabas”—meaning “Son of Encouragement”—we combine professional treatment with a welcoming environment. Today we continue that promise with modern equipment, affordable care, and lasting relationships rooted in trust.',
 ];
 
-/** Homepage-focused copy — warm, clear, encouraging */
+/** Homepage — short, warm, no stock-photo dependency */
 export const HOME_COPY = {
-  heroTitle: 'Your smile deserves gentle, confident care',
-  heroLead:
-    'At Barnabas Dental, we listen first — then guide you with kindness, skill, and care you can trust.',
-  promiseTitle: 'You are not just a patient here',
-  promiseLead:
-    'Barnabas means “Son of Encouragement.” That spirit shapes every visit — calm guidance, honest advice, and care that puts your comfort first.',
-  aboutTitle: 'A clinic built on trust since 2006',
-  aboutLead:
-    'From our home in Cainta, we have walked with families through cleanings, treatments, and new smiles — always with patience and heart.',
-  servicesTitle: 'Care that meets you where you are',
-  servicesLead:
-    'Whether you need a checkup, relief from pain, or a brighter smile, we are here to help — step by step.',
-  visitTitle: 'We are ready when you are',
-  visitLead:
-    'Find us in Cainta. Come as you are — nervous, hopeful, or simply ready for a healthier smile.',
-  ctaTitle: 'Take the next gentle step',
-  ctaLead:
-    'Book online, sign in to your portal, or create an account. We will be here to welcome you.',
+  heroTitle: 'Gentle care for every smile',
+  heroLead: 'We listen first. Then we help — with kindness and skill.',
+  promiseLine: 'Barnabas means encouragement. That is how we care for you.',
+  servicesTitle: 'How we help',
+  visitTitle: 'Visit us in Cainta',
+  ctaTitle: 'Ready when you are',
 };
 
 export const CLINIC_CONTACT = {
@@ -61,7 +49,6 @@ export const CLINIC_ANNOUNCEMENTS = [
   },
 ];
 
-/** Flat list kept for About / other pages */
 export const DENTAL_SERVICES = [
   'Dental cleaning',
   'Oral prophylaxis',
@@ -75,7 +62,26 @@ export const DENTAL_SERVICES = [
   'Pediatric dentistry',
 ];
 
-/** Grouped for homepage — clearer than a long checklist */
+/** Homepage pillars — title + one short line only */
+export const SERVICE_PILLARS = [
+  {
+    id: 'preventive',
+    title: 'Stay healthy',
+    line: 'Cleanings and checkups that keep problems small.',
+  },
+  {
+    id: 'restorative',
+    title: 'Feel better',
+    line: 'Clear, careful treatment when something hurts.',
+  },
+  {
+    id: 'cosmetic',
+    title: 'Smile brighter',
+    line: 'Options that help you feel confident again.',
+  },
+];
+
+/** Full grouped list for About page */
 export const SERVICE_GROUPS = [
   {
     id: 'preventive',
