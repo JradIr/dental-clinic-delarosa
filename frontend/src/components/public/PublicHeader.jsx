@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { FaBars, FaCalendarCheck, FaSignInAlt, FaTimes, FaTooth } from 'react-icons/fa';
+import ThemeToggle from '../common/ThemeToggle';
 import { useAuth } from '../../hooks/useAuth';
 
 const navClass = ({ isActive }) =>
@@ -61,6 +62,7 @@ export default function PublicHeader() {
         </nav>
 
         <div className="public-header-actions">
+          <ThemeToggle showLabel className="public-theme-toggle" />
           <Link
             to={bookPath}
             className="public-btn public-btn-primary public-btn-sm public-header-book"
@@ -119,6 +121,9 @@ export default function PublicHeader() {
             ),
           )}
           <div className="public-nav-drawer-actions">
+            <div className="public-nav-drawer-theme">
+              <ThemeToggle showLabel />
+            </div>
             <Link to={bookPath} className="public-btn public-btn-primary" onClick={closeMenu}>
               <FaCalendarCheck aria-hidden />
               Book appointment

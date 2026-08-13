@@ -3039,3 +3039,178 @@ a.public-visit-value:hover {
     transition: none;
   }
 }
+
+/* ---------- Public site dark mode (shared with login / register theme) ---------- */
+
+.public-site[data-theme='dark'] {
+  --public-primary: #3dbdbd;
+  --public-primary-mid: #2aa8a8;
+  --public-secondary: #067272;
+  --public-bg-start: #0c1414;
+  --public-bg-end: #121c1c;
+  --public-surface: #162020;
+  --public-border: #2a3f3f;
+  --public-heading: #e8f5f5;
+  --public-body: #c5d6d6;
+  --public-secondary-text: #8aabab;
+  --public-shadow: rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+.public-site[data-theme='dark'] .public-site-header {
+  background: rgba(12, 20, 20, 0.88);
+  border-bottom-color: var(--public-border);
+}
+
+.public-site[data-theme='dark'] .public-menu-toggle {
+  background: var(--public-surface);
+  border-color: var(--public-border);
+  color: var(--public-heading);
+}
+
+.public-site[data-theme='dark'] .public-nav-drawer {
+  background: rgba(12, 20, 20, 0.97);
+  border-color: var(--public-border);
+}
+
+.public-site[data-theme='dark'] .public-nav-link {
+  color: var(--public-secondary-text);
+}
+
+.public-site[data-theme='dark'] .public-nav-link:hover,
+.public-site[data-theme='dark'] .public-nav-link--active {
+  color: var(--public-heading);
+}
+
+.public-site[data-theme='dark'] .public-btn-outline {
+  color: var(--public-heading);
+  border-color: var(--public-border);
+  background: transparent;
+}
+
+.public-site[data-theme='dark'] .public-btn-outline:hover {
+  border-color: var(--public-primary);
+  color: var(--public-primary);
+  background: rgba(61, 189, 189, 0.08);
+}
+
+.public-site[data-theme='dark'] .public-btn-ghost {
+  color: var(--public-heading);
+  border-color: var(--public-border);
+}
+
+.public-site[data-theme='dark'] .public-hero-v3-glow {
+  background:
+    radial-gradient(ellipse 70% 65% at 6% 8%, rgba(61, 189, 189, 0.18), transparent 58%),
+    radial-gradient(ellipse 50% 50% at 96% 28%, rgba(10, 143, 143, 0.12), transparent 52%),
+    linear-gradient(180deg, #0c1414 0%, rgba(18, 28, 28, 0.95) 62%, #121c1c 100%);
+}
+
+.public-site[data-theme='dark'] .public-hero-v3-brand {
+  background: linear-gradient(120deg, #5eead4 0%, #3dbdbd 55%, #2aa8a8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.public-site[data-theme='dark'] .public-about-v3,
+.public-site[data-theme='dark'] .public-block,
+.public-site[data-theme='dark'] .public-card,
+.public-site[data-theme='dark'] .public-service-group,
+.public-site[data-theme='dark'] .public-feature-panel__body {
+  background: var(--public-surface);
+  border-color: var(--public-border);
+  color: var(--public-body);
+}
+
+.public-site[data-theme='dark'] .public-services-v3 {
+  background:
+    linear-gradient(180deg, rgba(22, 32, 32, 0.95) 0%, rgba(18, 28, 28, 0.98) 55%, #121c1c 100%);
+  border-color: var(--public-border);
+}
+
+.public-site[data-theme='dark'] .public-cta-band,
+.public-site[data-theme='dark'] .public-cta-band--v3 {
+  background: linear-gradient(135deg, #0a3f3f 0%, #0f5252 50%, #0a3f3f 100%);
+}
+
+.public-site[data-theme='dark'] .public-site-footer {
+  background: #081010;
+  color: var(--public-bg-start);
+}
+
+.public-site[data-theme='dark'] .public-text-link {
+  color: var(--public-primary);
+}
+
+.public-site[data-theme='dark'] .theme-mode-switch {
+  background: rgba(22, 32, 32, 0.9);
+  border-color: rgba(61, 189, 189, 0.28);
+  color: #99f6e4;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+.public-site[data-theme='dark'] .theme-mode-switch:hover {
+  background: rgba(30, 42, 42, 0.95);
+  border-color: rgba(61, 189, 189, 0.45);
+  color: #ccfbf1;
+}
+
+.public-theme-toggle {
+  flex-shrink: 0;
+}
+
+.public-nav-drawer-theme {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.35rem;
+}
+
+@media (max-width: 720px) {
+  .public-header-actions .public-theme-toggle .theme-mode-switch span {
+    /* keep label visible; slightly tighter on narrow phones */
+    font-size: 0.68rem;
+  }
+}
+
+.public-site[data-theme='dark'] .public-site-header {
+  background: rgba(12, 20, 20, 0.94) !important;
+}
+
+.public-site[data-theme='dark'] .public-nav-drawer {
+  background: rgba(12, 20, 20, 0.98) !important;
+}
+
+.public-site[data-theme='dark'] .public-btn-ghost {
+  background: rgba(22, 32, 32, 0.85) !important;
+  color: var(--public-primary) !important;
+  border-color: rgba(61, 189, 189, 0.35) !important;
+}
+
+.public-site[data-theme='dark'] .public-btn-ghost:hover {
+  background: rgba(30, 42, 42, 0.95) !important;
+  border-color: var(--public-primary) !important;
+}
+
+.public-site[data-theme='dark'] .public-visit-meta,
+.public-site[data-theme='dark'] .public-visit-v3,
+.public-site[data-theme='dark'] .public-visit-v3-contact-card,
+.public-site[data-theme='dark'] .public-visit-v3-hours,
+.public-site[data-theme='dark'] .public-about-v3,
+.public-site[data-theme='dark'] .public-service-group {
+  background: var(--public-surface) !important;
+  border-color: var(--public-border);
+  color: var(--public-body);
+}
+
+.public-site[data-theme='dark'] .public-bg-shape {
+  opacity: 0.07;
+}
+
+.public-site[data-theme='dark'] .public-logo-text {
+  color: var(--public-heading);
+}
+
+.public-site[data-theme='dark'] .public-logo-text span {
+  color: var(--public-primary);
+}
