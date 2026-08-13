@@ -343,6 +343,51 @@
       var(--color-surface);
   }
 
+  .patient-hero--media {
+    @apply min-h-[9.5rem] border-transparent sm:min-h-[10.5rem] md:min-h-[11.5rem];
+    box-shadow: 0 14px 36px color-mix(in srgb, var(--portal-accent-text) 16%, transparent);
+  }
+
+  .patient-hero__media {
+    @apply pointer-events-none absolute inset-0;
+  }
+
+  .patient-hero__photo {
+    @apply h-full w-full object-cover object-center;
+  }
+
+  .patient-hero__wash {
+    @apply absolute inset-0;
+    background:
+      linear-gradient(
+        115deg,
+        color-mix(in srgb, #045858 92%, transparent) 0%,
+        color-mix(in srgb, #067272 78%, transparent) 48%,
+        color-mix(in srgb, #0a8f8f 62%, transparent) 100%
+      ),
+      radial-gradient(ellipse 55% 60% at 90% 20%, rgba(94, 234, 212, 0.22), transparent 60%);
+  }
+
+  .patient-hero__content {
+    @apply relative z-[1] flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5;
+  }
+
+  .patient-hero--media .patient-hero__eyebrow {
+    @apply text-teal-100/90;
+  }
+
+  .patient-hero--media .patient-hero__title {
+    @apply text-white;
+  }
+
+  .patient-hero--media .patient-hero__meta {
+    @apply text-teal-50/90;
+  }
+
+  .patient-hero--media .patient-hero__cta {
+    @apply bg-white text-clinic-700 hover:bg-teal-50;
+  }
+
   .patient-hero__copy {
     @apply min-w-0 flex-1;
   }

@@ -151,8 +151,24 @@
   z-index: 20;
 }
 
-[data-theme='dark'] .patient-auth-page {
-  position: relative;
+[data-theme='dark'] .patient-hero__wash {
+  background:
+    linear-gradient(
+      115deg,
+      rgba(2, 26, 26, 0.94) 0%,
+      rgba(4, 55, 55, 0.86) 48%,
+      rgba(6, 90, 90, 0.72) 100%
+    ),
+    radial-gradient(ellipse 55% 60% at 90% 20%, rgba(61, 189, 189, 0.18), transparent 60%);
+}
+
+[data-theme='dark'] .patient-hero--media .patient-hero__cta {
+  background: #e8f5f5;
+  color: #045858;
+}
+
+[data-theme='dark'] .patient-hero--media .patient-hero__cta:hover {
+  background: #ccfbf1;
 }
 
 [data-theme='dark'] .theme-mode-switch {

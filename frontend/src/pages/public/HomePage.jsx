@@ -66,21 +66,20 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="public-home public-home--clean">
-      <section className="public-hero-clean" id="top">
-        <div className="public-hero-clean__art" aria-hidden>
-          <span className="public-hero-clean__orb public-hero-clean__orb--a" />
-          <span className="public-hero-clean__orb public-hero-clean__orb--b" />
-          <span className="public-hero-clean__orb public-hero-clean__orb--c" />
-          <span className="public-hero-clean__mark">
-            <FaTooth />
-          </span>
+    <div className="home-page">
+      <section className="home-hero" id="top">
+        <div className="home-hero__bg" aria-hidden>
+          <span className="home-hero__glow home-hero__glow--1" />
+          <span className="home-hero__glow home-hero__glow--2" />
+          <span className="home-hero__glow home-hero__glow--3" />
+          <span className="home-hero__grid" />
         </div>
-        <div className="public-container public-hero-clean__inner">
-          <p className="public-hero-clean__brand">Barnabas Dental</p>
-          <h1 className="public-hero-clean__title">{HOME_COPY.heroTitle}</h1>
-          <p className="public-hero-clean__lead">{HOME_COPY.heroLead}</p>
-          <div className="public-hero-clean__actions">
+
+        <div className="public-container home-hero__content">
+          <p className="home-hero__brand">Barnabas Dental</p>
+          <h1 className="home-hero__title">{HOME_COPY.heroTitle}</h1>
+          <p className="home-hero__lead">{HOME_COPY.heroLead}</p>
+          <div className="home-hero__actions">
             <Link to={bookPath} className="public-btn public-btn-primary">
               <FaCalendarCheck aria-hidden />
               Book appointment
@@ -93,25 +92,25 @@ export default function HomePage() {
         </div>
       </section>
 
-      <main>
-        <section className="public-block public-promise-clean" id="about">
-          <div className="public-container public-promise-clean__inner">
-            <p className="public-promise-clean__line">{HOME_COPY.promiseLine}</p>
+      <main className="home-main">
+        <section className="home-section home-promise" id="about">
+          <div className="public-container home-promise__inner">
+            <p className="home-promise__text">{HOME_COPY.promiseLine}</p>
             <Link to="/about" className="public-text-link">
               Our story →
             </Link>
           </div>
         </section>
 
-        <section className="public-block public-services-clean" id="services">
+        <section className="home-section home-help" id="services">
           <div className="public-container">
-            <h2 className="public-services-clean__title">{HOME_COPY.servicesTitle}</h2>
-            <div className="public-services-clean__grid">
+            <h2 className="home-section__title">{HOME_COPY.servicesTitle}</h2>
+            <div className="home-help__grid">
               {SERVICE_PILLARS.map((pillar) => {
                 const Icon = PILLAR_ICONS[pillar.id] || FaTooth;
                 return (
-                  <article key={pillar.id} className="public-pillar">
-                    <span className="public-pillar__icon" aria-hidden>
+                  <article key={pillar.id} className="home-help__card">
+                    <span className="home-help__icon" aria-hidden>
                       <Icon />
                     </span>
                     <h3>{pillar.title}</h3>
@@ -123,14 +122,14 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="public-block public-visit-clean" id="visit">
+        <section className="home-section home-visit" id="visit">
           <div className="public-container">
-            <h2 className="public-visit-clean__title">{HOME_COPY.visitTitle}</h2>
-            <div className="public-visit-clean__grid">
-              <div className="public-visit-clean__item">
+            <h2 className="home-section__title">{HOME_COPY.visitTitle}</h2>
+            <div className="home-visit__grid">
+              <div className="home-visit__item">
                 <FaMapPin aria-hidden />
                 <div>
-                  <p className="public-visit-clean__label">Address</p>
+                  <p className="home-visit__label">Address</p>
                   <p>
                     {CLINIC_CONTACT.addressLine1}
                     <br />
@@ -138,24 +137,24 @@ export default function HomePage() {
                   </p>
                 </div>
               </div>
-              <div className="public-visit-clean__item">
+              <div className="home-visit__item">
                 <FaPhoneAlt aria-hidden />
                 <div>
-                  <p className="public-visit-clean__label">Phone</p>
+                  <p className="home-visit__label">Phone</p>
                   <a href={`tel:${CLINIC_CONTACT.phone}`}>{CLINIC_CONTACT.phoneDisplay}</a>
                 </div>
               </div>
-              <div className="public-visit-clean__item">
+              <div className="home-visit__item">
                 <FaEnvelope aria-hidden />
                 <div>
-                  <p className="public-visit-clean__label">Email</p>
+                  <p className="home-visit__label">Email</p>
                   <a href={`mailto:${CLINIC_CONTACT.email}`}>{CLINIC_CONTACT.email}</a>
                 </div>
               </div>
-              <div className="public-visit-clean__item" id="hours">
+              <div className="home-visit__item" id="hours">
                 <FaClock aria-hidden />
                 <div>
-                  <p className="public-visit-clean__label">Hours</p>
+                  <p className="home-visit__label">Hours</p>
                   <p>
                     {CLINIC_HOURS.days}
                     <br />
@@ -167,10 +166,10 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="public-cta-clean" id="portal">
-          <div className="public-container public-cta-clean__inner">
+        <section className="home-cta" id="portal">
+          <div className="public-container home-cta__inner">
             <h2>{HOME_COPY.ctaTitle}</h2>
-            <div className="public-cta-clean__actions">
+            <div className="home-cta__actions">
               <Link to={bookPath} className="public-btn public-btn-on-teal">
                 <FaCalendarCheck aria-hidden />
                 Book now
