@@ -3,8 +3,7 @@ import ThemeToggle from '../../common/ThemeToggle';
 import { useTheme } from '../../../hooks/useTheme';
 
 /**
- * Simple professional patient auth shell.
- * Soft clinic background + clean white card. No heavy photo/effects.
+ * Professional patient auth with a calm live ambient background.
  */
 export default function PatientAuthShell({ children, wide = false }) {
   const { theme } = useTheme();
@@ -19,13 +18,24 @@ export default function PatientAuthShell({ children, wide = false }) {
 
   return (
     <div
-      className="public-page patient-auth-page patient-auth-page--simple portal-shell"
+      className="public-page patient-auth-page patient-auth-page--live portal-shell"
       data-portal="patient"
       data-theme={theme}
     >
-      <div className="patient-auth-simple-bg" aria-hidden>
-        <div className="patient-auth-simple-bg__accent" />
-        <div className="patient-auth-simple-bg__soft" />
+      <div className="patient-auth-live" aria-hidden>
+        <div className="patient-auth-live__base" />
+        <div className="patient-auth-live__aurora" />
+        <div className="patient-auth-live__orb patient-auth-live__orb--a" />
+        <div className="patient-auth-live__orb patient-auth-live__orb--b" />
+        <div className="patient-auth-live__orb patient-auth-live__orb--c" />
+        <div className="patient-auth-live__beam" />
+        <div className="patient-auth-live__grid" />
+        <span className="patient-auth-live__spark patient-auth-live__spark--1" />
+        <span className="patient-auth-live__spark patient-auth-live__spark--2" />
+        <span className="patient-auth-live__spark patient-auth-live__spark--3" />
+        <span className="patient-auth-live__spark patient-auth-live__spark--4" />
+        <span className="patient-auth-live__spark patient-auth-live__spark--5" />
+        <div className="patient-auth-live__accent" />
       </div>
 
       <div className="patient-auth-theme-bar">
