@@ -153,6 +153,30 @@
 
 [data-theme='dark'] .patient-auth-page {
   position: relative;
+}
+
+[data-theme='dark'] .patient-auth-page--showcase {
+  background: #0b1414;
+}
+
+[data-theme='dark'] .patient-auth-panel {
+  background:
+    radial-gradient(ellipse 60% 45% at 90% 0%, rgba(61, 189, 189, 0.1), transparent 55%),
+    linear-gradient(180deg, #0f1a1a 0%, #121c1c 100%);
+}
+
+[data-theme='dark'] .patient-auth-aside__wash {
+  background:
+    linear-gradient(
+      165deg,
+      rgba(2, 26, 26, 0.45) 0%,
+      rgba(4, 55, 55, 0.7) 40%,
+      rgba(2, 20, 20, 0.94) 100%
+    ),
+    radial-gradient(ellipse 70% 50% at 20% 10%, rgba(61, 189, 189, 0.16), transparent 55%);
+}
+
+[data-theme='dark'] .patient-auth-page--compact {
   background: #021a1a;
 }
 
@@ -169,8 +193,8 @@
     radial-gradient(ellipse 55% 50% at 90% 85%, rgba(0, 0, 0, 0.45), transparent 55%);
 }
 
-[data-theme='dark'] .patient-auth-page .patient-auth-card.public-main-card {
-  background: rgba(22, 32, 32, 0.88);
+[data-theme='dark'] .patient-auth-page--compact .patient-auth-card.public-main-card {
+  background: rgba(22, 32, 32, 0.9);
   border-color: rgba(61, 189, 189, 0.22);
   box-shadow:
     0 24px 60px rgba(0, 0, 0, 0.55),

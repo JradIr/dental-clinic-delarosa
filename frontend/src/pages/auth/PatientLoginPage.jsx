@@ -76,7 +76,7 @@ export default function PatientLoginPage() {
   };
 
   return (
-    <PatientAuthShell>
+    <PatientAuthShell variant="showcase">
       <form onSubmit={handleSubmit}>
         {error && (
           <div className="patient-auth-alert patient-auth-alert--error" role="alert">
