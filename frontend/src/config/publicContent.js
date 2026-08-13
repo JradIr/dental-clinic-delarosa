@@ -9,6 +9,28 @@ export const CLINIC_STORY = [
   'Named after “Barnabas”—meaning “Son of Encouragement”—we combine professional treatment with a welcoming environment. Today we continue that promise with modern equipment, affordable care, and lasting relationships rooted in trust.',
 ];
 
+/** Homepage-focused copy — warm, clear, encouraging */
+export const HOME_COPY = {
+  heroTitle: 'Your smile deserves gentle, confident care',
+  heroLead:
+    'At Barnabas Dental, we listen first — then guide you with kindness, skill, and care you can trust.',
+  promiseTitle: 'You are not just a patient here',
+  promiseLead:
+    'Barnabas means “Son of Encouragement.” That spirit shapes every visit — calm guidance, honest advice, and care that puts your comfort first.',
+  aboutTitle: 'A clinic built on trust since 2006',
+  aboutLead:
+    'From our home in Cainta, we have walked with families through cleanings, treatments, and new smiles — always with patience and heart.',
+  servicesTitle: 'Care that meets you where you are',
+  servicesLead:
+    'Whether you need a checkup, relief from pain, or a brighter smile, we are here to help — step by step.',
+  visitTitle: 'We are ready when you are',
+  visitLead:
+    'Find us in Cainta. Come as you are — nervous, hopeful, or simply ready for a healthier smile.',
+  ctaTitle: 'Take the next gentle step',
+  ctaLead:
+    'Book online, sign in to your portal, or create an account. We will be here to welcome you.',
+};
+
 export const CLINIC_CONTACT = {
   addressLine1: 'Blk 1 Lot 15 A Birmingham Springfield',
   addressLine2: 'Sub Gen Ricarte San Juan Cainta Rizal',
@@ -57,20 +79,20 @@ export const DENTAL_SERVICES = [
 export const SERVICE_GROUPS = [
   {
     id: 'preventive',
-    title: 'Preventive',
-    description: 'Keep your smile healthy with routine care.',
+    title: 'Stay healthy',
+    description: 'Gentle checkups and cleanings that keep small concerns from becoming big worries.',
     items: ['Dental cleaning', 'Oral prophylaxis', 'Dental consultation', 'Pediatric dentistry'],
   },
   {
     id: 'restorative',
-    title: 'Restorative',
-    description: 'Repair and protect teeth that need attention.',
+    title: 'Feel better',
+    description: 'Thoughtful treatment when something hurts or needs repair — explained clearly first.',
     items: ['Tooth extraction', 'Dental filling', 'Root canal treatment', 'Dentures'],
   },
   {
     id: 'cosmetic',
-    title: 'Cosmetic & alignment',
-    description: 'Enhance confidence with smile-focused care.',
+    title: 'Smile with confidence',
+    description: 'Care that helps you feel proud of your smile again.',
     items: ['Braces / orthodontics', 'Teeth whitening'],
   },
 ];

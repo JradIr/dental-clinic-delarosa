@@ -22,7 +22,7 @@ export default function PublicFooter() {
             </div>
             <div className="public-footer-brand-text">
               <p className="public-footer-name">Barnabas Dental</p>
-              <p className="public-footer-tagline">Quality care, close to home</p>
+              <p className="public-footer-tagline">Encouragement in every smile</p>
             </div>
           </Link>
 

@@ -6,6 +6,7 @@ import {
   FaCheck,
   FaClock,
   FaEnvelope,
+  FaHeart,
   FaMapPin,
   FaPhoneAlt,
   FaSignInAlt,
@@ -14,7 +15,7 @@ import {
 import {
   CLINIC_CONTACT,
   CLINIC_HOURS,
-  CLINIC_STORY,
+  HOME_COPY,
   SERVICE_GROUPS,
 } from '../../config/publicContent';
 import { useAuth } from '../../hooks/useAuth';
@@ -58,22 +59,21 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="public-home public-home--v3">
-      <section className="public-hero-v3" id="top">
-        <div className="public-hero-v3-glow" aria-hidden />
-        <div className="public-container public-hero-v3-inner">
-          <p className="public-hero-v3-brand">Barnabas Dental</p>
-          <h1 className="public-hero-v3-title">Care for your smile, made simple</h1>
-          <p className="public-hero-v3-lead">
-            Compassionate dental care in Cainta — book online and manage your visits with
-            confidence.
-          </p>
-          <div className="public-hero-v3-actions">
+    <div className="public-home public-home--care">
+      {/* 1. Hero — brand + one promise + CTAs + clinic atmosphere */}
+      <section className="public-hero-care" id="top">
+        <div className="public-hero-care__photo" aria-hidden />
+        <div className="public-hero-care__wash" aria-hidden />
+        <div className="public-container public-hero-care__inner">
+          <p className="public-hero-care__brand">Barnabas Dental</p>
+          <h1 className="public-hero-care__title">{HOME_COPY.heroTitle}</h1>
+          <p className="public-hero-care__lead">{HOME_COPY.heroLead}</p>
+          <div className="public-hero-care__actions">
             <Link to={bookPath} className="public-btn public-btn-primary">
               <FaCalendarCheck aria-hidden />
               Book appointment
             </Link>
-            <Link to="/login" className="public-btn public-btn-ghost">
+            <Link to="/login" className="public-btn public-btn-ghost-light">
               <FaSignInAlt aria-hidden />
               Patient login
             </Link>
@@ -82,56 +82,71 @@ export default function HomePage() {
       </section>
 
       <main>
-        <section className="public-block public-about-v3" id="about">
+        {/* 2. Encouragement — emotional meaning of the brand */}
+        <section className="public-block public-promise" id="about" aria-labelledby="promise-heading">
+          <div className="public-container public-promise__inner">
+            <span className="public-promise__icon" aria-hidden>
+              <FaHeart />
+            </span>
+            <p className="public-section-kicker">Our promise</p>
+            <h2 id="promise-heading" className="public-block-title">
+              {HOME_COPY.promiseTitle}
+            </h2>
+            <p className="public-promise__lead">{HOME_COPY.promiseLead}</p>
+          </div>
+        </section>
+
+        {/* 3. Clinic story — one clear story beat */}
+        <section className="public-block public-story-care" aria-labelledby="story-heading">
           <div className="public-container">
-            <div className="public-feature-panel">
-              <figure className="public-feature-panel__media">
+            <div className="public-story-care__layout">
+              <figure className="public-story-care__media">
                 <img
                   src="/images/home-about.jpg"
-                  alt="Bright treatment room at Barnabas Dental Clinic"
+                  alt="Bright, welcoming treatment room at Barnabas Dental Clinic"
                   width={960}
                   height={540}
                   loading="lazy"
                 />
               </figure>
-              <div className="public-feature-panel__body">
+              <div className="public-story-care__body">
                 <p className="public-section-kicker">Our clinic</p>
-                <h2 className="public-block-title">Care you can trust since 2006</h2>
-                <div className="public-about-v3-rule" aria-hidden />
-                <div className="public-about-v3-copy">
-                  {CLINIC_STORY.map((paragraph, index) => (
-                    <p key={index}>{paragraph}</p>
-                  ))}
-                </div>
+                <h2 id="story-heading" className="public-block-title">
+                  {HOME_COPY.aboutTitle}
+                </h2>
+                <p className="public-story-care__lead">{HOME_COPY.aboutLead}</p>
+                <ul className="public-story-care__points">
+                  <li>Compassionate care for every age</li>
+                  <li>Clear explanations before every treatment</li>
+                  <li>A calm place to feel at ease</li>
+                </ul>
                 <Link to="/about" className="public-text-link">
-                  Full story &amp; mission →
+                  Read our full story →
                 </Link>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="public-block public-services-v3" id="services">
+        {/* 4. Services — easy to scan, encouraging titles */}
+        <section className="public-block public-services-care" id="services" aria-labelledby="services-heading">
           <div className="public-container">
-            <div className="public-feature-panel public-feature-panel--reverse">
-              <figure className="public-feature-panel__media">
-                <img
-                  src="/images/home-services.jpg"
-                  alt="Professional dental care instruments prepared for treatment"
-                  width={960}
-                  height={540}
-                  loading="lazy"
-                />
-              </figure>
-              <div className="public-feature-panel__body">
-                <header className="public-block-header public-block-header--flush">
-                  <p className="public-section-kicker">Our services</p>
-                  <h2 className="public-block-title">What we offer</h2>
-                  <p className="public-block-lead">
-                    Preventive, restorative, and cosmetic care for the whole family.
-                  </p>
-                </header>
-              </div>
+            <header className="public-block-header public-services-care__header">
+              <p className="public-section-kicker">How we help</p>
+              <h2 id="services-heading" className="public-block-title">
+                {HOME_COPY.servicesTitle}
+              </h2>
+              <p className="public-block-lead">{HOME_COPY.servicesLead}</p>
+            </header>
+
+            <div className="public-services-care__visual">
+              <img
+                src="/images/home-services.jpg"
+                alt="Professional dental care prepared with care"
+                width={1200}
+                height={480}
+                loading="lazy"
+              />
             </div>
 
             <div className="public-services-v3-grid">
@@ -155,10 +170,19 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="public-block public-visit-v3" id="visit">
+        {/* 5. Visit — practical + welcoming */}
+        <section className="public-block public-visit-care" id="visit" aria-labelledby="visit-heading">
           <div className="public-container">
-            <div className="public-feature-panel">
-              <figure className="public-feature-panel__media">
+            <header className="public-block-header">
+              <p className="public-section-kicker">Visit us</p>
+              <h2 id="visit-heading" className="public-block-title">
+                {HOME_COPY.visitTitle}
+              </h2>
+              <p className="public-block-lead">{HOME_COPY.visitLead}</p>
+            </header>
+
+            <div className="public-visit-care__layout">
+              <figure className="public-visit-care__media">
                 <img
                   src="/images/home-visit.jpg"
                   alt="Welcoming reception area at Barnabas Dental Clinic"
@@ -167,90 +191,82 @@ export default function HomePage() {
                   loading="lazy"
                 />
               </figure>
-              <div className="public-feature-panel__body">
-                <header className="public-block-header public-block-header--flush">
-                  <p className="public-section-kicker">Visit us</p>
-                  <h2 className="public-block-title">Plan your visit</h2>
-                  <p className="public-block-lead">
-                    Find us in Cainta and check when the clinic is open.
-                  </p>
-                </header>
-              </div>
-            </div>
 
-            <div className="public-visit-v3-layout">
-              <div className="public-visit-v3-contact-card">
-                <header className="public-visit-v3-card-head">
-                  <FaMapPin aria-hidden />
-                  <h3>Contact</h3>
-                </header>
-                <ul className="public-visit-v3-list">
-                  <li>
-                    <span className="public-visit-v3-icon" aria-hidden>
-                      <FaMapPin />
-                    </span>
-                    <div className="public-visit-copy">
-                      <span className="public-visit-label">Address</span>
-                      <span className="public-visit-value">
-                        {CLINIC_CONTACT.addressLine1}
-                        <br />
-                        {CLINIC_CONTACT.addressLine2}
+              <div className="public-visit-care__details">
+                <div className="public-visit-v3-contact-card">
+                  <header className="public-visit-v3-card-head">
+                    <FaMapPin aria-hidden />
+                    <h3>Find &amp; reach us</h3>
+                  </header>
+                  <ul className="public-visit-v3-list">
+                    <li>
+                      <span className="public-visit-v3-icon" aria-hidden>
+                        <FaMapPin />
                       </span>
-                    </div>
-                  </li>
-                  <li>
-                    <span className="public-visit-v3-icon" aria-hidden>
-                      <FaPhoneAlt />
-                    </span>
-                    <div className="public-visit-copy">
-                      <span className="public-visit-label">Phone</span>
-                      <a href={`tel:${CLINIC_CONTACT.phone}`} className="public-visit-value">
-                        {CLINIC_CONTACT.phoneDisplay}
-                      </a>
-                    </div>
-                  </li>
-                  <li>
-                    <span className="public-visit-v3-icon" aria-hidden>
-                      <FaEnvelope />
-                    </span>
-                    <div className="public-visit-copy">
-                      <span className="public-visit-label">Email</span>
-                      <a href={`mailto:${CLINIC_CONTACT.email}`} className="public-visit-value">
-                        {CLINIC_CONTACT.email}
-                      </a>
-                    </div>
-                  </li>
-                </ul>
-              </div>
+                      <div className="public-visit-copy">
+                        <span className="public-visit-label">Address</span>
+                        <span className="public-visit-value">
+                          {CLINIC_CONTACT.addressLine1}
+                          <br />
+                          {CLINIC_CONTACT.addressLine2}
+                        </span>
+                      </div>
+                    </li>
+                    <li>
+                      <span className="public-visit-v3-icon" aria-hidden>
+                        <FaPhoneAlt />
+                      </span>
+                      <div className="public-visit-copy">
+                        <span className="public-visit-label">Phone</span>
+                        <a href={`tel:${CLINIC_CONTACT.phone}`} className="public-visit-value">
+                          {CLINIC_CONTACT.phoneDisplay}
+                        </a>
+                      </div>
+                    </li>
+                    <li>
+                      <span className="public-visit-v3-icon" aria-hidden>
+                        <FaEnvelope />
+                      </span>
+                      <div className="public-visit-copy">
+                        <span className="public-visit-label">Email</span>
+                        <a href={`mailto:${CLINIC_CONTACT.email}`} className="public-visit-value">
+                          {CLINIC_CONTACT.email}
+                        </a>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
 
-              <div className="public-visit-v3-hours" id="hours">
-                <header className="public-visit-v3-card-head">
-                  <FaClock aria-hidden />
-                  <h3>Clinic hours</h3>
-                </header>
-                <dl>
-                  <div>
-                    <dt>{CLINIC_HOURS.days}</dt>
-                    <dd>
-                      {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Lunch break</dt>
-                    <dd>{CLINIC_HOURS.lunch}</dd>
-                  </div>
-                </dl>
+                <div className="public-visit-v3-hours" id="hours">
+                  <header className="public-visit-v3-card-head">
+                    <FaClock aria-hidden />
+                    <h3>Clinic hours</h3>
+                  </header>
+                  <dl>
+                    <div>
+                      <dt>{CLINIC_HOURS.days}</dt>
+                      <dd>
+                        {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Lunch break</dt>
+                      <dd>{CLINIC_HOURS.lunch}</dd>
+                    </div>
+                  </dl>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="public-cta-band public-cta-band--v3" id="portal">
+        {/* 6. Closing encouragement + portal CTA */}
+        <section className="public-cta-band public-cta-band--care" id="portal">
           <div className="public-container public-cta-band-inner">
             <div className="public-cta-band-copy">
-              <p className="public-cta-band-kicker">Patient portal</p>
-              <h2>Ready to book?</h2>
-              <p>Sign in to reserve a slot, track visits, and manage billing.</p>
+              <p className="public-cta-band-kicker">We are with you</p>
+              <h2>{HOME_COPY.ctaTitle}</h2>
+              <p>{HOME_COPY.ctaLead}</p>
             </div>
             <div className="public-cta-band-actions">
               <Link to={bookPath} className="public-btn public-btn-on-teal public-btn-sm">
@@ -259,7 +275,7 @@ export default function HomePage() {
               </Link>
               <Link to="/register" className="public-btn public-btn-ghost-light public-btn-sm">
                 <FaUserPlus aria-hidden />
-                Register
+                Create account
               </Link>
             </div>
           </div>
