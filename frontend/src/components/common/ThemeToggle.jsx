@@ -4,37 +4,27 @@ import { useTheme } from '../../hooks/useTheme';
 /**
  * @param {object} props
  * @param {string} [props.className]
- * @param {boolean} [props.showLabel] — show Dark mode / Light mode names (auth pages)
+ * @param {boolean} [props.showLabel] — labeled switch control (auth pages)
  */
 export default function ThemeToggle({ className = '', showLabel = false }) {
-  const { isDark, setTheme, toggleTheme } = useTheme();
+  const { isDark, toggleTheme } = useTheme();
 
   if (showLabel) {
+    // Show only the mode they can switch to (not the current mode).
+    const label = isDark ? 'Light mode' : 'Dark mode';
+    const Icon = isDark ? FiSun : FiMoon;
+
     return (
-      <div
-        className={`theme-mode-switch ${className}`.trim()}
-        role="group"
-        aria-label="Color theme"
+      <button
+        type="button"
+        className={`theme-mode-switch theme-mode-switch--single ${className}`.trim()}
+        onClick={toggleTheme}
+        aria-label={`Switch to ${label.toLowerCase()}`}
+        title={label}
       >
-        <button
-          type="button"
-          className={`theme-mode-switch__btn${!isDark ? ' is-active' : ''}`}
-          onClick={() => setTheme('light')}
-          aria-pressed={!isDark}
-        >
-          <FiSun className="theme-mode-switch__icon" aria-hidden />
-          <span>Light mode</span>
-        </button>
-        <button
-          type="button"
-          className={`theme-mode-switch__btn${isDark ? ' is-active' : ''}`}
-          onClick={() => setTheme('dark')}
-          aria-pressed={isDark}
-        >
-          <FiMoon className="theme-mode-switch__icon" aria-hidden />
-          <span>Dark mode</span>
-        </button>
-      </div>
+        <Icon className="theme-mode-switch__icon" aria-hidden />
+        <span>{label}</span>
+      </button>
     );
   }
 
