@@ -16,6 +16,7 @@ export default function AppointmentCard({
   cancelling,
   showActions = true,
   compactTime = false,
+  showNextStep = true,
 }) {
   const canManage = ACTIVE_FOR_ACTIONS.has(appointment.status);
   const billBalance = billingRecord ? Number(billingRecord.balance) : null;
@@ -26,6 +27,8 @@ export default function AppointmentCard({
     billBalance != null &&
     billBalance > 0;
   const nextStep = getPatientNextStepHint(appointment, { paymentPending, billBalance });
+  const showHoldTimer = Boolean(appointment.pencil_expires_at && PENCIL_STATUSES.has(appointment.status));
+  const showNextStepHint = showNextStep && nextStep && !showHoldTimer;
   const startLabel = formatTime(appointment.start_time);
   const endLabel = appointment.end_time ? formatTime(appointment.end_time) : null;
   const timeLabel = endLabel ? `${startLabel} – ${endLabel}` : startLabel;
@@ -55,16 +58,13 @@ export default function AppointmentCard({
               ? formatPrice(appointment.total_amount)
               : `${formatPrice(appointment.total_amount)} · ${formatDuration(appointment.total_duration_minutes)}`}
           </p>
-          {appointment.pencil_expires_at && (
+          {showHoldTimer && (
             <div className="mt-2">
               <PencilCountdown expiresAt={appointment.pencil_expires_at} />
             </div>
           )}
-          {nextStep && (
-            <p className="mt-2 rounded-lg border border-clinic-100 bg-clinic-50/80 px-3 py-2 text-xs leading-relaxed text-clinic-body sm:text-sm">
-              <span className="font-medium text-clinic-heading">Next: </span>
-              {nextStep}
-            </p>
+          {showNextStepHint && (
+            <p className="mt-2 text-sm text-clinic-body">{nextStep}</p>
           )}
         </div>
         {(showActions && (canManage || showPay)) && (

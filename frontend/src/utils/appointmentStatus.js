@@ -56,7 +56,7 @@ export function getPatientNextStepHint(appointment, { paymentPending = false, bi
       return 'The clinic is reviewing your GCash receipt. You will be notified when it is approved.';
     }
     if (billBalance != null && billBalance > 0) {
-      return 'Pay with GCash to confirm this slot before the hold expires.';
+      return null;
     }
     return 'Complete GCash payment to keep this slot.';
   }

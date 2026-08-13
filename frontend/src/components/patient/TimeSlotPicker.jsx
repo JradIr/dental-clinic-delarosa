@@ -42,7 +42,7 @@ export default function TimeSlotPicker({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="min-w-0 text-sm text-clinic-body">
           Auto-matched · {durationLabel} ·{' '}
-          {showPaidOption ? `${pencilHours}hr pencil booking` : 'Pay via GCash after booking'}
+          {showPaidOption ? `${pencilHours}hr hold after booking` : 'GCash payment after booking'}
         </p>
         <button type="button" className="btn-ghost btn-sm shrink-0 self-start sm:self-auto" onClick={onRefresh}>
           ↻ Refresh

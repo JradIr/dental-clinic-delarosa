@@ -2,6 +2,20 @@
 
 Use this before capstone demo / panel defense.
 
+**Requirements map:** [REQ_TRACEABILITY.md](./REQ_TRACEABILITY.md) · **Timed demo:** [DEMO_SCRIPT.md](./DEMO_SCRIPT.md)
+
+---
+
+## 0. Capstone 9.0 pack (quick wins)
+
+- [ ] [REQ_TRACEABILITY.md](./REQ_TRACEABILITY.md) printed or open during Q&A
+- [ ] Rehearse [DEMO_SCRIPT.md](./DEMO_SCRIPT.md) once (phone + laptop)
+- [ ] Live deploy health: `GET /api/health/` → `"status":"ok"`, `"database":"ok"`, `"ocr":{"available":true}`
+- [ ] `CLOUDINARY_URL` on Render (GCash proofs persist)
+- [ ] `RESEND_API_KEY` + `DEFAULT_FROM_EMAIL` on Render (email reminders — REQ025)
+- [ ] Backend tests: `python manage.py test users appointments billing clinical reports config`
+- [ ] Frontend smoke: `cd frontend && npm run test:e2e:install && npm run test:e2e` (public pages)
+
 ---
 
 ## 1. Accounts & roles

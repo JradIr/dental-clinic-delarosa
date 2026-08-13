@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import QueryState from '../../components/common/QueryState';
-import AlertBanner from '../../components/common/AlertBanner';
 import BookingForm from '../../components/patient/BookingForm';
 import ClinicPolicyBanner from '../../components/patient/ClinicPolicyBanner';
+import PatientNotice from '../../components/patient/PatientNotice';
+import ProfileCompletionBanner from '../../components/patient/ProfileCompletionBanner';
 import { FormSkeleton } from '../../components/patient/PatientSkeletons';
 import {
   useAppointments,
@@ -17,16 +18,11 @@ import {
 } from '../../hooks/useAppointments';
 import { useDentistDirectory } from '../../hooks/useDentists';
 import DentistDirectoryPanel from '../../components/dentists/DentistDirectoryPanel';
-import AppointmentParticipants from '../../components/appointments/AppointmentParticipants';
-import ProfileCompletionBanner from '../../components/patient/ProfileCompletionBanner';
 import { useAuth } from '../../hooks/useAuth';
 import { parseApiDate, toApiDate } from '../../utils/clinicDates';
 import { parseApiError } from '../../utils/formatters';
-import {
-  isBookingBlocked,
-  needsProfileCompletion,
-} from '../../utils/patientDemographics';
-import { getUpcomingBookingBlock } from '../../utils/patientBooking';
+import { isBookingBlocked, needsProfileCompletion } from '../../utils/patientDemographics';
+import { formatBookingSuccessMessage, getUpcomingBookingBlock } from '../../utils/patientBooking';
 
 export default function BookAppointmentPage() {
   const navigate = useNavigate();
@@ -72,7 +68,9 @@ export default function BookAppointmentPage() {
   const displayDate = selectedDate || (slots.data?.date ? parseApiDate(slots.data.date) : null);
 
   const activeList = activeAppointments.data || [];
-  const bookingBlock = getUpcomingBookingBlock(activeList, clinic.data?.pencil_booking_hours || 4);
+  const pencilHours = clinic.data?.pencil_booking_hours || 4;
+  const bookingBlock = getUpcomingBookingBlock(activeList, pencilHours);
+  const bookingBlocked = isBookingBlocked(user) || Boolean(bookingBlock);
 
   const toggleProcedure = (id) => {
     const numId = Number(id);
@@ -91,12 +89,8 @@ export default function BookAppointmentPage() {
 
   const handleBook = async (bookingType, startTime) => {
     setError('');
-    if (bookingBlock) {
-      setError(bookingBlock.message);
-      return;
-    }
     if (!displayDate || !startTime || (!selectedPackageId && selectedProcedures.length === 0)) {
-      setError('Please select a package or procedure, date, and time.');
+      setError('Please select a service, date, and time.');
       return;
     }
     try {
@@ -115,9 +109,7 @@ export default function BookAppointmentPage() {
       await createMutation.mutateAsync(payload);
       navigate('/patient/appointments', {
         replace: true,
-        state: {
-          message: `Your slot is on hold! Pay via GCash within ${clinic.data?.pencil_booking_hours || 4} hours to confirm your appointment.`,
-        },
+        state: { message: formatBookingSuccessMessage(pencilHours) },
       });
     } catch (err) {
       setError(parseApiError(err));
@@ -134,27 +126,18 @@ export default function BookAppointmentPage() {
     }
   }, [dentistList[0]?.id, dentistList.length]);
 
-  const pencilHours = clinic.data?.pencil_booking_hours || 4;
-  const bookingBlocked = isBookingBlocked(user) || Boolean(bookingBlock);
-
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Book appointment"
-        subtitle="Select a service, then confirm with GCash"
-      />
+      <PageHeader title="Book appointment" subtitle="Choose a service and time slot" />
 
       {needsProfileCompletion(user) && <ProfileCompletionBanner user={user} />}
       {bookingBlock && (
-        <div className="space-y-2">
-          <AlertBanner variant="warning" message={bookingBlock.message} />
-          <Link
-            to="/patient/appointments"
-            className="text-sm text-clinic-500 hover:text-clinic-700"
-          >
-            View my appointments →
-          </Link>
-        </div>
+        <PatientNotice
+          variant="warning"
+          title={bookingBlock.title}
+          message={bookingBlock.message}
+          action={bookingBlock.action}
+        />
       )}
 
       <QueryState
@@ -188,67 +171,53 @@ export default function BookAppointmentPage() {
 
         {!bookingBlocked && (
           <>
-        <DentistDirectoryPanel
-          dentists={dentistList}
-          loading={dentists.isLoading}
-          error={dentists.error}
-          onRetry={() => dentists.refetch()}
-          selectable
-          selectedDentistId={preferredDentist?.id}
-        />
-
-        {preferredDentist && (
-          <div className="card flex items-center gap-4">
-            <p className="text-sm font-medium text-clinic-body">Booking preview</p>
-            <AppointmentParticipants
-              patient={user}
-              dentist={{
-                ...preferredDentist,
-                full_name: preferredDentist.display_name,
-                role_slugs: ['dentist'],
-              }}
+            <DentistDirectoryPanel
+              dentists={dentistList}
+              loading={dentists.isLoading}
+              error={dentists.error}
+              onRetry={() => dentists.refetch()}
+              selectable
+              selectedDentistId={preferredDentist?.id}
             />
-          </div>
-        )}
 
-        <BookingForm
-          procedures={procList}
-          packages={packageList}
-          selectedProcedures={selectedProcedures}
-          onToggleProcedure={toggleProcedure}
-          selectedPackageId={selectedPackageId}
-          onSelectPackage={handleSelectPackage}
-          selectedDate={displayDate}
-          onSelectDate={setSelectedDate}
-          slots={slots.data?.slots || []}
-          slotsMessage={slots.data?.message || ''}
-          dailyFull={Boolean(slots.data?.daily_full)}
-          slotsLoading={slots.isLoading}
-          pencilHours={pencilHours}
-          totalAmount={totalAmount}
-          totalDuration={totalDuration}
-          autoMatchLabel={slots.data?.duration_label || ''}
-          notes={notes}
-          onNotesChange={setNotes}
-          booking={createMutation.isPending}
-          onBook={handleBook}
-          onRefreshSlots={() => slots.refetch()}
-        />
+            <BookingForm
+              procedures={procList}
+              packages={packageList}
+              selectedProcedures={selectedProcedures}
+              onToggleProcedure={toggleProcedure}
+              selectedPackageId={selectedPackageId}
+              onSelectPackage={handleSelectPackage}
+              selectedDate={displayDate}
+              onSelectDate={setSelectedDate}
+              slots={slots.data?.slots || []}
+              slotsMessage={slots.data?.message || ''}
+              dailyFull={Boolean(slots.data?.daily_full)}
+              slotsLoading={slots.isLoading}
+              pencilHours={pencilHours}
+              totalAmount={totalAmount}
+              totalDuration={totalDuration}
+              autoMatchLabel={slots.data?.duration_label || ''}
+              notes={notes}
+              onNotesChange={setNotes}
+              booking={createMutation.isPending}
+              onBook={handleBook}
+              onRefreshSlots={() => slots.refetch()}
+            />
 
-        {slots.data?.daily_full && (
-          <p className="text-sm text-amber-700">
-            This day is full.{' '}
-            <button
-              type="button"
-              className="font-medium text-clinic-500 underline"
-              onClick={() => navigate('/patient/waiting-list')}
-            >
-              Join the waiting list
-            </button>
-          </p>
-        )}
+            {slots.data?.daily_full && (
+              <p className="text-sm text-amber-700">
+                This day is full.{' '}
+                <button
+                  type="button"
+                  className="font-medium text-clinic-500 underline"
+                  onClick={() => navigate('/patient/waiting-list')}
+                >
+                  Join the waiting list
+                </button>
+              </p>
+            )}
 
-        <ClinicPolicyBanner clinicInfo={clinic.data} />
+            <ClinicPolicyBanner clinicInfo={clinic.data} />
           </>
         )}
       </QueryState>

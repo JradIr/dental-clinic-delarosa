@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import App from './App';
 import AppErrorBoundary from './components/common/AppErrorBoundary';
+import ScrollToTop from './components/common/ScrollToTop';
 import './index.css';
 import './styles/public-pages.css';
 import './styles/patient-auth.css';
@@ -22,6 +23,7 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
+        <ScrollToTop />
         <AuthProvider>
           <ThemeProvider>
             <AppErrorBoundary>

@@ -1,5 +1,4 @@
 import { FaTooth } from 'react-icons/fa';
-import { APP_NAME } from '../../../utils/constants';
 
 export default function PatientAuthBrand() {
   return (
@@ -7,8 +6,10 @@ export default function PatientAuthBrand() {
       <div className="patient-auth-brand-icon" aria-hidden>
         <FaTooth />
       </div>
-      <p className="patient-auth-brand-name">{APP_NAME}</p>
-      <p className="patient-auth-brand-tag">Sign in to your account</p>
+      <p className="patient-auth-brand-name">
+        Barnabas <span>Dental</span>
+      </p>
+      <p className="patient-auth-brand-tag">Patient portal · Book &amp; manage visits</p>
     </div>
   );
 }

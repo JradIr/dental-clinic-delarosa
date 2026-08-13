@@ -1,28 +1,20 @@
-import { Link } from 'react-router-dom';
-import AlertBanner from '../common/AlertBanner';
+import PatientNotice from './PatientNotice';
 import {
   formatMissingProfileFields,
   needsProfileCompletion,
 } from '../../utils/patientDemographics';
 
-export default function ProfileCompletionBanner({ user, showLink = true }) {
+export default function ProfileCompletionBanner({ user }) {
   if (!needsProfileCompletion(user)) return null;
 
   const missing = formatMissingProfileFields(user);
 
   return (
-    <div className="space-y-2">
-      <AlertBanner
-        variant="warning"
-        message={`Add your ${missing} to book appointments.`}
-      />
-      {showLink && (
-        <div className="flex justify-start">
-          <Link to="/patient/profile" className="text-link text-sm">
-            Update profile →
-          </Link>
-        </div>
-      )}
-    </div>
+    <PatientNotice
+      variant="warning"
+      title="Profile incomplete"
+      message={`Add your ${missing} before booking.`}
+      action={{ to: '/patient/profile', label: 'Update profile' }}
+    />
   );
 }

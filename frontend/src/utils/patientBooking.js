@@ -1,3 +1,5 @@
+import { needsProfileCompletion } from './patientDemographics';
+
 const PENCIL_STATUSES = new Set(['pencil_booked', 'pencil']);
 
 export function getUpcomingBookingBlock(activeAppointments = [], pencilHours = 4) {
@@ -7,13 +9,34 @@ export function getUpcomingBookingBlock(activeAppointments = [], pencilHours = 4
   if (hasPencil) {
     return {
       type: 'pencil',
-      message: `You already have a slot on hold. Pay via GCash within ${pencilHours} hours, cancel it, or wait for it to expire before booking another appointment.`,
+      title: 'Slot on hold',
+      message: `Pay via GCash within ${pencilHours} hours, or cancel this appointment to book a different time.`,
+      action: { to: '/patient/appointments', label: 'View appointment' },
     };
   }
 
   return {
     type: 'upcoming',
-    message:
-      'You already have an upcoming appointment. Cancel it or wait until after your visit before booking another slot.',
+    title: 'Upcoming visit scheduled',
+    message: 'You can only have one appointment at a time. Cancel or complete this visit before booking again.',
+    action: { to: '/patient/appointments', label: 'View appointment' },
   };
+}
+
+export function getPatientPrimaryAction({ user, activeAppointments = [], pencilHours = 4 }) {
+  if (needsProfileCompletion(user)) {
+    return { to: '/patient/profile', label: 'Complete profile' };
+  }
+  if (activeAppointments.length > 0 || getUpcomingBookingBlock(activeAppointments, pencilHours)) {
+    return { to: '/patient/appointments', label: 'My appointments' };
+  }
+  return { to: '/patient/book', label: 'Book appointment' };
+}
+
+export function shouldShowWelcomeTip(user, activeAppointments = []) {
+  return !needsProfileCompletion(user) && activeAppointments.length === 0;
+}
+
+export function formatBookingSuccessMessage(pencilHours = 4) {
+  return `Slot reserved. Pay via GCash within ${pencilHours} hours to confirm your visit.`;
 }

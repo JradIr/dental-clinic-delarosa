@@ -153,6 +153,28 @@
 
 [data-theme='dark'] .patient-auth-page {
   position: relative;
+  background: #021a1a;
+}
+
+[data-theme='dark'] .patient-auth-scene__wash {
+  background:
+    linear-gradient(
+      125deg,
+      rgba(2, 26, 26, 0.92) 0%,
+      rgba(4, 60, 60, 0.82) 45%,
+      rgba(6, 90, 90, 0.7) 70%,
+      rgba(2, 20, 20, 0.9) 100%
+    ),
+    radial-gradient(ellipse 70% 55% at 15% 20%, rgba(61, 189, 189, 0.18), transparent 60%),
+    radial-gradient(ellipse 55% 50% at 90% 85%, rgba(0, 0, 0, 0.45), transparent 55%);
+}
+
+[data-theme='dark'] .patient-auth-page .patient-auth-card.public-main-card {
+  background: rgba(22, 32, 32, 0.88);
+  border-color: rgba(61, 189, 189, 0.22);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(61, 189, 189, 0.08);
 }
 
 .admin-auth-page,

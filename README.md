@@ -109,7 +109,33 @@ Buksan sa browser: **http://localhost:5173** (frontend proxy ang `/api` papunta 
 
 See **[DEPLOYMENT.md](DEPLOYMENT.md)** for Render, Vercel, Aiven, Cloudinary media, and production deploy.
 
-**Capstone demo:** [DEFENSE_CHECKLIST.md](DEFENSE_CHECKLIST.md) · [DEMO_GCASH.md](DEMO_GCASH.md)
+**Capstone demo:** [DEFENSE_CHECKLIST.md](DEFENSE_CHECKLIST.md) · [DEMO_GCASH.md](DEMO_GCASH.md) · [REQ_TRACEABILITY.md](REQ_TRACEABILITY.md) · [DEMO_SCRIPT.md](DEMO_SCRIPT.md)
+
+## Automated tests
+
+**Backend** (from `backend/` with venv active):
+
+```powershell
+python manage.py test users appointments billing clinical reports config
+```
+
+Key suites: `billing.tests_payment`, `billing.tests_ocr`, `appointments.tests_security`, `config.tests_health`.
+
+**Frontend E2E** (from `frontend/` — starts Vite dev server automatically):
+
+```powershell
+npm install
+npm run test:e2e:install    # once — downloads Chromium (~150MB)
+npm run test:e2e
+```
+
+Optional full patient login flow (needs API + test patient):
+
+```powershell
+$env:PLAYWRIGHT_PATIENT_EMAIL="patient@example.com"
+$env:PLAYWRIGHT_PATIENT_PASSWORD="YourTestPass123!"
+npm run test:e2e -- e2e/patient-gcash-flow.spec.js
+```
 
 ## Automated backups (REQ024)
 
