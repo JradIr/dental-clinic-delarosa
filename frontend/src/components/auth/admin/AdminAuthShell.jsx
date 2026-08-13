@@ -7,7 +7,7 @@ export default function AdminAuthShell({ children }) {
   return (
     <div className="admin-auth-page portal-shell" data-portal="admin" data-theme={theme}>
       <div className="staff-auth-theme-bar">
-        <ThemeToggle />
+        <ThemeToggle showLabel />
       </div>
       <div className="admin-auth-card">{children}</div>
     </div>

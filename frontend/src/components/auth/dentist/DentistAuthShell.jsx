@@ -7,7 +7,7 @@ export default function DentistAuthShell({ children }) {
   return (
     <div className="dentist-auth-page portal-shell" data-portal="dentist" data-theme={theme}>
       <div className="staff-auth-theme-bar">
-        <ThemeToggle />
+        <ThemeToggle showLabel />
       </div>
       <div className="dentist-auth-card">{children}</div>
     </div>

@@ -7,7 +7,7 @@ export default function ReceptionistAuthShell({ children }) {
   return (
     <div className="receptionist-auth-page portal-shell" data-portal="receptionist" data-theme={theme}>
       <div className="staff-auth-theme-bar">
-        <ThemeToggle />
+        <ThemeToggle showLabel />
       </div>
       <div className="receptionist-auth-card">{children}</div>
     </div>

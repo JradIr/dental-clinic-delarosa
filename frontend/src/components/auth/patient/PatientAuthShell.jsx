@@ -39,7 +39,7 @@ export default function PatientAuthShell({ children, wide = false }) {
       </div>
 
       <div className="patient-auth-theme-bar">
-        <ThemeToggle />
+        <ThemeToggle showLabel />
       </div>
 
       <div className={cardClass}>
