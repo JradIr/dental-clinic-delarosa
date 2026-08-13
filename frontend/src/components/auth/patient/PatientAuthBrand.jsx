@@ -9,7 +9,7 @@ export default function PatientAuthBrand() {
       <p className="patient-auth-brand-name">
         Barnabas <span>Dental</span>
       </p>
-      <p className="patient-auth-brand-tag">Sign in to your patient account</p>
+      <p className="patient-auth-brand-tag">Patient sign in</p>
     </div>
   );
 }

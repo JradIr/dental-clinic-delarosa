@@ -258,7 +258,6 @@
 .patient-auth-page {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
 }
 
 .patient-auth-theme-bar {
@@ -268,157 +267,13 @@
   z-index: 20;
 }
 
-/* ---------- Showcase (login): professional split panel ---------- */
+/* ---------- Simple professional ---------- */
 
-.patient-auth-page--showcase {
-  display: block;
-  padding: 0;
-  background: #f7fbfb;
+.patient-auth-page--simple {
+  background: #f4fafa;
 }
 
-.patient-auth-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-
-.patient-auth-aside {
-  position: relative;
-  overflow: hidden;
-  color: #fff;
-  display: flex;
-  align-items: flex-end;
-  padding: clamp(2rem, 5vw, 3.5rem);
-}
-
-.patient-auth-aside__photo {
-  position: absolute;
-  inset: 0;
-  background: url('/images/home-about.jpg') center / cover no-repeat;
-  transform: scale(1.04);
-  animation: patientAuthKenBurns 32s ease-in-out infinite alternate;
-  filter: saturate(1.04) contrast(1.03);
-}
-
-.patient-auth-aside__wash {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      165deg,
-      rgba(4, 70, 70, 0.35) 0%,
-      rgba(4, 88, 88, 0.55) 38%,
-      rgba(3, 55, 55, 0.92) 100%
-    ),
-    radial-gradient(ellipse 70% 50% at 20% 10%, rgba(94, 234, 212, 0.22), transparent 55%);
-}
-
-.patient-auth-aside__content {
-  position: relative;
-  z-index: 1;
-  max-width: 34rem;
-  animation: patientAuthCardIn 0.7s ease both;
-}
-
-.patient-auth-aside__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  margin-bottom: 1.25rem;
-  border-radius: 0.85rem;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(8px);
-  font-size: 1.2rem;
-}
-
-.patient-auth-aside__eyebrow {
-  margin: 0 0 0.65rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(204, 251, 241, 0.92);
-}
-
-.patient-auth-aside__title {
-  margin: 0;
-  font-family: 'Poppins', 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: clamp(2rem, 4.2vw, 3rem);
-  font-weight: 750;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
-  color: #fff;
-}
-
-.patient-auth-aside__title span {
-  display: block;
-  color: #99f6e4;
-}
-
-.patient-auth-aside__lead {
-  margin: 1rem 0 0;
-  font-size: 1rem;
-  line-height: 1.65;
-  color: rgba(236, 253, 245, 0.9);
-  max-width: 32rem;
-}
-
-.patient-auth-aside__trust {
-  list-style: none;
-  margin: 1.75rem 0 0;
-  padding: 0;
-  display: grid;
-  gap: 0.65rem;
-}
-
-.patient-auth-aside__trust li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  font-size: 0.875rem;
-  line-height: 1.45;
-  color: rgba(236, 253, 245, 0.88);
-}
-
-.patient-auth-aside__trust svg {
-  margin-top: 0.15rem;
-  flex-shrink: 0;
-  opacity: 0.9;
-  color: #99f6e4;
-}
-
-.patient-auth-panel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(1.5rem, 4vw, 3rem);
-  background:
-    radial-gradient(ellipse 60% 45% at 90% 0%, rgba(10, 143, 143, 0.08), transparent 55%),
-    linear-gradient(180deg, #f7fbfb 0%, #ffffff 48%, #f4fafa 100%);
-}
-
-.patient-auth-panel__inner {
-  width: 100%;
-  max-width: 420px;
-  animation: patientAuthCardIn 0.65s ease both;
-  animation-delay: 0.08s;
-}
-
-.patient-auth-page--showcase .patient-auth-theme-bar {
-  color: inherit;
-}
-
-/* ---------- Compact (register / forgot): quieter glass card ---------- */
-
-.patient-auth-page--compact {
-  background: #045858;
-}
-
-.patient-auth-scene {
+.patient-auth-simple-bg {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -426,141 +281,46 @@
   overflow: hidden;
 }
 
-.patient-auth-scene__photo {
+.patient-auth-simple-bg__accent {
   position: absolute;
-  inset: -2%;
-  background: url('/images/home-about.jpg') center / cover no-repeat;
-  transform: scale(1.05);
-  animation: patientAuthKenBurns 28s ease-in-out infinite alternate;
-  filter: saturate(1.04) contrast(1.03);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #067272, #0a8f8f 55%, #5eead4);
 }
 
-.patient-auth-scene__wash {
+.patient-auth-simple-bg__soft {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(
-      125deg,
-      rgba(4, 88, 88, 0.9) 0%,
-      rgba(6, 114, 114, 0.78) 45%,
-      rgba(4, 70, 70, 0.88) 100%
-    ),
-    radial-gradient(ellipse 70% 55% at 15% 20%, rgba(125, 211, 211, 0.2), transparent 60%);
+    radial-gradient(ellipse 55% 40% at 12% 0%, rgba(10, 143, 143, 0.1), transparent 60%),
+    radial-gradient(ellipse 45% 35% at 100% 100%, rgba(6, 114, 114, 0.07), transparent 55%),
+    linear-gradient(180deg, #f7fcfc 0%, #f4fafa 50%, #eef7f7 100%);
 }
 
-.patient-auth-scene__glow {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(48px);
-  opacity: 0.4;
-}
-
-.patient-auth-scene__glow--a {
-  width: min(42vw, 360px);
-  height: min(42vw, 360px);
-  top: -8%;
-  left: -6%;
-  background: rgba(94, 234, 212, 0.28);
-  animation: patientAuthFloat 16s ease-in-out infinite;
-}
-
-.patient-auth-scene__glow--b {
-  width: min(48vw, 400px);
-  height: min(48vw, 400px);
-  right: -10%;
-  bottom: -12%;
-  background: rgba(13, 148, 136, 0.32);
-  animation: patientAuthFloat 20s ease-in-out infinite reverse;
-}
-
-.patient-auth-page--compact .patient-auth-card.public-main-card {
+.patient-auth-page--simple .patient-auth-card.public-main-card {
   position: relative;
   z-index: 2;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #d4ecec;
   box-shadow:
-    0 22px 50px rgba(4, 50, 50, 0.32),
-    0 2px 8px rgba(4, 50, 50, 0.1);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  animation: patientAuthCardIn 0.65s ease both;
+    0 1px 2px rgba(4, 88, 88, 0.04),
+    0 12px 32px rgba(4, 88, 88, 0.08);
 }
 
-@keyframes patientAuthKenBurns {
-  from {
-    transform: scale(1.04) translate3d(0, 0, 0);
-  }
-  to {
-    transform: scale(1.1) translate3d(-1.2%, -0.8%, 0);
-  }
-}
-
-@keyframes patientAuthFloat {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(14px, -18px, 0);
-  }
-}
-
-@keyframes patientAuthCardIn {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@media (max-width: 960px) {
-  .patient-auth-split {
-    grid-template-columns: 1fr;
-  }
-
-  .patient-auth-aside {
-    min-height: 42vh;
-    padding: 1.75rem 1.5rem 2rem;
-  }
-
-  .patient-auth-aside__title {
-    font-size: clamp(1.75rem, 7vw, 2.25rem);
-  }
-
-  .patient-auth-aside__lead {
-    font-size: 0.95rem;
-  }
-
-  .patient-auth-panel {
-    padding: 1.5rem 1.15rem 2rem;
-  }
+.patient-auth-card-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--portal-gradient, linear-gradient(135deg, #067272, #0a8f8f));
 }
 
 @media (max-width: 560px) {
   .patient-auth-title {
     font-size: 1.35rem;
-  }
-
-  .patient-auth-aside__trust li {
-    font-size: 0.8rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .patient-auth-aside__photo,
-  .patient-auth-scene__photo,
-  .patient-auth-scene__glow,
-  .patient-auth-aside__content,
-  .patient-auth-panel__inner,
-  .patient-auth-page--compact .patient-auth-card.public-main-card {
-    animation: none !important;
-  }
-
-  .patient-auth-aside__photo,
-  .patient-auth-scene__photo {
-    transform: scale(1.03);
   }
 }
