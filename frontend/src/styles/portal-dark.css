@@ -151,8 +151,8 @@
   z-index: 20;
 }
 
-[data-theme='dark'] .patient-auth-theme-hint {
-  color: rgba(167, 243, 208, 0.75);
+[data-theme='dark'] .patient-auth-page {
+  position: relative;
 }
 
 [data-theme='dark'] .patient-auth-page--live {
