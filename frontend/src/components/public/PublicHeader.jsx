@@ -9,9 +9,9 @@ const navClass = ({ isActive }) =>
 
 const PUBLIC_NAV = [
   { to: '/', end: true, label: 'Home', hint: 'Start here' },
-  { href: '/#about', label: 'About', hint: 'Our clinic' },
-  { href: '/#services', label: 'Services', hint: 'Care we offer' },
-  { href: '/#visit', label: 'Visit', hint: 'Location & hours' },
+  { to: '/about', label: 'About', hint: 'Our clinic' },
+  { to: '/services', label: 'Services', hint: 'Care we offer' },
+  { to: '/visit', label: 'Visit', hint: 'Location & hours' },
 ];
 
 export default function PublicHeader() {
@@ -48,17 +48,17 @@ export default function PublicHeader() {
         </Link>
 
         <nav className="public-nav-desktop" aria-label="Primary">
-          {PUBLIC_NAV.map((item) =>
-            item.to ? (
-              <NavLink key={item.label} to={item.to} end={item.end} className={navClass} title={item.hint}>
-                {item.label}
-              </NavLink>
-            ) : (
-              <a key={item.label} href={item.href} className="public-nav-link" title={item.hint}>
-                {item.label}
-              </a>
-            ),
-          )}
+          {PUBLIC_NAV.map((item) => (
+            <NavLink
+              key={item.label}
+              to={item.to}
+              end={item.end}
+              className={navClass}
+              title={item.hint}
+            >
+              {item.label}
+            </NavLink>
+          ))}
         </nav>
 
         <div className="public-header-actions">
@@ -96,30 +96,18 @@ export default function PublicHeader() {
         hidden={!menuOpen}
       >
         <nav className="public-nav-drawer-inner" aria-label="Mobile">
-          {PUBLIC_NAV.map((item) =>
-            item.to ? (
-              <NavLink
-                key={item.label}
-                to={item.to}
-                end={item.end}
-                className={navClass}
-                onClick={closeMenu}
-              >
-                <span className="public-nav-link-label">{item.label}</span>
-                <span className="public-nav-link-hint">{item.hint}</span>
-              </NavLink>
-            ) : (
-              <a
-                key={item.label}
-                href={item.href}
-                className="public-nav-link public-nav-link--drawer"
-                onClick={closeMenu}
-              >
-                <span className="public-nav-link-label">{item.label}</span>
-                <span className="public-nav-link-hint">{item.hint}</span>
-              </a>
-            ),
-          )}
+          {PUBLIC_NAV.map((item) => (
+            <NavLink
+              key={item.label}
+              to={item.to}
+              end={item.end}
+              className={navClass}
+              onClick={closeMenu}
+            >
+              <span className="public-nav-link-label">{item.label}</span>
+              <span className="public-nav-link-hint">{item.hint}</span>
+            </NavLink>
+          ))}
           <div className="public-nav-drawer-actions">
             <div className="public-nav-drawer-theme">
               <ThemeToggle showLabel />

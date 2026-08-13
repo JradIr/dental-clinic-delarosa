@@ -1,9 +1,9 @@
-import { FaCheck, FaBookOpen, FaInfoCircle } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
+import { FaBookOpen, FaInfoCircle } from 'react-icons/fa';
 import {
   CLINIC_MISSION,
   CLINIC_STORY,
   CLINIC_VISION,
-  DENTAL_SERVICES,
 } from '../../config/publicContent';
 
 export default function AboutPage() {
@@ -13,7 +13,7 @@ export default function AboutPage() {
         <h1>
           About <span>Barnabas Dental</span>
         </h1>
-        <p>Our story, mission, vision, and the services we offer</p>
+        <p>Our story, mission, and the encouragement behind our care.</p>
       </header>
 
       <div className="public-grid-2">
@@ -38,7 +38,7 @@ export default function AboutPage() {
         </section>
       </div>
 
-      <section className="public-card" style={{ marginBottom: '2rem' }}>
+      <section className="public-card" style={{ marginBottom: '1.5rem' }}>
         <div className="public-card-title">
           <FaBookOpen aria-hidden />
           Our story
@@ -50,23 +50,12 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="public-card" id="services">
-        <div className="public-card-title">
-          <FaInfoCircle aria-hidden />
-          Dental services
-        </div>
-        <p className="public-prose">
-          We offer a full range of preventive, restorative, and cosmetic procedures.
-        </p>
-        <ul className="public-service-list">
-          {DENTAL_SERVICES.map((service) => (
-            <li key={service} className="public-service-item">
-              <FaCheck aria-hidden />
-              {service}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <p className="public-prose" style={{ marginBottom: '2rem' }}>
+        Looking for treatments?{' '}
+        <Link to="/services" className="public-text-link">
+          See our services →
+        </Link>
+      </p>
     </main>
   );
 }

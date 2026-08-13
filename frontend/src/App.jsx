@@ -12,6 +12,8 @@ import RegisterPage from './pages/auth/RegisterPage';
 import VerifyEmailPage from './pages/auth/VerifyEmailPage';
 import HomePage from './pages/public/HomePage';
 import AboutPage from './pages/public/AboutPage';
+import ServicesPage from './pages/public/ServicesPage';
+import VisitPage from './pages/public/VisitPage';
 import NotFoundPage from './pages/errors/NotFoundPage';
 import UnauthorizedPage from './pages/errors/UnauthorizedPage';
 import PatientDashboardPage from './pages/patient/PatientDashboardPage';
@@ -40,6 +42,8 @@ export default function App() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/visit" element={<VisitPage />} />
       </Route>
 
       <Route path="/login" element={<PatientLoginPage />} />

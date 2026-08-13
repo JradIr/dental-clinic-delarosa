@@ -3349,14 +3349,119 @@ a.public-visit-value:hover {
   padding-block: clamp(1.75rem, 5vw, 3rem);
 }
 
-.home-section__title {
-  margin: 0 0 clamp(1rem, 3vw, 1.35rem);
-  font-family: 'Poppins', 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(1.25rem, 3.5vw, 1.7rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--public-heading);
+.home-section__more {
+  margin-top: 1.15rem;
   text-align: center;
+}
+
+.public-services-page {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 800px) {
+  .public-services-page {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+    align-items: start;
+  }
+}
+
+.public-services-page__card {
+  height: 100%;
+}
+
+.public-visit-page {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 800px) {
+  .public-visit-page {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+    align-items: start;
+  }
+}
+
+.public-visit-page__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.public-visit-page__list li {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.public-visit-page__list span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--public-secondary-text);
+}
+
+.public-visit-page__list a {
+  color: var(--public-body);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.public-visit-page__list a:hover {
+  color: var(--public-primary);
+}
+
+.public-visit-page__hours {
+  margin: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.public-visit-page__hours div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.public-visit-page__hours dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--public-secondary-text);
+}
+
+.public-visit-page__hours dd {
+  margin: 0;
+  color: var(--public-body);
+}
+
+.public-page-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin: 0 0 2rem;
+  padding: 1.1rem 1.15rem;
+  border: 1px solid var(--public-border);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--public-primary) 6%, transparent);
+}
+
+.public-page-cta p {
+  margin: 0;
+  font-weight: 600;
+  color: var(--public-heading);
+}
+
+.public-site[data-theme='dark'] .public-page-cta {
+  background: rgba(61, 189, 189, 0.08);
 }
 
 .home-promise {

@@ -4,10 +4,8 @@ import {
   FaArrowUp,
   FaCalendarCheck,
   FaClock,
-  FaEnvelope,
   FaHeart,
   FaMapPin,
-  FaPhoneAlt,
   FaSignInAlt,
   FaSmile,
   FaTooth,
@@ -95,9 +93,10 @@ export default function HomePage() {
       <main className="home-main">
         <section className="home-section home-promise" id="about">
           <div className="public-container home-promise__inner">
+            <h2 className="home-section__title">About us</h2>
             <p className="home-promise__text">{HOME_COPY.promiseLine}</p>
             <Link to="/about" className="public-text-link">
-              Our story →
+              Open About page →
             </Link>
           </div>
         </section>
@@ -119,6 +118,11 @@ export default function HomePage() {
                 );
               })}
             </div>
+            <div className="home-section__more">
+              <Link to="/services" className="public-text-link">
+                View all services →
+              </Link>
+            </div>
           </div>
         </section>
 
@@ -138,20 +142,6 @@ export default function HomePage() {
                 </div>
               </div>
               <div className="home-visit__item">
-                <FaPhoneAlt aria-hidden />
-                <div>
-                  <p className="home-visit__label">Phone</p>
-                  <a href={`tel:${CLINIC_CONTACT.phone}`}>{CLINIC_CONTACT.phoneDisplay}</a>
-                </div>
-              </div>
-              <div className="home-visit__item">
-                <FaEnvelope aria-hidden />
-                <div>
-                  <p className="home-visit__label">Email</p>
-                  <a href={`mailto:${CLINIC_CONTACT.email}`}>{CLINIC_CONTACT.email}</a>
-                </div>
-              </div>
-              <div className="home-visit__item" id="hours">
                 <FaClock aria-hidden />
                 <div>
                   <p className="home-visit__label">Hours</p>
@@ -162,6 +152,11 @@ export default function HomePage() {
                   </p>
                 </div>
               </div>
+            </div>
+            <div className="home-section__more">
+              <Link to="/visit" className="public-text-link">
+                Full visit details →
+              </Link>
             </div>
           </div>
         </section>
