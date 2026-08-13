@@ -266,6 +266,18 @@
   top: 1rem;
   right: 1rem;
   z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.patient-auth-theme-hint {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary, #64748b);
+  opacity: 0.85;
 }
 
 /* ---------- Live ambient background (professional) ---------- */

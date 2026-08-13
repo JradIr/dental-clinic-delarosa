@@ -39,6 +39,9 @@ export default function PatientAuthShell({ children, wide = false }) {
       </div>
 
       <div className="patient-auth-theme-bar">
+        <span className="patient-auth-theme-hint">
+          {theme === 'dark' ? 'Light mode optional' : 'Dark mode'}
+        </span>
         <ThemeToggle />
       </div>
 
