@@ -37,6 +37,32 @@ export function formatTime(timeStr) {
   return `${h12}:${m} ${ampm}`;
 }
 
+/** Relative visit label, e.g. "Today · 10:30 AM", "In 3 days · 2:00 PM". */
+export function formatVisitCountdown(dateStr, timeStr) {
+  if (!dateStr) return '';
+
+  const rawTime = (timeStr || '00:00').slice(0, 5);
+  const [hh = '00', mm = '00'] = rawTime.split(':');
+  const visit = new Date(`${dateStr}T${hh.padStart(2, '0')}:${mm.padStart(2, '0')}:00`);
+  if (Number.isNaN(visit.getTime())) return formatDate(dateStr);
+
+  const timeLabel = timeStr ? formatTime(timeStr) : '';
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfVisit = new Date(visit.getFullYear(), visit.getMonth(), visit.getDate());
+  const dayDiff = Math.round((startOfVisit - startOfToday) / 86400000);
+
+  if (dayDiff === 0) return timeLabel ? `Today · ${timeLabel}` : 'Today';
+  if (dayDiff === 1) return timeLabel ? `Tomorrow · ${timeLabel}` : 'Tomorrow';
+  if (dayDiff > 1 && dayDiff < 7) {
+    return timeLabel ? `In ${dayDiff} days · ${timeLabel}` : `In ${dayDiff} days`;
+  }
+  if (dayDiff >= 7) {
+    return timeLabel ? `${formatDate(dateStr)} · ${timeLabel}` : formatDate(dateStr);
+  }
+  return timeLabel ? `Today · ${timeLabel}` : 'Upcoming';
+}
+
 export function formatDateTime(isoStr) {
   if (!isoStr) return '';
   return new Date(isoStr).toLocaleString('en-PH');

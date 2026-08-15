@@ -262,6 +262,10 @@ DEFAULT_FROM_EMAIL = (
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
 RESEND_REQUEST_TIMEOUT = int(os.environ.get("RESEND_REQUEST_TIMEOUT", "15"))
 
+# Optional SMS via Semaphore (https://semaphore.co). Empty key = in-app + email only.
+SEMAPHORE_API_KEY = os.environ.get("SEMAPHORE_API_KEY", "").strip()
+SEMAPHORE_SENDER_NAME = os.environ.get("SEMAPHORE_SENDER_NAME", "BARNABAS").strip() or "BARNABAS"
+
 # Auto-enable Gmail SMTP when credentials are present in .env (local dev fallback).
 if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD and not RESEND_API_KEY:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"

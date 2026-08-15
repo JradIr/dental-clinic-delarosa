@@ -59,6 +59,8 @@ Expected (healthy):
 | `FRONTEND_URL` | Yes | Same Vercel URL as above |
 | `CSRF_TRUSTED_ORIGINS` | Recommended | Same as `CORS_ALLOWED_ORIGINS` if not set, Django defaults to CORS list |
 | `RESEND_API_KEY` | **Recommended (production)** | Resend API key (`re_...`) — HTTPS email; works on Render where SMTP often hangs |
+| `SEMAPHORE_API_KEY` | Optional (SMS) | Semaphore API key. Leave unset until you buy credits — in-app + email still work |
+| `SEMAPHORE_SENDER_NAME` | Optional | Default `BARNABAS` (max 11 characters; must be approved in Semaphore) |
 | `DEFAULT_FROM_EMAIL` | With Resend | e.g. `Barnabas Dental Clinic <onboarding@resend.dev>` (test) or verified domain sender |
 | `EMAIL_HOST` | Optional (local SMTP) | e.g. `smtp.gmail.com` — skip on Render if using Resend |
 | `EMAIL_PORT` | Set in yaml | `587` |

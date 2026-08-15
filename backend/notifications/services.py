@@ -2,6 +2,7 @@ import logging
 
 from users.email_utils import send_clinic_email
 
+from .sms_utils import send_clinic_sms
 from .email_templates import (
     build_appointment_cancelled_email,
     build_appointment_confirmed_email,
@@ -34,6 +35,21 @@ def _try_send_email(recipient, subject, text_body):
     )
     if not sent:
         logger.warning("Email not sent to %s: %s", recipient, error)
+
+
+def _try_send_sms(phone, message):
+    if not phone:
+        return
+    sent, error = send_clinic_sms(phone, message)
+    if not sent:
+        logger.warning("SMS not sent to %s: %s", phone, error)
+
+
+def _visit_when(appointment):
+    visit_date = appointment.appointment_date
+    date_label = visit_date.strftime("%d %b") if hasattr(visit_date, "strftime") else str(visit_date)
+    time_label = appointment.start_time.strftime("%I:%M %p").lstrip("0")
+    return f"{date_label}, {time_label}"
 
 
 def _matching_waiting_list_entries(appointment_date, procedure_ids=None):
@@ -92,6 +108,10 @@ def notify_appointment_confirmed(appointment):
     )
     subject, text_body = build_appointment_confirmed_email(appointment)
     _try_send_email(appointment.patient.email, subject, text_body)
+    _try_send_sms(
+        appointment.patient.phone,
+        f"Barnabas: Visit {_visit_when(appointment)} is confirmed. Arrive 15 min early.",
+    )
 
 
 def format_cancellation_summary(appointment):
@@ -115,6 +135,10 @@ def notify_appointment_cancelled(appointment, fee=0):
     )
     subject, text_body = build_appointment_cancelled_email(appointment, fee)
     _try_send_email(appointment.patient.email, subject, text_body)
+    _try_send_sms(
+        appointment.patient.phone,
+        f"Barnabas: Your visit on {_visit_when(appointment)} was cancelled.",
+    )
 
 
 def _front_desk_staff_users():
@@ -176,6 +200,10 @@ def notify_waiting_list_slot(entry, appointment_date):
     )
     subject, text_body = build_waiting_list_slot_email(appointment_date)
     _try_send_email(entry.patient.email, subject, text_body)
+    _try_send_sms(
+        entry.patient.phone,
+        f"Barnabas: A slot opened on {appointment_date}. Book now in the patient portal.",
+    )
 
 
 def notify_appointment_reminder(appointment):
@@ -193,6 +221,10 @@ def notify_appointment_reminder(appointment):
     )
     subject, text_body = build_appointment_reminder_email(appointment)
     _try_send_email(appointment.patient.email, subject, text_body)
+    _try_send_sms(
+        appointment.patient.phone,
+        f"Barnabas: Reminder — visit tomorrow {_visit_when(appointment)}.",
+    )
 
 
 def notify_follow_up_reminder(appointment):

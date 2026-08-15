@@ -15,3 +15,4 @@ class HealthCheckTests(TestCase):
         self.assertIn("media_storage", response.data)
         self.assertIn("ocr", response.data)
         self.assertIn("available", response.data["ocr"])
+        self.assertIn(response.data.get("sms"), ("off", "configured"))
