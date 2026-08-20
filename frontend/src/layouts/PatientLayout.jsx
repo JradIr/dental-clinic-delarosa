@@ -72,11 +72,13 @@ export default function PatientLayout() {
         }}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3">
-          <div className="min-w-0 flex-1">
-            <strong className="block truncate text-sm text-clinic-heading sm:text-base md:text-lg">
-              {APP_NAME}
-            </strong>
-          </div>
+          <Link
+            to="/patient/dashboard"
+            className="min-w-0 flex-1 block truncate text-sm text-clinic-heading sm:text-base md:text-lg hover:opacity-80"
+            aria-label="Go to home"
+          >
+            <strong>{APP_NAME}</strong>
+          </Link>
           <div className="flex shrink-0 items-center gap-1 sm:gap-2 md:gap-3">
             <ThemeToggle />
             <Link
