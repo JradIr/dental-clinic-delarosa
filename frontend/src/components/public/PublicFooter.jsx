@@ -1,11 +1,16 @@
 import { Link } from 'react-router-dom';
 import {
+  FaClock,
+  FaEnvelope,
   FaFacebookF,
   FaInstagram,
+  FaMapPin,
+  FaPhoneAlt,
   FaTiktok,
-  FaTooth,
   FaYoutube,
 } from 'react-icons/fa';
+import BarnabasLogo from './BarnabasLogo';
+import { CLINIC_CONTACT, CLINIC_HOURS } from '../../config/publicContent';
 import { useAuth } from '../../hooks/useAuth';
 
 export default function PublicFooter() {
@@ -16,37 +21,77 @@ export default function PublicFooter() {
     <footer className="public-site-footer">
       <div className="public-container public-footer-inner">
         <div className="public-footer-grid">
-          <Link to="/" className="public-footer-brand">
-            <div className="public-logo-icon" aria-hidden>
-              <FaTooth />
-            </div>
-            <div className="public-footer-brand-text">
-              <p className="public-footer-name">Barnabas Dental</p>
-              <p className="public-footer-tagline">Encouragement in every smile</p>
-            </div>
-          </Link>
+          <div className="public-footer-col public-footer-col--brand">
+            <Link to="/" className="public-footer-brand">
+              <div className="public-logo-icon" aria-hidden>
+                <BarnabasLogo className="public-logo-mark" decorative />
+              </div>
+              <div className="public-footer-brand-text">
+                <p className="public-footer-name">Barnabas Dental</p>
+                <p className="public-footer-tagline">Encouragement in every smile</p>
+              </div>
+            </Link>
+            <p className="public-footer-blurb">
+              Gentle, affordable dental care in Cainta — since 2006.
+            </p>
+          </div>
 
-          <nav className="public-footer-nav" aria-label="Footer">
-            <Link to="/about">About</Link>
-            <Link to="/services">Services</Link>
-            <Link to="/visit">Visit</Link>
-            <Link to={bookPath}>Book</Link>
-            <Link to="/login">Login</Link>
+          <nav className="public-footer-col" aria-label="Explore">
+            <h2 className="public-footer-heading">Explore</h2>
+            <Link to="/">Home</Link>
+            <Link to="/#about">About</Link>
+            <Link to="/#services">Services</Link>
+            <Link to="/#visit">Visit</Link>
+            <Link to="/#feedback">Feedback</Link>
           </nav>
 
-          <div className="public-footer-social" aria-label="Social media">
-            <a href="#" aria-label="Facebook">
-              <FaFacebookF aria-hidden />
+          <div className="public-footer-col">
+            <h2 className="public-footer-heading">Visit</h2>
+            <p>
+              <FaMapPin aria-hidden />
+              <span>
+                {CLINIC_CONTACT.addressLine1}
+                <br />
+                {CLINIC_CONTACT.addressLine2}
+              </span>
+            </p>
+            <p>
+              <FaClock aria-hidden />
+              <span>
+                {CLINIC_HOURS.days}
+                <br />
+                {CLINIC_HOURS.open} – {CLINIC_HOURS.close}
+              </span>
+            </p>
+            <a href={`tel:${CLINIC_CONTACT.phone}`}>
+              <FaPhoneAlt aria-hidden />
+              {CLINIC_CONTACT.phoneDisplay}
             </a>
-            <a href="#" aria-label="Instagram">
-              <FaInstagram aria-hidden />
+            <a href={`mailto:${CLINIC_CONTACT.email}`}>
+              <FaEnvelope aria-hidden />
+              {CLINIC_CONTACT.email}
             </a>
-            <a href="#" aria-label="YouTube">
-              <FaYoutube aria-hidden />
-            </a>
-            <a href="#" aria-label="TikTok">
-              <FaTiktok aria-hidden />
-            </a>
+          </div>
+
+          <div className="public-footer-col">
+            <h2 className="public-footer-heading">Account</h2>
+            <Link to="/login">Login</Link>
+            {!isAuthenticated && <Link to="/register">Sign up</Link>}
+            <Link to={bookPath}>Book appointment</Link>
+            <div className="public-footer-social" aria-label="Social media">
+              <a href="#" aria-label="Facebook">
+                <FaFacebookF aria-hidden />
+              </a>
+              <a href="#" aria-label="Instagram">
+                <FaInstagram aria-hidden />
+              </a>
+              <a href="#" aria-label="YouTube">
+                <FaYoutube aria-hidden />
+              </a>
+              <a href="#" aria-label="TikTok">
+                <FaTiktok aria-hidden />
+              </a>
+            </div>
           </div>
         </div>
 

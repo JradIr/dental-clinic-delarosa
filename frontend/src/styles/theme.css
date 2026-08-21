@@ -57,6 +57,10 @@
   --alert-info-text: #067272;
 
   --theme-transition-duration: 200ms;
+
+  --scrollbar-thumb: #8a9e9e;
+  --scrollbar-thumb-hover: #0a8f8f;
+  --scrollbar-track: transparent;
 }
 
 [data-theme='dark'] {
@@ -114,6 +118,10 @@
   --color-clinic-muted: #6f8585;
   --color-clinic-label: #9eb3b3;
   --color-clinic-link: #5bcfcf;
+
+  --scrollbar-thumb: #4a6363;
+  --scrollbar-thumb-hover: #3dbdbd;
+  --scrollbar-track: transparent;
 }
 
 @theme {

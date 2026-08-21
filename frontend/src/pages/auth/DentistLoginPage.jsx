@@ -12,6 +12,7 @@ import { getSafeDashboardPath } from '../../utils/auth';
 import { hasRole } from '../../utils/permissions';
 import { DASHBOARD_PATHS, ROLES } from '../../utils/constants';
 import { setLoginPortal } from '../../utils/storage';
+import { parseApiError } from '../../utils/formatters';
 
 export default function DentistLoginPage() {
   const navigate = useNavigate();
@@ -50,11 +51,7 @@ export default function DentistLoginPage() {
       setLoginPortal(ROLES.DENTIST);
       navigate(DASHBOARD_PATHS[ROLES.DENTIST], { replace: true });
     } catch (err) {
-      if (!err.response) {
-        setError('Cannot reach the server. Start the backend (python manage.py runserver) and use http://localhost:5173.');
-      } else {
-        setError(err.response?.data?.detail || 'Login failed. Check your email and password.');
-      }
+      setError(parseApiError(err) || 'Login failed. Check your email and password.');
     } finally {
       setLoading(false);
     }

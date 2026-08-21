@@ -2,7 +2,7 @@
 
 Use this when deploying **API (Render) + frontend (Vercel) + DB (Aiven)**.
 
-**Repo for deploy:** `dentalClinicDash` → `https://github.com/juneabayabay/Dental-Clinic.git`  
+**Repo for deploy:** `https://github.com/JradIr/dental-clinic-delarosa.git`  
 **Local branch:** `main` @ latest (working tree clean when this was written)
 
 ---

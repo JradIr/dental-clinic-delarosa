@@ -11,6 +11,7 @@ import { getSafeDashboardPath } from '../../utils/auth';
 import { hasRole, isClinicStaff } from '../../utils/permissions';
 import { DASHBOARD_PATHS, ROLES } from '../../utils/constants';
 import { setLoginPortal } from '../../utils/storage';
+import { parseApiError } from '../../utils/formatters';
 
 export default function PatientLoginPage() {
   const navigate = useNavigate();
@@ -65,11 +66,7 @@ export default function PatientLoginPage() {
       setLoginPortal(ROLES.USER);
       navigate(DASHBOARD_PATHS[ROLES.USER], { replace: true });
     } catch (err) {
-      if (!err.response) {
-        setError('Cannot reach the server. Start the backend (python manage.py runserver) and open the URL shown by npm run dev.');
-      } else {
-        setError(err.response?.data?.detail || 'Login failed. Check your email and password.');
-      }
+      setError(parseApiError(err) || 'Login failed. Check your email and password.');
     } finally {
       setLoading(false);
     }

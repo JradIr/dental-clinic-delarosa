@@ -11,9 +11,6 @@ import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import VerifyEmailPage from './pages/auth/VerifyEmailPage';
 import HomePage from './pages/public/HomePage';
-import AboutPage from './pages/public/AboutPage';
-import ServicesPage from './pages/public/ServicesPage';
-import VisitPage from './pages/public/VisitPage';
 import NotFoundPage from './pages/errors/NotFoundPage';
 import UnauthorizedPage from './pages/errors/UnauthorizedPage';
 import PatientDashboardPage from './pages/patient/PatientDashboardPage';
@@ -41,12 +38,12 @@ export default function App() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/services" element={<ServicesPage />} />
-        <Route path="/visit" element={<VisitPage />} />
+        <Route path="/about" element={<Navigate to={{ pathname: '/', hash: '#about' }} replace />} />
+        <Route path="/services" element={<Navigate to={{ pathname: '/', hash: '#services' }} replace />} />
+        <Route path="/visit" element={<Navigate to={{ pathname: '/', hash: '#visit' }} replace />} />
+        <Route path="/login" element={<PatientLoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
       </Route>
-
-      <Route path="/login" element={<PatientLoginPage />} />
 
       <Route path="/demo" element={<PortalHomePage />} />
       <Route path="/admin" element={<AdminLoginPage />} />
@@ -58,8 +55,6 @@ export default function App() {
       <Route path="/login/admin" element={<Navigate to="/admin" replace />} />
       <Route path="/login/dentist" element={<Navigate to="/dentist" replace />} />
       <Route path="/login/receptionist" element={<Navigate to="/receptionist" replace />} />
-
-      <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />

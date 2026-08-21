@@ -39,12 +39,21 @@ export function AuthProvider({ children }) {
     }
   }, [loadUser]);
 
+  // Wake Render on the live site so the first login is less likely to time out.
+  useEffect(() => {
+    const base = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+    if (!base) return undefined;
+    const controller = new AbortController();
+    fetch(`${base}/health/`, { signal: controller.signal, cache: 'no-store' }).catch(() => {});
+    return () => controller.abort();
+  }, []);
+
   useEffect(() => onAuthSessionRefresh(loadUser), [loadUser]);
 
   // Safety: never leave auth in loading state forever
   useEffect(() => {
     if (!loading) return undefined;
-    const timer = window.setTimeout(() => setLoading(false), 16000);
+    const timer = window.setTimeout(() => setLoading(false), 65000);
     return () => window.clearTimeout(timer);
   }, [loading]);
 

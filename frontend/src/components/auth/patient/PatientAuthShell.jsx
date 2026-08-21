@@ -35,7 +35,6 @@ export default function PatientAuthShell({ children, wide = false }) {
         <span className="patient-auth-live__spark patient-auth-live__spark--3" />
         <span className="patient-auth-live__spark patient-auth-live__spark--4" />
         <span className="patient-auth-live__spark patient-auth-live__spark--5" />
-        <div className="patient-auth-live__accent" />
       </div>
 
       <div className="patient-auth-theme-bar">
@@ -43,7 +42,6 @@ export default function PatientAuthShell({ children, wide = false }) {
       </div>
 
       <div className={cardClass}>
-        <div className="patient-auth-card-accent" aria-hidden />
         <PatientAuthBrand />
         {children}
       </div>

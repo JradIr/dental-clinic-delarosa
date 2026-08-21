@@ -7,6 +7,7 @@ import { DASHBOARD_PATHS, ROLES } from '../../utils/constants';
 import { setLoginPortal } from '../../utils/storage';
 import ErrorMessage from '../common/ErrorMessage';
 import LoadingSpinner from '../common/LoadingSpinner';
+import { parseApiError } from '../../utils/formatters';
 
 export default function RoleLoginForm({
   role,
@@ -56,11 +57,7 @@ export default function RoleLoginForm({
       setLoginPortal(role);
       navigate(DASHBOARD_PATHS[role], { replace: true });
     } catch (err) {
-      if (!err.response) {
-        setError('Cannot reach the server. Start the backend (python manage.py runserver) and use http://localhost:5173.');
-      } else {
-        setError(err.response?.data?.detail || 'Login failed. Check your email and password.');
-      }
+      setError(parseApiError(err) || 'Login failed. Check your email and password.');
     } finally {
       setLoading(false);
     }

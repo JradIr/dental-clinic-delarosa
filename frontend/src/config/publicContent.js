@@ -16,8 +16,46 @@ export const HOME_COPY = {
   promiseLine: 'Barnabas means encouragement. That is how we care for you.',
   servicesTitle: 'How we help',
   visitTitle: 'Visit us in Cainta',
-  ctaTitle: 'Ready when you are',
+  faqTitle: 'FAQ',
+  feedbackTitle: 'Share your feedback',
+  feedbackLead: 'We read every note. Tell us how we can care for you better.',
 };
+
+/** Homepage FAQ cards */
+export const HOME_FAQS = [
+  {
+    question: 'What are your clinic hours?',
+    answer: 'We are open Monday to Saturday, 9 AM to 6 PM, with lunch from 12 PM to 1 PM.',
+  },
+  {
+    question: 'Can I book online?',
+    answer: 'Yes. Create a patient account to book visits, see your schedule, and follow billing online.',
+  },
+  {
+    question: 'How long has the clinic been here?',
+    answer: 'Barnabas Dental Clinic has been caring for patients in Cainta since 2006.',
+  },
+  {
+    question: 'Do you see children?',
+    answer: 'Yes. We offer gentle pediatric visits for first checkups and growing smiles.',
+  },
+  {
+    question: 'Do you have X-ray in the clinic?',
+    answer: 'Yes. We have periapical X-ray on site, so answers can stay in one visit when we can.',
+  },
+  {
+    question: 'Do you accept walk-ins?',
+    answer: 'When a slot opens, yes. Call ahead if you are able so we can fit you in.',
+  },
+  {
+    question: 'Why the name Barnabas?',
+    answer: 'Barnabas means “son of encouragement.” That is still how we care for every patient.',
+  },
+  {
+    question: 'Will treatment be explained first?',
+    answer: 'Always. We share a clear plan before we begin — no rush, and no surprise steps.',
+  },
+];
 
 export const CLINIC_CONTACT = {
   addressLine1: 'Blk 1 Lot 15 A Birmingham Springfield',

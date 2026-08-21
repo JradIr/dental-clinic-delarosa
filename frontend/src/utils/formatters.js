@@ -81,8 +81,37 @@ function isHtmlErrorResponse(text) {
   );
 }
 
+function isDeployedApi() {
+  const url = import.meta.env.VITE_API_URL || '';
+  return Boolean(import.meta.env.PROD) || /onrender\.com/i.test(url);
+}
+
+function isTimeoutError(error) {
+  const code = error?.code || '';
+  const message = String(error?.message || '');
+  return code === 'ECONNABORTED' || /timeout/i.test(message);
+}
+
+/** Shown when the live API is asleep, slow, or unreachable — never tells users to run runserver. */
+export function getUnreachableApiMessage(error) {
+  const deployed = isDeployedApi();
+  if (isTimeoutError(error) || error?.code === 'ERR_NETWORK') {
+    if (deployed) {
+      return 'The clinic API is starting up. Wait about a minute and try again — you do not need runserver or npm run dev for the live site.';
+    }
+    return 'The API timed out. For local development only, start python manage.py runserver.';
+  }
+  if (deployed) {
+    return 'Cannot reach the clinic API. Check your internet connection and retry. The live Vercel site does not need runserver or npm run dev.';
+  }
+  return 'Cannot reach the server. For local development, start python manage.py runserver and use the Vite URL from npm run dev.';
+}
+
 export function parseApiError(error) {
-  const data = error?.response?.data;
+  if (!error?.response) {
+    return getUnreachableApiMessage(error);
+  }
+  const data = error.response.data;
   if (!data) return error?.message || 'An unexpected error occurred.';
   if (typeof data === 'string') {
     if (isHtmlErrorResponse(data)) return 'Server error. Please try again later.';

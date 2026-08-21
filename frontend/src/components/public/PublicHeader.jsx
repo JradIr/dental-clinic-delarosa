@@ -1,24 +1,32 @@
 import { useEffect, useId, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { FaBars, FaCalendarCheck, FaSignInAlt, FaTimes, FaTooth } from 'react-icons/fa';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { FaBars, FaCalendarCheck, FaSignInAlt, FaTimes } from 'react-icons/fa';
 import ThemeToggle from '../common/ThemeToggle';
+import BarnabasLogo from './BarnabasLogo';
 import { useAuth } from '../../hooks/useAuth';
-
-const navClass = ({ isActive }) =>
-  isActive ? 'public-nav-link public-nav-link--active' : 'public-nav-link';
+import { scrollPublicTo } from '../../utils/publicScroll';
 
 const PUBLIC_NAV = [
-  { to: '/', end: true, label: 'Home', hint: 'Start here' },
-  { to: '/about', label: 'About', hint: 'Our clinic' },
-  { to: '/services', label: 'Services', hint: 'Care we offer' },
-  { to: '/visit', label: 'Visit', hint: 'Location & hours' },
+  { to: '/', hash: '', label: 'Home', hint: 'Start here' },
+  { to: '/#about', hash: 'about', label: 'About', hint: 'Our clinic' },
+  { to: '/#services', hash: 'services', label: 'Services', hint: 'Care we offer' },
+  { to: '/#visit', hash: 'visit', label: 'Visit', hint: 'Location & hours' },
 ];
+
+function navLinkClass(active) {
+  return active ? 'public-nav-link public-nav-link--active' : 'public-nav-link';
+}
 
 export default function PublicHeader() {
   const { isAuthenticated } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const bookPath = isAuthenticated ? '/patient/book' : '/login';
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
+
+  const currentHash = location.hash.replace('#', '');
+  const onHome = location.pathname === '/';
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -35,48 +43,72 @@ export default function PublicHeader() {
 
   const closeMenu = () => setMenuOpen(false);
 
+  const isNavActive = (item) => {
+    if (!onHome) return false;
+    if (!item.hash) return !currentHash || currentHash === 'top';
+    return currentHash === item.hash;
+  };
+
+  const goHome = (event) => {
+    closeMenu();
+    if (!onHome) return;
+    event.preventDefault();
+    navigate('/', { replace: true });
+    scrollPublicTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const goSection = (event, hash) => {
+    closeMenu();
+    if (!onHome || currentHash !== hash) return;
+    event.preventDefault();
+    document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
+    <>
     <header className="public-site-header">
       <div className="public-container public-header-inner">
-        <Link to="/" className="public-logo" onClick={closeMenu}>
+        <Link to="/" className="public-logo" onClick={goHome}>
           <div className="public-logo-icon">
-            <FaTooth aria-hidden />
+            <BarnabasLogo className="public-logo-mark" decorative />
           </div>
           <div className="public-logo-text">
-            Barnabas <span>Dental</span>
+            Barnabas Dental
           </div>
         </Link>
 
         <nav className="public-nav-desktop" aria-label="Primary">
           {PUBLIC_NAV.map((item) => (
-            <NavLink
+            <Link
               key={item.label}
               to={item.to}
-              end={item.end}
-              className={navClass}
+              className={navLinkClass(isNavActive(item))}
               title={item.hint}
+              onClick={item.hash ? (event) => goSection(event, item.hash) : goHome}
             >
               {item.label}
-            </NavLink>
+            </Link>
           ))}
         </nav>
 
         <div className="public-header-actions">
-          <ThemeToggle showLabel className="public-theme-toggle" />
+          <ThemeToggle className="public-theme-toggle" />
           <Link
-            to={bookPath}
+            to={isAuthenticated ? '/patient/dashboard' : '/login'}
             className="public-btn public-btn-primary public-btn-sm public-header-book"
+            aria-current={location.pathname === '/login' ? 'page' : undefined}
           >
-            <FaCalendarCheck aria-hidden />
-            <span className="public-header-book-label">Book</span>
+            <span className="public-header-book-label">Login</span>
           </Link>
-          <Link
-            to="/login"
-            className="public-btn public-btn-outline public-btn-sm public-header-login"
-          >
-            <FaSignInAlt aria-hidden />
-            <span>Login</span>
-          </Link>
+          {!isAuthenticated && (
+            <Link
+              to="/register"
+              className="public-btn public-btn-ghost public-btn-sm public-header-signup"
+              aria-current={location.pathname === '/register' ? 'page' : undefined}
+            >
+              Sign up
+            </Link>
+          )}
           <button
             type="button"
             className="public-menu-toggle"
@@ -97,20 +129,19 @@ export default function PublicHeader() {
       >
         <nav className="public-nav-drawer-inner" aria-label="Mobile">
           {PUBLIC_NAV.map((item) => (
-            <NavLink
+            <Link
               key={item.label}
               to={item.to}
-              end={item.end}
-              className={navClass}
-              onClick={closeMenu}
+              className={navLinkClass(isNavActive(item))}
+              onClick={item.hash ? (event) => goSection(event, item.hash) : goHome}
             >
               <span className="public-nav-link-label">{item.label}</span>
               <span className="public-nav-link-hint">{item.hint}</span>
-            </NavLink>
+            </Link>
           ))}
           <div className="public-nav-drawer-actions">
             <div className="public-nav-drawer-theme">
-              <ThemeToggle showLabel />
+              <ThemeToggle className="public-theme-toggle" />
             </div>
             <Link to={bookPath} className="public-btn public-btn-primary" onClick={closeMenu}>
               <FaCalendarCheck aria-hidden />
@@ -120,12 +151,13 @@ export default function PublicHeader() {
               <FaSignInAlt aria-hidden />
               Patient login
             </Link>
-            <Link to="/register" className="public-text-link" onClick={closeMenu}>
-              Create an account →
+            <Link to="/register" className="public-btn public-btn-ghost" onClick={closeMenu}>
+              Sign up
             </Link>
           </div>
         </nav>
       </div>
     </header>
+    </>
   );
 }

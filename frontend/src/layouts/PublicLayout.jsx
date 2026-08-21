@@ -11,10 +11,12 @@ export default function PublicLayout() {
     <div className="public-site" data-theme={theme}>
       <PublicBackground />
       <PublicHeader />
-      <div className="public-site-main">
-        <Outlet />
+      <div className="public-site-scroll">
+        <div className="public-site-main">
+          <Outlet />
+        </div>
+        <PublicFooter />
       </div>
-      <PublicFooter />
     </div>
   );
 }

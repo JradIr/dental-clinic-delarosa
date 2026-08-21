@@ -6,12 +6,13 @@ import PatientAuthField from '../../components/auth/patient/PatientAuthField';
 import PatientAuthShell from '../../components/auth/patient/PatientAuthShell';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import { authService } from '../../services';
+import { parseApiError } from '../../utils/formatters';
 
 const GMAIL_SETUP_STEPS = [
   'Open https://myaccount.google.com/apppasswords (2-Step Verification must be on).',
   'Create an App Password for "Mail" / "Other (Barnabas)".',
   'In backend/.env set EMAIL_HOST_USER=your@gmail.com and EMAIL_HOST_PASSWORD=the 16-character app password.',
-  'Restart the backend: python manage.py runserver',
+  'Restart local backend if you are developing on this PC: python manage.py runserver',
   'Test: python manage.py check_email your@gmail.com',
 ];
 
@@ -35,10 +36,17 @@ export default function ForgotPasswordPage() {
           || 'If an account exists with that email, a confirmation message has been sent. Open Gmail and check your inbox and spam folder.'
       );
     } catch (err) {
+      if (!err.response) {
+        setError(parseApiError(err));
+        return;
+      }
       const detail = err.response?.data?.detail;
       const code = err.response?.data?.code;
       setError(detail || 'Could not send confirmation email. Try again.');
-      setShowSetup(code === 'smtp_not_configured' || code === 'smtp_send_failed');
+      setShowSetup(
+        !import.meta.env.PROD
+        && (code === 'smtp_not_configured' || code === 'smtp_send_failed')
+      );
     } finally {
       setLoading(false);
     }
