@@ -1073,9 +1073,21 @@ a.public-contact-text:hover {
   margin: 0;
   width: 48px;
   height: 48px;
-  background: transparent;
+  background: #fff;
   border-radius: 0;
   flex-shrink: 0;
+  -webkit-mask-image: url('/logo.png?v=transparent');
+  mask-image: url('/logo.png?v=transparent');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.public-footer-brand .public-logo-icon .public-logo-mark {
+  opacity: 0;
 }
 
 .public-footer-brand-text {
@@ -1513,8 +1525,20 @@ a.public-contact-text:hover {
 .public-site-header .public-logo-icon {
   width: 46px;
   height: 46px;
-  background: transparent;
+  background: linear-gradient(120deg, #067272 0%, #0a8f8f 55%, #089494 100%);
   border-radius: 0;
+  -webkit-mask-image: url('/logo.png?v=transparent');
+  mask-image: url('/logo.png?v=transparent');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.public-site-header .public-logo-icon .public-logo-mark {
+  opacity: 0;
 }
 
 .public-site-header .public-logo-text {
@@ -3286,6 +3310,10 @@ a.public-visit-value:hover {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+.public-site[data-theme='dark'] .public-site-header .public-logo-icon {
+  background: linear-gradient(120deg, #5eead4 0%, #3dbdbd 55%, #2aa8a8 100%);
 }
 
 /* ---------- Patient homepage (responsive, clear, impressive bg) ---------- */
