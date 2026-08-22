@@ -10,15 +10,15 @@ export default function NotificationList({ notifications, onMarkRead, onMarkAllR
   return (
     <div className="space-y-4">
       {unreadCount > 0 && (
-        <button type="button" className="btn-outline btn-sm" onClick={onMarkAllRead} disabled={marking}>
+        <button type="button" className="btn-ghost btn-sm" onClick={onMarkAllRead} disabled={marking}>
           Mark all as read ({unreadCount})
         </button>
       )}
-      <ul className="space-y-3">
+      <ul className="notice-list">
         {notifications.map((n) => (
           <li
             key={n.id}
-            className={`rounded-xl border p-4 ${
+            className={`notice-row rounded-xl border p-4 ${
               n.is_read ? 'border-slate-100 bg-white' : 'border-clinic-200 bg-clinic-50'
             }`}
           >

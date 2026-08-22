@@ -127,17 +127,25 @@ export default function BookAppointmentPage() {
   }, [dentistList[0]?.id, dentistList.length]);
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Book appointment" subtitle="Choose a service and time slot" />
+    <div className="patient-page">
+      <PageHeader
+        kicker="Booking"
+        title="Book appointment"
+        subtitle="Choose a service and time slot"
+      />
 
-      {needsProfileCompletion(user) && <ProfileCompletionBanner user={user} />}
-      {bookingBlock && (
-        <PatientNotice
-          variant="warning"
-          title={bookingBlock.title}
-          message={bookingBlock.message}
-          action={bookingBlock.action}
-        />
+      {(needsProfileCompletion(user) || bookingBlock) && (
+        <div className="dash-alerts">
+          {needsProfileCompletion(user) && <ProfileCompletionBanner user={user} />}
+          {bookingBlock && (
+            <PatientNotice
+              variant="warning"
+              title={bookingBlock.title}
+              message={bookingBlock.message}
+              action={bookingBlock.action}
+            />
+          )}
+        </div>
       )}
 
       <QueryState

@@ -120,54 +120,67 @@ export default function PatientAppointmentsPage() {
   const isError = active.isError || history.isError;
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Appointments" subtitle="View, reschedule, or cancel visits" />
+    <div className="patient-page">
+      <PageHeader
+        kicker="Visits"
+        title="Appointments"
+        subtitle="View, reschedule, or cancel visits"
+        actions={
+          <Link to="/patient/book" className="btn-primary">
+            Book appointment
+          </Link>
+        }
+      />
 
-      {message && (
-        <AlertBanner message={message} variant="success" onDismiss={() => setMessage('')} />
+      {(message || error) && (
+        <div className="dash-alerts">
+          {message && (
+            <AlertBanner message={message} variant="success" onDismiss={() => setMessage('')} />
+          )}
+          <ErrorMessage message={error} />
+        </div>
       )}
-      <ErrorMessage message={error} />
 
-      <div className="flex flex-wrap gap-2">
-        {['active', 'history'].map((t) => (
-          <button
-            key={t}
-            type="button"
-            className={`rounded-lg px-4 py-2 text-sm font-medium capitalize transition-colors ${
-              tab === t
-                ? 'bg-clinic-500 text-white'
-                : 'border border-clinic-100 bg-white text-clinic-body hover:bg-clinic-50'
-            }`}
-            onClick={() => setTab(t)}
+      <section>
+        <div className="patient-tabs" role="tablist" aria-label="Appointment lists">
+          {['active', 'history'].map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              className={`patient-tabs__btn ${tab === t ? 'is-active' : ''}`}
+              onClick={() => setTab(t)}
+            >
+              {t === 'active' ? 'Upcoming' : 'Past'}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-6">
+          <QueryState
+            isLoading={isLoading}
+            isError={isError}
+            error={currentData.error}
+            isEmpty={!(currentData.data || []).length}
+            emptyTitle={tab === 'active' ? 'No active appointments' : 'No appointment history'}
+            emptyDescription={
+              tab === 'active'
+                ? 'Book your next appointment from the Book page.'
+                : 'Cancelled and completed visits will appear here.'
+            }
+            skeleton={<CardListSkeleton count={2} />}
+            onRetry={() => currentData.refetch()}
+            emptyAction={
+              tab === 'active' ? (
+                <Link to="/patient/book" className="btn-primary btn-sm">
+                  Book appointment
+                </Link>
+              ) : null
+            }
           >
-            {t === 'active' ? 'Upcoming' : 'Past'}
-          </button>
-        ))}
-      </div>
-
-      <QueryState
-        isLoading={isLoading}
-        isError={isError}
-        error={currentData.error}
-        isEmpty={!(currentData.data || []).length}
-        emptyTitle={tab === 'active' ? 'No active appointments' : 'No appointment history'}
-        emptyDescription={
-          tab === 'active'
-            ? 'Book your next appointment from the Book page.'
-            : 'Cancelled and completed visits will appear here.'
-        }
-        skeleton={<CardListSkeleton count={2} />}
-        onRetry={() => currentData.refetch()}
-        emptyAction={
-          tab === 'active' ? (
-            <Link to="/patient/book" className="btn-primary btn-sm">
-              Book appointment
-            </Link>
-          ) : null
-        }
-      >
         {tab === 'active' ? (
-          <div className="space-y-4">
+          <div className="patient-record-list">
             {(active.data || []).map((appt) => (
               <div key={appt.id}>
                 <AppointmentCard
@@ -189,7 +202,7 @@ export default function PatientAppointmentsPage() {
                   cancelling={cancellingId === appt.id}
                 />
                 {rescheduleId === appt.id && (
-                  <div className="mt-4 space-y-4 rounded-xl border border-clinic-100 bg-clinic-50/80 p-4 sm:p-5">
+                  <div className="reschedule-panel space-y-4">
                     <h3 className="text-section-title">Reschedule appointment</h3>
                     <p className="text-body text-clinic-subtle">
                       Duration stays {formatDuration(appt.total_duration_minutes)}. Pick a new date
@@ -224,13 +237,15 @@ export default function PatientAppointmentsPage() {
             ))}
           </div>
         ) : (
-          <ul className="space-y-2">
+          <ul className="patient-record-list">
             {(history.data || []).map((a) => (
               <AppointmentHistoryItem key={a.id} appointment={a} />
             ))}
           </ul>
         )}
-      </QueryState>
+          </QueryState>
+        </div>
+      </section>
 
       <GcashPayModal
         open={Boolean(payRecord)}

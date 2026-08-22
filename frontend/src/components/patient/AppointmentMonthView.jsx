@@ -81,7 +81,7 @@ export default function AppointmentMonthView({ appointments = [], onDateClick, s
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="appt-calendar rounded-xl border border-slate-200 bg-white p-4">
         <div className="mb-4 flex items-center justify-between">
           <button type="button" className="btn-ghost btn-sm" onClick={goPrev} aria-label="Previous month">
             ‹
@@ -157,7 +157,7 @@ export default function AppointmentMonthView({ appointments = [], onDateClick, s
           ) : (
             <ul className="space-y-2">
               {pickedAppts.map((a) => (
-                <li key={a.id} className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
+                <li key={a.id} className="py-2 text-sm first:pt-0">
                   <div className="flex items-center gap-2">
                     <span className={`badge ${getStatusBadgeClass(a.status)}`}>
                       {getPatientStatusLabel(a.status)}

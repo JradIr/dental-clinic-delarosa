@@ -76,12 +76,14 @@ export default function RegisterPage() {
         />
       )}
 
-      <PatientAuthShell wide>
-        <h1 className="patient-auth-title">Join our clinic</h1>
-        <p className="patient-auth-subhead">
-          Create your account and book your first appointment in seconds.
-        </p>
-
+      <PatientAuthShell
+        wide
+        cardLeft
+        footer
+        heading="Barnabas Dental"
+        copy="New here? Write your name once — your molars will thank you for years."
+        title="Sign up"
+      >
         <form onSubmit={handleSubmit}>
           <PatientAuthField
             icon={FaUser}

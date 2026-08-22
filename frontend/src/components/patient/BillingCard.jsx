@@ -10,11 +10,7 @@ export default function BillingCard({ record, onPay, onPrintReceipt }) {
   const hasBalance = balance > 0;
 
   return (
-    <article
-      className={`rounded-xl border bg-white p-4 shadow-sm ${
-        hasBalance ? 'border-amber-200' : 'border-clinic-100'
-      }`}
-    >
+    <article>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-caption">{date}</p>
@@ -29,32 +25,28 @@ export default function BillingCard({ record, onPay, onPrintReceipt }) {
           {record.payment_status}
         </span>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-        <div className="rounded-lg bg-emerald-50 px-3 py-2">
-          <span className="text-caption font-semibold text-emerald-800">Paid</span>
-          <p className="mt-0.5 font-bold text-emerald-700">{formatPrice(record.amount_paid)}</p>
+      <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+        <div>
+          <dt className="text-caption font-semibold text-emerald-800">Paid</dt>
+          <dd className="mt-0.5 font-bold text-emerald-700">{formatPrice(record.amount_paid)}</dd>
         </div>
-        <div
-          className={`rounded-lg px-3 py-2 ${
-            hasBalance ? 'bg-amber-50' : 'bg-emerald-50'
-          }`}
-        >
-          <span
+        <div>
+          <dt
             className={`text-caption font-semibold ${
               hasBalance ? 'text-amber-900' : 'text-emerald-800'
             }`}
           >
             Balance
-          </span>
-          <p
+          </dt>
+          <dd
             className={`mt-0.5 font-bold ${
               hasBalance ? 'text-amber-700' : 'text-emerald-700'
             }`}
           >
             {formatPrice(record.balance)}
-          </p>
+          </dd>
         </div>
-      </div>
+      </dl>
       {record.has_pending_payment && (
         <p className="mt-3 text-xs font-medium text-amber-700">Payment proof pending review</p>
       )}
@@ -68,7 +60,7 @@ export default function BillingCard({ record, onPay, onPrintReceipt }) {
           <ReceiptButton
             record={record}
             onClick={onPrintReceipt}
-            className="btn-outline w-full"
+            className="btn-ghost btn-sm w-full"
             label="View receipt"
           />
         </div>

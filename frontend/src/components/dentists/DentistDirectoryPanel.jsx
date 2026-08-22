@@ -28,8 +28,9 @@ export default function DentistDirectoryPanel({
   return (
     <section className="card space-y-4">
       <div>
+        <p className="patient-dashboard__kicker">Care team</p>
         <h2 className="text-lg font-semibold text-clinic-heading">{resolvedTitle}</h2>
-        <p className="text-sm text-clinic-subtle">{resolvedSubtitle}</p>
+        <p className="patient-dashboard__lead">{resolvedSubtitle}</p>
       </div>
 
       <QueryState

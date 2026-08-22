@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { FaEnvelope, FaLock, FaSignInAlt } from 'react-icons/fa';
-import ReceptionistAuthBrand from '../../components/auth/receptionist/ReceptionistAuthBrand';
 import ReceptionistAuthButton from '../../components/auth/receptionist/ReceptionistAuthButton';
-import ReceptionistAuthDivider from '../../components/auth/receptionist/ReceptionistAuthDivider';
 import ReceptionistAuthField from '../../components/auth/receptionist/ReceptionistAuthField';
 import ReceptionistAuthShell from '../../components/auth/receptionist/ReceptionistAuthShell';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
@@ -59,7 +57,7 @@ export default function ReceptionistLoginPage() {
 
   return (
     <ReceptionistAuthShell>
-      <ReceptionistAuthBrand />
+      <h2 className="receptionist-auth-card-title">Receptionist</h2>
 
       <form onSubmit={handleSubmit}>
         {error && (
@@ -93,8 +91,6 @@ export default function ReceptionistLoginPage() {
           {loading ? 'Signing in...' : 'Sign in'}
         </ReceptionistAuthButton>
       </form>
-
-      <ReceptionistAuthDivider />
     </ReceptionistAuthShell>
   );
 }

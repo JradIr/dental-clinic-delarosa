@@ -35,13 +35,11 @@ export default function BookingForm({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="patient-page-stack">
       <section className="card">
+        <p className="patient-dashboard__kicker">Step 1</p>
         <h2 className="mb-1 text-lg font-semibold text-clinic-heading">
-          <span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-clinic-500 text-sm text-white">
-            1
-          </span>
-          Select Package or Procedures
+          Select a service
         </h2>
         <p className="mb-4 text-sm text-clinic-subtle">
           Choose one package deal or individual procedures — not both at once.
@@ -67,17 +65,15 @@ export default function BookingForm({
       </section>
 
       <section className="card">
+        <p className="patient-dashboard__kicker">Step 2</p>
         <h2 className="mb-1 text-lg font-semibold text-clinic-heading">
-          <span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-clinic-500 text-sm text-white">
-            2
-          </span>
-          Available Times
+          Choose a time
         </h2>
         {totalDuration > 0 && (
-          <div className="mb-4 rounded-lg bg-clinic-50 px-4 py-2 text-sm text-clinic-700">
+          <p className="dash-countdown mb-4">
             Your appointment needs {autoMatchLabel || `${totalDuration} min`}
             {selectedDate && ` · Showing slots for ${selectedDate.toLocaleDateString()}`}
-          </div>
+          </p>
         )}
         <div className="grid gap-6 lg:grid-cols-2">
           <div>

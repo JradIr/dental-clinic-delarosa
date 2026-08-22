@@ -7,9 +7,10 @@ import { usePermission } from '../../hooks/usePermission';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { useDashboardStats } from '../../hooks/useReports';
 import { useStaffSchedule } from '../../hooks/useStaffAppointments';
-import { DENTIST_NAV_ITEMS } from '../../utils/constants';
 import { toApiDate } from '../../utils/clinicDates';
 import { formatTime, formatDuration } from '../../utils/formatters';
+
+const CLOSED_STATUSES = new Set(['completed', 'cancelled', 'no_show']);
 
 export default function DentistDashboardPage() {
   const { user } = useAuth();
@@ -19,23 +20,20 @@ export default function DentistDashboardPage() {
 
   const statsQuery = useDashboardStats(can('reports.view'));
   const schedule = useStaffSchedule(can('appointments.view') ? today : null);
-
-  const stats = statsQuery.data
-    ? {
-        isLoading: statsQuery.isLoading,
-        todayCount: statsQuery.data.today_appointments,
-        activePatients: statsQuery.data.active_patients,
-        pendingAppointments: statsQuery.data.pending_appointments,
-        pendingDownPayments: statsQuery.data.pending_down_payments,
-        newPatientsMonth: statsQuery.data.new_patients_month,
-      }
-    : { isLoading: statsQuery.isLoading };
-
-  const quickLinks = DENTIST_NAV_ITEMS.filter(
-    (item) => item.path !== '/dashboard' && (!item.permission || can(item.permission))
-  );
-
   const todayAppts = schedule.data?.appointments || [];
+  const completedToday = todayAppts.filter((appt) => appt.status === 'completed').length;
+  const remainingToday = todayAppts.filter((appt) => !CLOSED_STATUSES.has(appt.status)).length;
+
+  const stats = {
+    isLoading: statsQuery.isLoading || schedule.isLoading,
+    todayCount: statsQuery.data?.today_appointments ?? todayAppts.length,
+    activePatients: statsQuery.data?.active_patients,
+    pendingAppointments: statsQuery.data?.pending_appointments,
+    pendingDownPayments: statsQuery.data?.pending_down_payments,
+    newPatientsMonth: statsQuery.data?.new_patients_month,
+    completedToday,
+    remainingToday,
+  };
 
   return (
     <div className="space-y-6">
@@ -49,14 +47,17 @@ export default function DentistDashboardPage() {
         }
       />
 
-      {can('reports.view') && <DentistStatsGrid stats={stats} path={path} />}
+      <DentistStatsGrid stats={stats} path={path} />
 
       {can('appointments.view') && (
-        <div className="card">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-semibold text-clinic-heading">Today&apos;s schedule</h2>
-            <Link to={path('/schedule')} className="text-sm text-clinic-500">
-              Full schedule →
+        <div className="card !p-5">
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <div>
+              <h2 className="font-semibold text-clinic-heading">Today&apos;s schedule</h2>
+              <p className="mt-0.5 text-xs text-clinic-muted">Upcoming visits for today</p>
+            </div>
+            <Link to={path('/schedule')} className="btn-ghost btn-sm staff-chart-action shrink-0">
+              View Details
             </Link>
           </div>
           <QueryState
@@ -68,8 +69,8 @@ export default function DentistDashboardPage() {
             onRetry={() => schedule.refetch()}
           >
             <ul className="divide-y divide-slate-100">
-              {todayAppts.slice(0, 5).map((appt) => (
-                <li key={appt.id} className="flex justify-between py-3 text-sm">
+              {todayAppts.slice(0, 6).map((appt) => (
+                <li key={appt.id} className="flex justify-between gap-3 py-3 text-sm">
                   <div>
                     <p className="font-medium text-clinic-heading">
                       {formatTime(appt.start_time)} — {appt.patient?.full_name || appt.patient?.email}
@@ -80,7 +81,7 @@ export default function DentistDashboardPage() {
                     </p>
                   </div>
                   {appt.patient?.id && (
-                    <Link to={path(`/patients/${appt.patient.id}`)} className="text-clinic-500">
+                    <Link to={path(`/patients/${appt.patient.id}`)} className="btn-ghost btn-sm shrink-0">
                       Chart
                     </Link>
                   )}
@@ -90,15 +91,6 @@ export default function DentistDashboardPage() {
           </QueryState>
         </div>
       )}
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {quickLinks.map((item) => (
-          <Link key={item.path} to={path(item.path)} className="card transition-shadow hover:shadow-md">
-            <h3 className="font-semibold text-clinic-heading">{item.label}</h3>
-            <p className="mt-1 text-sm text-clinic-500">Open →</p>
-          </Link>
-        ))}
-      </div>
     </div>
   );
 }

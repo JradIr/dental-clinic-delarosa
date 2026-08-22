@@ -1,68 +1,92 @@
-import { Link } from 'react-router-dom';
-import QueryState from '../common/QueryState';
+import {
+  FiAlertCircle,
+  FiCalendar,
+  FiClock,
+  FiDollarSign,
+  FiEdit3,
+  FiTrendingUp,
+  FiUserPlus,
+  FiUsers,
+} from 'react-icons/fi';
+import StaffMetricCard, { metricProgress } from '../staff/StaffMetricCard';
 import { formatPrice } from '../../utils/formatters';
 
 export default function AdminStatsGrid({ stats, path }) {
+  const loading = stats.isLoading;
+  const revenueToday = Number(stats.revenueToday || 0);
+  const revenueMonth = Number(stats.revenueMonth || 0);
+  const outstanding = Number(stats.outstandingBalance || 0);
+  const activePatients = stats.activePatients || 0;
+  const newPatients = stats.newPatientsMonth || 0;
+
   const cards = [
     {
-      label: "Today's appointments",
+      title: "Today's appointments",
       value: stats.todayCount,
-      color: 'text-clinic-700',
-      link: path('/schedule'),
-      linkLabel: 'View schedule',
+      subtitle: 'Scheduled for today',
+      icon: FiCalendar,
+      to: path('/schedule'),
     },
     {
-      label: 'Pencil (temporary)',
+      title: 'Pencil bookings',
       value: stats.pencilCount,
-      color: 'text-orange-600',
-      link: path('/appointments') + '?status=pencil_booked',
-      linkLabel: 'Review pending',
+      subtitle: 'Awaiting confirmation',
+      icon: FiEdit3,
+      to: `${path('/appointments')}?status=pencil_booked`,
+      tone: (stats.pencilCount || 0) > 0 ? 'warning' : 'default',
     },
     {
-      label: 'Waiting list',
+      title: 'Waiting list',
       value: stats.waitingCount,
-      color: 'text-amber-600',
-      link: path('/waiting-list'),
-      linkLabel: 'Manage list',
+      subtitle: 'Active queue entries',
+      icon: FiClock,
+      to: path('/waiting-list'),
+      tone: (stats.waitingCount || 0) > 0 ? 'warning' : 'default',
     },
     {
-      label: 'Outstanding balance',
-      value: formatPrice(stats.outstandingBalance),
-      color: 'text-red-600',
-      subtitle: `${stats.outstandingRecordCount} unpaid/partial record${stats.outstandingRecordCount !== 1 ? 's' : ''}`,
-      link: path('/billing') + '?payment_status=unpaid',
-      linkLabel: 'Open billing',
-      isFormatted: true,
+      title: 'Outstanding balance',
+      value: formatPrice(outstanding),
+      subtitle: `${stats.outstandingRecordCount || 0} unpaid or partial`,
+      icon: FiAlertCircle,
+      to: `${path('/billing')}?payment_status=unpaid`,
+      tone: outstanding > 0 ? 'danger' : 'default',
     },
     {
-      label: "Today's scheduled value",
-      value: formatPrice(stats.collectedToday),
-      color: 'text-emerald-700',
-      subtitle: 'Sum of appointment totals (not payments)',
-      isFormatted: true,
+      title: 'Revenue today',
+      value: formatPrice(revenueToday),
+      subtitle: 'Paid invoices today',
+      icon: FiDollarSign,
+      tone: 'success',
+      progress: metricProgress(revenueToday, revenueMonth),
+    },
+    {
+      title: 'Revenue this month',
+      value: formatPrice(revenueMonth),
+      subtitle: 'Collected this month',
+      icon: FiTrendingUp,
+      to: path('/reports'),
+      tone: 'success',
+    },
+    {
+      title: 'Active patients',
+      value: activePatients,
+      subtitle: 'Registered and active',
+      icon: FiUsers,
+      to: path('/patients'),
+    },
+    {
+      title: 'New patients',
+      value: newPatients,
+      subtitle: 'Joined this month',
+      icon: FiUserPlus,
+      progress: metricProgress(newPatients, activePatients),
     },
   ];
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <div className="staff-metric-grid">
       {cards.map((card) => (
-        <div key={card.label} className="card">
-          <p className="text-sm text-clinic-subtle">{card.label}</p>
-          <QueryState
-            isLoading={stats.isLoading}
-            skeleton={<div className="mt-2 h-8 w-16 animate-pulse rounded bg-slate-200" />}
-          >
-            <p className={`mt-1 text-2xl font-bold ${card.color}`}>
-              {card.isFormatted ? card.value : card.value ?? '—'}
-            </p>
-            {card.subtitle && <p className="mt-0.5 text-xs text-clinic-muted">{card.subtitle}</p>}
-            {card.link && (
-              <Link to={card.link} className="mt-2 inline-block text-sm text-clinic-500 hover:text-clinic-700">
-                {card.linkLabel} →
-              </Link>
-            )}
-          </QueryState>
-        </div>
+        <StaffMetricCard key={card.title} loading={loading} {...card} />
       ))}
     </div>
   );

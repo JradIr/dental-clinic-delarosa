@@ -26,10 +26,13 @@ export default function WaitingListForm({ procedures = [], onSubmit, onCancel, l
 
   return (
     <form className="card space-y-4" onSubmit={handleSubmit}>
-      <h3 className="text-lg font-semibold text-clinic-heading">Join waiting list</h3>
-      <p className="text-sm text-clinic-subtle">
-        Select procedures and an optional preferred date. We will notify you when a slot opens.
-      </p>
+      <div>
+        <p className="patient-dashboard__kicker">New request</p>
+        <h3 className="text-lg font-semibold text-clinic-heading">Join waiting list</h3>
+        <p className="patient-dashboard__lead">
+          Select procedures and an optional preferred date. We will notify you when a slot opens.
+        </p>
+      </div>
 
       <div>
         <p className="label mb-2">Procedures (optional)</p>

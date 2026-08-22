@@ -19,10 +19,7 @@ export default function PatientWelcomeTip({ enabled = true }) {
   };
 
   return (
-    <aside
-      className="rounded-xl border border-clinic-100 bg-white px-4 py-3.5 sm:px-5"
-      aria-label="Getting started"
-    >
+    <aside className="dash-tip" aria-label="Getting started">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-clinic-heading">How booking works</p>

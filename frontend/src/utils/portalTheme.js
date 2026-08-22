@@ -12,14 +12,14 @@ export const PORTAL_THEMES = {
     cardHover: 'hover:border-clinic-400',
   },
   [PORTAL_IDS.receptionist]: {
-    accent: '#2563eb',
-    cardBorder: 'border-blue-200',
-    cardHover: 'hover:border-blue-400',
+    accent: '#0ea5e9',
+    cardBorder: 'border-sky-200',
+    cardHover: 'hover:border-sky-400',
   },
   [PORTAL_IDS.dentist]: {
-    accent: '#4f46e5',
-    cardBorder: 'border-indigo-200',
-    cardHover: 'hover:border-indigo-400',
+    accent: '#724e93',
+    cardBorder: 'border-purple-200',
+    cardHover: 'hover:border-purple-400',
   },
   [PORTAL_IDS.admin]: {
     accent: '#d97706',

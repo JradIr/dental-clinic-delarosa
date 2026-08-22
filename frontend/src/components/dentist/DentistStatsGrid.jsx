@@ -1,58 +1,86 @@
-import { Link } from 'react-router-dom';
-import QueryState from '../common/QueryState';
+import {
+  FiCalendar,
+  FiCheckCircle,
+  FiClock,
+  FiUserPlus,
+  FiUsers,
+  FiActivity,
+  FiAlertCircle,
+  FiInbox,
+} from 'react-icons/fi';
+import StaffMetricCard, { metricProgress } from '../staff/StaffMetricCard';
 
 export default function DentistStatsGrid({ stats, path }) {
+  const loading = stats.isLoading;
+  const todayCount = stats.todayCount || 0;
+  const remaining = stats.remainingToday ?? 0;
+  const completed = stats.completedToday ?? 0;
+
   const cards = [
     {
-      label: "Today's appointments",
-      value: stats.todayCount,
-      color: 'text-clinic-700',
-      link: path('/schedule'),
-      linkLabel: 'View schedule',
+      title: "Today's appointments",
+      value: todayCount,
+      subtitle: 'On your schedule',
+      icon: FiCalendar,
+      to: path('/schedule'),
     },
     {
-      label: 'Active patients',
+      title: 'Remaining today',
+      value: remaining,
+      subtitle: 'Still to see',
+      icon: FiClock,
+      progress: metricProgress(completed, todayCount),
+    },
+    {
+      title: 'Completed today',
+      value: completed,
+      subtitle: 'Visits closed',
+      icon: FiCheckCircle,
+      tone: 'success',
+    },
+    {
+      title: 'Active patients',
       value: stats.activePatients,
-      color: 'text-clinic-700',
-      link: path('/patients'),
-      linkLabel: 'Patient records',
+      subtitle: 'In your clinic records',
+      icon: FiUsers,
+      to: path('/patients'),
     },
     {
-      label: 'Pending appointments',
+      title: 'Pending appointments',
       value: stats.pendingAppointments,
-      color: 'text-amber-600',
+      subtitle: 'Need confirmation',
+      icon: FiInbox,
+      tone: (stats.pendingAppointments || 0) > 0 ? 'warning' : 'default',
+      to: path('/appointments'),
     },
     {
-      label: 'Braces approvals pending',
+      title: 'Braces approvals',
       value: stats.pendingDownPayments,
-      color: 'text-purple-700',
-      link: path('/braces-approvals'),
-      linkLabel: 'Review',
+      subtitle: 'Down payments pending',
+      icon: FiAlertCircle,
+      to: path('/braces-approvals'),
+      tone: (stats.pendingDownPayments || 0) > 0 ? 'warning' : 'default',
     },
     {
-      label: 'New patients (month)',
+      title: 'New patients',
       value: stats.newPatientsMonth,
-      color: 'text-emerald-700',
+      subtitle: 'Joined this month',
+      icon: FiUserPlus,
+      progress: metricProgress(stats.newPatientsMonth, stats.activePatients),
+    },
+    {
+      title: 'Caseload today',
+      value: todayCount ? `${completed}/${todayCount}` : '—',
+      subtitle: 'Completed of scheduled',
+      icon: FiActivity,
+      progress: metricProgress(completed, todayCount),
     },
   ];
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <div className="staff-metric-grid">
       {cards.map((card) => (
-        <div key={card.label} className="card">
-          <p className="text-sm text-clinic-subtle">{card.label}</p>
-          <QueryState
-            isLoading={stats.isLoading}
-            skeleton={<div className="mt-2 h-8 w-16 animate-pulse rounded bg-slate-200" />}
-          >
-            <p className={`mt-1 text-2xl font-bold ${card.color}`}>{card.value ?? '—'}</p>
-            {card.link && (
-              <Link to={card.link} className="mt-2 inline-block text-sm text-clinic-500 hover:text-clinic-700">
-                {card.linkLabel} →
-              </Link>
-            )}
-          </QueryState>
-        </div>
+        <StaffMetricCard key={card.title} loading={loading} {...card} />
       ))}
     </div>
   );

@@ -5,6 +5,7 @@ const SIZE_CLASSES = {
   md: 'h-12 w-12 text-sm',
   lg: 'h-20 w-20 text-lg',
   xl: 'h-28 w-28 text-2xl',
+  header: 'h-10 w-10 text-xs',
 };
 
 function initialsFromUser(user) {

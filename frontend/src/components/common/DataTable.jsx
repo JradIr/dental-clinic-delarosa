@@ -15,7 +15,7 @@ export default function DataTable({
   }
 
   const table = (
-    <div className="overflow-x-auto rounded-xl border border-clinic-100 bg-white">
+    <div className="card overflow-x-auto !p-0">
       <table className="min-w-full divide-y divide-clinic-100 text-sm">
         <thead className="bg-clinic-50">
           <tr>

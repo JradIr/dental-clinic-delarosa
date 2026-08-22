@@ -24,21 +24,15 @@ export default function PatientHero({
 
   return (
     <header className="dash-hero">
-      <div className="dash-hero__bg" aria-hidden>
-        <span className="dash-hero__glow dash-hero__glow--a" />
-        <span className="dash-hero__glow dash-hero__glow--b" />
+      <div className="dash-hero__copy">
+        <p className="dash-hero__eyebrow">Patient portal</p>
+        <h1 className="dash-hero__title">{greeting}</h1>
+        <p className="dash-hero__meta">{statusLine}</p>
       </div>
-      <div className="dash-hero__body">
-        <div className="dash-hero__copy">
-          <p className="dash-hero__eyebrow">Patient portal</p>
-          <h1 className="dash-hero__title">{greeting}</h1>
-          <p className="dash-hero__meta">{statusLine}</p>
-        </div>
-        <Link to={actionTo} className="btn-primary dash-hero__cta">
-          <Icon aria-hidden className="h-4 w-4 shrink-0" />
-          <span>{actionLabel}</span>
-        </Link>
-      </div>
+      <Link to={actionTo} className="btn-primary dash-hero__cta">
+        <Icon aria-hidden className="h-4 w-4 shrink-0" />
+        <span>{actionLabel}</span>
+      </Link>
     </header>
   );
 }

@@ -166,13 +166,9 @@ export const PAYMENT_METHODS = [
 export const PATIENT_NAV_ITEMS = [
   { path: '/patient/dashboard', label: 'Home', icon: 'home' },
   { path: '/patient/book', label: 'Book', icon: 'calendar-plus' },
-  { path: '/patient/dentists', label: 'Dentists', icon: 'user-md' },
-  { path: '/patient/calendar', label: 'Calendar', icon: 'calendar' },
   { path: '/patient/appointments', label: 'Appointments', icon: 'clipboard' },
   { path: '/patient/billing', label: 'Billing', icon: 'credit-card' },
   { path: '/patient/waiting-list', label: 'Waiting list', icon: 'clock' },
-  { path: '/patient/notifications', label: 'Notifications', icon: 'bell', badge: true },
-  { path: '/patient/profile', label: 'Profile', icon: 'user' },
 ];
 
 export const PATIENT_BOTTOM_NAV = [
@@ -184,11 +180,7 @@ export const PATIENT_BOTTOM_NAV = [
 ];
 
 export const PATIENT_MORE_NAV = [
-  { path: '/patient/calendar', label: 'Calendar', icon: 'calendar' },
-  { path: '/patient/dentists', label: 'Dentists', icon: 'user-md' },
   { path: '/patient/waiting-list', label: 'Waiting list', icon: 'clock' },
-  { path: '/patient/notifications', label: 'Notifications', icon: 'bell', badge: true },
-  { path: '/patient/profile', label: 'Profile', icon: 'user' },
 ];
 
 export const QUERY_KEYS = {

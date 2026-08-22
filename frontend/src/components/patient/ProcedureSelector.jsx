@@ -37,7 +37,7 @@ export default function ProcedureSelector({ procedures, selected, onToggle }) {
         })}
       </div>
 
-      <div className="rounded-lg bg-slate-50 p-4">
+      <div className="proc-summary rounded-lg bg-slate-50 p-4">
         {selectedList.length === 0 ? (
           <p className="text-sm text-clinic-subtle">No procedures selected yet.</p>
         ) : (

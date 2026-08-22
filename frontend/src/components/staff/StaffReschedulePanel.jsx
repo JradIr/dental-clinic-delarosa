@@ -35,7 +35,7 @@ export default function StaffReschedulePanel({ appointment, onSuccess, onCancel 
   };
 
   return (
-    <div className="space-y-4 rounded-xl border border-clinic-100 bg-clinic-50/80 p-4 sm:p-5">
+    <div className="card space-y-4 !p-4 sm:!p-5">
       <h3 className="text-section-title">Reschedule appointment</h3>
       <p className="text-body text-clinic-subtle">
         Duration stays {formatDuration(appointment.total_duration_minutes)}. Pick a new date and

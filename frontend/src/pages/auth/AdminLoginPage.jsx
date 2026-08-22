@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { FaEnvelope, FaLock, FaSignInAlt } from 'react-icons/fa';
-import AdminAuthBrand from '../../components/auth/admin/AdminAuthBrand';
 import AdminAuthButton from '../../components/auth/admin/AdminAuthButton';
-import AdminAuthDivider from '../../components/auth/admin/AdminAuthDivider';
 import AdminAuthField from '../../components/auth/admin/AdminAuthField';
 import AdminAuthShell from '../../components/auth/admin/AdminAuthShell';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
@@ -60,7 +58,8 @@ export default function AdminLoginPage() {
 
   return (
     <AdminAuthShell>
-      <AdminAuthBrand />
+      <p className="admin-auth-kicker">Restricted access</p>
+      <h2 className="admin-auth-card-title">Admin</h2>
 
       <form onSubmit={handleSubmit}>
         {error && (
@@ -98,8 +97,6 @@ export default function AdminLoginPage() {
           {loading ? 'Signing in...' : 'Sign in'}
         </AdminAuthButton>
       </form>
-
-      <AdminAuthDivider />
     </AdminAuthShell>
   );
 }

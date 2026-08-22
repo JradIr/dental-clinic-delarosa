@@ -73,7 +73,12 @@ export default function PatientLoginPage() {
   };
 
   return (
-    <PatientAuthShell>
+    <PatientAuthShell
+      heading="Barnabas Dental"
+      copy="Your chair’s still warm — sign in and we’ll pick up the smile from here."
+      title="Patient"
+      footer
+    >
       <form onSubmit={handleSubmit}>
         {error && (
           <div className="patient-auth-alert patient-auth-alert--error" role="alert">

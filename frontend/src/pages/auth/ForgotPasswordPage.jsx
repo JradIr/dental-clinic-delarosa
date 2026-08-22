@@ -53,13 +53,11 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <PatientAuthShell>
-      <h1 className="patient-auth-title">Forgot your password?</h1>
-      <p className="patient-auth-subhead">
-        Enter your email. We will send a confirmation link to your Gmail inbox — only click it if
-        you requested a reset.
-      </p>
-
+    <PatientAuthShell
+      heading="Barnabas Dental"
+      copy="Forgot the password, not the clinic. We’ll email you a way back in."
+      title="Forgot password"
+    >
       <form onSubmit={handleSubmit}>
         <ErrorMessage message={error} />
         {showSetup && (

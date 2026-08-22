@@ -1,54 +1,65 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
-import {
-  FiBell,
-  FiCalendar,
-  FiClipboard,
-  FiClock,
-  FiCreditCard,
-  FiHome,
-  FiMenu,
-  FiPlusCircle,
-  FiUser,
-} from 'react-icons/fi';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { FiCalendar, FiLogOut, FiUser } from 'react-icons/fi';
 import ThemeToggle from '../components/common/ThemeToggle';
+import BarnabasLogo from '../components/public/BarnabasLogo';
+import PublicBackground from '../components/public/PublicBackground';
+import Avatar from '../components/common/Avatar';
+import PatientNotificationMenu from '../components/layout/PatientNotificationMenu';
+import PatientFooter from '../components/layout/PatientFooter';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../hooks/useAuth';
 import { useNotifications } from '../hooks/useNotifications';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import {
-  APP_NAME,
   PATIENT_BOTTOM_NAV,
   PATIENT_MORE_NAV,
   PATIENT_NAV_ITEMS,
 } from '../utils/constants';
 import { getLoginPortal, portalLoginPath } from '../utils/storage';
 
-const NAV_ICONS = {
-  home: FiHome,
-  'calendar-plus': FiPlusCircle,
-  calendar: FiCalendar,
-  clipboard: FiClipboard,
-  'credit-card': FiCreditCard,
-  clock: FiClock,
-  bell: FiBell,
-  user: FiUser,
-  menu: FiMenu,
-};
-
-function NavIcon({ name, className }) {
-  const Icon = NAV_ICONS[name] || FiHome;
-  return <Icon className={className} />;
-}
-
 export default function PatientLayout() {
   const { user, logout } = useAuth();
   const { theme } = useTheme();
   const { data: notifications = [] } = useNotifications();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState(null);
   const online = useOnlineStatus();
+  const location = useLocation();
+  const accountMenuId = useId();
+  const noticeMenuId = useId();
+  const accountRef = useRef(null);
+  const noticeRef = useRef(null);
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
+  const onProfile = location.pathname === '/patient/profile';
+  const onCalendar = location.pathname === '/patient/calendar';
+  const accountOpen = openMenu === 'account';
+  const noticesOpen = openMenu === 'notifications';
+
+  useEffect(() => {
+    setOpenMenu(null);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!openMenu) return undefined;
+
+    const onPointerDown = (event) => {
+      const inAccount = accountRef.current?.contains(event.target);
+      const inNotices = noticeRef.current?.contains(event.target);
+      if (!inAccount && !inNotices) setOpenMenu(null);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setOpenMenu(null);
+    };
+
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [openMenu]);
 
   const handleLogout = async () => {
     const portal = getLoginPortal();
@@ -58,88 +69,140 @@ export default function PatientLayout() {
 
   return (
     <div
-      className="portal-shell flex min-h-screen min-h-[100dvh] flex-col overflow-x-clip"
+      className="portal-shell patient-portal flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden"
       data-portal="patient"
       data-theme={theme}
-      style={{ background: 'var(--gradient-page)' }}
     >
-      <div className="portal-accent-bar" />
+      <PublicBackground />
       <header
-        className="portal-header sticky top-0 z-40 border-b shadow-sm"
+        className="portal-header relative z-40 shrink-0 border-b shadow-sm"
         style={{
           borderColor: 'var(--color-border)',
           backgroundColor: 'var(--color-surface)',
         }}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3">
+        <div className="public-container flex items-center gap-2 sm:gap-3">
           <Link
             to="/patient/dashboard"
-            className="min-w-0 flex-1 block truncate text-sm text-clinic-heading sm:text-base md:text-lg hover:opacity-80"
-            aria-label="Go to home"
+            className="portal-brand"
+            aria-label="Barnabas Dental, go to home"
           >
-            <strong>{APP_NAME}</strong>
+            <div className="portal-brand-icon" aria-hidden>
+              <BarnabasLogo className="public-logo-mark" decorative />
+            </div>
+            <span className="portal-brand-text">Barnabas Dental</span>
           </Link>
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2 md:gap-3">
+          <nav
+            className="patient-portal-nav hidden min-w-0 flex-1 items-center justify-center overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] md:flex [&::-webkit-scrollbar]:hidden"
+            aria-label="Primary"
+          >
+            {PATIENT_NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                className={({ isActive }) =>
+                  `flex shrink-0 items-center whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-medium transition-colors lg:px-3 ${
+                    isActive
+                      ? 'portal-nav-active'
+                      : 'text-clinic-muted portal-nav-idle hover:text-clinic-heading'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <ThemeToggle />
             <Link
-              to="/patient/notifications"
-              className="relative flex h-10 w-10 items-center justify-center rounded-lg text-clinic-muted hover:bg-clinic-50"
-              aria-label="Notifications"
+              to="/patient/calendar"
+              className={`portal-header-icon${onCalendar ? ' is-active' : ''}`}
+              aria-label="Calendar"
+              aria-current={onCalendar ? 'page' : undefined}
             >
-              <FiBell className="h-5 w-5" />
-              {unreadCount > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
-              )}
+              <FiCalendar className="h-5 w-5" />
             </Link>
-            <span className="hidden max-w-[160px] truncate text-sm text-clinic-muted lg:inline">
-              {user?.full_name || user?.email}
-            </span>
-            <button
-              type="button"
-              className="btn-ghost btn-sm min-h-10 px-2 sm:px-3"
-              onClick={handleLogout}
-            >
-              Logout
-            </button>
+            <PatientNotificationMenu
+              ref={noticeRef}
+              open={noticesOpen}
+              onToggle={() =>
+                setOpenMenu((current) => (current === 'notifications' ? null : 'notifications'))
+              }
+              onClose={() => setOpenMenu(null)}
+              menuId={noticeMenuId}
+              notifications={notifications}
+              unreadCount={unreadCount}
+            />
+            <div className="portal-account" ref={accountRef}>
+              <button
+                type="button"
+                className="portal-account-trigger"
+                aria-label={user?.full_name ? `${user.full_name} account menu` : 'Account menu'}
+                aria-haspopup="menu"
+                aria-expanded={accountOpen}
+                aria-controls={accountMenuId}
+                onClick={() =>
+                  setOpenMenu((current) => (current === 'account' ? null : 'account'))
+                }
+              >
+                <Avatar user={user} size="header" />
+              </button>
+              {accountOpen && (
+                <div
+                  id={accountMenuId}
+                  className="portal-account-menu"
+                  role="menu"
+                  aria-label="Account"
+                >
+                  {(user?.full_name || user?.email) && (
+                    <div className="portal-account-identity">
+                      {user?.full_name && (
+                        <span className="portal-account-name">{user.full_name}</span>
+                      )}
+                      {user?.email && (
+                        <span className="portal-account-email">{user.email}</span>
+                      )}
+                    </div>
+                  )}
+                  <hr className="portal-account-divider" />
+                  <Link
+                    to="/patient/profile"
+                    role="menuitem"
+                    className="portal-account-item"
+                    aria-current={onProfile ? 'page' : undefined}
+                    onClick={() => setOpenMenu(null)}
+                  >
+                    <FiUser className="h-4 w-4 shrink-0" />
+                    Profile
+                  </Link>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="portal-account-item portal-account-item--logout"
+                    onClick={handleLogout}
+                  >
+                    <FiLogOut className="h-4 w-4 shrink-0" />
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-
-        <nav className="mx-auto hidden max-w-6xl gap-1 overflow-x-auto px-3 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] md:flex md:px-4 [&::-webkit-scrollbar]:hidden">
-          {PATIENT_NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              className={({ isActive }) =>
-                `flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors lg:px-3 ${
-                  isActive
-                    ? 'portal-nav-active'
-                    : 'text-clinic-muted portal-nav-idle hover:text-clinic-heading'
-                }`
-              }
-            >
-              <NavIcon name={item.icon} className="h-4 w-4" />
-              {item.label}
-              {item.badge && unreadCount > 0 && (
-                <span className="rounded-full bg-red-500 px-1.5 text-[10px] text-white">
-                  {unreadCount}
-                </span>
-              )}
-            </NavLink>
-          ))}
-        </nav>
       </header>
 
-      {!online && (
-        <div className="border-b border-amber-200 bg-amber-50 px-3 py-2 text-center text-xs text-amber-800 sm:px-4 sm:text-sm">
-          You are offline. Some features may be unavailable.
-        </div>
-      )}
+      <div className="patient-portal-scroll">
+        {!online && (
+          <div className="border-b border-amber-200 bg-amber-50 px-3 py-2 text-center text-xs text-amber-800 sm:px-4 sm:text-sm">
+            You are offline. Some features may be unavailable.
+          </div>
+        )}
 
-      <main className="portal-main flex-1">
-        <Outlet />
-      </main>
+        <main className="portal-main">
+          <Outlet />
+        </main>
+        <PatientFooter />
+      </div>
 
       <nav className="nav-bottom" aria-label="Primary">
         <div className="mx-auto flex max-w-lg items-stretch justify-around px-1">
@@ -152,7 +215,6 @@ export default function PatientLayout() {
                   onClick={() => setMoreOpen(true)}
                   className="nav-bottom__item text-clinic-muted"
                 >
-                  <FiMenu className="h-5 w-5" />
                   <span>More</span>
                 </button>
               );
@@ -167,7 +229,6 @@ export default function PatientLayout() {
                   }`
                 }
               >
-                <NavIcon name={item.icon} className="h-5 w-5" />
                 <span>{item.label}</span>
               </NavLink>
             );
@@ -199,15 +260,9 @@ export default function PatientLayout() {
                   key={item.path}
                   to={item.path}
                   onClick={() => setMoreOpen(false)}
-                  className="flex min-h-12 items-center gap-2 rounded-xl border border-clinic-100 px-3 py-3 text-sm font-medium text-clinic-heading hover:bg-clinic-50 sm:px-4"
+                  className="flex min-h-12 items-center justify-center rounded-xl border border-clinic-100 px-3 py-3 text-sm font-medium text-clinic-heading hover:bg-clinic-50 sm:px-4"
                 >
-                  <NavIcon name={item.icon} className="h-5 w-5 shrink-0 text-clinic-500" />
                   <span className="min-w-0 truncate">{item.label}</span>
-                  {item.badge && unreadCount > 0 && (
-                    <span className="ml-auto rounded-full bg-red-500 px-1.5 text-[10px] text-white">
-                      {unreadCount}
-                    </span>
-                  )}
                 </Link>
               ))}
             </div>

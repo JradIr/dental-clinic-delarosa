@@ -23,7 +23,7 @@ export default function TimeSlotPicker({
 
   if (!totalDurationMinutes) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-clinic-subtle">
+      <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-clinic-subtle time-slot-placeholder">
         Select a procedure above — compatible times will appear here automatically.
       </div>
     );
@@ -31,7 +31,7 @@ export default function TimeSlotPicker({
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-clinic-subtle">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-clinic-subtle time-slot-placeholder">
         Finding compatible times for your {durationLabel} appointment…
       </div>
     );
@@ -50,17 +50,17 @@ export default function TimeSlotPicker({
       </div>
 
       {slotsMessage && (
-        <p className={`rounded-lg px-4 py-2 text-sm ${dailyFull ? 'bg-amber-50 text-amber-800' : 'bg-clinic-50 text-clinic-700'}`}>
+        <p className={`text-sm ${dailyFull ? 'text-amber-800' : 'text-clinic-700'}`}>
           {slotsMessage}
         </p>
       )}
 
       {slots.length > 0 && (
-        <div className="space-y-3">
+        <div className="time-slot-list">
           {slots.map((slot) => (
             <article
               key={slot.start_time}
-              className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="time-slot flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
                 <h3 className="font-semibold text-clinic-heading">

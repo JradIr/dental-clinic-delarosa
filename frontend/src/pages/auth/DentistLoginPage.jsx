@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { FaEnvelope, FaLock, FaSignInAlt } from 'react-icons/fa';
-import DentistAuthBrand from '../../components/auth/dentist/DentistAuthBrand';
 import DentistAuthButton from '../../components/auth/dentist/DentistAuthButton';
-import DentistAuthDivider from '../../components/auth/dentist/DentistAuthDivider';
 import DentistAuthField from '../../components/auth/dentist/DentistAuthField';
 import DentistAuthShell from '../../components/auth/dentist/DentistAuthShell';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
@@ -59,8 +57,7 @@ export default function DentistLoginPage() {
 
   return (
     <DentistAuthShell>
-      <DentistAuthBrand />
-      <h1 className="dentist-auth-title">Dentist Portal</h1>
+      <h2 className="dentist-auth-card-title">Dentist</h2>
 
       <form onSubmit={handleSubmit}>
         {error && (
@@ -94,8 +91,6 @@ export default function DentistLoginPage() {
           {loading ? 'Signing in...' : 'Sign in'}
         </DentistAuthButton>
       </form>
-
-      <DentistAuthDivider />
     </DentistAuthShell>
   );
 }

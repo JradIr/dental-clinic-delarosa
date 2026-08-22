@@ -28,7 +28,7 @@ export default function PackageSelector({ packages, selectedPackageId, onSelectP
         })}
       </div>
 
-      <div className="rounded-lg bg-slate-50 p-4">
+      <div className="proc-summary rounded-lg bg-slate-50 p-4">
         {!selected ? (
           <p className="text-sm text-clinic-subtle">No package selected.</p>
         ) : (

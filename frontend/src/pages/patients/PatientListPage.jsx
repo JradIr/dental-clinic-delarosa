@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import DataTable from '../../components/common/DataTable';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import PageHeader from '../../components/common/PageHeader';
@@ -32,7 +32,8 @@ const emptyForm = {
 };
 
 export default function PatientListPage() {
-  const [search, setSearch] = useState('');
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get('q') || '');
   const [showForm, setShowForm] = useState(false);
   const [showWalkInForm, setShowWalkInForm] = useState(false);
   const [form, setForm] = useState(emptyForm);
@@ -44,6 +45,11 @@ export default function PatientListPage() {
   const { page, setPage } = useListPage();
   const searchTerm = search.trim() || undefined;
   useResetPageOnChange(page, setPage, searchTerm);
+
+  useEffect(() => {
+    const next = searchParams.get('q') || '';
+    setSearch((current) => (current === next ? current : next));
+  }, [searchParams]);
 
   const patients = usePatients({ search: searchTerm, page });
   const { results: rows, totalPages } = usePaginatedData(patients.data);

@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
 import QueryState from '../../components/common/QueryState';
 import AppointmentMonthView from '../../components/patient/AppointmentMonthView';
@@ -17,10 +17,16 @@ export default function AppointmentCalendarPage() {
   const error = active.error || history.error;
 
   return (
-    <div className="space-y-6">
+    <div className="patient-page">
       <PageHeader
+        kicker="Schedule"
         title="Calendar"
-        subtitle="Your schedule — tap a day to book"
+        subtitle="Your visits — tap a day to book"
+        actions={
+          <Link to="/patient/book" className="btn-primary">
+            Book appointment
+          </Link>
+        }
       />
 
       <QueryState

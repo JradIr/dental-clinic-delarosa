@@ -12,7 +12,7 @@ import { parseApiError } from '../../utils/formatters';
 import MedicalFilesSection from '../../components/patient/MedicalFilesSection';
 import PatientInformationRecordForm from '../../components/patient/PatientInformationRecordForm';
 import InformedConsentForm from '../../components/patient/InformedConsentForm';
-import { getMissingProfileFields, SEX_OPTIONS } from '../../utils/patientDemographics';
+import { getMissingProfileFields, needsProfileCompletion, SEX_OPTIONS } from '../../utils/patientDemographics';
 
 const TABS = [
   { id: 'profile', label: 'Profile' },
@@ -198,32 +198,36 @@ export default function PatientProfilePage() {
   }
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Profile" subtitle="Personal and medical details" />
+    <div className="patient-page">
+      <PageHeader
+        kicker="Account"
+        title="Profile"
+        subtitle="Personal and medical details"
+      />
 
-      <ProfileCompletionBanner user={user} showLink={false} />
+      {needsProfileCompletion(user) && (
+        <div className="dash-alerts">
+          <ProfileCompletionBanner user={user} />
+        </div>
+      )}
 
-      <div className="-mx-4 overflow-x-auto border-b border-slate-200 px-4 md:mx-0 md:px-0 [scrollbar-width:thin]">
-        <div className="flex w-max min-w-full gap-1 sm:gap-2">
+      <section>
+        <div className="patient-tabs -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0 [scrollbar-width:thin]">
           {TABS.map((t) => (
             <button
               key={t.id}
               type="button"
-              className={`shrink-0 border-b-2 px-3 py-2 text-sm font-medium sm:px-4 ${
-                tab === t.id
-                  ? 'border-clinic-500 text-clinic-700'
-                  : 'border-transparent text-clinic-subtle hover:text-clinic-body'
-              }`}
+              className={`patient-tabs__btn shrink-0 ${tab === t.id ? 'is-active' : ''}`}
               onClick={() => setTab(t.id)}
             >
               {t.label}
             </button>
           ))}
         </div>
-      </div>
 
+        <div className="mt-6">
       {tab === 'profile' && (
-        <div className="space-y-6">
+        <div className="patient-page-stack">
           <div className="card space-y-3">
             <SectionFeedback
               message={avatarMessage}
@@ -246,7 +250,7 @@ export default function PatientProfilePage() {
       )}
 
       {tab === 'documents' && (
-        <div className="space-y-6">
+        <div className="patient-page-stack">
           <MedicalFilesSection />
           <InformedConsentForm user={user} />
         </div>
@@ -281,6 +285,9 @@ export default function PatientProfilePage() {
           </button>
         </form>
       )}
+
+        </div>
+      </section>
 
       <p className="text-sm text-clinic-subtle">
         Need help? <Link to="/patient/dashboard" className="text-clinic-500">Return to dashboard</Link>

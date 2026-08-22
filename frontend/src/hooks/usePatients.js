@@ -3,13 +3,14 @@ import { patientsService } from '../services';
 import { QUERY_KEYS } from '../utils/constants';
 import { unwrapList } from '../utils/formatters';
 
-export function usePatients(params = {}) {
+export function usePatients(params = {}, { enabled = true } = {}) {
   return useQuery({
     queryKey: QUERY_KEYS.patients(params),
     queryFn: async () => {
       const { data } = await patientsService.list(params);
       return data;
     },
+    enabled,
   });
 }
 

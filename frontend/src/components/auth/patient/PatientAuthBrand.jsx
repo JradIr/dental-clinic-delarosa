@@ -1,15 +1,13 @@
-import { FaTooth } from 'react-icons/fa';
+import BarnabasLogo from '../../public/BarnabasLogo';
 
-export default function PatientAuthBrand() {
+export default function PatientAuthBrand({ heading, copy }) {
   return (
-    <div className="patient-auth-brand">
-      <div className="patient-auth-brand-icon" aria-hidden>
-        <FaTooth />
+    <div className="patient-auth-intro">
+      <div className="portal-brand-icon patient-auth-intro-mark" aria-hidden>
+        <BarnabasLogo className="public-logo-mark" decorative />
       </div>
-      <p className="patient-auth-brand-name">
-        Barnabas <span>Dental</span>
-      </p>
-      <p className="patient-auth-brand-tag">Patient sign in</p>
+      <h1 className="patient-auth-intro-heading">{heading}</h1>
+      {copy ? <p className="patient-auth-intro-copy">{copy}</p> : null}
     </div>
   );
 }

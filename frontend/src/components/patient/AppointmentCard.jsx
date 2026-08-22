@@ -106,7 +106,7 @@ export default function AppointmentCard({
 
 export function AppointmentHistoryItem({ appointment }) {
   return (
-    <li className="flex flex-col gap-2 rounded-lg border border-clinic-100 bg-white px-4 py-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+    <li className="flex flex-col gap-2 py-1 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
       <span className="font-medium text-clinic-heading">{formatDate(appointment.appointment_date)}</span>
       <span className={`badge w-fit ${getStatusBadgeClass(appointment.status)}`}>
         {getPatientStatusLabel(appointment.status)}

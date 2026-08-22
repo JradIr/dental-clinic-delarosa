@@ -23,8 +23,9 @@ export default function PatientBillingPage() {
   const patientName = user?.full_name || user?.email || '';
 
   return (
-    <div className="space-y-6">
+    <div className="patient-page">
       <PageHeader
+        kicker="Payments"
         title="Billing"
         subtitle="Balances, GCash payments, and receipts"
       />
@@ -48,39 +49,38 @@ export default function PatientBillingPage() {
         }
         onRetry={() => billing.refetch()}
       >
-        <div className="space-y-3 md:hidden">
+        <div>
+        <div className="patient-record-list md:hidden">
           {records.map((b) => (
             <BillingCard key={b.id} record={b} onPay={setPayRecord} onPrintReceipt={setReceiptRecord} />
           ))}
         </div>
 
-        <div className="hidden overflow-x-auto rounded-xl border border-clinic-100 bg-white md:block">
-          <table className="min-w-full divide-y divide-clinic-100 text-sm">
-            <thead className="bg-clinic-50">
+        <div className="hidden overflow-x-auto md:block">
+          <table className="patient-table">
+            <thead>
               <tr>
                 {['Date', 'Amount', 'Paid', 'Balance', 'Status', ''].map((h) => (
-                  <th key={h || 'actions'} className="text-label px-4 py-3 text-left text-xs uppercase">
-                    {h}
-                  </th>
+                  <th key={h || 'actions'}>{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-clinic-50">
+            <tbody>
               {records.map((b) => {
                 const balance = Number(b.balance);
                 const hasBalance = balance > 0;
                 return (
-                  <tr key={b.id} className="hover:bg-clinic-50/60">
-                    <td className="text-body px-4 py-3">
+                  <tr key={b.id}>
+                    <td>
                       {b.appointment_date
                         ? formatDate(b.appointment_date)
                         : formatDate(b.created_at?.slice(0, 10))}
                     </td>
-                    <td className="text-body px-4 py-3 font-medium">{formatPrice(b.total_amount)}</td>
-                    <td className="px-4 py-3 font-medium text-emerald-700">
+                    <td className="font-medium">{formatPrice(b.total_amount)}</td>
+                    <td className="font-medium text-emerald-700">
                       {formatPrice(b.amount_paid)}
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       <span
                         className={`font-bold ${
                           hasBalance ? 'text-amber-700' : 'text-emerald-700'
@@ -92,12 +92,12 @@ export default function PatientBillingPage() {
                         <p className="text-caption mt-0.5 text-amber-700">Pending review</p>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       <span className={`badge ${getStatusBadgeClass(b.payment_status)}`}>
                         {b.payment_status}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       <div className="flex flex-wrap gap-2">
                         {hasBalance && (
                           <button
@@ -108,7 +108,12 @@ export default function PatientBillingPage() {
                             Pay with GCash
                           </button>
                         )}
-                        <ReceiptButton record={b} onClick={setReceiptRecord} label="Receipt" />
+                        <ReceiptButton
+                          record={b}
+                          onClick={setReceiptRecord}
+                          className="btn-ghost btn-sm"
+                          label="Receipt"
+                        />
                       </div>
                     </td>
                   </tr>
@@ -116,6 +121,7 @@ export default function PatientBillingPage() {
               })}
             </tbody>
           </table>
+        </div>
         </div>
       </QueryState>
 

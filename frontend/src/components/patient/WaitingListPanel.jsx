@@ -3,24 +3,28 @@ import { formatDate } from '../../utils/formatters';
 export default function WaitingListPanel({ entries, onLeave, leavingId }) {
   return (
     <section className="card">
+      <p className="patient-dashboard__kicker">Your queue</p>
       <h2 className="mb-4 text-lg font-semibold text-clinic-heading">Your entries</h2>
       {entries.length === 0 ? (
-        <p className="text-sm text-clinic-subtle">You are not on the waiting list.</p>
+        <div className="dashboard-empty">
+          <p className="dashboard-empty__title">You are not on the waiting list</p>
+          <p className="dashboard-empty__text">
+            Join when a preferred date is full and we will notify you if a slot opens.
+          </p>
+        </div>
       ) : (
-        <ul className="space-y-2">
+        <ul className="patient-record-list">
           {entries.map((entry) => (
             <li
               key={entry.id}
-              className={`flex items-center justify-between rounded-lg border px-4 py-3 text-sm ${
-                entry.is_suggested || entry.suggested_for_date
-                  ? 'border-clinic-300 bg-clinic-50'
-                  : 'border-slate-100 bg-slate-50'
-              }`}
+              className="flex items-start justify-between gap-3 py-1 text-sm"
             >
               <div>
-                <p>
-                  {entry.preferred_date ? formatDate(entry.preferred_date) : 'Any date'} — joined{' '}
-                  {new Date(entry.created_at).toLocaleDateString()}
+                <p className="font-medium text-clinic-heading">
+                  {entry.preferred_date ? formatDate(entry.preferred_date) : 'Any date'}
+                </p>
+                <p className="mt-0.5 text-clinic-subtle">
+                  Joined {new Date(entry.created_at).toLocaleDateString()}
                 </p>
                 {(entry.is_suggested || entry.suggested_for_date) && (
                   <p className="mt-1 text-xs font-medium text-clinic-700">

@@ -21,8 +21,9 @@ export default function PaymentSubmissionHistory() {
   return (
     <section className="card space-y-4">
       <div>
-        <h2 className="text-section-title text-clinic-heading">GCash payment attempts</h2>
-        <p className="text-body mt-1 text-sm text-clinic-subtle">
+        <p className="patient-dashboard__kicker">GCash</p>
+        <h2 className="text-section-title text-clinic-heading">Payment attempts</h2>
+        <p className="patient-dashboard__lead">
           Proofs you submitted for clinic verification.
         </p>
       </div>
@@ -36,9 +37,9 @@ export default function PaymentSubmissionHistory() {
         emptyDescription="When you submit a GCash receipt, it will appear here."
         onRetry={() => submissions.refetch()}
       >
-        <ul className="divide-y divide-clinic-100">
+        <ul className="patient-record-list">
           {rows.map((row) => (
-            <li key={row.id} className="py-4 first:pt-0 last:pb-0">
+            <li key={row.id}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-mono text-sm font-semibold text-clinic-heading">

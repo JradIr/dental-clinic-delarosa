@@ -10,8 +10,9 @@ export default function PatientDentistsPage() {
   const singleDentist = list.length === 1;
 
   return (
-    <div className="space-y-6">
+    <div className="patient-page">
       <PageHeader
+        kicker="Care team"
         title={singleDentist ? 'Your dentist' : 'Dentists'}
         subtitle={
           singleDentist

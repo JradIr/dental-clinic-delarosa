@@ -16,8 +16,12 @@ export default function PatientNotificationsPage() {
   const list = notifications.data || [];
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Notifications" subtitle="Clinic updates and reminders" />
+    <div className="patient-page">
+      <PageHeader
+        kicker="Account"
+        title="Notifications"
+        subtitle="Clinic updates and reminders"
+      />
 
       <QueryState
         isLoading={notifications.isLoading}

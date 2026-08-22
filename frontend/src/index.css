@@ -229,8 +229,132 @@
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
   }
 
+  .patient-page,
   .patient-dashboard {
-    @apply mx-auto w-full max-w-3xl space-y-5 overflow-x-clip sm:space-y-6 lg:max-w-4xl lg:space-y-7;
+    --dash-divider: #7e9999;
+    @apply mx-auto w-full max-w-3xl overflow-x-clip lg:max-w-4xl;
+  }
+
+  [data-theme='dark'] .patient-page,
+  [data-theme='dark'] .patient-dashboard {
+    --dash-divider: #3d5252;
+  }
+
+  .patient-page > * + *,
+  .patient-dashboard > * + *,
+  .patient-page .patient-page-stack > * + * {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--dash-divider);
+  }
+
+  @media (min-width: 640px) {
+    .patient-page > * + *,
+    .patient-dashboard > * + *,
+    .patient-page .patient-page-stack > * + * {
+      margin-top: 2.4rem;
+      padding-top: 2.4rem;
+    }
+  }
+
+  .patient-page-stack > * + * {
+    margin-top: 1.5rem;
+  }
+
+  .page-header {
+    @apply mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4;
+  }
+
+  .page-header__copy {
+    @apply min-w-0;
+  }
+
+  .page-header__kicker {
+    @apply text-[10px] font-semibold uppercase tracking-[0.14em] text-clinic-subtle sm:text-[11px];
+  }
+
+  .page-header__actions {
+    @apply flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end;
+  }
+
+  .patient-page .page-header {
+    @apply mb-0 gap-4 sm:mb-0 sm:items-end sm:gap-6;
+  }
+
+  .patient-page .page-header .text-page-title {
+    @apply mt-1 text-2xl font-bold tracking-tight sm:text-3xl;
+  }
+
+  .patient-page .page-header__subtitle {
+    @apply mt-1.5 max-w-xl text-sm leading-relaxed text-clinic-subtle;
+  }
+
+  .patient-page .page-header__actions .btn-primary {
+    @apply inline-flex min-h-11 w-full items-center justify-center sm:w-auto sm:min-w-[10.5rem] sm:px-5;
+  }
+
+  .patient-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    border-bottom: 1px solid var(--dash-divider);
+  }
+
+  .patient-tabs__btn {
+    margin-bottom: -1px;
+    padding: 0 0 0.65rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-transform: capitalize;
+    cursor: pointer;
+  }
+
+  .patient-tabs__btn:hover {
+    color: var(--color-text-heading);
+  }
+
+  .patient-tabs__btn.is-active {
+    font-weight: 600;
+    color: var(--color-text-heading);
+    border-bottom-color: var(--portal-accent-text);
+  }
+
+  .patient-record-list > * + * {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--dash-divider);
+  }
+
+  .patient-page .patient-table {
+    width: 100%;
+    min-width: 36rem;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .patient-page .patient-table th {
+    padding: 0 0.75rem 0.75rem 0;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .patient-page .patient-table td {
+    padding: 0.9rem 0.75rem 0.9rem 0;
+    border-top: 1px solid var(--dash-divider);
+    vertical-align: top;
+  }
+
+  .patient-page .patient-table th:last-child,
+  .patient-page .patient-table td:last-child {
+    padding-right: 0;
   }
 
   .dash-alerts {
@@ -241,33 +365,38 @@
     display: none;
   }
 
+  .dash-alerts aside,
+  .dash-alerts .alert-banner,
+  .dash-alerts .alert-error {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0.1rem 0;
+  }
+
   .dash-inbox-row {
-    @apply flex min-w-0 items-center gap-3 rounded-xl border px-3.5 py-3 transition-colors sm:px-4;
-    border-color: color-mix(in srgb, var(--color-border) 90%, transparent);
-    background-color: var(--color-surface);
+    @apply flex min-w-0 items-center gap-3 py-1.5 transition-colors;
   }
 
   .dash-inbox-row:hover {
-    background-color: var(--portal-accent-muted);
+    color: var(--portal-accent-text);
   }
 
   .dash-inbox-row--warn {
-    border-color: color-mix(in srgb, #f59e0b 35%, var(--color-border));
-    background: color-mix(in srgb, #fffbeb 70%, var(--color-surface));
+    color: var(--color-warning);
   }
 
   .dash-inbox-row--warn:hover {
-    background: color-mix(in srgb, #fef3c7 80%, var(--color-surface));
+    color: var(--color-warning);
   }
 
   .dash-inbox-row__icon {
-    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm;
-    background: color-mix(in srgb, var(--portal-accent-muted) 90%, transparent);
+    @apply flex h-8 w-8 shrink-0 items-center justify-center text-sm;
     color: var(--portal-accent-text);
   }
 
   .dash-inbox-row--warn .dash-inbox-row__icon {
-    @apply bg-amber-100 text-amber-700;
+    @apply text-amber-700;
   }
 
   .dash-inbox-row__body {
@@ -292,7 +421,7 @@
 
   .dash-prep {
     @apply mt-4 border-t pt-3.5 sm:mt-5 sm:pt-4;
-    border-color: color-mix(in srgb, var(--color-border) 85%, transparent);
+    border-color: var(--dash-divider);
   }
 
   .dash-prep__label {
@@ -315,39 +444,7 @@
   }
 
   .dash-hero {
-    @apply relative overflow-hidden rounded-2xl border px-4 py-5 sm:px-5 sm:py-6 md:px-6;
-    border-color: color-mix(in srgb, var(--portal-accent-border) 80%, transparent);
-    background: linear-gradient(145deg, #067272 0%, #0a8f8f 48%, #056666 100%);
-    box-shadow: 0 14px 34px color-mix(in srgb, #045858 22%, transparent);
-  }
-
-  .dash-hero__bg {
-    @apply pointer-events-none absolute inset-0;
-  }
-
-  .dash-hero__glow {
-    @apply absolute rounded-full;
-    filter: blur(10px);
-  }
-
-  .dash-hero__glow--a {
-    width: min(55vw, 280px);
-    height: min(55vw, 280px);
-    top: -35%;
-    right: -10%;
-    background: radial-gradient(circle, rgba(153, 246, 228, 0.35), transparent 68%);
-  }
-
-  .dash-hero__glow--b {
-    width: min(40vw, 200px);
-    height: min(40vw, 200px);
-    bottom: -40%;
-    left: -8%;
-    background: radial-gradient(circle, rgba(4, 88, 88, 0.35), transparent 70%);
-  }
-
-  .dash-hero__body {
-    @apply relative z-[1] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5;
+    @apply flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6;
   }
 
   .dash-hero__copy {
@@ -355,30 +452,43 @@
   }
 
   .dash-hero__eyebrow {
-    @apply text-[10px] font-semibold uppercase tracking-[0.14em] text-teal-100/85 sm:text-[11px];
+    @apply text-[10px] font-semibold uppercase tracking-[0.14em] text-clinic-subtle sm:text-[11px];
   }
 
   .dash-hero__title {
-    @apply mt-1 break-words text-xl font-bold tracking-tight text-white sm:text-2xl lg:text-[1.75rem];
+    @apply mt-1 break-words text-2xl font-bold tracking-tight text-clinic-heading sm:text-3xl;
   }
 
   .dash-hero__meta {
-    @apply mt-1.5 max-w-xl text-xs leading-relaxed text-teal-50/90 sm:text-sm;
+    @apply mt-1.5 max-w-xl text-sm leading-relaxed text-clinic-subtle;
   }
 
   .dash-hero__cta {
-    @apply inline-flex w-full min-h-11 shrink-0 items-center justify-center gap-2 bg-white text-sm text-clinic-700 hover:bg-teal-50 sm:w-auto sm:min-w-[10.5rem] sm:px-5;
+    @apply inline-flex w-full min-h-11 shrink-0 items-center justify-center gap-2 text-sm sm:w-auto sm:min-w-[10.5rem] sm:px-5;
   }
 
   .dash-stats {
-    @apply grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3;
+    @apply grid grid-cols-1 sm:grid-cols-3;
   }
 
   .dash-stat {
-    @apply rounded-2xl border px-3.5 py-3.5 sm:px-4;
-    border-color: color-mix(in srgb, var(--color-border) 90%, transparent);
-    background-color: var(--color-surface);
-    box-shadow: 0 1px 2px color-mix(in srgb, var(--portal-accent-text) 6%, transparent);
+    @apply py-1;
+  }
+
+  @media (min-width: 640px) {
+    .dash-stat + .dash-stat {
+      padding-left: 1.25rem;
+      margin-left: 1.25rem;
+      border-left: 1px solid var(--dash-divider);
+    }
+  }
+
+  @media (max-width: 639px) {
+    .dash-stat + .dash-stat {
+      margin-top: 0.9rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--dash-divider);
+    }
   }
 
   .dash-stat--link {
@@ -386,17 +496,12 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .dash-stat--link:hover {
-    background-color: var(--portal-accent-muted);
+  .dash-stat--link:hover .dash-stat__value {
+    color: var(--portal-accent-text);
   }
 
-  .dash-stat--warn {
-    border-color: color-mix(in srgb, #f59e0b 35%, var(--color-border));
-    background: color-mix(in srgb, #fffbeb 70%, var(--color-surface));
-  }
-
-  .dash-stat--warn.dash-stat--link:hover {
-    background: color-mix(in srgb, #fef3c7 80%, var(--color-surface));
+  .dash-stat--warn .dash-stat__value {
+    @apply text-amber-800;
   }
 
   .dash-stat__label {
@@ -407,57 +512,144 @@
     @apply mt-1 block text-lg font-bold tracking-tight text-clinic-heading sm:text-xl;
   }
 
-  .dash-stat--warn .dash-stat__value {
-    @apply text-amber-800;
+  .dash-note {
+    margin: 1.5rem auto 0;
+    max-width: 38rem;
+    min-height: 3.1em;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    text-align: center;
+    color: var(--color-text-secondary);
+    animation: dashNoteIn 0.45s ease;
   }
 
-  .dash-quick {
-    @apply grid grid-cols-5 gap-1.5 sm:gap-2;
+  @keyframes dashNoteIn {
+    from {
+      opacity: 0;
+      transform: translateY(0.35rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
-  .dash-quick__item {
-    @apply flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border px-1 py-2.5 text-center text-[10px] font-semibold text-clinic-heading transition-colors sm:rounded-2xl sm:px-2 sm:py-3 sm:text-xs;
-    border-color: color-mix(in srgb, var(--color-border) 90%, transparent);
-    background-color: var(--color-surface);
-    -webkit-tap-highlight-color: transparent;
+  @media (prefers-reduced-motion: reduce) {
+    .dash-note {
+      animation: none;
+    }
   }
 
-  .dash-quick__item:hover {
-    background-color: var(--portal-accent-muted);
-    color: var(--portal-accent-text);
+  .patient-dashboard .dash-tip {
+    padding: 0;
+    background: transparent;
   }
 
-  .dash-quick__icon {
-    @apply flex h-8 w-8 items-center justify-center rounded-lg text-sm sm:h-9 sm:w-9 sm:text-base;
-    background: color-mix(in srgb, var(--portal-accent-muted) 90%, transparent);
-    color: var(--portal-accent-text);
+  .patient-page .card,
+  .patient-dashboard .card {
+    @apply rounded-none border-0 bg-transparent shadow-none !p-0;
   }
 
-  .dash-panel {
-    @apply rounded-2xl border p-3.5 sm:p-4 md:p-5;
-    border-color: color-mix(in srgb, var(--color-border) 90%, transparent);
-    background-color: var(--color-surface);
-    box-shadow: 0 1px 2px color-mix(in srgb, var(--portal-accent-text) 6%, transparent);
+  .patient-page .appt-calendar,
+  .patient-page .time-slot,
+  .patient-page .time-slot-placeholder,
+  .patient-page .proc-summary,
+  .patient-page .dashboard-policy,
+  .patient-page .reschedule-panel {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
   }
 
-  .dash-panel .card {
-    @apply border-0 bg-transparent shadow-none !p-0;
+  .patient-page .appt-calendar,
+  .patient-page .time-slot-placeholder,
+  .patient-page .dashboard-policy {
+    padding: 0;
+  }
+
+  .patient-page .time-slot {
+    padding: 1rem 0 0;
+    margin-top: 1rem;
+    border-top: 1px solid var(--dash-divider);
+  }
+
+  .patient-page .time-slot:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .time-slot-list > * + * {
+    margin-top: 0.75rem;
+  }
+
+  .patient-page .time-slot-list > * + * {
+    margin-top: 0;
+  }
+
+  .patient-page .proc-summary {
+    padding: 0.85rem 0 0;
+    margin-top: 0.35rem;
+    border-top: 1px solid var(--dash-divider);
+  }
+
+  .patient-page .reschedule-panel {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--dash-divider);
+  }
+
+  .patient-page .empty-state {
+    @apply items-start rounded-none border-0 bg-transparent px-0 py-2 text-left;
+  }
+
+  .patient-page .time-slot-placeholder {
+    text-align: left;
+  }
+
+  .patient-page .notice-row {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0.15rem 0;
+  }
+
+  .notice-list > li + li {
+    margin-top: 0.75rem;
+  }
+
+  .patient-page .notice-list > li + li {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--dash-divider);
   }
 
   .patient-dashboard__primary {
-    @apply grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-5 lg:items-stretch lg:gap-5;
+    @apply grid grid-cols-1 lg:grid-cols-5 lg:items-start;
   }
 
   .patient-dashboard__primary > .patient-dashboard__focus {
-    @apply min-w-0 lg:col-span-3;
+    @apply min-w-0 lg:col-span-3 lg:pr-8;
   }
 
   .patient-dashboard__primary > .patient-dashboard__section:not(.patient-dashboard__focus) {
-    @apply flex min-w-0 flex-col lg:col-span-2;
+    @apply min-w-0 lg:col-span-2;
   }
 
-  .patient-dashboard__primary > .patient-dashboard__section:not(.patient-dashboard__focus) .glance-card {
-    @apply flex-1;
+  @media (min-width: 1024px) {
+    .patient-dashboard__primary > .patient-dashboard__section:not(.patient-dashboard__focus) {
+      padding-left: 2rem;
+      border-left: 1px solid var(--dash-divider);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .patient-dashboard__primary > .patient-dashboard__section:not(.patient-dashboard__focus) {
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--dash-divider);
+    }
   }
 
   .patient-dashboard__section {
@@ -465,15 +657,11 @@
   }
 
   .patient-dashboard__section-head {
-    @apply mb-3.5 flex flex-wrap items-end justify-between gap-x-3 gap-y-1.5 sm:mb-4;
+    @apply mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1.5 sm:mb-3.5;
   }
 
   .patient-dashboard__section-head--stack {
     @apply mb-4 items-start sm:mb-5;
-  }
-
-  .patient-dashboard__head-link {
-    @apply shrink-0 text-sm font-medium text-clinic-500 hover:text-clinic-700;
   }
 
   .patient-dashboard__kicker {
@@ -496,8 +684,29 @@
     @apply grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3;
   }
 
-  .glance-card--single {
-    @apply h-full lg:min-h-[9.5rem];
+  .dash-balance {
+    @apply block pt-0.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a.dash-balance:hover .dash-balance__value {
+    color: var(--portal-accent-text);
+  }
+
+  .dash-balance__label {
+    @apply text-[11px] font-semibold uppercase tracking-wider text-clinic-subtle;
+  }
+
+  .dash-balance__value {
+    @apply mt-0.5 break-words text-2xl font-bold tracking-tight text-clinic-heading sm:text-3xl;
+  }
+
+  .dash-balance--due .dash-balance__value {
+    @apply text-amber-800;
+  }
+
+  .dash-balance__meta {
+    @apply mt-1 text-sm text-clinic-subtle;
   }
 
   .patient-explore {
@@ -728,6 +937,11 @@
     @apply flex h-full min-h-[12rem] flex-col items-center justify-center rounded-2xl border border-dashed px-4 py-8 text-center sm:min-h-[13.5rem] sm:px-6 sm:py-10;
     border-color: color-mix(in srgb, var(--color-border) 95%, transparent);
     background-color: var(--color-surface);
+  }
+
+  .patient-page .dashboard-empty,
+  .patient-dashboard .dashboard-empty {
+    @apply min-h-0 items-start rounded-none border-0 bg-transparent px-0 py-1 text-left;
   }
 
   .dashboard-empty__icon {

@@ -35,21 +35,26 @@ export default function WaitingListPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="patient-page">
       <PageHeader
+        kicker="Queue"
         title="Waiting list"
         subtitle="Get notified when a preferred date is full"
         actions={
           !showForm && (
-            <button type="button" className="btn-primary btn-sm" onClick={() => setShowForm(true)}>
-              + Join waiting list
+            <button type="button" className="btn-primary" onClick={() => setShowForm(true)}>
+              Join waiting list
             </button>
           )
         }
       />
 
-      {message && <AlertBanner message={message} onDismiss={() => setMessage('')} />}
-      <ErrorMessage message={error} />
+      {(message || error) && (
+        <div className="dash-alerts">
+          {message && <AlertBanner message={message} onDismiss={() => setMessage('')} />}
+          <ErrorMessage message={error} />
+        </div>
+      )}
 
       {showForm && (
         <QueryState

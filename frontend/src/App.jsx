@@ -41,9 +41,11 @@ export default function App() {
         <Route path="/about" element={<Navigate to={{ pathname: '/', hash: '#about' }} replace />} />
         <Route path="/services" element={<Navigate to={{ pathname: '/', hash: '#services' }} replace />} />
         <Route path="/visit" element={<Navigate to={{ pathname: '/', hash: '#visit' }} replace />} />
-        <Route path="/login" element={<PatientLoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
       </Route>
+
+      <Route path="/login" element={<PatientLoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
       <Route path="/demo" element={<PortalHomePage />} />
       <Route path="/admin" element={<AdminLoginPage />} />
@@ -55,7 +57,6 @@ export default function App() {
       <Route path="/login/admin" element={<Navigate to="/admin" replace />} />
       <Route path="/login/dentist" element={<Navigate to="/dentist" replace />} />
       <Route path="/login/receptionist" element={<Navigate to="/receptionist" replace />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
 

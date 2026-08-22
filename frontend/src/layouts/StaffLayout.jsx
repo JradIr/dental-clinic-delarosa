@@ -1,47 +1,58 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import Header from '../components/layout/Header';
+import StaffPortalHeader from '../components/layout/StaffPortalHeader';
+import StaffPortalFooter from '../components/layout/StaffPortalFooter';
 import Sidebar from '../components/layout/Sidebar';
 import StaffPortalBanner from '../components/staff/StaffPortalBanner';
+import PublicBackground from '../components/public/PublicBackground';
 import { useTheme } from '../hooks/useTheme';
 import { getPortalIdFromPrefix } from '../utils/portalTheme';
 
 export default function StaffLayout({ rolePrefix }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true,
+  );
   const { theme } = useTheme();
   const portalId = getPortalIdFromPrefix(rolePrefix);
+  const portalSceneClass =
+    rolePrefix === '/dentist'
+      ? 'dentist-portal'
+      : rolePrefix === '/admin'
+        ? 'admin-portal'
+        : 'receptionist-portal';
+
+  const closeSidebar = () => setSidebarOpen(false);
+  const toggleSidebar = () => setSidebarOpen((open) => !open);
 
   return (
     <div
-      className="portal-shell flex min-h-screen min-h-[100dvh] flex-col overflow-x-clip"
+      className={`portal-shell staff-portal ${portalSceneClass} flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden`}
       data-portal={portalId}
       data-theme={theme}
     >
-      <div className="portal-accent-bar" />
-      <div className="flex min-h-0 flex-1">
-        <Sidebar
-          basePath={rolePrefix}
-          mobileOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-        />
+      <PublicBackground />
+      <StaffPortalHeader
+        basePath={rolePrefix}
+        menuOpen={sidebarOpen}
+        onMenuClick={toggleSidebar}
+      />
+      <div className="relative z-[1] flex min-h-0 flex-1">
+        <Sidebar basePath={rolePrefix} open={sidebarOpen} onClose={closeSidebar} />
         {sidebarOpen && (
           <button
             type="button"
-            className="fixed inset-0 z-40 bg-black/40 md:hidden"
+            className="fixed inset-0 z-20 bg-black/40 md:hidden"
             aria-label="Close menu"
-            onClick={() => setSidebarOpen(false)}
+            onClick={closeSidebar}
           />
         )}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <Header basePath={rolePrefix} onMenuClick={() => setSidebarOpen(true)} />
-          <main
-            className="flex-1 overflow-auto p-3 sm:p-4 md:p-6"
-            style={{ background: 'var(--gradient-page)' }}
-          >
+        <main className="staff-portal-main min-w-0 flex-1 overflow-auto">
+          <div className="staff-portal-main__content p-3 sm:p-4 md:p-6">
             <StaffPortalBanner rolePrefix={rolePrefix} />
             <Outlet />
-          </main>
-        </div>
+          </div>
+          <StaffPortalFooter basePath={rolePrefix} />
+        </main>
       </div>
     </div>
   );
