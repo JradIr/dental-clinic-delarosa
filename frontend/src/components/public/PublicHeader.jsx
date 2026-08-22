@@ -1,9 +1,10 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { FaBars, FaCalendarCheck, FaSignInAlt, FaTimes } from 'react-icons/fa';
+import { FaBars, FaTimes } from 'react-icons/fa';
 import ThemeToggle from '../common/ThemeToggle';
 import BarnabasLogo from './BarnabasLogo';
 import { useAuth } from '../../hooks/useAuth';
+import { useLogoTransition } from '../../hooks/useLogoTransition';
 import { scrollPublicTo } from '../../utils/publicScroll';
 
 const PUBLIC_NAV = [
@@ -21,6 +22,7 @@ export default function PublicHeader() {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const { fadeTo } = useLogoTransition();
   const bookPath = isAuthenticated ? '/patient/book' : '/login';
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
@@ -49,6 +51,12 @@ export default function PublicHeader() {
     return currentHash === item.hash;
   };
 
+  const onLogoClick = (event) => {
+    event.preventDefault();
+    closeMenu();
+    fadeTo('/');
+  };
+
   const goHome = (event) => {
     closeMenu();
     if (!onHome) return;
@@ -68,7 +76,7 @@ export default function PublicHeader() {
     <>
     <header className="public-site-header">
       <div className="public-container public-header-inner">
-        <Link to="/" className="public-logo" onClick={goHome}>
+        <Link to="/" className="public-logo" onClick={onLogoClick}>
           <div className="public-logo-icon">
             <BarnabasLogo className="public-logo-mark" decorative />
           </div>
@@ -140,16 +148,11 @@ export default function PublicHeader() {
             </Link>
           ))}
           <div className="public-nav-drawer-actions">
-            <div className="public-nav-drawer-theme">
-              <ThemeToggle className="public-theme-toggle" />
-            </div>
             <Link to={bookPath} className="public-btn public-btn-primary" onClick={closeMenu}>
-              <FaCalendarCheck aria-hidden />
-              Book appointment
+              Book
             </Link>
             <Link to="/login" className="public-btn public-btn-outline" onClick={closeMenu}>
-              <FaSignInAlt aria-hidden />
-              Patient login
+              Login
             </Link>
             <Link to="/register" className="public-btn public-btn-ghost" onClick={closeMenu}>
               Sign up

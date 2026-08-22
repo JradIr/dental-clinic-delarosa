@@ -9,6 +9,7 @@ import PatientNotificationMenu from '../components/layout/PatientNotificationMen
 import PatientFooter from '../components/layout/PatientFooter';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../hooks/useAuth';
+import { useLogoTransition } from '../hooks/useLogoTransition';
 import { useNotifications } from '../hooks/useNotifications';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import {
@@ -21,6 +22,7 @@ import { getLoginPortal, portalLoginPath } from '../utils/storage';
 export default function PatientLayout() {
   const { user, logout } = useAuth();
   const { theme } = useTheme();
+  const { fadeTo } = useLogoTransition();
   const { data: notifications = [] } = useNotifications();
   const [moreOpen, setMoreOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
@@ -86,6 +88,10 @@ export default function PatientLayout() {
             to="/patient/dashboard"
             className="portal-brand"
             aria-label="Barnabas Dental, go to home"
+            onClick={(event) => {
+              event.preventDefault();
+              fadeTo('/patient/dashboard');
+            }}
           >
             <div className="portal-brand-icon" aria-hidden>
               <BarnabasLogo className="public-logo-mark" decorative />

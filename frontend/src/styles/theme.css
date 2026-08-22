@@ -170,3 +170,29 @@
     transition: none;
   }
 }
+
+.logo-fade-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 35;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.logo-fade-overlay.is-active {
+  pointer-events: auto;
+}
+
+.logo-fade-overlay.is-opaque {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-fade-overlay {
+    transition: none;
+  }
+}

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { LogoTransitionProvider } from './context/LogoTransitionContext';
 import App from './App';
 import AppErrorBoundary from './components/common/AppErrorBoundary';
 import ScrollToTop from './components/common/ScrollToTop';
@@ -26,9 +27,11 @@ createRoot(document.getElementById('root')).render(
         <ScrollToTop />
         <AuthProvider>
           <ThemeProvider>
-            <AppErrorBoundary>
-              <App />
-            </AppErrorBoundary>
+            <LogoTransitionProvider>
+              <AppErrorBoundary>
+                <App />
+              </AppErrorBoundary>
+            </LogoTransitionProvider>
           </ThemeProvider>
         </AuthProvider>
       </BrowserRouter>

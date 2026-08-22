@@ -7,6 +7,7 @@ import Avatar from '../common/Avatar';
 import PatientNotificationMenu from './PatientNotificationMenu';
 import StaffHeaderSearch from './StaffHeaderSearch';
 import { useAuth } from '../../hooks/useAuth';
+import { useLogoTransition } from '../../hooks/useLogoTransition';
 import { useNotifications } from '../../hooks/useNotifications';
 import { usePermission } from '../../hooks/usePermission';
 import { getLoginPortal, portalLoginPath } from '../../utils/storage';
@@ -17,6 +18,7 @@ export default function StaffPortalHeader({
   menuOpen = false,
 }) {
   const { user, logout } = useAuth();
+  const { fadeTo } = useLogoTransition();
   const { can } = usePermission();
   const { data: notifications = [] } = useNotifications();
   const [openMenu, setOpenMenu] = useState(null);
@@ -89,6 +91,10 @@ export default function StaffPortalHeader({
           to={`${basePath}/dashboard`}
           className="portal-brand"
           aria-label="Barnabas Dental, go to dashboard"
+          onClick={(event) => {
+            event.preventDefault();
+            fadeTo(`${basePath}/dashboard`);
+          }}
         >
           <div className="portal-brand-icon" aria-hidden>
             <BarnabasLogo className="public-logo-mark" decorative />
