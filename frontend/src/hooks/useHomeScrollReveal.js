@@ -8,6 +8,46 @@ function pick(list) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
+function isHomePhoto(el) {
+  return el.classList.contains('home-photo-pin');
+}
+
+function enteredFromBelow(entry, direction) {
+  const root = entry.rootBounds;
+  if (root) {
+    return entry.boundingClientRect.top >= root.top + root.height * 0.38;
+  }
+  return direction !== 'up';
+}
+
+function leftThroughBottom(entry, direction) {
+  const root = entry.rootBounds;
+  if (root) {
+    return entry.boundingClientRect.top > root.top + root.height * 0.5;
+  }
+  return direction === 'up';
+}
+
+function playPhotoSlide(el) {
+  el.classList.remove('is-photo-static');
+  el.classList.remove('is-revealed');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      el.classList.add('is-revealed');
+    });
+  });
+}
+
+function showPhotoInPlace(el) {
+  el.classList.add('is-photo-static');
+  el.classList.add('is-revealed');
+}
+
+function resetPhoto(el) {
+  el.classList.remove('is-revealed');
+  el.classList.remove('is-photo-static');
+}
+
 export function useHomeScrollReveal(rootRef) {
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -38,11 +78,23 @@ export function useHomeScrollReveal(rootRef) {
         entries.forEach((entry) => {
           const el = entry.target;
           if (entry.isIntersecting) {
-            const fx = pick(direction === 'up' ? UP_FX : DOWN_FX);
+            if (isHomePhoto(el)) {
+              if (enteredFromBelow(entry, direction)) {
+                playPhotoSlide(el);
+              } else {
+                showPhotoInPlace(el);
+              }
+              return;
+            }
+
+            const locked = el.hasAttribute('data-reveal-lock');
+            if (!locked) {
+              const fx = pick(direction === 'up' ? UP_FX : DOWN_FX);
+              el.dataset.reveal = fx;
+              el.style.setProperty('--reveal-delay', `${Math.round(Math.random() * 140)}ms`);
+              el.style.setProperty('--reveal-duration', `${(0.55 + Math.random() * 0.4).toFixed(2)}s`);
+            }
             el.classList.remove('is-revealed');
-            el.dataset.reveal = fx;
-            el.style.setProperty('--reveal-delay', `${Math.round(Math.random() * 140)}ms`);
-            el.style.setProperty('--reveal-duration', `${(0.55 + Math.random() * 0.4).toFixed(2)}s`);
             requestAnimationFrame(() => {
               requestAnimationFrame(() => {
                 el.classList.add('is-revealed');
@@ -51,13 +103,20 @@ export function useHomeScrollReveal(rootRef) {
             return;
           }
 
+          if (isHomePhoto(el)) {
+            if (leftThroughBottom(entry, direction)) {
+              resetPhoto(el);
+            }
+            return;
+          }
+
           el.classList.remove('is-revealed');
         });
       },
       {
         root: scrollRoot || null,
-        threshold: 0.16,
-        rootMargin: '0px 0px -8% 0px',
+        threshold: 0.08,
+        rootMargin: '0px 0px -6% 0px',
       }
     );
 

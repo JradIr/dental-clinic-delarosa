@@ -305,8 +305,13 @@ export default function HomePage() {
                 ))}
               </div>
             </div>
-            <div className="home-photo-pin">
-              <figure className="home-photo home-photo--about" data-scroll-reveal>
+            <div
+              className="home-photo-pin"
+              data-scroll-reveal
+              data-reveal="photo-right"
+              data-reveal-lock
+            >
+              <figure className="home-photo home-photo--about">
                 <img src={HOME_PHOTOS.about} alt="Barnabas Dental Clinic entrance" />
               </figure>
             </div>
@@ -342,8 +347,13 @@ export default function HomePage() {
                 })}
               </div>
             </div>
-            <div className="home-photo-pin">
-              <figure className="home-photo home-photo--services" data-scroll-reveal>
+            <div
+              className="home-photo-pin"
+              data-scroll-reveal
+              data-reveal="photo-left"
+              data-reveal-lock
+            >
+              <figure className="home-photo home-photo--services">
                 <img
                   src={HOME_PHOTOS.hero}
                   alt="Dentist and patient at Barnabas Dental Clinic"
@@ -402,8 +412,13 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
-            <div className="home-photo-pin">
-              <figure className="home-photo home-photo--visit" data-scroll-reveal>
+            <div
+              className="home-photo-pin"
+              data-scroll-reveal
+              data-reveal="photo-right"
+              data-reveal-lock
+            >
+              <figure className="home-photo home-photo--visit">
                 <img src={HOME_PHOTOS.visit} alt="Community gathering at Barnabas Dental Clinic" />
               </figure>
             </div>

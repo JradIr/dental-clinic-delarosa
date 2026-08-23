@@ -3974,13 +3974,25 @@ a.public-visit-value:hover {
   box-shadow: 0 10px 26px rgba(6, 114, 114, 0.1);
   transform-origin: center;
   will-change: transform;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .home-photo-pin {
   width: 100%;
   max-width: 19.5rem;
-  justify-self: end;
+  justify-self: start;
   align-self: start;
+  overflow: visible;
+  transform-origin: center;
+}
+
+.home-page .home-photo-pin[data-scroll-reveal] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .home-photo img {
@@ -3989,24 +4001,83 @@ a.public-visit-value:hover {
   height: 100%;
   object-fit: cover;
   object-position: center;
+  transform-origin: center;
+  transition: transform 0.45s ease;
 }
 
-.home-photo.is-revealed {
-  animation: homePhotoFloat 7s ease-in-out infinite;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-page .home-photo-pin[data-scroll-reveal]:hover {
+    transform: translateY(-6px) scale(1.03);
+    z-index: 2;
+  }
+
+  .home-page .home-photo-pin:hover .home-photo {
+    border-color: var(--public-primary);
+    box-shadow:
+      0 18px 40px rgba(6, 114, 114, 0.18),
+      0 0 0 1px var(--public-primary);
+  }
+
+  .home-page .home-photo-pin:hover .home-photo img {
+    transform: scale(1.06);
+  }
 }
 
-.home-photo--about.is-revealed {
-  animation-duration: 6.6s;
+.home-page .home-photo-pin .home-photo {
+  opacity: 1;
+  animation: none;
 }
 
-.home-photo--services.is-revealed {
-  animation-duration: 8s;
-  animation-delay: -2.4s;
+.home-page .home-photo-pin[data-reveal='photo-left'] .home-photo {
+  transform: translate3d(-108%, 0, 0);
 }
 
-.home-photo--visit.is-revealed {
-  animation-duration: 7.4s;
-  animation-delay: -4.1s;
+.home-page .home-photo-pin[data-reveal='photo-right'] .home-photo {
+  transform: translate3d(108%, 0, 0);
+}
+
+.home-page .home-photo-pin.is-photo-static .home-photo,
+.home-page .home-photo-pin.is-photo-static.is-revealed .home-photo {
+  transform: none;
+  animation: homePhotoFloat 8s ease-in-out infinite;
+}
+
+.home-page .home-photo-pin[data-reveal='photo-left'].is-revealed:not(.is-photo-static) .home-photo {
+  animation:
+    homePhotoInLeft 1.15s cubic-bezier(0.22, 0.82, 0.28, 1) both,
+    homePhotoFloat 8s ease-in-out 1.15s infinite;
+}
+
+.home-page .home-photo-pin[data-reveal='photo-right'].is-revealed:not(.is-photo-static) .home-photo {
+  animation:
+    homePhotoInRight 1.15s cubic-bezier(0.22, 0.82, 0.28, 1) both,
+    homePhotoFloat 7s ease-in-out 1.15s infinite;
+}
+
+.home-page .home-photo-pin.is-revealed:not(.is-photo-static) .home-photo--about {
+  animation-duration: 1.15s, 6.6s;
+}
+
+.home-page .home-photo-pin.is-revealed:not(.is-photo-static) .home-photo--visit {
+  animation-duration: 1.15s, 7.4s;
+}
+
+@keyframes homePhotoInLeft {
+  from {
+    transform: translate3d(-108%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes homePhotoInRight {
+  from {
+    transform: translate3d(108%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 @keyframes homePhotoFloat {
@@ -4459,17 +4530,19 @@ a.public-visit-value:hover {
 
 @media (min-width: 768px) {
   .home-split {
-    grid-template-columns: minmax(0, 1.28fr) minmax(14rem, 0.62fr);
-    gap: 1.6rem;
+    grid-template-columns: minmax(18rem, 34rem) minmax(14rem, 19.5rem);
+    justify-content: center;
+    gap: 2rem;
   }
 
   .home-split--start .home-photo-pin {
     position: sticky;
     top: 1rem;
+    justify-self: start;
   }
 
   .home-split--reverse {
-    grid-template-columns: minmax(14rem, 0.62fr) minmax(0, 1.28fr);
+    grid-template-columns: minmax(14rem, 19.5rem) minmax(18rem, 34rem);
   }
 
   .home-split--reverse .home-split__copy {
@@ -4478,7 +4551,7 @@ a.public-visit-value:hover {
 
   .home-split--reverse .home-photo-pin {
     order: 1;
-    justify-self: start;
+    justify-self: end;
   }
 
   .home-feedback__grid {
@@ -4552,6 +4625,11 @@ a.public-visit-value:hover {
   .home-photo,
   .home-photo.is-revealed {
     animation: none !important;
+    transform: none !important;
+  }
+
+  .home-page .home-photo-pin[data-scroll-reveal]:hover,
+  .home-page .home-photo-pin:hover .home-photo img {
     transform: none !important;
   }
 

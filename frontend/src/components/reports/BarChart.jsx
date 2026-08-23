@@ -38,7 +38,7 @@ export default function BarChart({
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto [-webkit-overflow-scrolling:touch]">
+    <div className="overflow-x-auto min-w-0 [-webkit-overflow-scrolling:touch]">
         <div className={`flex gap-2 ${showAxis ? 'min-h-52' : ''}`}>
           {showAxis && (
             <div className="flex h-48 shrink-0 flex-col justify-between py-1 text-[10px] tabular-nums text-clinic-muted">

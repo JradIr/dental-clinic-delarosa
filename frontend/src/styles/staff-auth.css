@@ -712,6 +712,37 @@ html:has(.dentist-portal[data-theme='dark']) body {
   line-height: 1.1;
 }
 
+.admin-dash-charts,
+.admin-dash-charts__card {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.admin-dash-charts__card {
+  overflow: hidden;
+}
+
+@media (max-width: 639px) {
+  .admin-dash-charts {
+    justify-items: center;
+  }
+
+  .admin-dash-charts__card {
+    box-sizing: border-box;
+  }
+
+  .admin-dash-charts__head {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .admin-dash-charts__head p {
+    text-align: center;
+  }
+}
+
 .staff-header-search {
   position: relative;
   flex: 1 1 auto;

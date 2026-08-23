@@ -28,9 +28,9 @@ export default function AdminDashboardCharts() {
   }));
 
   return (
-    <div className="grid gap-4 lg:grid-cols-5">
-      <section className="card lg:col-span-3 !p-5">
-        <div className="mb-4 flex items-start justify-between gap-3">
+    <div className="admin-dash-charts grid min-w-0 gap-4 lg:grid-cols-5">
+      <section className="card admin-dash-charts__card min-w-0 w-full lg:col-span-3 !p-5">
+        <div className="admin-dash-charts__head mb-4 flex items-start justify-between gap-3">
           <div>
             <h2 className="font-semibold text-clinic-heading">Revenue Overview</h2>
             <p className="mt-0.5 text-xs text-clinic-muted">Monthly revenue (paid invoices)</p>
@@ -57,8 +57,8 @@ export default function AdminDashboardCharts() {
         </QueryState>
       </section>
 
-      <section className="card lg:col-span-2 !p-5">
-        <div className="mb-4">
+      <section className="card admin-dash-charts__card min-w-0 w-full lg:col-span-2 !p-5">
+        <div className="admin-dash-charts__head mb-4">
           <h2 className="font-semibold text-clinic-heading">Appointment Status</h2>
           <p className="mt-0.5 text-xs text-clinic-muted">Distribution of appointment statuses</p>
         </div>

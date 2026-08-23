@@ -132,6 +132,25 @@
   padding-top: max(10px, env(safe-area-inset-top, 0px));
 }
 
+@media (max-width: 767px) {
+  .patient-portal .nav-bottom {
+    min-height: calc(4.125rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .patient-portal .nav-bottom > div {
+    box-sizing: border-box;
+    height: 4.125rem;
+    min-height: 4.125rem;
+  }
+
+  .patient-portal .nav-bottom__item {
+    min-height: 4.125rem;
+    height: 100%;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
 @media (min-width: 900px) {
   .patient-portal .portal-header,
   [data-portal='receptionist'] .portal-header,
