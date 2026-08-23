@@ -625,6 +625,14 @@ html:has(.dentist-portal[data-theme='dark']) body {
 .staff-sidebar {
   border-right: 1px solid var(--staff-glass-border);
   box-shadow: var(--staff-glass-inset), var(--staff-glass-shadow);
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s ease;
+  will-change: transform;
+}
+
+.staff-sidebar-backdrop {
+  display: none;
 }
 
 .staff-portal .card,
@@ -665,6 +673,50 @@ html:has(.dentist-portal[data-theme='dark']) body {
 @media (max-width: 767px) {
   .staff-sidebar {
     top: calc(3.9rem + env(safe-area-inset-top, 0px));
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(28px) saturate(1.2);
+    -webkit-backdrop-filter: blur(28px) saturate(1.2);
+  }
+
+  .staff-portal[data-theme='dark'] .staff-sidebar {
+    background: rgba(15, 23, 42, 0.94);
+  }
+
+  [data-portal='receptionist'].staff-portal[data-theme='dark'] .staff-sidebar {
+    background: rgba(12, 25, 34, 0.94);
+  }
+
+  [data-portal='dentist'].staff-portal[data-theme='dark'] .staff-sidebar {
+    background: rgba(22, 18, 28, 0.94);
+  }
+
+  .staff-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    border: 0;
+    padding: 0;
+    background: rgba(8, 16, 16, 0.42);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.38s ease,
+      visibility 0.38s ease;
+  }
+
+  .staff-sidebar-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .staff-sidebar,
+  .staff-sidebar-backdrop {
+    transition: none;
   }
 }
 

@@ -38,14 +38,14 @@ export default function StaffLayout({ rolePrefix }) {
       />
       <div className="relative z-[1] flex min-h-0 flex-1">
         <Sidebar basePath={rolePrefix} open={sidebarOpen} onClose={closeSidebar} />
-        {sidebarOpen && (
-          <button
-            type="button"
-            className="fixed inset-0 z-20 bg-black/40 md:hidden"
-            aria-label="Close menu"
-            onClick={closeSidebar}
-          />
-        )}
+        <button
+          type="button"
+          className={`staff-sidebar-backdrop${sidebarOpen ? ' is-open' : ''}`}
+          aria-label="Close menu"
+          aria-hidden={!sidebarOpen}
+          tabIndex={sidebarOpen ? 0 : -1}
+          onClick={closeSidebar}
+        />
         <main className="staff-portal-main min-w-0 flex-1 overflow-auto">
           <div className="staff-portal-main__content p-3 sm:p-4 md:p-6">
             <StaffPortalBanner rolePrefix={rolePrefix} />

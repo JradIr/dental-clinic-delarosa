@@ -41,11 +41,11 @@ export default function Sidebar({ basePath = '', open = false, onClose }) {
 
   const asideClass = [
     'staff-sidebar flex shrink-0 flex-col overflow-hidden',
-    'z-30 transition-[width,transform] duration-200 ease-out md:z-auto',
+    'z-30 md:z-auto',
     'fixed inset-x-auto bottom-0 left-0 top-0 md:static md:inset-auto',
     open
       ? 'w-64 max-w-[85vw] translate-x-0'
-      : 'staff-sidebar--collapsed w-64 -translate-x-full md:w-0 md:max-w-none md:translate-x-0',
+      : 'staff-sidebar--collapsed w-64 -translate-x-full pointer-events-none md:pointer-events-auto md:w-0 md:max-w-none md:translate-x-0',
   ].join(' ');
 
   const linkClass = ({ isActive }) =>
