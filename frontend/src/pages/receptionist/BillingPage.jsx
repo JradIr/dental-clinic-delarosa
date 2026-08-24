@@ -190,7 +190,7 @@ export default function BillingPage() {
       <ErrorMessage message={error} />
 
       <div className="patient-hero">
-        <p className="text-sm text-clinic-100">Outstanding balance (filtered)</p>
+        <p className="text-sm text-clinic-subtle">Outstanding balance (filtered)</p>
         <p className="text-3xl font-bold">{formatPrice(totalOutstanding)}</p>
       </div>
 

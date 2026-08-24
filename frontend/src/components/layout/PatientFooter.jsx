@@ -26,7 +26,7 @@ export default function PatientFooter() {
             </p>
           </div>
 
-          <nav className="patient-portal-footer-col" aria-label="Patient portal">
+          <nav className="patient-portal-footer-col patient-portal-footer-col--portal" aria-label="Patient portal">
             <h2 className="patient-portal-footer-heading">Portal</h2>
             {PATIENT_NAV_ITEMS.map((item) => (
               <Link key={item.path} to={item.path}>
@@ -37,7 +37,7 @@ export default function PatientFooter() {
             <Link to="/">Clinic website</Link>
           </nav>
 
-          <div className="patient-portal-footer-col">
+          <div className="patient-portal-footer-col patient-portal-footer-col--visit">
             <h2 className="patient-portal-footer-heading">Visit</h2>
             <p>
               <FaMapPin aria-hidden />

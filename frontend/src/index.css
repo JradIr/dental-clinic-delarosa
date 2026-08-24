@@ -116,12 +116,13 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 text-white;
-    background-color: var(--portal-accent);
+    @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    color: var(--portal-on-accent, #fff);
+    background-color: var(--portal-accent-solid, var(--portal-accent));
   }
 
   .btn-primary:hover:not(:disabled) {
-    background-color: var(--portal-accent-hover);
+    background-color: var(--portal-accent-solid-hover, var(--portal-accent-hover));
   }
 
   .btn-primary:focus {
@@ -1085,6 +1086,11 @@
   }
 
   .clinical-muted-surface {
-    @apply border border-slate-200 bg-slate-50;
+    @apply border border-slate-200 bg-slate-50 text-clinic-body;
+  }
+
+  /* Misused as text color — map to readable subtle text */
+  .text-clinic-100 {
+    color: var(--color-clinic-subtle);
   }
 }

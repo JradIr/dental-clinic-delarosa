@@ -34,9 +34,23 @@ export default function PublicFooter() {
             <p className="public-footer-blurb">
               Gentle, affordable dental care in Cainta — since 2006.
             </p>
+            <div className="public-footer-social" aria-label="Social media">
+              <a href="#" aria-label="Facebook">
+                <FaFacebookF aria-hidden />
+              </a>
+              <a href="#" aria-label="Instagram">
+                <FaInstagram aria-hidden />
+              </a>
+              <a href="#" aria-label="YouTube">
+                <FaYoutube aria-hidden />
+              </a>
+              <a href="#" aria-label="TikTok">
+                <FaTiktok aria-hidden />
+              </a>
+            </div>
           </div>
 
-          <nav className="public-footer-col" aria-label="Explore">
+          <nav className="public-footer-col public-footer-col--explore" aria-label="Explore">
             <h2 className="public-footer-heading">Explore</h2>
             <Link to="/">Home</Link>
             <Link to="/#about">About</Link>
@@ -45,7 +59,7 @@ export default function PublicFooter() {
             <Link to="/#feedback">Feedback</Link>
           </nav>
 
-          <div className="public-footer-col">
+          <div className="public-footer-col public-footer-col--visit">
             <h2 className="public-footer-heading">Visit</h2>
             <p>
               <FaMapPin aria-hidden />
@@ -73,25 +87,11 @@ export default function PublicFooter() {
             </a>
           </div>
 
-          <div className="public-footer-col">
+          <div className="public-footer-col public-footer-col--account">
             <h2 className="public-footer-heading">Account</h2>
             <Link to="/login">Login</Link>
             {!isAuthenticated && <Link to="/register">Sign up</Link>}
             <Link to={bookPath}>Book appointment</Link>
-            <div className="public-footer-social" aria-label="Social media">
-              <a href="#" aria-label="Facebook">
-                <FaFacebookF aria-hidden />
-              </a>
-              <a href="#" aria-label="Instagram">
-                <FaInstagram aria-hidden />
-              </a>
-              <a href="#" aria-label="YouTube">
-                <FaYoutube aria-hidden />
-              </a>
-              <a href="#" aria-label="TikTok">
-                <FaTiktok aria-hidden />
-              </a>
-            </div>
           </div>
         </div>
 

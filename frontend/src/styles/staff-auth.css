@@ -227,8 +227,8 @@
   padding: 0.75rem 1.5rem;
   font-size: 0.9rem;
   font-weight: 600;
-  color: white;
-  background: var(--portal-accent);
+  color: var(--portal-on-accent, #fff);
+  background: var(--portal-accent-solid, var(--portal-accent));
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
@@ -238,7 +238,7 @@
 .admin-auth-btn:hover:not(:disabled),
 .receptionist-auth-btn:hover:not(:disabled),
 .dentist-auth-btn:hover:not(:disabled) {
-  background: var(--portal-accent-hover);
+  background: var(--portal-accent-solid-hover, var(--portal-accent-hover));
 }
 
 .admin-auth-btn:disabled,
@@ -1636,9 +1636,9 @@ html:has(.admin-portal[data-theme='dark']) body {
 
 .staff-portal-footer-social a:hover,
 .staff-portal-footer-social a:focus-visible {
-  background: var(--portal-accent);
-  border-color: var(--portal-accent);
-  color: #fff;
+  background: var(--portal-accent-solid, var(--portal-accent));
+  border-color: var(--portal-accent-solid, var(--portal-accent));
+  color: var(--portal-on-accent, #fff);
 }
 
 .staff-portal-footer-links,

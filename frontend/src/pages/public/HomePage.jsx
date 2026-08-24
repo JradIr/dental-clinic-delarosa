@@ -273,10 +273,7 @@ export default function HomePage() {
             <p className="home-hero__lead">{HOME_COPY.heroLead}</p>
             <div className="home-hero__actions">
               <Link to={bookPath} className="public-btn public-btn-primary">
-                Book
-              </Link>
-              <Link to="/login" className="public-btn public-btn-outline">
-                Login
+                Book now
               </Link>
             </div>
           </div>

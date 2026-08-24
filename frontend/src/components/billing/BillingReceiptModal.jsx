@@ -36,18 +36,18 @@ export default function BillingReceiptModal({ open, record, patientName, onClose
         role="dialog"
         aria-modal="true"
         aria-labelledby="billing-receipt-title"
-        className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-white shadow-2xl"
+        className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--color-border)] px-5 py-4">
           <div>
-            <h2 id="billing-receipt-title" className="text-base font-semibold text-slate-900">
+            <h2 id="billing-receipt-title" className="text-base font-semibold text-clinic-heading">
               Payment receipt
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">Preview before saving or printing</p>
+            <p className="mt-0.5 text-xs text-clinic-muted">Preview before saving or printing</p>
           </div>
           <button
             type="button"
-            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-lg p-2 text-clinic-muted hover:bg-[var(--color-clinic-50)] hover:text-clinic-heading"
             onClick={onClose}
             aria-label="Close dialog"
           >
@@ -59,7 +59,7 @@ export default function BillingReceiptModal({ open, record, patientName, onClose
           <BillingReceiptPreview record={record} patientName={patientName} />
         </div>
 
-        <div className="border-t border-slate-100 bg-slate-50/80 px-5 py-4">
+        <div className="border-t border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-5 py-4">
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
             <button type="button" className="btn-ghost sm:mr-auto" onClick={onClose}>
               Close
@@ -81,8 +81,8 @@ export default function BillingReceiptModal({ open, record, patientName, onClose
               Save as PDF
             </button>
           </div>
-          <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-500 sm:text-left">
-            Sa print dialog, piliin ang <span className="font-medium text-slate-700">Save as PDF</span>{' '}
+          <p className="mt-3 text-center text-[11px] leading-relaxed text-clinic-muted sm:text-left">
+            Sa print dialog, piliin ang <span className="font-medium text-clinic-body">Save as PDF</span>{' '}
             bilang destination. Kung hindi gumana, gamitin ang Download.
           </p>
         </div>

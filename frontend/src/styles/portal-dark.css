@@ -116,6 +116,7 @@
 [data-theme='dark'] .bg-slate-50,
 [data-theme='dark'] .bg-slate-100 {
   background-color: var(--color-clinic-50);
+  color: var(--color-text-body);
 }
 
 [data-theme='dark'] .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
@@ -138,6 +139,87 @@
 [data-theme='dark'] .clinical-muted-surface {
   background-color: var(--color-clinic-50);
   border-color: var(--color-border);
+  color: var(--color-text-body);
+}
+
+[data-theme='dark'] .text-slate-900,
+[data-theme='dark'] .text-slate-800,
+[data-theme='dark'] .text-slate-700 {
+  color: var(--color-text-heading);
+}
+
+[data-theme='dark'] .text-slate-600,
+[data-theme='dark'] .text-slate-500,
+[data-theme='dark'] .text-slate-400 {
+  color: var(--color-text-muted);
+}
+
+[data-theme='dark'] .text-clinic-100 {
+  color: var(--color-text-secondary);
+}
+
+[data-theme='dark'] .hover\:text-slate-600:hover {
+  color: var(--color-text-body);
+}
+
+[data-theme='dark'] .admin-auth-alert--error,
+[data-theme='dark'] .receptionist-auth-alert--error,
+[data-theme='dark'] .dentist-auth-alert--error {
+  color: #fecaca;
+  background: #450a0a;
+  border-color: #991b1b;
+}
+
+.staff-portal[data-theme='dark'] {
+  --color-text-heading: #eef4f4;
+  --color-text-body: #d2dfdf;
+  --color-text-secondary: #a8bcbc;
+  --color-text-muted: #94a8a8;
+  --color-text-label: #b8cbcb;
+  --color-clinic-heading: #eef4f4;
+  --color-clinic-body: #d2dfdf;
+  --color-clinic-subtle: #a8bcbc;
+  --color-clinic-muted: #94a8a8;
+  --color-clinic-label: #b8cbcb;
+}
+
+[data-portal='receptionist'].staff-portal[data-theme='dark'] {
+  --color-text-heading: #eef8ff;
+  --color-text-body: #d4e8f4;
+  --color-clinic-heading: #eef8ff;
+  --color-clinic-body: #d4e8f4;
+  --color-clinic-subtle: #a8c4d8;
+  --color-clinic-muted: #94b0c4;
+}
+
+[data-portal='dentist'].staff-portal[data-theme='dark'] {
+  --color-text-heading: #f2ebf6;
+  --color-text-body: #d8cfe0;
+  --color-clinic-heading: #f2ebf6;
+  --color-clinic-body: #d8cfe0;
+  --color-clinic-subtle: #b8a8c4;
+  --color-clinic-muted: #a494b0;
+}
+
+[data-portal='admin'].staff-portal[data-theme='dark'] {
+  --color-text-heading: #eef2f6;
+  --color-text-body: #d2d8df;
+  --color-clinic-heading: #eef2f6;
+  --color-clinic-body: #d2d8df;
+  --color-clinic-subtle: #a8b0bc;
+  --color-clinic-muted: #949ca8;
+}
+
+.staff-portal[data-theme='dark'] .text-clinic-subtle,
+.staff-portal[data-theme='dark'] .text-clinic-muted,
+.staff-portal[data-theme='dark'] .text-caption,
+.staff-portal[data-theme='dark'] .portal-sidebar-label {
+  color: var(--color-clinic-subtle);
+}
+
+.staff-portal .bg-clinic-500.text-white {
+  background-color: var(--portal-accent-solid, var(--portal-accent));
+  color: var(--portal-on-accent, #fff);
 }
 
 [data-theme='dark'] .divide-clinic-100 > :not([hidden]) ~ :not([hidden]) {
@@ -161,12 +243,12 @@
 }
 
 [data-theme='dark'] .dash-hero__cta {
-  background: var(--portal-accent);
-  color: #fff;
+  background: var(--portal-accent-solid, var(--portal-accent));
+  color: var(--portal-on-accent, #fff);
 }
 
 [data-theme='dark'] .dash-hero__cta:hover {
-  background: var(--portal-accent-hover);
+  background: var(--portal-accent-solid-hover, var(--portal-accent-hover));
 }
 
 [data-theme='dark'] .dash-stat--warn .dash-stat__value,
@@ -193,15 +275,15 @@
 
 [data-theme='dark'] .theme-mode-switch {
   background: rgba(22, 32, 32, 0.85);
-  border-color: rgba(61, 189, 189, 0.28);
+  border-color: color-mix(in srgb, var(--portal-accent) 35%, transparent);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-  color: #99f6e4;
+  color: var(--portal-accent-text);
 }
 
 [data-theme='dark'] .theme-mode-switch:hover {
   background: rgba(30, 42, 42, 0.95);
-  border-color: rgba(61, 189, 189, 0.45);
-  color: #ccfbf1;
+  border-color: color-mix(in srgb, var(--portal-accent) 45%, transparent);
+  color: var(--portal-accent-text);
 }
 
 [data-theme='dark'] .patient-auth-page .patient-auth-card {
