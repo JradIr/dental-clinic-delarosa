@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import Appointment, ClinicSetting, Procedure, WaitingListEntry
 
+#this is a comment
 
 @admin.register(Appointment)
 class AppointmentAdmin(admin.ModelAdmin):
