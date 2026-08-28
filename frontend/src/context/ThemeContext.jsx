@@ -2,19 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 
 const STORAGE_KEY = 'barnabas-theme';
 const LEGACY_STORAGE_KEY = 'barnabas-patient-theme';
-const DARK_FIRST_MIGRATION_KEY = 'barnabas-theme-dark-first-v1';
 
 const ThemeContext = createContext(null);
 
 function getInitialTheme() {
   try {
-    // One-time: make dark the first experience; light remains optional via toggle.
-    if (!localStorage.getItem(DARK_FIRST_MIGRATION_KEY)) {
-      localStorage.setItem(DARK_FIRST_MIGRATION_KEY, '1');
-      localStorage.setItem(STORAGE_KEY, 'dark');
-      return 'dark';
-    }
-
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === 'light' || stored === 'dark') return stored;
     const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
@@ -22,7 +14,7 @@ function getInitialTheme() {
   } catch {
     /* ignore */
   }
-  return 'dark';
+  return 'light';
 }
 
 export function ThemeProvider({ children }) {

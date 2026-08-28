@@ -4563,19 +4563,27 @@ a.public-visit-value:hover {
 
   .public-footer-inner {
     gap: 1.6rem;
+    align-items: center;
   }
 
   .public-footer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 1.25rem;
-    row-gap: 1.35rem;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 22rem;
+    text-align: center;
+  }
+
+  .public-footer-col {
+    width: 100%;
+    justify-items: center;
+    align-items: center;
+    text-align: center;
   }
 
   .public-footer-col--brand {
-    grid-column: 1 / -1;
-    align-items: center;
-    justify-items: center;
-    text-align: center;
+    max-width: none;
   }
 
   .public-footer-col--brand .public-footer-brand {
@@ -4596,30 +4604,41 @@ a.public-visit-value:hover {
     margin-top: 0.65rem;
   }
 
+  .public-footer-col--explore,
+  .public-footer-col--account {
+    gap: 0.5rem;
+    padding-top: 0.25rem;
+  }
+
   .public-footer-col--visit {
-    grid-column: 1 / -1;
     padding-top: 1.15rem;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
 
-  .public-footer-col--explore,
-  .public-footer-col--account {
-    gap: 0.55rem;
-  }
-
   .public-footer-heading {
+    width: 100%;
     font-size: 0.82rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+    text-align: center;
     color: rgba(125, 221, 221, 0.95);
   }
 
   .public-footer-col > a,
   .public-footer-col > p {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
     font-size: 0.8125rem;
   }
 
+  .public-footer-col > p span {
+    text-align: center;
+  }
+
   .public-footer-copy {
+    width: 100%;
+    max-width: 22rem;
     text-align: center;
   }
 

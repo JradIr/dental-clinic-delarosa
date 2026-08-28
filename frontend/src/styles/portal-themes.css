@@ -1125,21 +1125,47 @@ html:has(.patient-portal[data-theme='dark']) body {
 
   .patient-portal-footer-inner {
     gap: 1.15rem;
+    align-items: center;
   }
 
   .patient-portal-footer-grid {
-    gap: 0;
+    width: 100%;
+    max-width: 22rem;
+    justify-items: center;
+    gap: 1.25rem;
+    text-align: center;
   }
 
   .patient-portal-footer-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
     padding-bottom: 0.25rem;
+    text-align: center;
+  }
+
+  .patient-portal-footer-logo {
+    justify-content: center;
+  }
+
+  .patient-portal-footer-blurb {
+    max-width: none;
+    text-align: center;
+  }
+
+  .patient-portal-footer-col {
+    width: 100%;
+    align-items: center;
+    text-align: center;
   }
 
   .patient-portal-footer-col--portal {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 1rem;
+    column-gap: 0.75rem;
     row-gap: 0.35rem;
+    justify-items: center;
     padding: 1rem 0;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -1148,18 +1174,39 @@ html:has(.patient-portal[data-theme='dark']) body {
   .patient-portal-footer-col--portal .patient-portal-footer-heading {
     grid-column: 1 / -1;
     margin-bottom: 0.35rem;
+    text-align: center;
+  }
+
+  .patient-portal-footer-col--portal > a {
+    justify-content: center;
+    width: 100%;
+    text-align: center;
   }
 
   .patient-portal-footer-col--visit {
-    padding-top: 1rem;
+    padding-top: 0.25rem;
   }
 
   .patient-portal-footer-col--visit > p,
   .patient-portal-footer-col--visit > a {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
     font-size: 0.8rem;
   }
 
+  .patient-portal-footer-col--visit > p span {
+    text-align: center;
+  }
+
+  .patient-portal-footer-heading {
+    width: 100%;
+    text-align: center;
+  }
+
   .patient-portal-footer-copy {
+    width: 100%;
+    max-width: 22rem;
     padding-top: 1.25rem;
     text-align: center;
   }
