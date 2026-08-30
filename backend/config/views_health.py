@@ -25,9 +25,20 @@ def health_check(_request):
         db_error = str(exc)
 
     cloudinary_url = os.environ.get("CLOUDINARY_URL", "").strip()
-    using_cloudinary = bool(cloudinary_url) or "cloudinary" in (
-        getattr(settings, "DEFAULT_FILE_STORAGE", "") or ""
-    ).lower()
+    cloudinary_vars = all(
+        os.environ.get(key, "").strip()
+        for key in ("CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET")
+    )
+    default_storage = (
+        settings.STORAGES.get("default", {}).get("BACKEND", "")
+        if hasattr(settings, "STORAGES")
+        else getattr(settings, "DEFAULT_FILE_STORAGE", "")
+    )
+    using_cloudinary = (
+        bool(cloudinary_url)
+        or cloudinary_vars
+        or "cloudinary" in (default_storage or "").lower()
+    )
 
     overall = "ok" if db_ok else "degraded"
     ocr_status = check_tesseract_available()

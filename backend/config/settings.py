@@ -161,16 +161,23 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 _cloudinary_url = os.environ.get("CLOUDINARY_URL", "").strip()
-_use_cloudinary = bool(_cloudinary_url) and not TESTING
-
-if _use_cloudinary:
+if _cloudinary_url:
     _cloudinary = urlparse(_cloudinary_url)
     _cloud_name = _cloudinary.hostname or ""
     _api_key = _cloudinary.username or ""
     _api_secret = _cloudinary.password or ""
+else:
+    _cloud_name = os.environ.get("CLOUDINARY_CLOUD_NAME", "").strip()
+    _api_key = os.environ.get("CLOUDINARY_API_KEY", "").strip()
+    _api_secret = os.environ.get("CLOUDINARY_API_SECRET", "").strip()
+
+_use_cloudinary = bool(_cloud_name and _api_key and _api_secret) and not TESTING
+
+if _use_cloudinary:
     if not (_cloud_name and _api_key and _api_secret):
         raise ImproperlyConfigured(
-            "CLOUDINARY_URL must be cloudinary://API_KEY:API_SECRET@CLOUD_NAME"
+            "Set CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, "
+            "and CLOUDINARY_API_SECRET"
         )
     INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
     STORAGES = {
