@@ -1,6 +1,7 @@
 from datetime import timedelta
 from decimal import Decimal
 from io import BytesIO
+from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
@@ -516,6 +517,19 @@ class PaymentFlowTestCase(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data.get("gcash_qr_url"))
+
+    def test_payment_qr_upload_returns_clear_error_on_storage_failure(self):
+        self._auth(self.admin)
+        with patch.object(ClinicPaymentConfig, "save") as mock_save:
+            mock_save.side_effect = Exception("Must supply cloud_name")
+            response = self.client.post(
+                "/api/billing/staff/payment-config/qr/",
+                {"gcash_qr": _make_image("qr-fail.jpg")},
+                format="multipart",
+            )
+        self.assertEqual(response.status_code, status.HTTP_502_BAD_GATEWAY)
+        self.assertIn("gcash_qr", response.data)
+        self.assertIn("cloud_name", response.data["gcash_qr"][0].lower())
 
     def test_verify_submissions_require_billing_verify(self):
         _, billing = self._pencil_appointment_with_billing()

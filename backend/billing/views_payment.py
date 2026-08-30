@@ -8,6 +8,7 @@ from appointments.mixins import StaffPermissionMixin
 from audit.services import client_ip
 from users.permissions import IsPatientUser
 
+from .media_storage import safe_delete_file_field, storage_field_error_response
 from .models import ClinicPaymentConfig, PaymentSubmission
 from .payment_proof import validate_payment_proof_file
 from .payment_services import (
@@ -67,6 +68,17 @@ class ClinicPaymentConfigView(StaffPermissionMixin, APIView):
 class ClinicPaymentQrUploadView(StaffPermissionMixin, APIView):
     staff_permissions = {"POST": "settings.manage", "DELETE": "settings.manage"}
 
+    @staticmethod
+    def _config_payload(config, request):
+        try:
+            data = ClinicPaymentConfigSerializer(
+                config, context={"request": request}
+            ).data
+        except Exception as exc:
+            payload, code = storage_field_error_response("gcash_qr", exc)
+            return None, Response(payload, status=code)
+        return data, None
+
     def post(self, request):
         uploaded = request.FILES.get("gcash_qr")
         if not uploaded:
@@ -83,23 +95,29 @@ class ClinicPaymentQrUploadView(StaffPermissionMixin, APIView):
             )
 
         config = ClinicPaymentConfig.get_solo()
-        if config.gcash_qr:
-            config.gcash_qr.delete(save=False)
+        safe_delete_file_field(config.gcash_qr)
         config.gcash_qr = uploaded
-        config.save(update_fields=["gcash_qr", "updated_at"])
-        return Response(
-            ClinicPaymentConfigSerializer(config, context={"request": request}).data
-        )
+        try:
+            config.save(update_fields=["gcash_qr", "updated_at"])
+        except Exception as exc:
+            payload, code = storage_field_error_response("gcash_qr", exc)
+            return Response(payload, status=code)
+
+        data, error_response = self._config_payload(config, request)
+        if error_response is not None:
+            return error_response
+        return Response(data)
 
     def delete(self, request):
         config = ClinicPaymentConfig.get_solo()
         if config.gcash_qr:
-            config.gcash_qr.delete(save=False)
+            safe_delete_file_field(config.gcash_qr)
             config.gcash_qr = None
             config.save(update_fields=["gcash_qr", "updated_at"])
-        return Response(
-            ClinicPaymentConfigSerializer(config, context={"request": request}).data
-        )
+        data, error_response = self._config_payload(config, request)
+        if error_response is not None:
+            return error_response
+        return Response(data)
 
 
 class PatientPaymentSubmissionListCreateView(generics.ListCreateAPIView):
