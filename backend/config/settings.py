@@ -2,6 +2,7 @@ import os
 import sys
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import urlparse
 
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
@@ -163,6 +164,14 @@ _cloudinary_url = os.environ.get("CLOUDINARY_URL", "").strip()
 _use_cloudinary = bool(_cloudinary_url) and not TESTING
 
 if _use_cloudinary:
+    _cloudinary = urlparse(_cloudinary_url)
+    _cloud_name = _cloudinary.hostname or ""
+    _api_key = _cloudinary.username or ""
+    _api_secret = _cloudinary.password or ""
+    if not (_cloud_name and _api_key and _api_secret):
+        raise ImproperlyConfigured(
+            "CLOUDINARY_URL must be cloudinary://API_KEY:API_SECRET@CLOUD_NAME"
+        )
     INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
     STORAGES = {
         "default": {
@@ -173,7 +182,9 @@ if _use_cloudinary:
         },
     }
     CLOUDINARY_STORAGE = {
-        "CLOUDINARY_URL": _cloudinary_url,
+        "CLOUD_NAME": _cloud_name,
+        "API_KEY": _api_key,
+        "API_SECRET": _api_secret,
     }
 else:
     STORAGES = {
