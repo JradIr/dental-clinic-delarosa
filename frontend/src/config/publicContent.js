@@ -62,7 +62,7 @@ export const CLINIC_CONTACT = {
   addressLine2: 'Sub Gen Ricarte San Juan Cainta Rizal',
   phone: '09684743090',
   phoneDisplay: '0968 474 3090',
-  email: 'barnabasdentalclinic@gmail.com',
+  email: 'barnabasdentalc@gmail.com',
 };
 
 export const CLINIC_HOURS = {
