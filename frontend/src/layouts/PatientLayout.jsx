@@ -99,7 +99,7 @@ export default function PatientLayout() {
             <span className="portal-brand-text">Barnabas Dental</span>
           </Link>
           <nav
-            className="patient-portal-nav hidden min-w-0 flex-1 items-center justify-center overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] md:flex [&::-webkit-scrollbar]:hidden"
+            className="patient-portal-nav hidden min-w-0 flex-1 items-center justify-center overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden"
             aria-label="Primary"
           >
             {PATIENT_NAV_ITEMS.map((item) => (
@@ -243,7 +243,7 @@ export default function PatientLayout() {
       </nav>
 
       {moreOpen && (
-        <div className="fixed inset-0 z-[60] md:hidden">
+        <div className="fixed inset-0 z-[60] lg:hidden">
           <button
             type="button"
             className="absolute inset-0 bg-black/40"

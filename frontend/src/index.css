@@ -1002,7 +1002,7 @@
   }
 
   .nav-bottom {
-    @apply fixed bottom-0 left-0 right-0 z-50 border-t md:hidden;
+    @apply fixed bottom-0 left-0 right-0 z-50 border-t lg:hidden;
     border-color: var(--color-border);
     background-color: var(--color-surface);
     padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -1036,10 +1036,9 @@
 
   @media (min-width: 768px) {
     .portal-main {
-      padding: 1.5rem;
+      padding-top: 1.5rem;
       padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
       padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
-      padding-bottom: 1.5rem;
     }
   }
 

@@ -157,7 +157,7 @@
   padding-top: max(10px, env(safe-area-inset-top, 0px));
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .patient-portal .nav-bottom {
     min-height: calc(4.125rem + env(safe-area-inset-bottom, 0px));
   }
@@ -343,11 +343,29 @@
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
+  .portal-shell[data-portal='patient'] .portal-brand,
+  .portal-shell[data-portal='receptionist'] .portal-brand,
+  .portal-shell[data-portal='dentist'] .portal-brand,
+  .portal-shell[data-portal='admin'] .portal-brand {
+    gap: 6px;
+  }
+
+  .portal-shell[data-portal='patient'] .portal-brand-icon,
+  .portal-shell[data-portal='receptionist'] .portal-brand-icon,
+  .portal-shell[data-portal='dentist'] .portal-brand-icon,
+  .portal-shell[data-portal='admin'] .portal-brand-icon {
+    width: 40px;
+    height: 40px;
+  }
+
   .portal-shell[data-portal='patient'] .portal-brand-text,
   .portal-shell[data-portal='receptionist'] .portal-brand-text,
   .portal-shell[data-portal='dentist'] .portal-brand-text,
   .portal-shell[data-portal='admin'] .portal-brand-text {
-    display: none;
+    display: block;
+    font-size: 0.84rem;
+    letter-spacing: 0;
+    max-width: 6.75rem;
   }
 }
 
@@ -815,14 +833,9 @@
   padding-bottom: 1.25rem;
 }
 
-@media (min-width: 768px) {
-  .patient-portal-scroll .portal-main {
-    padding-bottom: 1.5rem;
-  }
-}
-
 @media (min-width: 1024px) {
   .patient-portal-scroll .portal-main {
+    padding-bottom: 1.5rem;
     position: relative;
     isolation: isolate;
   }
@@ -1058,6 +1071,12 @@ html:has(.patient-portal[data-theme='dark']) body {
   .patient-portal-footer-grid {
     grid-template-columns: minmax(12rem, 1.2fr) 0.8fr 1.1fr;
     gap: 2rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .patient-portal-footer {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
