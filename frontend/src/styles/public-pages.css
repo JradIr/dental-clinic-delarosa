@@ -3917,6 +3917,28 @@ a.public-visit-value:hover {
   justify-content: center;
 }
 
+/* Laptop/desktop: hero fills the scroll viewport below the header (no gap at scroll top) */
+@media (min-width: 1024px) {
+  .home-hero {
+    min-height: calc(100dvh - max(12px, env(safe-area-inset-top, 0px)) - 58px);
+    background: linear-gradient(
+      165deg,
+      rgba(48, 64, 64, 0.22) 0%,
+      rgba(58, 74, 74, 0.16) 52%,
+      rgba(58, 74, 74, 0.14) 100%
+    );
+  }
+
+  .public-site[data-theme='dark'] .home-hero {
+    background: linear-gradient(
+      165deg,
+      rgba(0, 0, 0, 0.34) 0%,
+      rgba(0, 0, 0, 0.2) 55%,
+      rgba(0, 0, 0, 0.12) 100%
+    );
+  }
+}
+
 .home-hero,
 .home-section,
 .home-feedback {
