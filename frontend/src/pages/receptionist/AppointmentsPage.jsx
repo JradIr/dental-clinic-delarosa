@@ -174,7 +174,7 @@ export default function AppointmentsPage() {
 
         return (
           <div className="flex flex-wrap items-end gap-2">
-            {row.can_complete ? (
+            {row.can_complete || row.can_mark_no_show ? (
               <div className="min-w-[12rem]">
                 <VisitOutcomeButtons
                   compact
@@ -182,6 +182,8 @@ export default function AppointmentsPage() {
                   disabled={updateMutation.isPending}
                   onComplete={() => handleComplete(row.id)}
                   onNoShow={() => handleNoShow(row.id)}
+                  showComplete={Boolean(row.can_complete)}
+                  showNoShow={Boolean(row.can_mark_no_show)}
                 />
               </div>
             ) : (

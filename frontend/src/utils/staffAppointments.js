@@ -1,6 +1,6 @@
 export const RESCHEDULABLE_STATUSES = ['pending', 'pencil_booked', 'confirmed'];
 
-/** Pre-visit statuses — no-show is grouped with complete via VisitOutcomeButtons */
+/** Pre-visit statuses — complete/no-show use VisitOutcomeButtons when API allows */
 export const STAFF_STATUS_OPTIONS = ['pending', 'pencil_booked', 'confirmed'];
 
 export function canRescheduleAppointment(appointment) {

@@ -3,6 +3,8 @@ from decimal import Decimal
 
 from django.utils import timezone
 
+from users.models import Role
+
 from .clinic_config import (
     get_cancellation_window_hours,
     get_clinic_close_time,
@@ -409,11 +411,64 @@ def find_compatible_slots(procedure_ids, preferred_date=None, scan_days=21, pack
     }
 
 
-def can_complete_appointment(appointment, *, now=None):
-    """True when staff may mark an appointment completed (during slot + grace)."""
+def can_complete_appointment(appointment, *, user=None, now=None):
+    """True when this user may mark the appointment completed.
+
+    - Admin / superuser: anytime (while status is completable)
+    - Dentist: once the slot has started (same day or later days)
+    - Receptionist: never (Complete is clinical sign-off)
+    """
     if appointment.status not in COMPLETABLE_STATUSES:
         return False
     now = now or timezone.localtime()
+    role = _visit_close_role(user)
+    if role == "admin":
+        return True
+    if role != "dentist":
+        return False
+    start_dt = _to_datetime(appointment.appointment_date, appointment.start_time)
+    return now >= start_dt
+
+
+def can_mark_no_show_appointment(appointment, *, user=None, now=None):
+    """True when this user may mark the appointment as no-show.
+
+    - Admin: anytime (completable status)
+    - Dentist: once the slot has started
+    - Receptionist: during today's slot + grace window only
+    """
+    if appointment.status not in COMPLETABLE_STATUSES:
+        return False
+    now = now or timezone.localtime()
+    role = _visit_close_role(user)
+    if role == "admin":
+        return True
+    if role == "dentist":
+        start_dt = _to_datetime(appointment.appointment_date, appointment.start_time)
+        return now >= start_dt
+    if role == "receptionist":
+        return _within_receptionist_close_window(appointment, now=now)
+    return False
+
+
+def _visit_close_role(user):
+    if not user or not getattr(user, "is_authenticated", False):
+        return None
+    if getattr(user, "is_superuser", False):
+        return "admin"
+    slugs = set(getattr(user, "role_slugs", None) or [])
+    if not slugs and hasattr(user, "user_roles"):
+        slugs = set(user.user_roles.values_list("role__slug", flat=True))
+    if Role.ADMIN in slugs:
+        return "admin"
+    if Role.DENTIST in slugs:
+        return "dentist"
+    if Role.RECEPTIONIST in slugs:
+        return "receptionist"
+    return None
+
+
+def _within_receptionist_close_window(appointment, *, now):
     today = timezone.localdate(now)
     if appointment.appointment_date != today:
         return False

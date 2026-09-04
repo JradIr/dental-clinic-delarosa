@@ -4,8 +4,12 @@ export default function VisitOutcomeButtons({
   noShowFee = '300',
   disabled,
   compact = false,
+  showComplete = true,
+  showNoShow = true,
 }) {
   const btnClass = compact ? 'btn-sm' : '';
+
+  if (!showComplete && !showNoShow) return null;
 
   const handleNoShow = () => {
     const msg = `Mark this patient as no-show? A fee of ₱${noShowFee} may be added to their billing per clinic policy.`;
@@ -18,22 +22,26 @@ export default function VisitOutcomeButtons({
         Close visit
       </p>
       <div className={`flex gap-2 ${compact ? 'flex-wrap' : 'flex-col sm:flex-row'}`}>
-        <button
-          type="button"
-          className={`btn-primary flex-1 ${btnClass}`}
-          onClick={onComplete}
-          disabled={disabled}
-        >
-          Complete visit
-        </button>
-        <button
-          type="button"
-          className={`btn-outline flex-1 border-red-300 text-red-700 hover:bg-red-50 ${btnClass}`}
-          onClick={handleNoShow}
-          disabled={disabled}
-        >
-          No show
-        </button>
+        {showComplete && (
+          <button
+            type="button"
+            className={`btn-primary flex-1 ${btnClass}`}
+            onClick={onComplete}
+            disabled={disabled}
+          >
+            Complete visit
+          </button>
+        )}
+        {showNoShow && (
+          <button
+            type="button"
+            className={`btn-outline flex-1 border-red-300 text-red-700 hover:bg-red-50 ${btnClass}`}
+            onClick={handleNoShow}
+            disabled={disabled}
+          >
+            No show
+          </button>
+        )}
       </div>
     </div>
   );

@@ -232,7 +232,7 @@ class StaffAPITestCase(APITestCase):
         appt = self._create_confirmed_appointment(today, time(14, 0), time(15, 0))
         mock_now = timezone.make_aware(datetime.combine(today, time(10, 0)))
 
-        self._auth(self.receptionist)
+        self._auth(self.dentist)
         with patch("appointments.services.timezone.localtime", return_value=mock_now):
             response = self.client.patch(
                 f"/api/appointments/staff/{appt.id}/",
@@ -240,32 +240,55 @@ class StaffAPITestCase(APITestCase):
                 format="json",
             )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("scheduled time", str(response.data).lower())
+        self.assertIn("complete", str(response.data).lower())
 
-    def test_cannot_complete_on_wrong_date(self):
-        tomorrow = self._future_clinic_date()
-        appt = self._create_confirmed_appointment(tomorrow, time(10, 0), time(11, 0))
-        mock_now = timezone.make_aware(
-            datetime.combine(timezone.localdate(), time(10, 30))
-        )
-
-        self._auth(self.receptionist)
-        with patch("appointments.services.timezone.localtime", return_value=mock_now):
-            response = self.client.patch(
-                f"/api/appointments/staff/{appt.id}/",
-                {"status": "completed"},
-                format="json",
-            )
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-
-    def test_can_complete_during_slot_with_grace(self):
+    def test_receptionist_cannot_complete_during_slot(self):
         today = timezone.localdate()
         while today.weekday() == 6:
             today += timedelta(days=1)
         appt = self._create_confirmed_appointment(today, time(10, 0), time(11, 0))
-        mock_now = timezone.make_aware(datetime.combine(today, time(11, 15)))
+        mock_now = timezone.make_aware(datetime.combine(today, time(10, 30)))
 
         self._auth(self.receptionist)
+        with patch("appointments.services.timezone.localtime", return_value=mock_now):
+            response = self.client.patch(
+                f"/api/appointments/staff/{appt.id}/",
+                {"status": "completed"},
+                format="json",
+            )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_receptionist_can_no_show_during_window(self):
+        today = timezone.localdate()
+        while today.weekday() == 6:
+            today += timedelta(days=1)
+        appt = self._create_confirmed_appointment(today, time(10, 0), time(11, 0))
+        mock_now = timezone.make_aware(datetime.combine(today, time(10, 30)))
+
+        self._auth(self.receptionist)
+        with patch("appointments.services.timezone.localtime", return_value=mock_now):
+            get_resp = self.client.get(f"/api/appointments/staff/{appt.id}/")
+            self.assertEqual(get_resp.status_code, status.HTTP_200_OK)
+            self.assertFalse(get_resp.data.get("can_complete"))
+            self.assertTrue(get_resp.data.get("can_mark_no_show"))
+
+            response = self.client.patch(
+                f"/api/appointments/staff/{appt.id}/",
+                {"status": "no_show"},
+                format="json",
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        appt.refresh_from_db()
+        self.assertEqual(appt.status, Appointment.Status.NO_SHOW)
+
+    def test_dentist_can_complete_after_grace_same_day(self):
+        today = timezone.localdate()
+        while today.weekday() == 6:
+            today += timedelta(days=1)
+        appt = self._create_confirmed_appointment(today, time(10, 0), time(11, 0))
+        mock_now = timezone.make_aware(datetime.combine(today, time(16, 0)))
+
+        self._auth(self.dentist)
         with patch("appointments.services.timezone.localtime", return_value=mock_now):
             response = self.client.patch(
                 f"/api/appointments/staff/{appt.id}/",
@@ -275,17 +298,55 @@ class StaffAPITestCase(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         appt.refresh_from_db()
         self.assertEqual(appt.status, Appointment.Status.COMPLETED)
-        self.assertTrue(response.data.get("can_complete") is False)
 
-    def test_can_complete_field_true_during_window(self):
+    def test_dentist_can_complete_on_later_day(self):
+        appt_date = timezone.localdate() - timedelta(days=1)
+        while appt_date.weekday() == 6:
+            appt_date -= timedelta(days=1)
+        appt = self._create_confirmed_appointment(appt_date, time(10, 0), time(11, 0))
+        mock_now = timezone.make_aware(
+            datetime.combine(timezone.localdate(), time(9, 0))
+        )
+
+        self._auth(self.dentist)
+        with patch("appointments.services.timezone.localtime", return_value=mock_now):
+            response = self.client.patch(
+                f"/api/appointments/staff/{appt.id}/",
+                {"status": "completed"},
+                format="json",
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        appt.refresh_from_db()
+        self.assertEqual(appt.status, Appointment.Status.COMPLETED)
+
+    def test_dentist_cannot_complete_future_slot(self):
+        tomorrow = self._future_clinic_date()
+        appt = self._create_confirmed_appointment(tomorrow, time(10, 0), time(11, 0))
+        mock_now = timezone.make_aware(
+            datetime.combine(timezone.localdate(), time(10, 30))
+        )
+
+        self._auth(self.dentist)
+        with patch("appointments.services.timezone.localtime", return_value=mock_now):
+            get_resp = self.client.get(f"/api/appointments/staff/{appt.id}/")
+            self.assertFalse(get_resp.data.get("can_complete"))
+            response = self.client.patch(
+                f"/api/appointments/staff/{appt.id}/",
+                {"status": "completed"},
+                format="json",
+            )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_can_complete_field_true_for_dentist_during_slot(self):
         today = timezone.localdate()
         while today.weekday() == 6:
             today += timedelta(days=1)
         appt = self._create_confirmed_appointment(today, time(10, 0), time(11, 0))
         mock_now = timezone.make_aware(datetime.combine(today, time(10, 30)))
 
-        self._auth(self.receptionist)
+        self._auth(self.dentist)
         with patch("appointments.services.timezone.localtime", return_value=mock_now):
             response = self.client.get(f"/api/appointments/staff/{appt.id}/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data.get("can_complete"))
+        self.assertTrue(response.data.get("can_mark_no_show"))

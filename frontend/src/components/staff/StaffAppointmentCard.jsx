@@ -61,12 +61,14 @@ export default function StaffAppointmentCard({
 
       {canAct && (
         <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
-          {appointment.can_complete ? (
+          {appointment.can_complete || appointment.can_mark_no_show ? (
             <VisitOutcomeButtons
               onComplete={() => onComplete(appointment.id)}
               onNoShow={() => onNoShow(appointment.id)}
               noShowFee={noShowFee}
               disabled={completing || updating}
+              showComplete={Boolean(appointment.can_complete)}
+              showNoShow={Boolean(appointment.can_mark_no_show)}
             />
           ) : (
             <label className="label">

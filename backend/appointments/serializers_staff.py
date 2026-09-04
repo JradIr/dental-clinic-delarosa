@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from notifications.services import notify_appointment_confirmed
 
-from users.models import Role, User
+from users.models import User
 
 from .models import Appointment, WaitingListEntry
 from .serializers import (
@@ -13,7 +13,7 @@ from .serializers import (
     WaitingListSerializer,
     _validate_dentist_user,
 )
-from .services import COMPLETABLE_STATUSES, can_complete_appointment
+from .services import can_complete_appointment, can_mark_no_show_appointment
 
 
 class PatientSummarySerializer(AppointmentUserSummarySerializer):
@@ -33,33 +33,31 @@ class PatientSummarySerializer(AppointmentUserSummarySerializer):
 class StaffAppointmentSerializer(AppointmentSerializer):
     patient = PatientSummarySerializer(read_only=True)
     can_complete = serializers.SerializerMethodField()
+    can_mark_no_show = serializers.SerializerMethodField()
 
     class Meta(AppointmentSerializer.Meta):
         fields = [
             *AppointmentSerializer.Meta.fields,
             "patient",
             "can_complete",
+            "can_mark_no_show",
         ]
         read_only_fields = [
             *AppointmentSerializer.Meta.read_only_fields,
             "patient",
             "can_complete",
+            "can_mark_no_show",
         ]
 
     def get_can_complete(self, obj):
         request = self.context.get("request")
         user = getattr(request, "user", None)
-        is_admin = (
-            user
-            and user.is_authenticated
-            and (
-                user.is_superuser
-                or user.user_roles.filter(role__slug=Role.ADMIN).exists()
-            )
-        )
-        if is_admin:
-            return obj.status in COMPLETABLE_STATUSES
-        return can_complete_appointment(obj)
+        return can_complete_appointment(obj, user=user)
+
+    def get_can_mark_no_show(self, obj):
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        return can_mark_no_show_appointment(obj, user=user)
 
 
 class StaffAppointmentCreateSerializer(AppointmentCreateSerializer):
@@ -104,20 +102,18 @@ class StaffAppointmentUpdateSerializer(serializers.ModelSerializer):
         allowed = {choice[0] for choice in Appointment.Status.choices}
         if value not in allowed:
             raise serializers.ValidationError("Invalid status.")
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
         if value == Appointment.Status.COMPLETED:
-            request = self.context.get("request")
-            user = getattr(request, "user", None)
-            is_admin = (
-                user
-                and user.is_authenticated
-                and (
-                    user.is_superuser
-                    or user.user_roles.filter(role__slug=Role.ADMIN).exists()
-                )
-            )
-            if not is_admin and not can_complete_appointment(self.instance):
+            if not can_complete_appointment(self.instance, user=user):
                 raise serializers.ValidationError(
-                    "Appointment can only be marked complete during the scheduled time."
+                    "Only the dentist or admin can mark a visit complete, and only "
+                    "after the appointment start time."
+                )
+        if value == Appointment.Status.NO_SHOW:
+            if not can_mark_no_show_appointment(self.instance, user=user):
+                raise serializers.ValidationError(
+                    "Appointment can only be marked no-show during the allowed window."
                 )
         return value
 

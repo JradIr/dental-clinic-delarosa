@@ -439,17 +439,20 @@ class AuditFixesTestCase(APITestCase):
         )
 
     def test_no_show_creates_billing_fee(self):
+        visit_day = timezone.localdate() - timedelta(days=1)
+        while visit_day.weekday() == 6:
+            visit_day -= timedelta(days=1)
         appt = Appointment.objects.create(
             patient=self.patient,
-            appointment_date=self.booking_date,
-            start_time=time(13, 0),
-            end_time=time(13, 30),
+            appointment_date=visit_day,
+            start_time=time(8, 0),
+            end_time=time(8, 30),
             status=Appointment.Status.CONFIRMED,
             total_duration_minutes=30,
             total_amount=Decimal("500.00"),
         )
 
-        self._auth(self.receptionist)
+        self._auth(self.dentist)
         with patch("notifications.services._try_send_email"):
             response = self.client.patch(
                 f"/api/appointments/staff/{appt.id}/",
