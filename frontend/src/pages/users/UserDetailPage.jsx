@@ -9,6 +9,7 @@ import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { useDeleteUser, useUpdateUser, useUser, useResetUserPassword } from '../../hooks/useUsers';
 import { ROLES } from '../../utils/constants';
 import { parseApiError } from '../../utils/formatters';
+import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 
 const MANAGED_STAFF_ROLES = [ROLES.DENTIST, ROLES.RECEPTIONIST];
 
@@ -47,8 +48,19 @@ export default function UserDetailPage() {
     e.preventDefault();
     setError('');
     setMessage('');
+    const phoneErr = phMobileError(current.phone, { allowBlank: true });
+    if (phoneErr) {
+      setError(phoneErr);
+      return;
+    }
     try {
-      await updateMutation.mutateAsync({ id, data: current });
+      await updateMutation.mutateAsync({
+        id,
+        data: {
+          ...current,
+          phone: current.phone.trim() ? normalizePhMobile(current.phone) : '',
+        },
+      });
       setMessage('User updated.');
     } catch (err) {
       setError(parseApiError(err));
@@ -144,9 +156,15 @@ export default function UserDetailPage() {
                     {field.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
                     <input
                       className="input"
+                      type={field === 'phone' ? 'tel' : 'text'}
+                      inputMode={field === 'phone' ? 'tel' : undefined}
+                      placeholder={field === 'phone' ? PH_MOBILE_PLACEHOLDER : undefined}
                       value={current[field]}
                       onChange={(e) => setForm({ ...current, [field]: e.target.value })}
                     />
+                    {field === 'phone' && (
+                      <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>
+                    )}
                   </label>
                 ))}
                 <button type="submit" className="btn-primary" disabled={updateMutation.isPending}>

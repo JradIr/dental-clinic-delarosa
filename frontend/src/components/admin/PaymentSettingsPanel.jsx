@@ -7,6 +7,7 @@ import {
   useUploadPaymentQr,
 } from '../../hooks/usePayments';
 import { parseApiError } from '../../utils/formatters';
+import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 
 export default function PaymentSettingsPanel({ canManage }) {
   const config = usePaymentConfig();
@@ -35,9 +36,14 @@ export default function PaymentSettingsPanel({ canManage }) {
       setError('GCash account name and mobile number are both required for patient payments.');
       return;
     }
+    const phoneErr = phMobileError(trimmedNumber, { required: true });
+    if (phoneErr) {
+      setError(phoneErr);
+      return;
+    }
     try {
       await update.mutateAsync({
-        gcash_number: trimmedNumber,
+        gcash_number: normalizePhMobile(trimmedNumber),
         gcash_account_name: trimmedName,
       });
       setMessage('Payment settings saved.');
@@ -130,12 +136,15 @@ export default function PaymentSettingsPanel({ canManage }) {
         GCash mobile number <span className="text-red-600">*</span>
         <input
           className="input font-mono"
+          type="tel"
+          inputMode="tel"
           value={number}
           onChange={(e) => setNumber(e.target.value)}
-          placeholder="09XX XXX XXXX"
+          placeholder={PH_MOBILE_PLACEHOLDER}
           disabled={!canManage}
           required
         />
+        <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>
       </label>
 
       <div>

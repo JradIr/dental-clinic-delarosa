@@ -60,6 +60,7 @@ import {
   formatCivilStatus,
   formatSex,
 } from '../../utils/patientDemographics';
+import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 
 const TABS = [
   { id: 'clinical_chart', label: 'Clinical chart' },
@@ -143,9 +144,23 @@ export default function AdminPatientDetailPage() {
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     setError('');
+    const phoneErr = phMobileError(editForm.phone, { required: true });
+    if (phoneErr) {
+      setError(phoneErr);
+      return;
+    }
+    const emergencyErr = phMobileError(editForm.emergency_contact_phone, { allowBlank: true });
+    if (emergencyErr) {
+      setError(emergencyErr);
+      return;
+    }
     try {
       const payload = {
         ...editForm,
+        phone: normalizePhMobile(editForm.phone),
+        emergency_contact_phone: editForm.emergency_contact_phone?.trim()
+          ? normalizePhMobile(editForm.emergency_contact_phone)
+          : '',
         date_of_birth: editForm.date_of_birth || null,
       };
       if (!isWalkInAccount(p) || !editForm.email?.trim()) {
@@ -404,9 +419,16 @@ export default function AdminPatientDetailPage() {
                     {field.replace('_', ' ')}
                     <input
                       className="input"
+                      type={field === 'phone' ? 'tel' : 'text'}
+                      inputMode={field === 'phone' ? 'tel' : undefined}
+                      placeholder={field === 'phone' ? PH_MOBILE_PLACEHOLDER : undefined}
                       value={editForm[field]}
                       onChange={(e) => setEditForm((f) => ({ ...f, [field]: e.target.value }))}
+                      required={field === 'phone'}
                     />
+                    {field === 'phone' && (
+                      <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>
+                    )}
                   </label>
                 ))}
                 <label className="label sm:col-span-2">
@@ -485,6 +507,8 @@ export default function AdminPatientDetailPage() {
                   <input
                     className="input"
                     type="tel"
+                    inputMode="tel"
+                    placeholder={PH_MOBILE_PLACEHOLDER}
                     value={editForm.emergency_contact_phone}
                     onChange={(e) =>
                       setEditForm((f) => ({ ...f, emergency_contact_phone: e.target.value }))

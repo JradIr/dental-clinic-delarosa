@@ -1,11 +1,12 @@
 import ErrorMessage from '../common/ErrorMessage';
+import { PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER } from '../../utils/phone';
 
 export default function UserForm({ form, onChange, onSubmit, submitLabel, loading, error }) {
   const fields = [
     { name: 'first_name', label: 'First name', type: 'text' },
     { name: 'last_name', label: 'Last name', type: 'text' },
     { name: 'email', label: 'Email', type: 'email' },
-    { name: 'phone', label: 'Phone', type: 'text', required: false },
+    { name: 'phone', label: 'Phone', type: 'tel', required: false },
     { name: 'password', label: 'Password', type: 'password' },
     { name: 'password_confirm', label: 'Confirm password', type: 'password' },
   ];
@@ -20,10 +21,15 @@ export default function UserForm({ form, onChange, onSubmit, submitLabel, loadin
             className="input"
             name={field.name}
             type={field.type}
+            inputMode={field.name === 'phone' ? 'tel' : undefined}
+            placeholder={field.name === 'phone' ? PH_MOBILE_PLACEHOLDER : undefined}
             value={form[field.name] || ''}
             onChange={onChange}
             required={field.required !== false}
           />
+          {field.name === 'phone' && (
+            <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>
+          )}
         </label>
       ))}
       <button type="submit" className="btn-primary" disabled={loading}>

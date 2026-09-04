@@ -5,6 +5,8 @@ from rest_framework import serializers
 from appointments.serializers_staff import PatientSummarySerializer
 from config.media_urls import absolute_media_url
 
+from users.phone_utils import validate_ph_mobile
+
 from .models import ClinicPaymentConfig, PaymentSubmission
 from .ocr_services import OcrUnavailableError, ocr_payment_proof
 from .payment_proof import validate_payment_proof_file
@@ -32,6 +34,12 @@ class ClinicPaymentConfigSerializer(serializers.ModelSerializer):
     def get_gcash_qr_url(self, obj):
         request = self.context.get("request")
         return absolute_media_url(request, obj.gcash_qr)
+
+    def validate_gcash_number(self, value):
+        try:
+            return validate_ph_mobile(value, required=False)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
 
 
 class PaymentInfoSerializer(serializers.Serializer):

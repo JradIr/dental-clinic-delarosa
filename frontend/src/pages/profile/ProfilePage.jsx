@@ -7,6 +7,7 @@ import { authService } from '../../services';
 import { useAuth } from '../../hooks/useAuth';
 import { ROLES } from '../../utils/constants';
 import { parseApiError } from '../../utils/formatters';
+import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 
 function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
   const [form, setForm] = useState({
@@ -19,8 +20,16 @@ function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
     e.preventDefault();
     onError('');
     onMessage('');
+    const phoneErr = phMobileError(form.phone, { allowBlank: true });
+    if (phoneErr) {
+      onError(phoneErr);
+      return;
+    }
     try {
-      await authService.updateMe(form);
+      await authService.updateMe({
+        ...form,
+        phone: form.phone.trim() ? normalizePhMobile(form.phone) : '',
+      });
       await refreshUser();
       onMessage('Profile updated.');
     } catch (err) {
@@ -31,17 +40,29 @@ function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
   return (
     <form className="card space-y-4" onSubmit={handleSubmit}>
       <h3 className="font-semibold text-clinic-heading">Personal info</h3>
-      {['first_name', 'last_name', 'phone'].map((field) => (
+      {['first_name', 'last_name'].map((field) => (
         <label key={field} className="label">
           {field.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
           <input
             className="input"
             value={form[field]}
             onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
-            required={field !== 'phone'}
+            required
           />
         </label>
       ))}
+      <label className="label">
+        Phone
+        <input
+          className="input"
+          type="tel"
+          inputMode="tel"
+          placeholder={PH_MOBILE_PLACEHOLDER}
+          value={form.phone}
+          onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+        />
+        <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>
+      </label>
       <p className="text-sm text-clinic-subtle">Email: {user.email}</p>
       <button type="submit" className="btn-primary">Save profile</button>
     </form>

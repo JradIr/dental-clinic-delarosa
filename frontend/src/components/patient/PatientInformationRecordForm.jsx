@@ -8,6 +8,7 @@ import {
   emptyIntake,
 } from '../../config/patientIntake';
 import { parseApiError } from '../../utils/formatters';
+import { normalizePhMobile, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 
 function YesNoField({ value, onChange, name, disabled }) {
   return (
@@ -62,6 +63,11 @@ export default function PatientInformationRecordForm({ user, refreshUser }) {
     e.preventDefault();
     setLocalError('');
     setLocalMessage('');
+    const emergencyErr = phMobileError(form.emergency_contact_phone, { allowBlank: true });
+    if (emergencyErr) {
+      setLocalError(emergencyErr);
+      return;
+    }
     setSaving(true);
     try {
       const {
@@ -75,7 +81,9 @@ export default function PatientInformationRecordForm({ user, refreshUser }) {
         medical_history,
         allergies,
         emergency_contact_name,
-        emergency_contact_phone,
+        emergency_contact_phone: emergency_contact_phone?.trim()
+          ? normalizePhMobile(emergency_contact_phone)
+          : '',
         patient_intake: intakeFields,
       });
       await refreshUser();
@@ -136,6 +144,8 @@ export default function PatientInformationRecordForm({ user, refreshUser }) {
             <input
               className="input"
               type="tel"
+              inputMode="tel"
+              placeholder={PH_MOBILE_PLACEHOLDER}
               value={form.emergency_contact_phone}
               onChange={(e) => setForm((p) => ({ ...p, emergency_contact_phone: e.target.value }))}
               disabled={saving}

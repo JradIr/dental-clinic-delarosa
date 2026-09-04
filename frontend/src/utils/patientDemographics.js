@@ -1,3 +1,5 @@
+import { isValidPhMobile } from './phone';
+
 export function needsEmailVerification(_user) {
   // Email verification is optional and never blocks booking.
   return false;
@@ -16,7 +18,12 @@ function isProfileFieldEmpty(value) {
 
 export function getMissingProfileFields(user) {
   if (!user) return [];
-  return PROFILE_BOOKING_FIELDS.filter((field) => isProfileFieldEmpty(user[field]));
+  return PROFILE_BOOKING_FIELDS.filter((field) => {
+    if (field === 'phone') {
+      return !isValidPhMobile(user.phone, { allowBlank: false });
+    }
+    return isProfileFieldEmpty(user[field]);
+  });
 }
 
 export function needsProfileCompletion(user) {

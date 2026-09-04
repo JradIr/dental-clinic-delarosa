@@ -6,8 +6,16 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .models import ClinicPermission, PatientProfile, Role, RolePermission, User, UserRole
 from .patient_account import get_patient_profile
+from .phone_utils import validate_ph_mobile
 from .serializers_intake import INTAKE_FIELD_NAMES, PatientIntakeSerializer, extract_intake_data
 from .walk_in import generate_walk_in_email, is_walk_in_placeholder_email
+
+
+def _ph_mobile_or_error(value, *, required=False):
+    try:
+        return validate_ph_mobile(value, required=required)
+    except ValueError as exc:
+        raise serializers.ValidationError(str(exc)) from exc
 
 PATIENT_PROFILE_FIELD_NAMES = [
     "date_of_birth",
@@ -289,10 +297,10 @@ class WalkInPatientCreateSerializer(serializers.Serializer):
     )
 
     def validate_phone(self, value):
-        value = (value or "").strip()
-        if not value:
-            raise serializers.ValidationError("Phone is required.")
-        return value
+        return _ph_mobile_or_error(value, required=True)
+
+    def validate_emergency_contact_phone(self, value):
+        return _ph_mobile_or_error(value, required=False)
 
     def validate_email(self, value):
         value = (value or "").strip()
@@ -370,6 +378,12 @@ class PublicRegisterSerializer(serializers.ModelSerializer):
             "emergency_contact_phone",
         ]
 
+    def validate_phone(self, value):
+        return _ph_mobile_or_error(value, required=False)
+
+    def validate_emergency_contact_phone(self, value):
+        return _ph_mobile_or_error(value, required=False)
+
     def validate(self, attrs):
         if attrs["password"] != attrs.pop("password_confirm"):
             raise serializers.ValidationError(
@@ -413,6 +427,9 @@ class UserCreateSerializer(serializers.ModelSerializer):
             "password_confirm",
             "role_slug",
         ]
+
+    def validate_phone(self, value):
+        return _ph_mobile_or_error(value, required=False)
 
     def validate_role_slug(self, value):
         allowed = {Role.DENTIST, Role.RECEPTIONIST}
@@ -480,6 +497,14 @@ class UserUpdateSerializer(serializers.ModelSerializer):
             "emergency_contact_phone",
             "patient_intake",
         ]
+
+    def validate_phone(self, value):
+        # Patients need a phone to book; if they send one it must be a PH mobile.
+        # Blank is allowed for staff profiles / partial updates.
+        return _ph_mobile_or_error(value, required=False)
+
+    def validate_emergency_contact_phone(self, value):
+        return _ph_mobile_or_error(value, required=False)
 
     def validate_email(self, value):
         value = (value or "").strip()

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ErrorMessage from '../common/ErrorMessage';
 import { useCreateWalkInPatient } from '../../hooks/usePatients';
 import { parseApiError } from '../../utils/formatters';
+import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 
 const emptyWalkInForm = {
   first_name: '',
@@ -23,10 +24,20 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    const phoneErr = phMobileError(form.phone, { required: true });
+    if (phoneErr) {
+      setError(phoneErr);
+      return;
+    }
+    const emergencyErr = phMobileError(form.emergency_contact_phone, { allowBlank: true });
+    if (emergencyErr) {
+      setError(emergencyErr);
+      return;
+    }
     const payload = {
       first_name: form.first_name.trim(),
       last_name: form.last_name.trim(),
-      phone: form.phone.trim(),
+      phone: normalizePhMobile(form.phone),
       ...(form.email.trim() ? { email: form.email.trim() } : {}),
       ...(form.date_of_birth ? { date_of_birth: form.date_of_birth } : {}),
       ...(form.medical_history.trim() ? { medical_history: form.medical_history.trim() } : {}),
@@ -35,7 +46,7 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
         ? { emergency_contact_name: form.emergency_contact_name.trim() }
         : {}),
       ...(form.emergency_contact_phone.trim()
-        ? { emergency_contact_phone: form.emergency_contact_phone.trim() }
+        ? { emergency_contact_phone: normalizePhMobile(form.emergency_contact_phone) }
         : {}),
     };
 
@@ -82,10 +93,14 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
         <input
           className="input"
           type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder={PH_MOBILE_PLACEHOLDER}
           value={form.phone}
           onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
           required
         />
+        <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>
       </label>
       <label className="label">
         Email <span className="font-normal text-clinic-subtle">(optional)</span>
@@ -135,6 +150,8 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
         <input
           className="input"
           type="tel"
+          inputMode="tel"
+          placeholder={PH_MOBILE_PLACEHOLDER}
           value={form.emergency_contact_phone}
           onChange={(e) => setForm((f) => ({ ...f, emergency_contact_phone: e.target.value }))}
         />

@@ -20,6 +20,7 @@ import { ROLES } from '../../utils/constants';
 import WalkInPatientForm from '../../components/staff/WalkInPatientForm';
 import { PatientListMobileCard } from '../../components/staff/ListMobileCards';
 import { formatPatientEmail, isWalkInAccount } from '../../utils/patientAccount';
+import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 
 const emptyForm = {
   email: '',
@@ -59,9 +60,15 @@ export default function PatientListPage() {
   const handleCreate = async (e) => {
     e.preventDefault();
     setError('');
+    const phoneErr = phMobileError(form.phone, { allowBlank: true });
+    if (phoneErr) {
+      setError(phoneErr);
+      return;
+    }
     try {
       await createMutation.mutateAsync({
         ...form,
+        phone: form.phone.trim() ? normalizePhMobile(form.phone) : '',
         username: form.username || form.email,
       });
       setMessage('Patient registered successfully.');
@@ -195,11 +202,16 @@ export default function PatientListPage() {
               {field.replace('_', ' ')}
               <input
                 className="input"
-                type={field === 'email' ? 'email' : 'text'}
+                type={field === 'email' ? 'email' : field === 'phone' ? 'tel' : 'text'}
+                inputMode={field === 'phone' ? 'tel' : undefined}
+                placeholder={field === 'phone' ? PH_MOBILE_PLACEHOLDER : undefined}
                 value={form[field]}
                 onChange={(e) => setForm((f) => ({ ...f, [field]: e.target.value }))}
                 required={field === 'email' || field === 'first_name'}
               />
+              {field === 'phone' && (
+                <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>
+              )}
             </label>
           ))}
           <label className="label">

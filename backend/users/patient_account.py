@@ -1,4 +1,5 @@
 from .models import PatientProfile
+from .phone_utils import normalize_ph_mobile
 from .walk_in import is_walk_in_placeholder_email
 
 BOOKING_PROFILE_FIELD_LABELS = {
@@ -29,10 +30,20 @@ def patient_must_verify_email(user) -> bool:
     return user.email_verified_at is None
 
 
+def _has_valid_booking_phone(user) -> bool:
+    raw = (getattr(user, "phone", None) or "").strip()
+    if not raw:
+        return False
+    try:
+        return bool(normalize_ph_mobile(raw))
+    except ValueError:
+        return False
+
+
 def get_missing_booking_profile_fields(user) -> list[str]:
     """Fields required before an online patient can self-book."""
     missing = []
-    if not (getattr(user, "phone", None) or "").strip():
+    if not _has_valid_booking_phone(user):
         missing.append("phone")
     profile = get_patient_profile(user)
     if not (profile and profile.date_of_birth):

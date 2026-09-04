@@ -13,6 +13,7 @@ import MedicalFilesSection from '../../components/patient/MedicalFilesSection';
 import PatientInformationRecordForm from '../../components/patient/PatientInformationRecordForm';
 import InformedConsentForm from '../../components/patient/InformedConsentForm';
 import { getMissingProfileFields, needsProfileCompletion, SEX_OPTIONS } from '../../utils/patientDemographics';
+import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 
 const TABS = [
   { id: 'profile', label: 'Profile' },
@@ -53,10 +54,16 @@ function ProfileDetailsForm({ user, refreshUser }) {
     e.preventDefault();
     setError('');
     setMessage('');
+    const phoneErr = phMobileError(form.phone, { required: true });
+    if (phoneErr) {
+      setError(phoneErr);
+      return;
+    }
     setSaving(true);
     try {
       await authService.updateMe({
         ...form,
+        phone: normalizePhMobile(form.phone),
         date_of_birth: form.date_of_birth || null,
       });
       await refreshUser();
@@ -99,13 +106,16 @@ function ProfileDetailsForm({ user, refreshUser }) {
         <input
           className={`input ${missingFields.has('phone') ? MISSING_FIELD_CLASS : ''}`}
           type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder={PH_MOBILE_PLACEHOLDER}
           value={form.phone}
           onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
           required
           disabled={saving}
         />
         <span className="mt-1 block text-xs text-clinic-subtle">
-          Tip: Use a mobile number linked to your active GCash account for easier payments and refunds.
+          {PH_MOBILE_HINT}. Prefer a number linked to your GCash account for payments and refunds.
         </span>
       </label>
       <p className="text-sm text-clinic-subtle">Email: {user.email}</p>

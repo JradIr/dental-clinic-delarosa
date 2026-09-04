@@ -6,6 +6,7 @@ import { useCreateUser } from '../../hooks/useUsers';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { ROLES } from '../../utils/constants';
 import { parseApiError } from '../../utils/formatters';
+import { normalizePhMobile, phMobileError } from '../../utils/phone';
 
 const STAFF_ROLES = [
   { value: ROLES.RECEPTIONIST, label: 'Receptionist' },
@@ -43,8 +44,17 @@ export default function CreateStaffPage() {
     e.preventDefault();
     setError('');
     setSuccess('');
+    const phoneErr = phMobileError(form.phone, { allowBlank: true });
+    if (phoneErr) {
+      setError(phoneErr);
+      return;
+    }
     try {
-      await createMutation.mutateAsync({ ...form, role_slug: roleSlug });
+      await createMutation.mutateAsync({
+        ...form,
+        phone: form.phone.trim() ? normalizePhMobile(form.phone) : '',
+        role_slug: roleSlug,
+      });
       setSuccess(`${roleLabel} account created successfully.`);
       setTimeout(() => navigate(path('/users')), 1500);
     } catch (err) {
