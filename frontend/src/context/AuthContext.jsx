@@ -10,6 +10,7 @@ import {
   setTokens,
 } from '../utils/storage';
 import { onAuthSessionRefresh } from '../utils/authEvents';
+import { ensureApiAwake, pingApiWake } from '../utils/apiWake';
 
 const AuthContext = createContext(null);
 
@@ -41,10 +42,8 @@ export function AuthProvider({ children }) {
 
   // Wake Render on the live site so the first login is less likely to time out.
   useEffect(() => {
-    const base = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
-    if (!base) return undefined;
     const controller = new AbortController();
-    fetch(`${base}/health/`, { signal: controller.signal, cache: 'no-store' }).catch(() => {});
+    pingApiWake(controller.signal);
     return () => controller.abort();
   }, []);
 
@@ -58,6 +57,7 @@ export function AuthProvider({ children }) {
   }, [loading]);
 
   const login = async (email, password) => {
+    await ensureApiAwake();
     const { data } = await authService.login(email, password);
     setTokens(data.access, data.refresh);
     setUser(data.user);
