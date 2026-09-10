@@ -43,7 +43,7 @@ Use this before capstone demo / panel defense.
 ## 3. Environment (production)
 
 - [ ] Render: `DATABASE_URL`, `SECRET_KEY`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL`
-- [ ] Vercel: `VITE_API_URL=https://your-api.onrender.com/api`
+- [ ] Vercel: `VITE_API_URL=https://dental-clinic-delarosa.onrender.com/api` (not barnabas-api)
 - [ ] **Media persistence**: `CLOUDINARY_URL` on Render (avatars, GCash QR, payment proofs)
 - [ ] **OCR on production**: `GET /api/health/` → `"ocr": { "available": true }` (Docker web service includes Tesseract)
 - [ ] Optional email: `RESEND_API_KEY` + `DEFAULT_FROM_EMAIL` (or Gmail SMTP for local)

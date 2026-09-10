@@ -3,7 +3,8 @@
 Use this when deploying **API (Render) + frontend (Vercel) + DB (Aiven)**.
 
 **Repo for deploy:** `https://github.com/JradIr/dental-clinic-delarosa.git`  
-**Local branch:** `main` @ latest (working tree clean when this was written)
+**Canonical live API:** `https://dental-clinic-delarosa.onrender.com`  
+**Do not use** `barnabas-api.onrender.com` for the frontend until its health shows `"database":"ok"`.
 
 ---
 
@@ -11,43 +12,23 @@ Use this when deploying **API (Render) + frontend (Vercel) + DB (Aiven)**.
 
 | Check | Result |
 |-------|--------|
-| Frontend `npm run build` | ✅ Passed |
-| Django `manage.py check` | ✅ No issues |
-| Pending model/migration drift | ✅ Fixed locally — new files `0010_deploy_align_choices` / `0003_deploy_align_choices` (commit + push before next Render deploy) |
-| Live API health | ❌ **Degraded** — see below |
-| Live admin login page | ✅ `200` |
+| Canonical API `dental-clinic-delarosa` | ✅ `"status":"ok"`, `"database":"ok"`, Cloudinary |
+| Alternate API `barnabas-api` | ❌ 503 / unavailable — **do not point Vercel at it** |
+| Frontend must use | `VITE_API_URL=https://dental-clinic-delarosa.onrender.com/api` |
 
-### Live API right now (`barnabas-api.onrender.com`)
+### Canonical API health (`dental-clinic-delarosa.onrender.com`)
 
 ```json
 {
-  "status": "degraded",
-  "database": "error",
-  "media_storage": "local",
-  "debug": false,
-  "database_error": "unavailable"
+  "status": "ok",
+  "database": "ok",
+  "media_storage": "cloudinary",
+  "ocr": { "available": true },
+  "debug": false
 }
 ```
 
-**Why Render deploys show “Exited with status 1”:**  
-The old build ran `migrate` during **build**. Aiven is unreachable, so migrate exits `1` and the whole deploy fails. Vercel can still be **Ready** because the frontend does not need the DB at build time.
-
-**Fix order:**
-
-1. In **Aiven** — confirm Postgres is Running (not powered off / suspended).
-2. In **Render → barnabas-api → Environment** — set a valid `DATABASE_URL`:
-   - Paste Aiven **Service URI**
-   - Must include `?sslmode=require` (equals `=`, not hyphen `-`)
-3. Set `CLOUDINARY_URL` (uploads).
-4. Set `CORS_ALLOWED_ORIGINS` / `FRONTEND_URL` to your Vercel URL (no trailing slash).
-5. **Manual Deploy** after pushing the updated `render.yaml` (migrate moved to pre-deploy; build only installs + collectstatic).
-
-Do **not** treat the site as production-ready until health is:
-
-```json
-{ "status": "ok", "database": "ok", "media_storage": "cloudinary", "debug": false }
-```
-
+`barnabas-api` may still exist on Render, but treat it as offline until health matches the JSON above. One API only for the live site.
 
 ---
 
@@ -60,14 +41,14 @@ Do **not** treat the site as production-ready until health is:
 
 ---
 
-## 2. Render (API) — web service `barnabas-api`
+## 2. Render (API) — web service `dental-clinic-delarosa`
 
-Set these in the dashboard (**before** deploy if first time):
+Use the **existing** service named `dental-clinic-delarosa` (the one that already reports database ok).
 
 | Variable | Value shape |
 |----------|-------------|
 | `DATABASE_URL` | Aiven URI + `?sslmode=require` |
-| `ALLOWED_HOSTS` | `barnabas-api.onrender.com` (no `https://`) |
+| `ALLOWED_HOSTS` | `dental-clinic-delarosa.onrender.com` (no `https://`) |
 | `CORS_ALLOWED_ORIGINS` | `https://YOUR-APP.vercel.app` (no trailing slash) |
 | `FRONTEND_URL` | Same as CORS origin |
 | `CSRF_TRUSTED_ORIGINS` | Same as CORS (recommended) |
@@ -76,17 +57,15 @@ Set these in the dashboard (**before** deploy if first time):
 | `RESEND_API_KEY` | Recommended for email on Render |
 | `DEFAULT_FROM_EMAIL` | e.g. `Barnabas Dental Clinic <onboarding@resend.dev>` |
 
-Already set by `render.yaml`: `DEBUG=False`, `DB_SSL_REQUIRE=True`, migrate + collectstatic on build.
-
-- [ ] Env vars filled
-- [ ] Manual Deploy / Blueprint sync succeeded
-- [ ] Build logs show migrate OK
+- [ ] Env vars filled on **dental-clinic-delarosa**
+- [ ] Manual Deploy succeeded when you change backend code
+- [ ] Ignore `barnabas-api` for go-live until it is healthy
 
 ### Cron jobs (same repo blueprint)
 
 For each cron (`expire-pencil`, `appointment-reminders`, `follow-up-reminders`):
 
-- [ ] Same `DATABASE_URL` as web
+- [ ] Same `DATABASE_URL` as the **dental-clinic-delarosa** web service
 - [ ] Same `SECRET_KEY` as web
 - [ ] Reminder crons: email / Resend vars set
 
@@ -95,7 +74,8 @@ For each cron (`expire-pencil`, `appointment-reminders`, `follow-up-reminders`):
 ## 3. Vercel (frontend)
 
 - [ ] Project **Root Directory** = `frontend`
-- [ ] Env: `VITE_API_URL=https://barnabas-api.onrender.com/api` (**must include `/api`**)
+- [ ] Env: `VITE_API_URL=https://dental-clinic-delarosa.onrender.com/api` (**must include `/api`**)
+- [ ] If an old `barnabas-api` value is still in Vercel → **replace it**, then Redeploy
 - [ ] Redeploy after any `VITE_*` change (baked at build time)
 - [ ] Confirm `vercel.json` rewrite is present (SPA)
 
@@ -128,9 +108,9 @@ Unset remote `DATABASE_URL` / `USE_REMOTE_DB` when back to local Postgres.
 
 ## 5. Smoke test (after deploy)
 
-1. [ ] `GET https://barnabas-api.onrender.com/api/health/` → `"status":"ok"`, `"database":"ok"`, prefer `"media_storage":"cloudinary"`
+1. [ ] `GET https://dental-clinic-delarosa.onrender.com/api/health/` → `"status":"ok"`, `"database":"ok"`, prefer `"media_storage":"cloudinary"`
 2. [ ] Open Vercel site → homepage loads
-3. [ ] Browser Network: API calls go to `barnabas-api.onrender.com/api/...` (not `api.example.com`)
+3. [ ] Browser Network: API calls go to `dental-clinic-delarosa.onrender.com/api/...` (not `barnabas-api` / `api.example.com`)
 4. [ ] Patient register / login
 5. [ ] Book → GCash proof upload → staff **Payment Verifications** approve
 6. [ ] Staff login portals: `/admin`, `/receptionist`, `/dentist` (not patient `/login` for staff)
@@ -138,8 +118,8 @@ Unset remote `DATABASE_URL` / `USE_REMOTE_DB` when back to local Postgres.
 PowerShell health check:
 
 ```powershell
-curl.exe -s --max-time 60 "https://barnabas-api.onrender.com/api/health/"
-curl.exe -s -o NUL -w "admin:%{http_code}`n" --max-time 60 "https://barnabas-api.onrender.com/admin/login/"
+curl.exe -s --max-time 60 "https://dental-clinic-delarosa.onrender.com/api/health/"
+curl.exe -s -o NUL -w "admin:%{http_code}`n" --max-time 60 "https://dental-clinic-delarosa.onrender.com/admin/login/"
 ```
 
 ---
