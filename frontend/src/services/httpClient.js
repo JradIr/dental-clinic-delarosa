@@ -6,8 +6,8 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 const httpClient = axios.create({
   baseURL: API_BASE_URL,
-  // Render free tier can take 30–90s to wake; keep above cold-start window.
-  timeout: 90000,
+  // Keep snappy for normal calls; login overrides for rare cold starts.
+  timeout: 25000,
   headers: { 'Content-Type': 'application/json' },
 });
 

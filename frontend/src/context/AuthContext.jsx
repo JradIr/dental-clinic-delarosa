@@ -10,7 +10,7 @@ import {
   setTokens,
 } from '../utils/storage';
 import { onAuthSessionRefresh } from '../utils/authEvents';
-import { ensureApiAwake, pingApiWake } from '../utils/apiWake';
+import { ensureApiAwake, isTimeoutOrNetworkError, markApiAwake, pingApiWake, shouldWakeDeployedApi } from '../utils/apiWake';
 
 const AuthContext = createContext(null);
 
@@ -52,17 +52,31 @@ export function AuthProvider({ children }) {
   // Safety: never leave auth in loading state forever
   useEffect(() => {
     if (!loading) return undefined;
-    const timer = window.setTimeout(() => setLoading(false), 65000);
+    const timer = window.setTimeout(() => setLoading(false), 20000);
     return () => window.clearTimeout(timer);
   }, [loading]);
 
   const login = async (email, password) => {
-    await ensureApiAwake();
-    const { data } = await authService.login(email, password);
-    setTokens(data.access, data.refresh);
-    setUser(data.user);
-    setStoredUser(data.user);
-    return data.user;
+    const attempt = async () => {
+      const { data } = await authService.login(email, password);
+      setTokens(data.access, data.refresh);
+      setUser(data.user);
+      setStoredUser(data.user);
+      markApiAwake();
+      return data.user;
+    };
+
+    try {
+      // Warm path: no health wait — sign in immediately.
+      return await attempt();
+    } catch (err) {
+      if (!isTimeoutOrNetworkError(err) || !shouldWakeDeployedApi()) {
+        throw err;
+      }
+      // Cold path: wake Render, then retry once.
+      await ensureApiAwake({ timeoutMs: 35000 });
+      return attempt();
+    }
   };
 
   const register = async (formData) => {
