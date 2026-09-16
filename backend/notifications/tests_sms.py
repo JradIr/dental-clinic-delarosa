@@ -19,7 +19,7 @@ class PhoneNormalizeTests(SimpleTestCase):
 
 
 class SendClinicSmsTests(SimpleTestCase):
-    @override_settings(SEMAPHORE_API_KEY="")
+    @override_settings(PHILSMS_API_TOKEN="")
     def test_skips_when_unconfigured(self):
         self.assertFalse(is_sms_configured())
         sent, error = send_clinic_sms("09171234567", "Hello")

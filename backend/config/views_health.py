@@ -47,7 +47,7 @@ def health_check(_request):
         "database": "ok" if db_ok else "error",
         "media_storage": "cloudinary" if using_cloudinary else "local",
         "ocr": ocr_status,
-        "sms": "configured" if getattr(settings, "SEMAPHORE_API_KEY", "").strip() else "off",
+        "sms": "configured" if getattr(settings, "PHILSMS_API_TOKEN", "").strip() else "off",
         "debug": settings.DEBUG,
     }
     if db_error and not settings.DEBUG:

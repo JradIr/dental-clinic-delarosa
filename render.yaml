@@ -9,7 +9,7 @@
 #   ALLOWED_HOSTS, DATABASE_URL, CORS_ALLOWED_ORIGINS, FRONTEND_URL,
 #   CSRF_TRUSTED_ORIGINS (optional; defaults to CORS list),
 #   RESEND_API_KEY + DEFAULT_FROM_EMAIL (recommended for email on Render),
-#   SEMAPHORE_API_KEY (optional SMS; leave unset until credits are purchased)
+#   PHILSMS_API_TOKEN (optional SMS; leave unset until credits are purchased)
 
 services:
   - type: web
@@ -54,9 +54,9 @@ services:
         sync: false
       - key: RESEND_API_KEY
         sync: false
-      - key: SEMAPHORE_API_KEY
+      - key: PHILSMS_API_TOKEN
         sync: false
-      - key: SEMAPHORE_SENDER_NAME
+      - key: PHILSMS_SENDER_ID
         value: "BARNABAS"
       - key: CLOUDINARY_URL
         sync: false
@@ -114,9 +114,9 @@ services:
         sync: false
       - key: RESEND_API_KEY
         sync: false
-      - key: SEMAPHORE_API_KEY
+      - key: PHILSMS_API_TOKEN
         sync: false
-      - key: SEMAPHORE_SENDER_NAME
+      - key: PHILSMS_SENDER_ID
         value: "BARNABAS"
 
   - type: cron
@@ -153,7 +153,7 @@ services:
         sync: false
       - key: RESEND_API_KEY
         sync: false
-      - key: SEMAPHORE_API_KEY
+      - key: PHILSMS_API_TOKEN
         sync: false
-      - key: SEMAPHORE_SENDER_NAME
+      - key: PHILSMS_SENDER_ID
         value: "BARNABAS"

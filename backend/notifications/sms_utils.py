@@ -6,12 +6,12 @@ from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
-SEMAPHORE_URL = "https://api.semaphore.co/api/v4/messages"
+PHILSMS_URL = "https://app.philsms.com/api/v3/sms/send"
 SMS_MAX_LENGTH = 160
 
 
 def is_sms_configured():
-    return bool(getattr(settings, "SEMAPHORE_API_KEY", "").strip())
+    return bool(getattr(settings, "PHILSMS_API_TOKEN", "").strip())
 
 
 def to_ph_number(phone):
@@ -34,22 +34,36 @@ def _clip_sms(message):
 
 
 def send_clinic_sms(phone, message):
-    """Send one SMS via Semaphore. No-op when the API key is empty."""
+    """Send one SMS via PhilSMS. No-op when the API token is empty."""
     if not is_sms_configured():
         return False, "SMS not configured"
     number = to_ph_number(phone)
     if not number:
         return False, "Invalid phone"
+
+    sender_id = (getattr(settings, "PHILSMS_SENDER_ID", "") or "PhilSMS").strip()[:11]
+    headers = {
+        "Authorization": f"Bearer {settings.PHILSMS_API_TOKEN}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
     payload = {
-        "apikey": settings.SEMAPHORE_API_KEY,
-        "number": number,
+        "recipient": number,
+        "sender_id": sender_id,
+        "type": "plain",
         "message": _clip_sms(message),
-        "sendername": getattr(settings, "SEMAPHORE_SENDER_NAME", "") or "SEMAPHORE",
     }
     try:
-        response = requests.post(SEMAPHORE_URL, data=payload, timeout=15)
-        response.raise_for_status()
-        return True, ""
+        response = requests.post(PHILSMS_URL, json=payload, headers=headers, timeout=15)
+        try:
+            body = response.json()
+        except ValueError:
+            body = {}
+        if response.ok and str(body.get("status", "")).lower() == "success":
+            return True, ""
+        detail = body.get("message") or body.get("error") or response.text[:300]
+        logger.warning("PhilSMS rejected SMS for %s: %s", number, detail)
+        return False, str(detail)
     except Exception as exc:  # noqa: BLE001 — SMS must not break booking
-        logger.warning("Semaphore SMS failed for %s: %s", number, exc)
+        logger.warning("PhilSMS SMS failed for %s: %s", number, exc)
         return False, str(exc)

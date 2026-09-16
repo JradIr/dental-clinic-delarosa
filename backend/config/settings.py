@@ -280,9 +280,12 @@ DEFAULT_FROM_EMAIL = (
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
 RESEND_REQUEST_TIMEOUT = int(os.environ.get("RESEND_REQUEST_TIMEOUT", "15"))
 
-# Optional SMS via Semaphore (https://semaphore.co). Empty key = in-app + email only.
-SEMAPHORE_API_KEY = os.environ.get("SEMAPHORE_API_KEY", "").strip()
-SEMAPHORE_SENDER_NAME = os.environ.get("SEMAPHORE_SENDER_NAME", "BARNABAS").strip() or "BARNABAS"
+# Optional SMS via PhilSMS (https://app.philsms.com). Empty token = in-app + email only.
+PHILSMS_API_TOKEN = (
+    os.environ.get("PHILSMS_API_TOKEN", "").strip()
+    or os.environ.get("PHILSMS_API_KEY", "").strip()
+)
+PHILSMS_SENDER_ID = os.environ.get("PHILSMS_SENDER_ID", "BARNABAS").strip() or "BARNABAS"
 
 # Auto-enable Gmail SMTP when credentials are present in .env (local dev fallback).
 if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD and not RESEND_API_KEY:
