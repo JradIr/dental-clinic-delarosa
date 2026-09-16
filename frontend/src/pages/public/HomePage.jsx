@@ -35,9 +35,9 @@ const GROUP_ICONS = {
 };
 
 const HOME_PHOTOS = {
-  hero: '/645310492_122281487480244063_7441041119750245825_n.jpg',
-  about: '/640947787_122280748784244063_7576052728629491978_n.jpg',
-  visit: '/641371472_122280748868244063_5153177365911766199_n.jpg',
+  about: '/pictureone.jpg',
+  hero: '/picturetwo.jpg',
+  visit: '/picturethree.jpg',
 };
 
 function FaqCarousel() {
