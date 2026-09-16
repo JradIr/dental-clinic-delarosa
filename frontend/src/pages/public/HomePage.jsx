@@ -123,6 +123,8 @@ function FaqCarousel() {
 function FeedbackSection() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [sent, setSent] = useState(false);
+  // Temporary test inbox for feedback mailto (restore CLINIC_CONTACT.email when done testing).
+  const feedbackEmail = 'delarosajohnraven@gmail.com';
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -135,7 +137,7 @@ function FeedbackSection() {
     const body = encodeURIComponent(
       `${form.message}\n\nFrom: ${form.name}\nEmail: ${form.email}`
     );
-    window.location.href = `mailto:${CLINIC_CONTACT.email}?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${feedbackEmail}?subject=${subject}&body=${body}`;
     setSent(true);
   };
 
@@ -196,9 +198,9 @@ function FeedbackSection() {
         <aside className="home-feedback__mail" data-scroll-reveal>
           <h3>Email us</h3>
           <p>Prefer to write us directly? We are here.</p>
-          <a href={`mailto:${CLINIC_CONTACT.email}`}>
+          <a href={`mailto:${feedbackEmail}`}>
             <FaEnvelope aria-hidden />
-            {CLINIC_CONTACT.email}
+            {feedbackEmail}
           </a>
           <a href={`tel:${CLINIC_CONTACT.phone}`}>
             <FaPhoneAlt aria-hidden />
