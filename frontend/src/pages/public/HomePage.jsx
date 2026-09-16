@@ -125,7 +125,8 @@ function FeedbackSection() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [sent, setSent] = useState(false);
   const [mailLinks, setMailLinks] = useState(null);
-  const feedbackTo = CLINIC_CONTACT.email;
+  // Temporary test inbox — restore to CLINIC_CONTACT.email when testing is done.
+  const feedbackTo = 'delarosajohnraven@gmail.com';
 
   const handleChange = (event) => {
     const { name, value } = event.target;
