@@ -124,9 +124,14 @@ function FaqCarousel() {
 function FeedbackSection() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [sent, setSent] = useState(false);
-  const [mailLinks, setMailLinks] = useState(null);
   // Temporary test inbox — restore to CLINIC_CONTACT.email when testing is done.
   const feedbackTo = 'delarosajohnraven@gmail.com';
+
+  useEffect(() => {
+    if (!sent) return undefined;
+    const timer = window.setTimeout(() => setSent(false), 4500);
+    return () => window.clearTimeout(timer);
+  }, [sent]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -141,9 +146,8 @@ function FeedbackSection() {
       fromEmail: form.email,
       message: form.message,
     });
-    setMailLinks(links);
     openFeedbackMail(links);
-    // Defer success UI so the mail handoff runs first on iOS/Android.
+    setForm({ name: '', email: '', message: '' });
     window.setTimeout(() => setSent(true), 120);
   };
 
@@ -156,88 +160,51 @@ function FeedbackSection() {
         <div className="home-feedback__grid">
         <div className="home-feedback__form-wrap" data-scroll-reveal>
           <p>{HOME_COPY.feedbackLead}</p>
-          {sent && mailLinks ? (
-            <div className="home-feedback__success" role="status" aria-live="polite">
-              <p className="home-feedback__success-title">Feedback sent</p>
-              <p className="home-feedback__note">
-                Your message is addressed to <strong>{mailLinks.to}</strong>. Finish by tapping Send
-                in your mail app, or open it below if nothing appeared.
-              </p>
-              <div className="home-feedback__mail-actions">
-                <a className="public-btn public-btn-primary" href={mailLinks.mailto}>
-                  Open mail app
-                </a>
-                <a
-                  className="public-btn public-btn-outline"
-                  href={mailLinks.gmail}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open in Gmail
-                </a>
-                <a
-                  className="public-btn public-btn-outline"
-                  href={mailLinks.outlook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open in Outlook
-                </a>
-              </div>
-              <button
-                type="button"
-                className="public-btn public-btn-outline"
-                onClick={() => {
-                  setSent(false);
-                  setMailLinks(null);
-                  setForm({ name: '', email: '', message: '' });
-                }}
-              >
-                Send another
-              </button>
+          {sent && (
+            <div className="home-feedback__bubble" role="status" aria-live="polite">
+              Feedback sent successfully
             </div>
-          ) : (
-            <form className="home-feedback__form" onSubmit={handleSubmit}>
-              <label>
-                Name
-                <input
-                  type="text"
-                  name="name"
-                  value={form.name}
-                  onChange={handleChange}
-                  autoComplete="name"
-                  inputMode="text"
-                  required
-                />
-              </label>
-              <label>
-                Email
-                <input
-                  type="email"
-                  name="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  autoComplete="email"
-                  inputMode="email"
-                  required
-                />
-              </label>
-              <label>
-                Message
-                <textarea
-                  name="message"
-                  value={form.message}
-                  onChange={handleChange}
-                  rows={4}
-                  required
-                />
-              </label>
-              <button type="submit" className="public-btn public-btn-primary">
-                <FaPaperPlane aria-hidden />
-                Send feedback
-              </button>
-            </form>
           )}
+          <form className="home-feedback__form" onSubmit={handleSubmit}>
+            <label>
+              Name
+              <input
+                type="text"
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                autoComplete="name"
+                inputMode="text"
+                required
+              />
+            </label>
+            <label>
+              Email
+              <input
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                autoComplete="email"
+                inputMode="email"
+                required
+              />
+            </label>
+            <label>
+              Message
+              <textarea
+                name="message"
+                value={form.message}
+                onChange={handleChange}
+                rows={4}
+                required
+              />
+            </label>
+            <button type="submit" className="public-btn public-btn-primary">
+              <FaPaperPlane aria-hidden />
+              Send feedback
+            </button>
+          </form>
         </div>
 
         <aside className="home-feedback__mail" data-scroll-reveal>
