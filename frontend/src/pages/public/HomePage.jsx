@@ -26,6 +26,7 @@ import {
 } from '../../config/publicContent';
 import { useAuth } from '../../hooks/useAuth';
 import { useHomeScrollReveal } from '../../hooks/useHomeScrollReveal';
+import { buildFeedbackMailLinks, openFeedbackMail } from '../../utils/feedbackMail';
 import { getPublicScrollRoot, scrollPublicTo } from '../../utils/publicScroll';
 
 const GROUP_ICONS = {
@@ -123,6 +124,8 @@ function FaqCarousel() {
 function FeedbackSection() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [sent, setSent] = useState(false);
+  const [mailLinks, setMailLinks] = useState(null);
+  const feedbackTo = CLINIC_CONTACT.email;
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -131,19 +134,16 @@ function FeedbackSection() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const subject = encodeURIComponent(`Clinic feedback from ${form.name}`);
-    const body = encodeURIComponent(
-      `${form.message}\n\nFrom: ${form.name}\nEmail: ${form.email}`
-    );
-    const mailto = `mailto:${CLINIC_CONTACT.email}?subject=${subject}&body=${body}`;
-    // Open mail client without navigating away so the success message stays visible.
-    const link = document.createElement('a');
-    link.href = mailto;
-    link.rel = 'noopener';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setSent(true);
+    const links = buildFeedbackMailLinks({
+      to: feedbackTo,
+      name: form.name,
+      fromEmail: form.email,
+      message: form.message,
+    });
+    setMailLinks(links);
+    openFeedbackMail(links);
+    // Defer success UI so the mail handoff runs first on iOS/Android.
+    window.setTimeout(() => setSent(true), 120);
   };
 
   return (
@@ -155,17 +155,40 @@ function FeedbackSection() {
         <div className="home-feedback__grid">
         <div className="home-feedback__form-wrap" data-scroll-reveal>
           <p>{HOME_COPY.feedbackLead}</p>
-          {sent ? (
+          {sent && mailLinks ? (
             <div className="home-feedback__success" role="status" aria-live="polite">
               <p className="home-feedback__success-title">Feedback sent</p>
               <p className="home-feedback__note">
-                Thank you. If your email app opened, tap Send there to finish.
+                Your message is addressed to <strong>{mailLinks.to}</strong>. Finish by tapping Send
+                in your mail app, or open it below if nothing appeared.
               </p>
+              <div className="home-feedback__mail-actions">
+                <a className="public-btn public-btn-primary" href={mailLinks.mailto}>
+                  Open mail app
+                </a>
+                <a
+                  className="public-btn public-btn-outline"
+                  href={mailLinks.gmail}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open in Gmail
+                </a>
+                <a
+                  className="public-btn public-btn-outline"
+                  href={mailLinks.outlook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open in Outlook
+                </a>
+              </div>
               <button
                 type="button"
-                className="public-btn public-btn-primary"
+                className="public-btn public-btn-outline"
                 onClick={() => {
                   setSent(false);
+                  setMailLinks(null);
                   setForm({ name: '', email: '', message: '' });
                 }}
               >
@@ -182,6 +205,7 @@ function FeedbackSection() {
                   value={form.name}
                   onChange={handleChange}
                   autoComplete="name"
+                  inputMode="text"
                   required
                 />
               </label>
@@ -193,6 +217,7 @@ function FeedbackSection() {
                   value={form.email}
                   onChange={handleChange}
                   autoComplete="email"
+                  inputMode="email"
                   required
                 />
               </label>
@@ -217,9 +242,9 @@ function FeedbackSection() {
         <aside className="home-feedback__mail" data-scroll-reveal>
           <h3>Email us</h3>
           <p>Prefer to write us directly? We are here.</p>
-          <a href={`mailto:${CLINIC_CONTACT.email}`}>
+          <a href={`mailto:${feedbackTo}`}>
             <FaEnvelope aria-hidden />
-            {CLINIC_CONTACT.email}
+            {feedbackTo}
           </a>
           <a href={`tel:${CLINIC_CONTACT.phone}`}>
             <FaPhoneAlt aria-hidden />

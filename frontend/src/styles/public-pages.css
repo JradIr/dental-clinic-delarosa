@@ -4379,6 +4379,17 @@ a.public-visit-value:hover {
   min-height: 48px;
 }
 
+.home-feedback__mail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.home-feedback__mail-actions .public-btn {
+  text-decoration: none;
+}
+
 .home-feedback__form-wrap {
   max-width: 36rem;
 }
@@ -4703,6 +4714,18 @@ a.public-visit-value:hover {
     max-width: 22rem;
     margin-inline: auto;
     text-align: center;
+  }
+
+  .home-feedback__mail-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .home-feedback__mail-actions .public-btn,
+  .home-feedback__success > .public-btn {
+    width: 100%;
+    justify-content: center;
+    justify-self: stretch;
   }
 
   .home-feedback {
