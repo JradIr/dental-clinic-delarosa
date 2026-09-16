@@ -135,7 +135,14 @@ function FeedbackSection() {
     const body = encodeURIComponent(
       `${form.message}\n\nFrom: ${form.name}\nEmail: ${form.email}`
     );
-    window.location.href = `mailto:${CLINIC_CONTACT.email}?subject=${subject}&body=${body}`;
+    const mailto = `mailto:${CLINIC_CONTACT.email}?subject=${subject}&body=${body}`;
+    // Open mail client without navigating away so the success message stays visible.
+    const link = document.createElement('a');
+    link.href = mailto;
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
     setSent(true);
   };
 
@@ -148,49 +155,63 @@ function FeedbackSection() {
         <div className="home-feedback__grid">
         <div className="home-feedback__form-wrap" data-scroll-reveal>
           <p>{HOME_COPY.feedbackLead}</p>
-          <form className="home-feedback__form" onSubmit={handleSubmit}>
-            <label>
-              Name
-              <input
-                type="text"
-                name="name"
-                value={form.name}
-                onChange={handleChange}
-                autoComplete="name"
-                required
-              />
-            </label>
-            <label>
-              Email
-              <input
-                type="email"
-                name="email"
-                value={form.email}
-                onChange={handleChange}
-                autoComplete="email"
-                required
-              />
-            </label>
-            <label>
-              Message
-              <textarea
-                name="message"
-                value={form.message}
-                onChange={handleChange}
-                rows={4}
-                required
-              />
-            </label>
-            <button type="submit" className="public-btn public-btn-primary">
-              <FaPaperPlane aria-hidden />
-              Send feedback
-            </button>
-            {sent && (
+          {sent ? (
+            <div className="home-feedback__success" role="status" aria-live="polite">
+              <p className="home-feedback__success-title">Feedback sent</p>
               <p className="home-feedback__note">
-                Your email app should open with the message ready to send.
+                Thank you. If your email app opened, tap Send there to finish.
               </p>
-            )}
-          </form>
+              <button
+                type="button"
+                className="public-btn public-btn-primary"
+                onClick={() => {
+                  setSent(false);
+                  setForm({ name: '', email: '', message: '' });
+                }}
+              >
+                Send another
+              </button>
+            </div>
+          ) : (
+            <form className="home-feedback__form" onSubmit={handleSubmit}>
+              <label>
+                Name
+                <input
+                  type="text"
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  autoComplete="name"
+                  required
+                />
+              </label>
+              <label>
+                Email
+                <input
+                  type="email"
+                  name="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  autoComplete="email"
+                  required
+                />
+              </label>
+              <label>
+                Message
+                <textarea
+                  name="message"
+                  value={form.message}
+                  onChange={handleChange}
+                  rows={4}
+                  required
+                />
+              </label>
+              <button type="submit" className="public-btn public-btn-primary">
+                <FaPaperPlane aria-hidden />
+                Send feedback
+              </button>
+            </form>
+          )}
         </div>
 
         <aside className="home-feedback__mail" data-scroll-reveal>
