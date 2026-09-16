@@ -4526,7 +4526,7 @@ a.public-visit-value:hover {
   filter: none;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .public-footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas: none;
@@ -4577,7 +4577,7 @@ a.public-visit-value:hover {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .public-site-footer {
     padding-top: 2.4rem;
     padding-bottom: max(1.4rem, env(safe-area-inset-bottom, 0px));
@@ -4586,6 +4586,7 @@ a.public-visit-value:hover {
   .public-footer-inner {
     gap: 1.6rem;
     align-items: center;
+    text-align: center;
   }
 
   .public-footer-grid {
@@ -4594,6 +4595,7 @@ a.public-visit-value:hover {
     gap: 1.5rem;
     width: 100%;
     max-width: 22rem;
+    margin-inline: auto;
     text-align: center;
   }
 
@@ -4606,10 +4608,23 @@ a.public-visit-value:hover {
 
   .public-footer-col--brand {
     max-width: none;
+    order: -1;
   }
 
+  /* Logo alone at the very top, then name / tagline / blurb / social */
   .public-footer-col--brand .public-footer-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
+    justify-self: center;
+    gap: 0.65rem;
+    width: 100%;
+    text-align: center;
+  }
+
+  .public-footer-col--brand .public-footer-brand .public-logo-icon {
+    margin-inline: auto;
   }
 
   .public-footer-col--brand .public-footer-brand-text {
@@ -4618,12 +4633,15 @@ a.public-visit-value:hover {
 
   .public-footer-col--brand .public-footer-blurb {
     max-width: none;
+    margin-inline: auto;
     text-align: center;
   }
 
   .public-footer-col--brand .public-footer-social {
     justify-content: center;
+    justify-self: center;
     margin-top: 0.65rem;
+    margin-inline: auto;
   }
 
   .public-footer-col--explore,
@@ -4661,6 +4679,7 @@ a.public-visit-value:hover {
   .public-footer-copy {
     width: 100%;
     max-width: 22rem;
+    margin-inline: auto;
     text-align: center;
   }
 
