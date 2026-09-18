@@ -79,7 +79,6 @@ export default function RegisterPage() {
       <PatientAuthShell
         wide
         cardLeft
-        footer
         heading="Barnabas Dental"
         copy="New here? Write your name once — your molars will thank you for years."
         title="Sign up"

@@ -1,6 +1,5 @@
 import ThemeToggle from '../../common/ThemeToggle';
 import PublicBackground from '../../public/PublicBackground';
-import StaffAuthFooter from '../StaffAuthFooter';
 import DentistAuthBrand from './DentistAuthBrand';
 import { useTheme } from '../../../hooks/useTheme';
 
@@ -19,7 +18,6 @@ export default function DentistAuthShell({ children }) {
           <div className="dentist-auth-card">{children}</div>
         </div>
       </div>
-      <StaffAuthFooter />
     </div>
   );
 }

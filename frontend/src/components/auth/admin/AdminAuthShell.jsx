@@ -1,6 +1,5 @@
 import ThemeToggle from '../../common/ThemeToggle';
 import BarnabasLogo from '../../public/BarnabasLogo';
-import StaffAuthFooter from '../StaffAuthFooter';
 import AdminAuthBackground from './AdminAuthBackground';
 import { useTheme } from '../../../hooks/useTheme';
 
@@ -21,7 +20,6 @@ export default function AdminAuthShell({ children }) {
           <div className="admin-auth-card">{children}</div>
         </div>
       </div>
-      <StaffAuthFooter />
     </div>
   );
 }

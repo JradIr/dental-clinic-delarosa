@@ -77,7 +77,6 @@ export default function PatientLoginPage() {
       heading="Barnabas Dental"
       copy="Your chair’s still warm — sign in and we’ll pick up the smile from here."
       title="Patient"
-      footer
     >
       <form onSubmit={handleSubmit}>
         {error && (

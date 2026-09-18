@@ -431,19 +431,6 @@ html:has(.patient-auth-page[data-theme='dark']) body {
   }
 }
 
-.patient-auth-page .staff-auth-footer {
-  background: #152828;
-}
-
-.patient-auth-page[data-theme='dark'] .staff-auth-footer {
-  background: #0c1414;
-}
-
-.patient-auth-page .staff-auth-footer-heading {
-  font-family: var(--font-patient-accent, 'Geist Mono', ui-monospace, monospace);
-  color: #7ddddd;
-}
-
 .patient-auth-theme-bar {
   position: absolute;
   top: 1rem;

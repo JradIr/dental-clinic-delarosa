@@ -1,7 +1,6 @@
 import PatientAuthBrand from './PatientAuthBrand';
 import ThemeToggle from '../../common/ThemeToggle';
 import PublicBackground from '../../public/PublicBackground';
-import StaffAuthFooter from '../StaffAuthFooter';
 import { useTheme } from '../../../hooks/useTheme';
 
 /**
@@ -14,7 +13,6 @@ export default function PatientAuthShell({
   title,
   wide = false,
   cardLeft = false,
-  footer = false,
 }) {
   const { theme } = useTheme();
   const layoutClass = [
@@ -58,7 +56,6 @@ export default function PatientAuthShell({
           )}
         </div>
       </div>
-      {footer ? <StaffAuthFooter /> : null}
     </div>
   );
 }
