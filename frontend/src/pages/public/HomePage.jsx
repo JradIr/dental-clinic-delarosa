@@ -26,6 +26,7 @@ import {
 } from '../../config/publicContent';
 import { useAuth } from '../../hooks/useAuth';
 import { useHomeScrollReveal } from '../../hooks/useHomeScrollReveal';
+import Toast from '../../components/common/Toast';
 import { buildFeedbackMailLinks, openFeedbackMail } from '../../utils/feedbackMail';
 import { getPublicScrollRoot, scrollPublicTo } from '../../utils/publicScroll';
 
@@ -121,17 +122,34 @@ function FaqCarousel() {
   );
 }
 
+function validateFeedbackForm(form) {
+  if (!String(form.name || '').trim()) {
+    return 'Please enter your name.';
+  }
+  const email = String(form.email || '').trim();
+  if (!email) {
+    return 'Please enter your email.';
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return 'Please enter a valid email address.';
+  }
+  if (!String(form.message || '').trim()) {
+    return 'Please enter your message.';
+  }
+  return '';
+}
+
 function FeedbackSection() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [sent, setSent] = useState(false);
+  const [toast, setToast] = useState(null);
   // Temporary test inbox — restore to CLINIC_CONTACT.email when testing is done.
   const feedbackTo = 'delarosajohnraven@gmail.com';
 
   useEffect(() => {
-    if (!sent) return undefined;
-    const timer = window.setTimeout(() => setSent(false), 4500);
+    if (!toast) return undefined;
+    const timer = window.setTimeout(() => setToast(null), 4500);
     return () => window.clearTimeout(timer);
-  }, [sent]);
+  }, [toast]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -140,19 +158,53 @@ function FeedbackSection() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const links = buildFeedbackMailLinks({
-      to: feedbackTo,
-      name: form.name,
-      fromEmail: form.email,
-      message: form.message,
-    });
-    openFeedbackMail(links);
-    setForm({ name: '', email: '', message: '' });
-    window.setTimeout(() => setSent(true), 120);
+    const validationError = validateFeedbackForm(form);
+    if (validationError) {
+      setToast({
+        variant: 'error',
+        title: 'Unable to send feedback',
+        message: validationError,
+      });
+      return;
+    }
+
+    try {
+      const links = buildFeedbackMailLinks({
+        to: feedbackTo,
+        name: form.name,
+        fromEmail: form.email,
+        message: form.message,
+      });
+      if (!links?.mailto || !feedbackTo) {
+        throw new Error('Mail link could not be created.');
+      }
+      openFeedbackMail(links);
+      setForm({ name: '', email: '', message: '' });
+      setToast({
+        variant: 'success',
+        title: 'Feedback sent successfully',
+        message: 'Finish by tapping Send in your email app if it opened.',
+      });
+    } catch {
+      setToast({
+        variant: 'error',
+        title: 'Feedback not sent',
+        message: 'Something went wrong opening your email app. Please try again.',
+      });
+    }
   };
 
   return (
     <section className="home-feedback" id="feedback">
+      {toast && (
+        <Toast
+          variant={toast.variant}
+          title={toast.title}
+          message={toast.message}
+          onDismiss={() => setToast(null)}
+          position="bottom"
+        />
+      )}
       <div className="public-container">
         <h2 className="home-section__title" data-scroll-reveal>
           {HOME_COPY.feedbackTitle}
@@ -160,12 +212,7 @@ function FeedbackSection() {
         <div className="home-feedback__grid">
         <div className="home-feedback__form-wrap" data-scroll-reveal>
           <p>{HOME_COPY.feedbackLead}</p>
-          {sent && (
-            <div className="home-feedback__bubble" role="status" aria-live="polite">
-              Feedback sent successfully
-            </div>
-          )}
-          <form className="home-feedback__form" onSubmit={handleSubmit}>
+          <form className="home-feedback__form" onSubmit={handleSubmit} noValidate>
             <label>
               Name
               <input

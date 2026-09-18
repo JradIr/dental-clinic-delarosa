@@ -4357,34 +4357,6 @@ a.public-visit-value:hover {
   font-size: 0.88rem;
 }
 
-.home-feedback__bubble {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 0 0.85rem;
-  padding: 0.7rem 1.1rem;
-  border-radius: 999px;
-  border: 1px solid rgba(34, 120, 100, 0.28);
-  background: rgba(34, 160, 120, 0.14);
-  color: var(--public-secondary, #1f6b5c);
-  font-size: 0.92rem;
-  font-weight: 700;
-  line-height: 1.3;
-  text-align: center;
-  animation: homeFeedbackBubbleIn 0.35s ease;
-}
-
-@keyframes homeFeedbackBubbleIn {
-  from {
-    opacity: 0;
-    transform: translateY(0.4rem) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 .home-feedback__form-wrap {
   max-width: 36rem;
 }
@@ -4709,11 +4681,6 @@ a.public-visit-value:hover {
     max-width: 22rem;
     margin-inline: auto;
     text-align: center;
-  }
-
-  .home-feedback__bubble {
-    width: 100%;
-    box-sizing: border-box;
   }
 
   .home-feedback {
