@@ -12,7 +12,7 @@ const GMAIL_SETUP_STEPS = [
   'Open https://myaccount.google.com/apppasswords (2-Step Verification must be on).',
   'Create an App Password for "Mail" / "Other (Barnabas)".',
   'In backend/.env set EMAIL_HOST_USER=your@gmail.com and EMAIL_HOST_PASSWORD=the 16-character app password.',
-  'Restart local backend if you are developing on this PC: python manage.py runserver',
+  'Restart the backend process after saving EMAIL_HOST_USER / EMAIL_HOST_PASSWORD in backend/.env.',
   'Test: python manage.py check_email your@gmail.com',
 ];
 

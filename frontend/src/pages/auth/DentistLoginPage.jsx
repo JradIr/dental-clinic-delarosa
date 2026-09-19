@@ -10,7 +10,7 @@ import { getSafeDashboardPath } from '../../utils/auth';
 import { hasRole } from '../../utils/permissions';
 import { DASHBOARD_PATHS, ROLES } from '../../utils/constants';
 import { setLoginPortal } from '../../utils/storage';
-import { parseApiError } from '../../utils/formatters';
+import { parseLoginError } from '../../utils/formatters';
 
 export default function DentistLoginPage() {
   const navigate = useNavigate();
@@ -49,7 +49,7 @@ export default function DentistLoginPage() {
       setLoginPortal(ROLES.DENTIST);
       navigate(DASHBOARD_PATHS[ROLES.DENTIST], { replace: true });
     } catch (err) {
-      setError(parseApiError(err) || 'Login failed. Check your email and password.');
+      setError(await parseLoginError(err));
     } finally {
       setLoading(false);
     }

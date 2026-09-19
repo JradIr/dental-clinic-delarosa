@@ -81,9 +81,16 @@ function isHtmlErrorResponse(text) {
   );
 }
 
+function getApiBaseUrl() {
+  return (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+}
+
+function isRenderApi() {
+  return /onrender\.com/i.test(import.meta.env.VITE_API_URL || '');
+}
+
 function isDeployedApi() {
-  const url = import.meta.env.VITE_API_URL || '';
-  return Boolean(import.meta.env.PROD) || /onrender\.com/i.test(url);
+  return Boolean(import.meta.env.PROD) || isRenderApi();
 }
 
 function isTimeoutError(error) {
@@ -92,43 +99,173 @@ function isTimeoutError(error) {
   return code === 'ECONNABORTED' || /timeout/i.test(message);
 }
 
-/** Shown when the live API is asleep, slow, or unreachable — never tells users to run runserver. */
+function looksLikeDatabaseFailure(text) {
+  return /operationalerror|could not connect|connection refused|connection timed out|database|aiven|postgres|psycopg|ssl connection|too many connections/i.test(
+    String(text || '')
+  );
+}
+
+function messageFromHealthPayload(data, httpStatus) {
+  if (!data || typeof data !== 'object') return '';
+  if (data.database === 'error' || data.status === 'degraded') {
+    return 'The clinic database (Aiven) is not connected or unavailable. The API on Render is up, but login cannot work until the database connection is restored.';
+  }
+  if (httpStatus === 503) {
+    return 'The clinic API on Render returned 503 Service Unavailable. It may be restarting — try again shortly.';
+  }
+  return '';
+}
+
+/** Network / offline messages — no local runserver or npm instructions. */
 export function getUnreachableApiMessage(error) {
-  const deployed = isDeployedApi();
-  if (isTimeoutError(error) || error?.code === 'ERR_NETWORK') {
-    if (deployed) {
-      return 'The clinic API is starting up. Wait about a minute and try again — you do not need runserver or npm run dev for the live site.';
+  const onRender = isRenderApi() || isDeployedApi();
+  if (isTimeoutError(error)) {
+    if (onRender) {
+      return 'Cannot reach the clinic API on Render in time (timeout). The service may be waking up or redeploying — wait about a minute and try again.';
     }
-    return 'The API timed out. For local development only, start python manage.py runserver.';
+    return 'The API request timed out. The backend may be offline or overloaded. Please try again.';
   }
-  if (deployed) {
-    return 'Cannot reach the clinic API. Check your internet connection and retry. The live Vercel site does not need runserver or npm run dev.';
+  if (error?.code === 'ERR_NETWORK') {
+    if (onRender) {
+      return 'Cannot connect to the clinic API on Render. The service may be offline, sleeping, or redeploying. Check your internet connection, wait a minute, then try again.';
+    }
+    return 'Cannot connect to the API. Check your internet connection, or confirm the backend is available.';
   }
-  return 'Cannot reach the server. For local development, start python manage.py runserver and use the Vite URL from npm run dev.';
+  if (onRender) {
+    return 'Cannot reach the clinic API on Render. Check your internet connection and try again.';
+  }
+  return 'Cannot reach the API. Check your internet connection and try again.';
 }
 
 export function parseApiError(error) {
   if (!error?.response) {
     return getUnreachableApiMessage(error);
   }
+
+  const status = error.response.status;
   const data = error.response.data;
-  if (!data) return error?.message || 'An unexpected error occurred.';
+
+  if (data && typeof data === 'object') {
+    const healthMsg = messageFromHealthPayload(data, status);
+    if (healthMsg) return healthMsg;
+  }
+
+  if (status === 502 || status === 504) {
+    return `The clinic API on Render returned HTTP ${status} (gateway error). The web service may be restarting or overloaded — try again shortly.`;
+  }
+
+  if (status === 503) {
+    return 'The clinic API on Render is unavailable (HTTP 503). It may be redeploying — try again in a minute.';
+  }
+
+  if (!data) {
+    if (status === 500) {
+      return 'The clinic API on Render hit a server error (HTTP 500). Please try again.';
+    }
+    return error?.message || `Request failed (HTTP ${status}).`;
+  }
+
   if (typeof data === 'string') {
-    if (isHtmlErrorResponse(data)) return 'Server error. Please try again later.';
+    if (looksLikeDatabaseFailure(data) || isHtmlErrorResponse(data)) {
+      if (looksLikeDatabaseFailure(data)) {
+        return 'Login could not complete because the clinic database (Aiven) is not connected or returned an error. Render may still be up — the database needs to be fixed.';
+      }
+      return 'The clinic API on Render hit a server error. Please try again shortly.';
+    }
     return data;
   }
+
   if (data.detail) {
     const detail = String(data.detail);
-    if (isHtmlErrorResponse(detail)) return 'Server error. Please try again later.';
-    if (error?.response?.status === 403 && detail.toLowerCase().includes('staff access')) {
+    if (looksLikeDatabaseFailure(detail) || isHtmlErrorResponse(detail)) {
+      if (looksLikeDatabaseFailure(detail)) {
+        return 'The clinic database (Aiven) is not connected or returned an error. Please try again after the database is restored.';
+      }
+      return 'The clinic API on Render hit a server error. Please try again shortly.';
+    }
+    if (status === 403 && detail.toLowerCase().includes('staff access')) {
       return `${detail} Use the Admin portal at /admin (not the patient login).`;
     }
     return detail;
   }
+
   if (data.non_field_errors) return data.non_field_errors.join(' ');
   return Object.entries(data)
     .map(([key, val]) => `${key}: ${Array.isArray(val) ? val.join(', ') : val}`)
     .join('; ');
+}
+
+/**
+ * Login-specific errors: probe /health/ when needed to separate Render vs Aiven failures.
+ */
+export async function parseLoginError(error) {
+  const status = error?.response?.status;
+  const data = error?.response?.data;
+
+  if (data && typeof data === 'object') {
+    const healthMsg = messageFromHealthPayload(data, status);
+    if (healthMsg) return healthMsg;
+  }
+
+  if (status === 400 || status === 401) {
+    return parseApiError(error) || 'Login failed. Check your email and password.';
+  }
+
+  if (status === 403) {
+    return parseApiError(error) || 'This account is not allowed to sign in here.';
+  }
+
+  if (status === 502 || status === 504) {
+    return `Cannot sign in — the clinic API on Render returned HTTP ${status}. The service may be restarting.`;
+  }
+
+  if (status === 503) {
+    return parseApiError(error);
+  }
+
+  if (status === 500) {
+    const raw = typeof data === 'string' ? data : JSON.stringify(data || '');
+    if (looksLikeDatabaseFailure(raw)) {
+      return 'Cannot sign in — the clinic database (Aiven) is not connected or returned an error. The API on Render is responding, but the database must be restored.';
+    }
+    return parseApiError(error) || 'Cannot sign in — the clinic API on Render returned HTTP 500.';
+  }
+
+  if (error?.response) {
+    return parseApiError(error) || `Login failed (HTTP ${status}).`;
+  }
+
+  // No HTTP response: see whether Render answers health (Aiven vs fully down).
+  const base = getApiBaseUrl();
+  if (base && (isRenderApi() || isDeployedApi())) {
+    try {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 10000);
+      const res = await fetch(`${base}/health/`, { signal: controller.signal, cache: 'no-store' });
+      window.clearTimeout(timer);
+      let payload = {};
+      try {
+        payload = await res.json();
+      } catch {
+        payload = {};
+      }
+      const healthMsg = messageFromHealthPayload(payload, res.status);
+      if (healthMsg) return healthMsg;
+      if (res.ok) {
+        if (isTimeoutError(error)) {
+          return 'The clinic API on Render is reachable, but login timed out. Wait a moment and try again.';
+        }
+        return 'The clinic API on Render is reachable, but login did not complete. Check your email and password, then try again.';
+      }
+      if (res.status >= 500) {
+        return `Cannot sign in — the clinic API on Render returned HTTP ${res.status}. The service may be restarting.`;
+      }
+    } catch {
+      return 'Cannot reach the clinic API on Render. The service appears offline, asleep, or unreachable. Wait about a minute and try again.';
+    }
+  }
+
+  return getUnreachableApiMessage(error);
 }
 
 export function unwrapList(data) {

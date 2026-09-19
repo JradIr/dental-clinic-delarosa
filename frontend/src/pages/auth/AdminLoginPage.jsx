@@ -10,7 +10,7 @@ import { getSafeDashboardPath } from '../../utils/auth';
 import { hasRole } from '../../utils/permissions';
 import { DASHBOARD_PATHS, ROLES } from '../../utils/constants';
 import { setLoginPortal } from '../../utils/storage';
-import { parseApiError } from '../../utils/formatters';
+import { parseLoginError } from '../../utils/formatters';
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
@@ -50,7 +50,7 @@ export default function AdminLoginPage() {
       setLoginPortal(ROLES.ADMIN);
       navigate(DASHBOARD_PATHS[ROLES.ADMIN], { replace: true });
     } catch (err) {
-      setError(parseApiError(err) || 'Login failed. Check your email and password.');
+      setError(await parseLoginError(err));
     } finally {
       setLoading(false);
     }
