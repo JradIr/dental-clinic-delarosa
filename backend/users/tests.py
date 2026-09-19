@@ -95,6 +95,68 @@ class AuthAPITestCase(APITestCase):
         response = self.client.get("/api/users/me/")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
+    def test_staff_second_login_blocked_while_session_active(self):
+        first = self.client.post(
+            "/api/users/token/",
+            {"email": "admin@test.com", "password": "TestPass123!"},
+            format="json",
+        )
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+
+        second = self.client.post(
+            "/api/users/token/",
+            {"email": "admin@test.com", "password": "TestPass123!"},
+            format="json",
+        )
+        self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn(
+            "currently in use",
+            str(second.data).lower(),
+        )
+
+        logout = self.client.post(
+            "/api/users/token/logout/",
+            {"refresh": first.data["refresh"]},
+            format="json",
+        )
+        self.assertEqual(logout.status_code, status.HTTP_204_NO_CONTENT)
+
+        again = self.client.post(
+            "/api/users/token/",
+            {"email": "admin@test.com", "password": "TestPass123!"},
+            format="json",
+        )
+        self.assertEqual(again.status_code, status.HTTP_200_OK)
+
+    def test_patient_can_have_multiple_sessions(self):
+        register = self.client.post(
+            "/api/users/register/",
+            {
+                "email": "multi-patient@test.com",
+                "first_name": "Multi",
+                "last_name": "Patient",
+                "password": "TestPass123!",
+                "password_confirm": "TestPass123!",
+            },
+            format="json",
+        )
+        self.assertEqual(register.status_code, status.HTTP_201_CREATED)
+
+        first = self.client.post(
+            "/api/users/token/",
+            {"email": "multi-patient@test.com", "password": "TestPass123!"},
+            format="json",
+        )
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+
+        second = self.client.post(
+            "/api/users/token/",
+            {"email": "multi-patient@test.com", "password": "TestPass123!"},
+            format="json",
+        )
+        self.assertEqual(second.status_code, status.HTTP_200_OK)
+        self.assertIn("access", second.data)
+
 
 @override_settings(ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"])
 class ReceptionistStaffManagementTestCase(APITestCase):

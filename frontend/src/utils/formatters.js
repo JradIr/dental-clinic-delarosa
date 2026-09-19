@@ -208,7 +208,11 @@ export async function parseLoginError(error) {
   }
 
   if (status === 400 || status === 401) {
-    return parseApiError(error) || 'Login failed. Check your email and password.';
+    const parsed = parseApiError(error) || '';
+    if (/currently in use/i.test(parsed)) {
+      return 'This account is currently in use. You cannot log in right now.';
+    }
+    return parsed || 'Login failed. Check your email and password.';
   }
 
   if (status === 403) {

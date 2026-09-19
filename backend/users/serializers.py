@@ -8,6 +8,7 @@ from .models import ClinicPermission, PatientProfile, Role, RolePermission, User
 from .patient_account import get_patient_profile
 from .phone_utils import validate_ph_mobile
 from .serializers_intake import INTAKE_FIELD_NAMES, PatientIntakeSerializer, extract_intake_data
+from .utils import user_has_active_session
 from .walk_in import generate_walk_in_email, is_walk_in_placeholder_email
 
 
@@ -606,6 +607,12 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         if not user.check_password(password):
             raise serializers.ValidationError(
                 "No active account found with the given credentials."
+            )
+
+        # Staff portals: one active session at a time (admin / dentist / receptionist).
+        if user.is_clinic_staff and user_has_active_session(user):
+            raise serializers.ValidationError(
+                "This account is currently in use. You cannot log in right now."
             )
 
         self.user = user
