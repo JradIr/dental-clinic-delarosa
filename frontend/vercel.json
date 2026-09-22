@@ -1,16 +1,19 @@
 {
-  "rewrites": [
+  "routes": [
     {
-      "source": "/api/:path*",
-      "destination": "https://dental-clinic-delarosa.onrender.com/api/:path*"
+      "src": "/api/(.*)",
+      "dest": "https://dental-clinic-delarosa.onrender.com/api/$1"
     },
     {
-      "source": "/media/:path*",
-      "destination": "https://dental-clinic-delarosa.onrender.com/media/:path*"
+      "src": "/media/(.*)",
+      "dest": "https://dental-clinic-delarosa.onrender.com/media/$1"
     },
     {
-      "source": "/((?!api/|media/).*)",
-      "destination": "/index.html"
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
     }
   ]
 }
