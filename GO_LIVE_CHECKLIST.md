@@ -14,7 +14,7 @@ Use this when deploying **API (Render) + frontend (Vercel) + DB (Aiven)**.
 |-------|--------|
 | Canonical API `dental-clinic-delarosa` | ✅ `"status":"ok"`, `"database":"ok"`, Cloudinary |
 | Alternate API `barnabas-api` | ❌ 503 / unavailable — **do not point Vercel at it** |
-| Frontend must use | `VITE_API_URL=https://dental-clinic-delarosa.onrender.com/api` |
+| Frontend must use | `VITE_API_URL=/api` (Vercel proxies to dental-clinic-delarosa) |
 
 ### Canonical API health (`dental-clinic-delarosa.onrender.com`)
 
@@ -74,10 +74,11 @@ For each cron (`expire-pencil`, `appointment-reminders`, `follow-up-reminders`):
 ## 3. Vercel (frontend)
 
 - [ ] Project **Root Directory** = `frontend`
-- [ ] Env: `VITE_API_URL=https://dental-clinic-delarosa.onrender.com/api` (**must include `/api`**)
-- [ ] If an old `barnabas-api` value is still in Vercel → **replace it**, then Redeploy
-- [ ] Redeploy after any `VITE_*` change (baked at build time)
-- [ ] Confirm `vercel.json` rewrite is present (SPA)
+- [ ] Env: `VITE_API_URL=/api` (same-origin; **not** `https://….onrender.com/api`)
+- [ ] Remove any old onrender `VITE_API_URL` from the Vercel dashboard, then Redeploy
+- [ ] `vercel.json` proxies `/api` → `dental-clinic-delarosa.onrender.com` + SPA rewrite
+- [ ] Render `CORS_ALLOWED_ORIGINS` includes `https://barnabasdental.com` (and `www` if used)
+- [ ] Browser Network: API calls go to `barnabasdental.com/api/...` only
 
 ---
 
@@ -110,7 +111,7 @@ Unset remote `DATABASE_URL` / `USE_REMOTE_DB` when back to local Postgres.
 
 1. [ ] `GET https://dental-clinic-delarosa.onrender.com/api/health/` → `"status":"ok"`, `"database":"ok"`, prefer `"media_storage":"cloudinary"`
 2. [ ] Open Vercel site → homepage loads
-3. [ ] Browser Network: API calls go to `dental-clinic-delarosa.onrender.com/api/...` (not `barnabas-api` / `api.example.com`)
+3. [ ] Browser Network: API calls go to `barnabasdental.com/api/...` (not `onrender.com`)
 4. [ ] Patient register / login
 5. [ ] Book → GCash proof upload → staff **Payment Verifications** approve
 6. [ ] Staff login portals: `/admin`, `/receptionist`, `/dentist` (not patient `/login` for staff)

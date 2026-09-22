@@ -95,16 +95,19 @@ Cron services are defined in `render.yaml`. Each cron job must share `DATABASE_U
 ## Frontend (Vercel)
 
 1. Set the project **root directory** to `frontend`.
-2. Set `VITE_API_URL` to your Render API base **including the `/api` suffix**:
+2. Production API must be **same-origin** so the browser never calls `onrender.com` (some PH ISPs time out to Render):
 
    ```
-   VITE_API_URL=https://dental-clinic-delarosa.onrender.com/api
+   VITE_API_URL=/api
    ```
 
-   Stick to **`dental-clinic-delarosa`**. Do **not** use `barnabas-api` until its `/api/health/` shows `"database":"ok"`. Do **not** use a placeholder like `https://api.example.com`. The frontend appends paths to this base (e.g. `/users/token/` → `https://dental-clinic-delarosa.onrender.com/api/users/token/`).
+   `vercel.json` proxies `/api/*` (and `/media/*`) to `https://dental-clinic-delarosa.onrender.com/...`.
+
+   In the **Vercel dashboard**, remove any old `VITE_API_URL=https://….onrender.com/api` — dashboard env overrides `.env.production` and will break Wi‑Fi login again.
 
 3. Redeploy after changing env vars (Vite bakes `VITE_*` at build time).
-4. `vercel.json` handles SPA routing.
+4. Confirm Network tab on production: requests go to `https://barnabasdental.com/api/...` (not `onrender.com`).
+5. Keep the Render API awake (Starter / paid) when possible — a cold dyno can still miss Vercel’s proxy time limit.
 
 ---
 
@@ -172,7 +175,7 @@ curl -s -I -X OPTIONS \
   https://dental-clinic-delarosa.onrender.com/api/users/token/
 ```
 
-From the browser: open the Vercel app, try login/register, and confirm network requests go to `https://dental-clinic-delarosa.onrender.com/api/...` not `api.example.com`.
+From the browser: open the live site, try login/register, and confirm network requests go to `https://barnabasdental.com/api/...` (not `onrender.com`).
 
 ---
 
@@ -289,7 +292,7 @@ cd ../frontend
 npm install
 npm run build
 # On Vercel, set VITE_API_URL before build:
-# VITE_API_URL=https://dental-clinic-delarosa.onrender.com/api npm run build
+# VITE_API_URL=/api npm run build
 ```
 
 ### Verified locally (pre-deploy)
@@ -312,7 +315,7 @@ npm run build
 1. **Aiven** — database running; note Service URI with `?sslmode=require`.
 2. **Render** — connect repo; set `DATABASE_URL`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL` **before** first deploy (build runs migrations and needs DB).
 3. **Render cron jobs** — copy `SECRET_KEY` and `DATABASE_URL` from web service; add SMTP vars to reminder crons.
-4. **Vercel** — root directory `frontend`; set `VITE_API_URL=https://dental-clinic-delarosa.onrender.com/api`; redeploy after any env change.
+4. **Vercel** — root directory `frontend`; set `VITE_API_URL=/api` (and remove any onrender `VITE_API_URL` from the dashboard); redeploy after any env change.
 5. **Admin user** — `python manage.py createsuperuser` locally against Aiven (see above); assign `admin` role in Django admin → User roles if needed.
 6. **Post-deploy** — run curl checks in [Post-deploy verification](#post-deploy-verification).
 

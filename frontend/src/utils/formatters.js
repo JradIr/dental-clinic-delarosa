@@ -86,7 +86,12 @@ function getApiBaseUrl() {
 }
 
 function isRenderApi() {
-  return /onrender\.com/i.test(import.meta.env.VITE_API_URL || '');
+  const url = import.meta.env.VITE_API_URL || '';
+  // Production often uses same-origin `/api` (Vercel proxy → Render).
+  return (
+    /onrender\.com/i.test(url)
+    || (Boolean(import.meta.env.PROD) && (!url || url === '/api' || url.startsWith('/api')))
+  );
 }
 
 function isDeployedApi() {

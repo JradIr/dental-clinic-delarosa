@@ -14,7 +14,12 @@ export function getApiHealthUrl() {
 
 export function shouldWakeDeployedApi() {
   const url = import.meta.env.VITE_API_URL || '';
-  return Boolean(import.meta.env.PROD) || /onrender\.com/i.test(url);
+  return (
+    Boolean(import.meta.env.PROD)
+    || /onrender\.com/i.test(url)
+    || url === '/api'
+    || url.startsWith('/api/')
+  );
 }
 
 export function markApiAwake() {
