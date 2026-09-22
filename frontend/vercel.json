@@ -9,7 +9,7 @@
       "destination": "https://dental-clinic-delarosa.onrender.com/media/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|media/).*)",
       "destination": "/index.html"
     }
   ]
