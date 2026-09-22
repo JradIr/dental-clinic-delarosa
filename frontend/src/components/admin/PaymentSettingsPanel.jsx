@@ -8,6 +8,7 @@ import {
 } from '../../hooks/usePayments';
 import { parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
+import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 
 export default function PaymentSettingsPanel({ canManage }) {
   const config = usePaymentConfig();
@@ -136,10 +137,9 @@ export default function PaymentSettingsPanel({ canManage }) {
         GCash mobile number <span className="text-red-600">*</span>
         <input
           className="input font-mono"
-          type="tel"
-          inputMode="tel"
+          {...phoneInputProps()}
           value={number}
-          onChange={(e) => setNumber(e.target.value)}
+          onChange={(e) => setNumber(sanitizePhoneInput(e.target.value))}
           placeholder={PH_MOBILE_PLACEHOLDER}
           disabled={!canManage}
           required

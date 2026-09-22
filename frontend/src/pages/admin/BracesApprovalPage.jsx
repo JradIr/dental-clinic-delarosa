@@ -13,6 +13,7 @@ import {
   useRejectDownPayment,
 } from '../../hooks/useDownPayments';
 import { usePatientList } from '../../hooks/usePatients';
+import { decimalInputProps, sanitizeDecimalInput } from '../../utils/numericInput';
 import { usePermission } from '../../hooks/usePermission';
 import { formatDate, formatPrice, parseApiError } from '../../utils/formatters';
 
@@ -144,7 +145,16 @@ export default function BracesApprovalPage() {
           </label>
           <label className="label">
             Amount
-            <input type="number" step="0.01" className="input" value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))} required />
+            <input
+              className="input"
+              {...decimalInputProps()}
+              value={form.amount}
+              onChange={(e) => setForm((f) => ({
+                ...f,
+                amount: sanitizeDecimalInput(e.target.value),
+              }))}
+              required
+            />
           </label>
           <label className="label sm:col-span-2">
             Description

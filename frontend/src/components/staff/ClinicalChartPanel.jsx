@@ -15,6 +15,7 @@ import { formatCivilStatus, formatSex } from '../../utils/patientDemographics';
 import { getPaymentStatusLabel, getStatusBadgeClass } from '../../utils/appointmentStatus';
 import { ROLES } from '../../utils/constants';
 import { formatPatientEmail, isWalkInAccount } from '../../utils/patientAccount';
+import { decimalInputProps, sanitizeDecimalInput } from '../../utils/numericInput';
 
 const TREATMENT_FIELDS = [
   { name: 'procedure', type: 'text', label: 'Procedure' },
@@ -189,8 +190,24 @@ export default function ClinicalChartPanel({
               <input name="procedure" className="input" placeholder="Procedure *" required />
               <input name="treatment_date" type="date" className="input" required />
               <input name="tooth_numbers" className="input" placeholder="Tooth no." />
-              <input name="amount_charged" type="number" step="0.01" min="0" className="input" placeholder="Charged" />
-              <input name="amount_paid" type="number" step="0.01" min="0" className="input" placeholder="Paid" />
+              <input
+                name="amount_charged"
+                className="input"
+                {...decimalInputProps()}
+                placeholder="Charged"
+                onChange={(e) => {
+                  e.target.value = sanitizeDecimalInput(e.target.value);
+                }}
+              />
+              <input
+                name="amount_paid"
+                className="input"
+                {...decimalInputProps()}
+                placeholder="Paid"
+                onChange={(e) => {
+                  e.target.value = sanitizeDecimalInput(e.target.value);
+                }}
+              />
               <input name="next_appointment_date" type="date" className="input" placeholder="Next appt." />
               <input name="notes" className="input sm:col-span-2 lg:col-span-3" placeholder="Notes" />
               <button type="submit" className="btn-primary btn-sm lg:col-span-1">

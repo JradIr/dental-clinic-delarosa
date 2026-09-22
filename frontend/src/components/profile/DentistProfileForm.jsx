@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ErrorMessage from '../common/ErrorMessage';
 import { useMyDentistProfile, useUpdateMyDentistProfile } from '../../hooks/useDentists';
 import { parseApiError } from '../../utils/formatters';
+import { integerInputProps, sanitizeDigits } from '../../utils/numericInput';
 
 export default function DentistProfileForm({ onMessage, onError }) {
   const profile = useMyDentistProfile(true);
@@ -64,12 +65,13 @@ export default function DentistProfileForm({ onMessage, onError }) {
         Years of experience
         <input
           className="input"
-          type="number"
-          min="0"
-          max="80"
+          {...integerInputProps()}
           value={values.years_experience}
           onChange={(e) =>
-            setForm((p) => ({ ...(p ?? values), years_experience: e.target.value }))
+            setForm((p) => ({
+              ...(p ?? values),
+              years_experience: sanitizeDigits(e.target.value),
+            }))
           }
         />
       </label>

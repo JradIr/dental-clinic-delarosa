@@ -61,6 +61,14 @@ import {
   formatSex,
 } from '../../utils/patientDemographics';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
+import {
+  phoneInputProps,
+  sanitizePhoneInput,
+  sanitizeDecimalInput,
+  sanitizeDigits,
+  decimalInputProps,
+  integerInputProps,
+} from '../../utils/numericInput';
 
 const TABS = [
   { id: 'clinical_chart', label: 'Clinical chart' },
@@ -419,11 +427,15 @@ export default function AdminPatientDetailPage() {
                     {field.replace('_', ' ')}
                     <input
                       className="input"
-                      type={field === 'phone' ? 'tel' : 'text'}
-                      inputMode={field === 'phone' ? 'tel' : undefined}
+                      {...(field === 'phone' ? phoneInputProps() : { type: 'text' })}
                       placeholder={field === 'phone' ? PH_MOBILE_PLACEHOLDER : undefined}
                       value={editForm[field]}
-                      onChange={(e) => setEditForm((f) => ({ ...f, [field]: e.target.value }))}
+                      onChange={(e) => setEditForm((f) => ({
+                        ...f,
+                        [field]: field === 'phone'
+                          ? sanitizePhoneInput(e.target.value)
+                          : e.target.value,
+                      }))}
                       required={field === 'phone'}
                     />
                     {field === 'phone' && (
@@ -506,12 +518,14 @@ export default function AdminPatientDetailPage() {
                   Emergency contact phone
                   <input
                     className="input"
-                    type="tel"
-                    inputMode="tel"
+                    {...phoneInputProps()}
                     placeholder={PH_MOBILE_PLACEHOLDER}
                     value={editForm.emergency_contact_phone}
                     onChange={(e) =>
-                      setEditForm((f) => ({ ...f, emergency_contact_phone: e.target.value }))
+                      setEditForm((f) => ({
+                        ...f,
+                        emergency_contact_phone: sanitizePhoneInput(e.target.value),
+                      }))
                     }
                   />
                 </label>
@@ -557,8 +571,24 @@ export default function AdminPatientDetailPage() {
                 <input name="procedure" className="input" placeholder="Procedure *" required />
                 <input name="treatment_date" type="date" className="input" required />
                 <input name="tooth_numbers" className="input" placeholder="Tooth no." />
-                <input name="amount_charged" type="number" step="0.01" min="0" className="input" placeholder="Charged" />
-                <input name="amount_paid" type="number" step="0.01" min="0" className="input" placeholder="Paid" />
+                <input
+                  name="amount_charged"
+                  className="input"
+                  {...decimalInputProps()}
+                  placeholder="Charged"
+                  onChange={(e) => {
+                    e.target.value = sanitizeDecimalInput(e.target.value);
+                  }}
+                />
+                <input
+                  name="amount_paid"
+                  className="input"
+                  {...decimalInputProps()}
+                  placeholder="Paid"
+                  onChange={(e) => {
+                    e.target.value = sanitizeDecimalInput(e.target.value);
+                  }}
+                />
                 <input name="next_appointment_date" type="date" className="input" />
                 <input name="notes" className="input sm:col-span-2 lg:col-span-4" placeholder="Notes" />
                 <button type="submit" className="btn-primary btn-sm sm:col-span-2 lg:col-span-4">
@@ -651,10 +681,12 @@ export default function AdminPatientDetailPage() {
                 <input name="next_adjustment_date" type="date" className="input" placeholder="Next adjustment" />
                 <input
                   name="adjustment_interval_weeks"
-                  type="number"
-                  min="1"
                   className="input"
+                  {...integerInputProps()}
                   placeholder="Interval (weeks)"
+                  onChange={(e) => {
+                    e.target.value = sanitizeDigits(e.target.value);
+                  }}
                 />
                 <button type="submit" className="btn-primary btn-sm sm:col-span-2">Add record</button>
               </form>

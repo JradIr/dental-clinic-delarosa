@@ -1,12 +1,11 @@
 /** Philippine mobile validation — keep in sync with backend users.phone_utils. */
 
+import { digitsOnly, sanitizePhoneInput } from './numericInput';
+
+export { sanitizePhoneInput };
 export const PH_MOBILE_ERROR = 'Use a PH mobile starting with 09 or +63.';
 export const PH_MOBILE_PLACEHOLDER = '09XX XXX XXXX';
 export const PH_MOBILE_HINT = 'PH mobile: 09XXXXXXXXX or +639XXXXXXXXX';
-
-function digitsOnly(value) {
-  return String(value || '').replace(/\D/g, '');
-}
 
 /**
  * Normalize to 09XXXXXXXXX.

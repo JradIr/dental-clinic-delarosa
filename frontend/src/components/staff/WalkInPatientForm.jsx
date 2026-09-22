@@ -3,6 +3,7 @@ import ErrorMessage from '../common/ErrorMessage';
 import { useCreateWalkInPatient } from '../../hooks/usePatients';
 import { parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
+import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 
 const emptyWalkInForm = {
   first_name: '',
@@ -92,12 +93,11 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
         Phone
         <input
           className="input"
-          type="tel"
-          inputMode="tel"
+          {...phoneInputProps()}
           autoComplete="tel"
           placeholder={PH_MOBILE_PLACEHOLDER}
           value={form.phone}
-          onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+          onChange={(e) => setForm((f) => ({ ...f, phone: sanitizePhoneInput(e.target.value) }))}
           required
         />
         <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>
@@ -149,11 +149,13 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
         Emergency contact phone
         <input
           className="input"
-          type="tel"
-          inputMode="tel"
+          {...phoneInputProps()}
           placeholder={PH_MOBILE_PLACEHOLDER}
           value={form.emergency_contact_phone}
-          onChange={(e) => setForm((f) => ({ ...f, emergency_contact_phone: e.target.value }))}
+          onChange={(e) => setForm((f) => ({
+            ...f,
+            emergency_contact_phone: sanitizePhoneInput(e.target.value),
+          }))}
         />
       </label>
 

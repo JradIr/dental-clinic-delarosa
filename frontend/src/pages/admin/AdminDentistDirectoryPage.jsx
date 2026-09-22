@@ -6,6 +6,7 @@ import DentistCard from '../../components/dentists/DentistCard';
 import { useDentistProfiles, useUpdateDentistProfile } from '../../hooks/useDentists';
 import { usePermission } from '../../hooks/usePermission';
 import { parseApiError } from '../../utils/formatters';
+import { integerInputProps, sanitizeDigits } from '../../utils/numericInput';
 
 function EditDentistProfileForm({ profile, onClose, onSaved }) {
   const update = useUpdateDentistProfile();
@@ -58,11 +59,12 @@ function EditDentistProfileForm({ profile, onClose, onSaved }) {
         Years of experience
         <input
           className="input"
-          type="number"
-          min="0"
-          max="80"
+          {...integerInputProps()}
           value={form.years_experience}
-          onChange={(e) => setForm((p) => ({ ...p, years_experience: e.target.value }))}
+          onChange={(e) => setForm((p) => ({
+            ...p,
+            years_experience: sanitizeDigits(e.target.value),
+          }))}
         />
       </label>
       <label className="label">

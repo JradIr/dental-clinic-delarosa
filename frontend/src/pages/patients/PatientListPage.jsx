@@ -21,6 +21,7 @@ import WalkInPatientForm from '../../components/staff/WalkInPatientForm';
 import { PatientListMobileCard } from '../../components/staff/ListMobileCards';
 import { formatPatientEmail, isWalkInAccount } from '../../utils/patientAccount';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
+import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 
 const emptyForm = {
   email: '',
@@ -202,11 +203,16 @@ export default function PatientListPage() {
               {field.replace('_', ' ')}
               <input
                 className="input"
-                type={field === 'email' ? 'email' : field === 'phone' ? 'tel' : 'text'}
-                inputMode={field === 'phone' ? 'tel' : undefined}
+                type={field === 'email' ? 'email' : field === 'phone' ? undefined : 'text'}
+                {...(field === 'phone' ? phoneInputProps() : {})}
                 placeholder={field === 'phone' ? PH_MOBILE_PLACEHOLDER : undefined}
                 value={form[field]}
-                onChange={(e) => setForm((f) => ({ ...f, [field]: e.target.value }))}
+                onChange={(e) => setForm((f) => ({
+                  ...f,
+                  [field]: field === 'phone'
+                    ? sanitizePhoneInput(e.target.value)
+                    : e.target.value,
+                }))}
                 required={field === 'email' || field === 'first_name'}
               />
               {field === 'phone' && (

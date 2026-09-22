@@ -14,6 +14,7 @@ import PatientInformationRecordForm from '../../components/patient/PatientInform
 import InformedConsentForm from '../../components/patient/InformedConsentForm';
 import { getMissingProfileFields, needsProfileCompletion, SEX_OPTIONS } from '../../utils/patientDemographics';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
+import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 
 const TABS = [
   { id: 'profile', label: 'Profile' },
@@ -105,12 +106,11 @@ function ProfileDetailsForm({ user, refreshUser }) {
         </span>
         <input
           className={`input ${missingFields.has('phone') ? MISSING_FIELD_CLASS : ''}`}
-          type="tel"
-          inputMode="tel"
+          {...phoneInputProps()}
           autoComplete="tel"
           placeholder={PH_MOBILE_PLACEHOLDER}
           value={form.phone}
-          onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+          onChange={(e) => setForm((p) => ({ ...p, phone: sanitizePhoneInput(e.target.value) }))}
           required
           disabled={saving}
         />

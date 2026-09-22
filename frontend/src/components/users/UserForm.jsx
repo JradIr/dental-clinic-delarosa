@@ -1,5 +1,6 @@
 import ErrorMessage from '../common/ErrorMessage';
 import { PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER } from '../../utils/phone';
+import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 
 export default function UserForm({ form, onChange, onSubmit, submitLabel, loading, error }) {
   const fields = [
@@ -11,6 +12,13 @@ export default function UserForm({ form, onChange, onSubmit, submitLabel, loadin
     { name: 'password_confirm', label: 'Confirm password', type: 'password' },
   ];
 
+  const handleChange = (e) => {
+    if (e.target.name === 'phone') {
+      e.target.value = sanitizePhoneInput(e.target.value);
+    }
+    onChange(e);
+  };
+
   return (
     <form className="card max-w-lg space-y-4" onSubmit={onSubmit}>
       <ErrorMessage message={error} />
@@ -21,10 +29,10 @@ export default function UserForm({ form, onChange, onSubmit, submitLabel, loadin
             className="input"
             name={field.name}
             type={field.type}
-            inputMode={field.name === 'phone' ? 'tel' : undefined}
+            {...(field.name === 'phone' ? phoneInputProps() : {})}
             placeholder={field.name === 'phone' ? PH_MOBILE_PLACEHOLDER : undefined}
             value={form[field.name] || ''}
-            onChange={onChange}
+            onChange={handleChange}
             required={field.required !== false}
           />
           {field.name === 'phone' && (

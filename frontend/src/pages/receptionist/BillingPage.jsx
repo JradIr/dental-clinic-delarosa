@@ -13,6 +13,7 @@ import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks
 import { PAYMENT_METHODS, PAYMENT_STATUS_FILTERS } from '../../utils/constants';
 import { formatDate, formatPrice, parseApiError } from '../../utils/formatters';
 import { getPaymentStatusLabel } from '../../utils/appointmentStatus';
+import { decimalInputProps, sanitizeDecimalInput } from '../../utils/numericInput';
 import BillingReceiptModal from '../../components/billing/BillingReceiptModal';
 import ReceiptButton from '../../components/billing/ReceiptButton';
 
@@ -131,11 +132,12 @@ export default function BillingPage() {
       label: 'Paid',
       render: (row) => (
         <input
-          type="number"
-          min="0"
-          step="0.01"
           className="input w-24 py-1 text-xs"
+          {...decimalInputProps()}
           defaultValue={row.amount_paid}
+          onChange={(e) => {
+            e.target.value = sanitizeDecimalInput(e.target.value);
+          }}
           onBlur={(e) => {
             const val = e.target.value;
             if (val !== String(row.amount_paid)) {
@@ -225,24 +227,26 @@ export default function BillingPage() {
           <label className="label">
             Total amount
             <input
-              type="number"
-              min="0"
-              step="0.01"
               className="input"
+              {...decimalInputProps()}
               value={form.total_amount}
-              onChange={(e) => setForm((f) => ({ ...f, total_amount: e.target.value }))}
+              onChange={(e) => setForm((f) => ({
+                ...f,
+                total_amount: sanitizeDecimalInput(e.target.value),
+              }))}
               required
             />
           </label>
           <label className="label">
             Amount paid
             <input
-              type="number"
-              min="0"
-              step="0.01"
               className="input"
+              {...decimalInputProps()}
               value={form.amount_paid}
-              onChange={(e) => setForm((f) => ({ ...f, amount_paid: e.target.value }))}
+              onChange={(e) => setForm((f) => ({
+                ...f,
+                amount_paid: sanitizeDecimalInput(e.target.value),
+              }))}
             />
           </label>
           <label className="label">

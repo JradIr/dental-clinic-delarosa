@@ -8,6 +8,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { ROLES } from '../../utils/constants';
 import { parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
+import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 
 function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
   const [form, setForm] = useState({
@@ -55,11 +56,10 @@ function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
         Phone
         <input
           className="input"
-          type="tel"
-          inputMode="tel"
+          {...phoneInputProps()}
           placeholder={PH_MOBILE_PLACEHOLDER}
           value={form.phone}
-          onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+          onChange={(e) => setForm((p) => ({ ...p, phone: sanitizePhoneInput(e.target.value) }))}
         />
         <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>
       </label>

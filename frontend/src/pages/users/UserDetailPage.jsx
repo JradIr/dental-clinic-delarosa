@@ -10,6 +10,7 @@ import { useDeleteUser, useUpdateUser, useUser, useResetUserPassword } from '../
 import { ROLES } from '../../utils/constants';
 import { parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
+import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 
 const MANAGED_STAFF_ROLES = [ROLES.DENTIST, ROLES.RECEPTIONIST];
 
@@ -156,11 +157,15 @@ export default function UserDetailPage() {
                     {field.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
                     <input
                       className="input"
-                      type={field === 'phone' ? 'tel' : 'text'}
-                      inputMode={field === 'phone' ? 'tel' : undefined}
+                      {...(field === 'phone' ? phoneInputProps() : { type: 'text' })}
                       placeholder={field === 'phone' ? PH_MOBILE_PLACEHOLDER : undefined}
                       value={current[field]}
-                      onChange={(e) => setForm({ ...current, [field]: e.target.value })}
+                      onChange={(e) => setForm({
+                        ...current,
+                        [field]: field === 'phone'
+                          ? sanitizePhoneInput(e.target.value)
+                          : e.target.value,
+                      })}
                     />
                     {field === 'phone' && (
                       <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>

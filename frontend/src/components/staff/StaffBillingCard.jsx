@@ -2,6 +2,7 @@ import { formatDate, formatPrice } from '../../utils/formatters';
 import { getPaymentStatusLabel } from '../../utils/appointmentStatus';
 import { PAYMENT_METHODS } from '../../utils/constants';
 import ReceiptButton from '../billing/ReceiptButton';
+import { decimalInputProps, sanitizeDecimalInput } from '../../utils/numericInput';
 
 const PAYMENT_STATUSES = ['unpaid', 'partial', 'paid'];
 
@@ -50,12 +51,13 @@ export default function StaffBillingCard({ record, onPaymentUpdate, updating, on
         <label className="label">
           Amount paid
           <input
-            type="number"
-            min="0"
-            step="0.01"
             className="input"
+            {...decimalInputProps()}
             defaultValue={record.amount_paid}
             disabled={updating}
+            onChange={(e) => {
+              e.target.value = sanitizeDecimalInput(e.target.value);
+            }}
             onBlur={(e) => {
               const val = e.target.value;
               if (val !== String(record.amount_paid)) {

@@ -1,6 +1,19 @@
 import { useState } from 'react';
 import ErrorMessage from '../common/ErrorMessage';
 import { parseApiError } from '../../utils/formatters';
+import {
+  sanitizeDecimalInput,
+  sanitizeDigits,
+  blockNonNumericKeys,
+} from '../../utils/numericInput';
+
+function isIntegerField(name = '') {
+  return /weeks|minutes|years|count|qty|quantity|interval/i.test(name);
+}
+
+function isNumericField(field) {
+  return field.type === 'number' || /amount|price|fee|paid|charged|weeks|minutes|years/i.test(field.name || '');
+}
 
 export default function ClinicalRecordActions({
   record,
@@ -39,15 +52,29 @@ export default function ClinicalRecordActions({
   if (editing) {
     return (
       <div className="space-y-2">
-        {fields.map((f) => (
-          <input
-            key={f.name}
-            type={f.type || 'text'}
-            className="input w-full"
-            value={form[f.name]}
-            onChange={(e) => setForm((prev) => ({ ...prev, [f.name]: e.target.value }))}
-          />
-        ))}
+        {fields.map((f) => {
+          const numeric = isNumericField(f);
+          const integer = isIntegerField(f.name);
+          return (
+            <input
+              key={f.name}
+              type={numeric ? 'text' : (f.type || 'text')}
+              inputMode={numeric ? (integer ? 'numeric' : 'decimal') : undefined}
+              className="input w-full"
+              value={form[f.name]}
+              onKeyDown={numeric
+                ? (e) => blockNonNumericKeys(e, { allowDecimal: !integer })
+                : undefined}
+              onChange={(e) => {
+                let next = e.target.value;
+                if (numeric) {
+                  next = integer ? sanitizeDigits(next) : sanitizeDecimalInput(next);
+                }
+                setForm((prev) => ({ ...prev, [f.name]: next }));
+              }}
+            />
+          );
+        })}
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn-primary btn-sm" onClick={handleSave}>
             Save

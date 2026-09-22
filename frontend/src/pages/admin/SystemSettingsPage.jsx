@@ -21,6 +21,60 @@ import {
 } from '../../hooks/useSettings';
 import { usePermission } from '../../hooks/usePermission';
 import { parseApiError, formatPrice } from '../../utils/formatters';
+import {
+  sanitizeDecimalInput,
+  sanitizeDigits,
+  sanitizeTimeInput,
+  decimalInputProps,
+  integerInputProps,
+  blockNonTimeKeys,
+  blockNonNumericKeys,
+} from '../../utils/numericInput';
+
+const TIME_SETTING_KEYS = new Set([
+  'clinic_open',
+  'clinic_close',
+  'lunch_start',
+  'lunch_end',
+]);
+const DECIMAL_SETTING_KEYS = new Set(['no_show_fee']);
+const INTEGER_SETTING_KEYS = new Set([
+  'max_daily_patients',
+  'pencil_booking_hours',
+  'cancellation_window_hours',
+]);
+
+function settingInputMode(key) {
+  if (TIME_SETTING_KEYS.has(key)) return 'text';
+  if (DECIMAL_SETTING_KEYS.has(key) || /fee|price|amount/i.test(key)) return 'decimal';
+  if (INTEGER_SETTING_KEYS.has(key) || /hours|days|max|count|limit|weeks|minutes/i.test(key)) {
+    return 'numeric';
+  }
+  return 'text';
+}
+
+function settingKeyDown(key, event) {
+  if (TIME_SETTING_KEYS.has(key)) {
+    blockNonTimeKeys(event);
+    return;
+  }
+  if (DECIMAL_SETTING_KEYS.has(key) || /fee|price|amount/i.test(key)) {
+    blockNonNumericKeys(event, { allowDecimal: true });
+    return;
+  }
+  if (INTEGER_SETTING_KEYS.has(key) || /hours|days|max|count|limit|weeks|minutes/i.test(key)) {
+    blockNonNumericKeys(event);
+  }
+}
+
+function sanitizeSettingValue(key, value) {
+  if (TIME_SETTING_KEYS.has(key)) return sanitizeTimeInput(value);
+  if (DECIMAL_SETTING_KEYS.has(key)) return sanitizeDecimalInput(value);
+  if (INTEGER_SETTING_KEYS.has(key)) return sanitizeDigits(value);
+  if (/fee|price|amount/i.test(key)) return sanitizeDecimalInput(value);
+  if (/hours|days|max|count|limit|weeks|minutes/i.test(key)) return sanitizeDigits(value);
+  return value;
+}
 
 /** Capstone/PDF-aligned help text when DB description is empty or generic. */
 const SETTING_HELP = {
@@ -245,8 +299,14 @@ export default function SystemSettingsPage() {
                 {settingLabel(s.key)}
                 <input
                   className="input max-w-md"
+                  type="text"
+                  inputMode={settingInputMode(s.key)}
                   value={settingsDraft[s.key] ?? s.value}
-                  onChange={(e) => setSettingsDraft((d) => ({ ...d, [s.key]: e.target.value }))}
+                  onKeyDown={(e) => settingKeyDown(s.key, e)}
+                  onChange={(e) => setSettingsDraft((d) => ({
+                    ...d,
+                    [s.key]: sanitizeSettingValue(s.key, e.target.value),
+                  }))}
                   disabled={!canManage}
                 />
                 {settingHelp(s) ? (
@@ -334,9 +394,18 @@ export default function SystemSettingsPage() {
                   {f.replace('_', ' ')}
                   <input
                     className="input"
-                    type={f === 'duration_minutes' || f === 'price' ? 'number' : 'text'}
+                    {...(f === 'duration_minutes'
+                      ? integerInputProps()
+                      : f === 'price'
+                        ? decimalInputProps()
+                        : { type: 'text' })}
                     value={procForm[f]}
-                    onChange={(e) => setProcForm((p) => ({ ...p, [f]: e.target.value }))}
+                    onChange={(e) => {
+                      let next = e.target.value;
+                      if (f === 'duration_minutes') next = sanitizeDigits(next);
+                      if (f === 'price') next = sanitizeDecimalInput(next);
+                      setProcForm((p) => ({ ...p, [f]: next }));
+                    }}
                     required={f !== 'slug'}
                   />
                 </label>
@@ -392,9 +461,14 @@ export default function SystemSettingsPage() {
                     {f.replace('_', ' ')}
                     <input
                       className="input"
-                      type={f === 'package_price' ? 'number' : 'text'}
+                      {...(f === 'package_price' ? decimalInputProps() : { type: 'text' })}
                       value={pkgForm[f]}
-                      onChange={(e) => setPkgForm((p) => ({ ...p, [f]: e.target.value }))}
+                      onChange={(e) => {
+                        const next = f === 'package_price'
+                          ? sanitizeDecimalInput(e.target.value)
+                          : e.target.value;
+                        setPkgForm((p) => ({ ...p, [f]: next }));
+                      }}
                       required={f !== 'slug'}
                     />
                   </label>

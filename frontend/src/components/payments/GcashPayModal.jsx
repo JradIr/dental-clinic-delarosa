@@ -5,6 +5,12 @@ import { useBilling } from '../../hooks/useBilling';
 import { useOcrPaymentProof, usePaymentInfo, useSubmitPayment } from '../../hooks/usePayments';
 import { QUERY_KEYS } from '../../utils/constants';
 import { formatPrice, parsePaymentSubmitError } from '../../utils/formatters';
+import {
+  decimalInputProps,
+  integerInputProps,
+  sanitizeDecimalInput,
+  sanitizeDigits,
+} from '../../utils/numericInput';
 
 function CopyValueRow({ label, value, mono = false }) {
   const [copied, setCopied] = useState(false);
@@ -129,7 +135,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
     setOcrConfidence(data.confidence || '');
     setOcrDetectedAmount(data.amount != null && data.amount !== '' ? data.amount : null);
     if (data.reference_number) {
-      setReferenceNumber(data.reference_number);
+      setReferenceNumber(sanitizeDigits(data.reference_number));
       setReferenceError(false);
     } else {
       setReferenceNumber('');
@@ -137,7 +143,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
     if (data.amount != null && data.amount !== '') {
       const ocrAmount = Number(data.amount);
       if (Number.isFinite(ocrAmount) && ocrAmount > 0) {
-        setAmount(String(Math.min(ocrAmount, balance)));
+        setAmount(sanitizeDecimalInput(String(Math.min(ocrAmount, balance))));
       }
     }
     if (data.reference_number) {
@@ -370,13 +376,10 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
             <label className="label">
               Amount paid (₱)
               <input
-                type="number"
                 className="input"
-                min="0.01"
-                step="0.01"
-                max={balance}
+                {...decimalInputProps()}
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                onChange={(e) => setAmount(sanitizeDecimalInput(e.target.value))}
                 required
                 disabled={!configured}
               />
@@ -385,12 +388,12 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
             <label className="label">
               Reference number
               <input
-                type="text"
                 className={`input font-mono ${referenceError ? 'border-red-400 ring-1 ring-red-300' : ''}`}
+                {...integerInputProps()}
                 placeholder="GCash Ref No."
                 value={referenceNumber}
                 onChange={(e) => {
-                  setReferenceNumber(e.target.value);
+                  setReferenceNumber(sanitizeDigits(e.target.value));
                   if (referenceError) {
                     setReferenceError(false);
                     setError('');

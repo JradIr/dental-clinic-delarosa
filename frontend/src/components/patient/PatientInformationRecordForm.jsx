@@ -9,6 +9,7 @@ import {
 } from '../../config/patientIntake';
 import { parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
+import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 
 function YesNoField({ value, onChange, name, disabled }) {
   return (
@@ -143,11 +144,13 @@ export default function PatientInformationRecordForm({ user, refreshUser }) {
             Emergency contact phone
             <input
               className="input"
-              type="tel"
-              inputMode="tel"
+              {...phoneInputProps()}
               placeholder={PH_MOBILE_PLACEHOLDER}
               value={form.emergency_contact_phone}
-              onChange={(e) => setForm((p) => ({ ...p, emergency_contact_phone: e.target.value }))}
+              onChange={(e) => setForm((p) => ({
+                ...p,
+                emergency_contact_phone: sanitizePhoneInput(e.target.value),
+              }))}
               disabled={saving}
             />
           </label>
