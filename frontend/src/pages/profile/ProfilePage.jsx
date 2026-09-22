@@ -9,6 +9,7 @@ import { ROLES } from '../../utils/constants';
 import { parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
+import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
   const [form, setForm] = useState({
@@ -16,6 +17,7 @@ function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
     last_name: user.last_name || '',
     phone: user.phone || '',
   });
+  const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -26,6 +28,7 @@ function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
       onError(phoneErr);
       return;
     }
+    setSaving(true);
     try {
       await authService.updateMe({
         ...form,
@@ -35,6 +38,8 @@ function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
       onMessage('Profile updated.');
     } catch (err) {
       onError(parseApiError(err));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -49,6 +54,7 @@ function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
             value={form[field]}
             onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
             required
+            disabled={saving}
           />
         </label>
       ))}
@@ -60,11 +66,16 @@ function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
           placeholder={PH_MOBILE_PLACEHOLDER}
           value={form.phone}
           onChange={(e) => setForm((p) => ({ ...p, phone: sanitizePhoneInput(e.target.value) }))}
+          disabled={saving}
         />
         <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>
       </label>
       <p className="text-sm text-clinic-subtle">Email: {user.email}</p>
-      <button type="submit" className="btn-primary">Save profile</button>
+      <button type="submit" className="btn-primary" disabled={saving}>
+        <ButtonPending pending={saving} pendingLabel="Saving…">
+          Save profile
+        </ButtonPending>
+      </button>
     </form>
   );
 }

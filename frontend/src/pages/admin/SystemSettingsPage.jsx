@@ -30,6 +30,7 @@ import {
   blockNonTimeKeys,
   blockNonNumericKeys,
 } from '../../utils/numericInput';
+import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 const TIME_SETTING_KEYS = new Set([
   'clinic_open',
@@ -292,7 +293,12 @@ export default function SystemSettingsPage() {
       {tab === 'payment' && <PaymentSettingsPanel canManage={canManage} />}
 
       {tab === 'clinic' && (
-        <QueryState isLoading={settings.isLoading} isError={settings.isError} error={settings.error}>
+        <QueryState
+          isLoading={settings.isLoading}
+          isFetching={settings.isFetching}
+          isError={settings.isError}
+          error={settings.error}
+        >
           <div className="card space-y-4">
             {(settings.data || []).map((s) => (
               <label key={s.key} className="label block">
@@ -316,7 +322,9 @@ export default function SystemSettingsPage() {
             ))}
             {canManage && (
               <button type="button" className="btn-primary btn-sm" onClick={handleSaveSettings} disabled={updateSettings.isPending}>
-                Save settings
+                <ButtonPending pending={updateSettings.isPending} pendingLabel="Saving…">
+                  Save settings
+                </ButtonPending>
               </button>
             )}
           </div>
@@ -359,7 +367,13 @@ export default function SystemSettingsPage() {
                   onClick={handleTestEmail}
                   disabled={testEmailSettings.isPending || !emailSettings.data?.smtp_ready}
                 >
-                  Send test email
+                  <ButtonPending
+                    pending={testEmailSettings.isPending}
+                    pendingLabel="Sending…"
+                    tone="outline"
+                  >
+                    Send test email
+                  </ButtonPending>
                 </button>
               </div>
             )}

@@ -1,4 +1,5 @@
 import ErrorMessage from '../common/ErrorMessage';
+import { ButtonPending } from '../common/LoadingSpinner';
 import { PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 
@@ -41,7 +42,9 @@ export default function UserForm({ form, onChange, onSubmit, submitLabel, loadin
         </label>
       ))}
       <button type="submit" className="btn-primary" disabled={loading}>
-        {loading ? 'Saving...' : submitLabel}
+        <ButtonPending pending={loading} pendingLabel="Saving…">
+          {submitLabel}
+        </ButtonPending>
       </button>
     </form>
   );

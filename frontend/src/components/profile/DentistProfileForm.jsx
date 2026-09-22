@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ErrorMessage from '../common/ErrorMessage';
+import LoadingSpinner, { ButtonPending } from '../common/LoadingSpinner';
 import { useMyDentistProfile, useUpdateMyDentistProfile } from '../../hooks/useDentists';
 import { parseApiError } from '../../utils/formatters';
 import { integerInputProps, sanitizeDigits } from '../../utils/numericInput';
@@ -35,7 +36,7 @@ export default function DentistProfileForm({ onMessage, onError }) {
   };
 
   if (profile.isLoading) {
-    return <div className="card text-sm text-clinic-subtle">Loading directory profile…</div>;
+    return <LoadingSpinner label="Loading directory profile…" className="!py-8" />;
   }
 
   return (
@@ -95,7 +96,9 @@ export default function DentistProfileForm({ onMessage, onError }) {
         Show my profile in the patient directory
       </label>
       <button type="submit" className="btn-primary" disabled={update.isPending}>
-        {update.isPending ? 'Saving…' : 'Save directory profile'}
+        <ButtonPending pending={update.isPending} pendingLabel="Saving…">
+          Save directory profile
+        </ButtonPending>
       </button>
     </form>
   );

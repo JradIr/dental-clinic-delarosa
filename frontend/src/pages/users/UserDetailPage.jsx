@@ -11,6 +11,7 @@ import { ROLES } from '../../utils/constants';
 import { parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
+import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 const MANAGED_STAFF_ROLES = [ROLES.DENTIST, ROLES.RECEPTIONIST];
 
@@ -141,7 +142,13 @@ export default function UserDetailPage() {
                     onClick={handleDeactivate}
                     disabled={deleteMutation.isPending}
                   >
-                    {deleteMutation.isPending ? 'Deactivating…' : 'Deactivate account'}
+                    {deleteMutation.isPending ? (
+                      <ButtonPending pending pendingLabel="Deactivating…" tone="danger">
+                        Deactivate account
+                      </ButtonPending>
+                    ) : (
+                      'Deactivate account'
+                    )}
                   </button>
                 )}
               </div>
@@ -173,7 +180,9 @@ export default function UserDetailPage() {
                   </label>
                 ))}
                 <button type="submit" className="btn-primary" disabled={updateMutation.isPending}>
-                  Save changes
+                  <ButtonPending pending={updateMutation.isPending} pendingLabel="Saving…">
+                    Save changes
+                  </ButtonPending>
                 </button>
               </form>
             )}

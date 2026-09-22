@@ -6,7 +6,7 @@ import { hasRole } from '../../utils/permissions';
 import { DASHBOARD_PATHS, ROLES } from '../../utils/constants';
 import { setLoginPortal } from '../../utils/storage';
 import ErrorMessage from '../common/ErrorMessage';
-import LoadingSpinner from '../common/LoadingSpinner';
+import LoadingSpinner, { ButtonPending } from '../common/LoadingSpinner';
 import { parseApiError } from '../../utils/formatters';
 
 export default function RoleLoginForm({
@@ -90,7 +90,9 @@ export default function RoleLoginForm({
           />
         </label>
         <button type="submit" className="btn-primary w-full" disabled={loading}>
-          {loading ? 'Signing in...' : 'Sign in'}
+          <ButtonPending pending={loading} pendingLabel="Signing in…">
+            Sign in
+          </ButtonPending>
         </button>
         {forgotPasswordLink && (
           <p className="text-center text-sm">

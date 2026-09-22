@@ -12,6 +12,7 @@ import {
 import PaymentSubmissionCard from '../../components/payments/PaymentSubmissionCard';
 import PaymentAmountMismatchAlert from '../../components/payments/PaymentAmountMismatchAlert';
 import { formatDateTime, formatPrice, parseApiError } from '../../utils/formatters';
+import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 const STATUS_FILTERS = [
   { value: 'pending', label: 'Pending' },
@@ -348,7 +349,9 @@ export default function PaymentVerificationsPage() {
                     onClick={() => handleApprove(preview.id)}
                     disabled={busy}
                   >
-                    {approve.isPending ? 'Approving…' : 'Approve'}
+                    <ButtonPending pending={approve.isPending} pendingLabel="Approving…">
+                      Approve
+                    </ButtonPending>
                   </button>
                   <button
                     type="button"
@@ -356,7 +359,13 @@ export default function PaymentVerificationsPage() {
                     onClick={() => handleReject(preview.id, rejectReason)}
                     disabled={busy}
                   >
-                    {reject.isPending ? 'Rejecting…' : 'Reject'}
+                    <ButtonPending
+                      pending={reject.isPending}
+                      pendingLabel="Rejecting…"
+                      tone="outline"
+                    >
+                      Reject
+                    </ButtonPending>
                   </button>
                 </div>
               </div>

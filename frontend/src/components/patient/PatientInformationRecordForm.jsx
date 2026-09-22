@@ -10,6 +10,7 @@ import {
 import { parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
+import { ButtonPending } from '../common/LoadingSpinner';
 
 function YesNoField({ value, onChange, name, disabled }) {
   return (
@@ -249,7 +250,9 @@ export default function PatientInformationRecordForm({ user, refreshUser }) {
       </div>
 
       <button type="submit" className="btn-primary" disabled={saving}>
-        {saving ? 'Saving…' : 'Save medical record'}
+        <ButtonPending pending={saving} pendingLabel="Saving…">
+          Save medical record
+        </ButtonPending>
       </button>
     </form>
   );

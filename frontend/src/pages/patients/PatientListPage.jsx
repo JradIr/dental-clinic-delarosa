@@ -22,6 +22,7 @@ import { PatientListMobileCard } from '../../components/staff/ListMobileCards';
 import { formatPatientEmail, isWalkInAccount } from '../../utils/patientAccount';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
+import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 const emptyForm = {
   email: '',
@@ -242,7 +243,9 @@ export default function PatientListPage() {
           </label>
           <div className="sm:col-span-2">
             <button type="submit" className="btn-primary" disabled={createMutation.isPending}>
-              Register patient
+              <ButtonPending pending={createMutation.isPending} pendingLabel="Registering…">
+                Register patient
+              </ButtonPending>
             </button>
           </div>
         </form>

@@ -11,6 +11,7 @@ import {
   sanitizeDecimalInput,
   sanitizeDigits,
 } from '../../utils/numericInput';
+import { ButtonPending, Spinner } from '../common/LoadingSpinner';
 
 function CopyValueRow({ label, value, mono = false }) {
   const [copied, setCopied] = useState(false);
@@ -355,7 +356,10 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
               />
             )}
             {ocr.isPending && (
-              <p className="text-sm text-clinic-muted">Reading receipt…</p>
+              <div className="flex items-center gap-2 text-sm text-clinic-muted">
+                <Spinner size="sm" tone="brand" label="Reading receipt" />
+                Reading receipt…
+              </div>
             )}
             {ocrHint && !ocr.isPending && (
               <p className="text-sm text-clinic-muted">{ocrHint}</p>
@@ -423,7 +427,13 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
                   cannotPay
                 }
               >
-                {submit.isPending ? 'Submitting…' : 'Submit proof'}
+                {submit.isPending ? (
+                  <ButtonPending pending pendingLabel="Submitting…">
+                    Submit proof
+                  </ButtonPending>
+                ) : (
+                  'Submit proof'
+                )}
               </button>
             </div>
           </form>

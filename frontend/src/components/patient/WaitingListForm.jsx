@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import AppointmentCalendar from './AppointmentCalendar';
 import ProcedureSelector from './ProcedureSelector';
+import { ButtonPending } from '../common/LoadingSpinner';
 import { toApiDate } from '../../utils/clinicDates';
 
 export default function WaitingListForm({ procedures = [], onSubmit, onCancel, loading }) {
@@ -61,7 +62,9 @@ export default function WaitingListForm({ procedures = [], onSubmit, onCancel, l
 
       <div className="flex gap-2">
         <button type="submit" className="btn-primary" disabled={loading}>
-          {loading ? 'Joining...' : 'Join waiting list'}
+          <ButtonPending pending={loading} pendingLabel="Joining…">
+            Join waiting list
+          </ButtonPending>
         </button>
         {onCancel && (
           <button type="button" className="btn-ghost" onClick={onCancel}>

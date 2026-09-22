@@ -7,6 +7,7 @@ import { useDentistProfiles, useUpdateDentistProfile } from '../../hooks/useDent
 import { usePermission } from '../../hooks/usePermission';
 import { parseApiError } from '../../utils/formatters';
 import { integerInputProps, sanitizeDigits } from '../../utils/numericInput';
+import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 function EditDentistProfileForm({ profile, onClose, onSaved }) {
   const update = useUpdateDentistProfile();
@@ -86,7 +87,9 @@ function EditDentistProfileForm({ profile, onClose, onSaved }) {
       </label>
       <div className="flex gap-2">
         <button type="submit" className="btn-primary btn-sm" disabled={update.isPending}>
-          Save
+          <ButtonPending pending={update.isPending} pendingLabel="Saving…">
+            Save
+          </ButtonPending>
         </button>
         <button type="button" className="btn-ghost btn-sm" onClick={onClose}>
           Cancel
@@ -116,6 +119,7 @@ export default function AdminDentistDirectoryPage() {
 
       <QueryState
         isLoading={profiles.isLoading}
+        isFetching={profiles.isFetching}
         isError={profiles.isError}
         error={profiles.error}
         onRetry={() => profiles.refetch()}

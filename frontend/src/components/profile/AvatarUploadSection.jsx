@@ -3,6 +3,7 @@ import { authService } from '../../services';
 import { parseApiError } from '../../utils/formatters';
 import { AVATAR_ACCEPT, validateAvatarFile } from '../../utils/avatar';
 import Avatar from '../common/Avatar';
+import { ButtonPending } from '../common/LoadingSpinner';
 
 export default function AvatarUploadSection({
   user,
@@ -105,7 +106,13 @@ export default function AvatarUploadSection({
             disabled={uploading}
             onClick={() => inputRef.current?.click()}
           >
-            {uploading ? 'Uploading…' : 'Upload photo'}
+            {uploading ? (
+              <ButtonPending pending pendingLabel="Uploading…">
+                Upload photo
+              </ButtonPending>
+            ) : (
+              'Upload photo'
+            )}
           </button>
           {hasCustomAvatar && (
             <button

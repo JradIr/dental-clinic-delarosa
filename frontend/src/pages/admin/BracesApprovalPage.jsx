@@ -177,7 +177,7 @@ export default function BracesApprovalPage() {
         ))}
       </div>
 
-      <QueryState isLoading={records.isLoading} isError={records.isError} error={records.error} onRetry={() => records.refetch()}>
+      <QueryState isLoading={records.isLoading} isFetching={records.isFetching} isError={records.isError} error={records.error} onRetry={() => records.refetch()}>
         <DataTable
           columns={columns}
           rows={records.data || []}

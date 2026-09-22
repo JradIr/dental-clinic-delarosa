@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import ErrorMessage from '../common/ErrorMessage';
+import { ButtonPending } from '../common/LoadingSpinner';
 import { CancelAppointmentSummary } from '../appointments/CancellationReasonDisplay';
 import { getCancellationFeeNotice } from '../../utils/cancellationBilling';
 import {
@@ -150,7 +151,9 @@ export default function CancelAppointmentModal({
               Go back
             </button>
             <button type="submit" className="btn-danger" disabled={submitting}>
-              {submitting ? 'Cancelling…' : 'Confirm cancellation'}
+              <ButtonPending pending={submitting} pendingLabel="Cancelling…" tone="danger">
+                Confirm cancellation
+              </ButtonPending>
             </button>
           </div>
         </form>

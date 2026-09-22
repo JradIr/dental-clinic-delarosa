@@ -9,6 +9,7 @@ import {
 import { parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
+import LoadingSpinner, { ButtonPending } from '../common/LoadingSpinner';
 
 export default function PaymentSettingsPanel({ canManage }) {
   const config = usePaymentConfig();
@@ -79,7 +80,7 @@ export default function PaymentSettingsPanel({ canManage }) {
   };
 
   if (config.isLoading) {
-    return <p className="text-sm text-clinic-muted">Loading payment settings…</p>;
+    return <LoadingSpinner label="Loading payment settings…" className="!py-8" />;
   }
 
   if (config.isError) {
@@ -173,7 +174,11 @@ export default function PaymentSettingsPanel({ canManage }) {
         {canManage && (
           <label className="mt-3 block">
             <span className="btn-outline btn-sm inline-flex cursor-pointer">
-              {uploadQr.isPending ? 'Uploading…' : 'Upload QR image'}
+              {uploadQr.isPending ? (
+                <ButtonPending pending pendingLabel="Uploading…">Upload QR image</ButtonPending>
+              ) : (
+                'Upload QR image'
+              )}
             </span>
             <input
               type="file"
@@ -193,7 +198,9 @@ export default function PaymentSettingsPanel({ canManage }) {
           onClick={handleSave}
           disabled={update.isPending}
         >
-          Save payment settings
+          <ButtonPending pending={update.isPending} pendingLabel="Saving…">
+            Save payment settings
+          </ButtonPending>
         </button>
       )}
     </div>

@@ -6,6 +6,7 @@ import {
   useUploadMedicalAttachment,
 } from '../../hooks/useMedicalAttachments';
 import { formatDateTime, parseApiError } from '../../utils/formatters';
+import { ButtonPending } from '../common/LoadingSpinner';
 
 export default function MedicalFilesSection() {
   const fileInputRef = useRef(null);
@@ -79,7 +80,9 @@ export default function MedicalFilesSection() {
           />
         </label>
         <button type="submit" className="btn-primary btn-sm" disabled={uploadMutation.isPending}>
-          {uploadMutation.isPending ? 'Uploading…' : 'Upload file'}
+          <ButtonPending pending={uploadMutation.isPending} pendingLabel="Uploading…">
+            Upload file
+          </ButtonPending>
         </button>
       </form>
 

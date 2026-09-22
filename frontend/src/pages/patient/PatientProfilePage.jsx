@@ -15,6 +15,7 @@ import InformedConsentForm from '../../components/patient/InformedConsentForm';
 import { getMissingProfileFields, needsProfileCompletion, SEX_OPTIONS } from '../../utils/patientDemographics';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
+import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 const TABS = [
   { id: 'profile', label: 'Profile' },
@@ -162,7 +163,9 @@ function ProfileDetailsForm({ user, refreshUser }) {
         />
       </label>
       <button type="submit" className="btn-primary" disabled={saving}>
-        {saving ? 'Saving…' : 'Save personal info'}
+        <ButtonPending pending={saving} pendingLabel="Saving…">
+          Save personal info
+        </ButtonPending>
       </button>
     </form>
   );

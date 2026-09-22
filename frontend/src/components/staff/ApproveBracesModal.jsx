@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import ErrorMessage from '../common/ErrorMessage';
+import { ButtonPending } from '../common/LoadingSpinner';
 import { PAYMENT_METHODS } from '../../utils/constants';
 import { formatPrice } from '../../utils/formatters';
 
@@ -80,7 +81,9 @@ export default function ApproveBracesModal({ open, record, onClose, onConfirm, s
               Cancel
             </button>
             <button type="submit" className="btn-primary" disabled={submitting}>
-              {submitting ? 'Approving…' : 'Approve & create bill'}
+              <ButtonPending pending={submitting} pendingLabel="Approving…">
+                Approve & create bill
+              </ButtonPending>
             </button>
           </div>
         </form>

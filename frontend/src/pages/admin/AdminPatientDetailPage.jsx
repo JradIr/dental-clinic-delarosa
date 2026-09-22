@@ -69,6 +69,7 @@ import {
   decimalInputProps,
   integerInputProps,
 } from '../../utils/numericInput';
+import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 const TABS = [
   { id: 'clinical_chart', label: 'Clinical chart' },
@@ -531,7 +532,9 @@ export default function AdminPatientDetailPage() {
                 </label>
                 <div className="flex gap-2 sm:col-span-2">
                   <button type="submit" className="btn-primary btn-sm" disabled={updateMutation.isPending}>
-                    Save
+                    <ButtonPending pending={updateMutation.isPending} pendingLabel="Saving…">
+                      Save
+                    </ButtonPending>
                   </button>
                   <button type="button" className="btn-ghost btn-sm" onClick={() => setEditForm(null)}>
                     Cancel

@@ -14,6 +14,7 @@ import { PAYMENT_METHODS, PAYMENT_STATUS_FILTERS } from '../../utils/constants';
 import { formatDate, formatPrice, parseApiError } from '../../utils/formatters';
 import { getPaymentStatusLabel } from '../../utils/appointmentStatus';
 import { decimalInputProps, sanitizeDecimalInput } from '../../utils/numericInput';
+import { ButtonPending } from '../../components/common/LoadingSpinner';
 import BillingReceiptModal from '../../components/billing/BillingReceiptModal';
 import ReceiptButton from '../../components/billing/ReceiptButton';
 
@@ -265,7 +266,9 @@ export default function BillingPage() {
           </label>
           <div className="sm:col-span-2">
             <button type="submit" className="btn-primary" disabled={createMutation.isPending}>
-              Create record
+              <ButtonPending pending={createMutation.isPending} pendingLabel="Creating…">
+                Create record
+              </ButtonPending>
             </button>
           </div>
         </form>
@@ -300,6 +303,7 @@ export default function BillingPage() {
 
       <QueryState
         isLoading={billing.isLoading}
+        isFetching={billing.isFetching}
         isError={billing.isError}
         error={billing.error}
         onRetry={() => billing.refetch()}

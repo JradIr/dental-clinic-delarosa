@@ -4,6 +4,7 @@ import { useCreateWalkInPatient } from '../../hooks/usePatients';
 import { parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
+import { ButtonPending } from '../common/LoadingSpinner';
 
 const emptyWalkInForm = {
   first_name: '',
@@ -161,7 +162,9 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
 
       <div className={`flex flex-wrap gap-2 ${compact ? '' : 'sm:col-span-2'}`}>
         <button type="submit" className="btn-primary" disabled={createMutation.isPending}>
-          {createMutation.isPending ? 'Registering…' : 'Register walk-in'}
+          <ButtonPending pending={createMutation.isPending} pendingLabel="Registering…">
+            Register walk-in
+          </ButtonPending>
         </button>
         {onCancel && (
           <button type="button" className="btn-ghost" onClick={onCancel}>

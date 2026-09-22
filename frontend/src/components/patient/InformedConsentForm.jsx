@@ -11,6 +11,7 @@ import {
 } from '../../config/patientIntake';
 import { QUERY_KEYS } from '../../utils/constants';
 import { formatDate, formatDateTime, parseApiError } from '../../utils/formatters';
+import { ButtonPending } from '../common/LoadingSpinner';
 
 function consentGenderLabel(sex) {
   if (sex === 'male') return 'M';
@@ -175,7 +176,9 @@ export default function InformedConsentForm({ user }) {
           </p>
 
           <button type="submit" className="btn-primary" disabled={submitting || consent.isFetching}>
-            {submitting ? 'Saving…' : 'Sign informed consent'}
+            <ButtonPending pending={submitting} pendingLabel="Saving…">
+              Sign informed consent
+            </ButtonPending>
           </button>
         </form>
       )}
