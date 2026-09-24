@@ -39,6 +39,25 @@ def compute_age(date_of_birth):
     )
 
 
+def validate_patient_birth_date(value):
+    if value is None:
+        return value
+    today = date.today()
+    if value > today:
+        raise serializers.ValidationError(
+            "Date of birth cannot be after the current year."
+        )
+    try:
+        earliest = today.replace(year=today.year - 120)
+    except ValueError:
+        earliest = today.replace(year=today.year - 120, day=28)
+    if value < earliest:
+        raise serializers.ValidationError(
+            "Date of birth is too far from the current year."
+        )
+    return value
+
+
 def upsert_patient_profile(user, profile_data):
     if not profile_data or not user.is_patient_user:
         return
@@ -300,6 +319,9 @@ class WalkInPatientCreateSerializer(serializers.Serializer):
     def validate_phone(self, value):
         return _ph_mobile_or_error(value, required=True)
 
+    def validate_date_of_birth(self, value):
+        return validate_patient_birth_date(value)
+
     def validate_emergency_contact_phone(self, value):
         return _ph_mobile_or_error(value, required=False)
 
@@ -381,6 +403,9 @@ class PublicRegisterSerializer(serializers.ModelSerializer):
 
     def validate_phone(self, value):
         return _ph_mobile_or_error(value, required=False)
+
+    def validate_date_of_birth(self, value):
+        return validate_patient_birth_date(value)
 
     def validate_emergency_contact_phone(self, value):
         return _ph_mobile_or_error(value, required=False)
@@ -503,6 +528,9 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         # Patients need a phone to book; if they send one it must be a PH mobile.
         # Blank is allowed for staff profiles / partial updates.
         return _ph_mobile_or_error(value, required=False)
+
+    def validate_date_of_birth(self, value):
+        return validate_patient_birth_date(value)
 
     def validate_emergency_contact_phone(self, value):
         return _ph_mobile_or_error(value, required=False)
