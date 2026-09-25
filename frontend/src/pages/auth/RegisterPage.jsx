@@ -33,16 +33,15 @@ export default function RegisterPage() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const bothFilled = form.password.length > 0 && form.password_confirm.length > 0;
+  const passwordsMatch = bothFilled && form.password === form.password_confirm;
+  const passwordsMismatch = bothFilled && form.password !== form.password_confirm;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorToast(null);
 
     if (form.password !== form.password_confirm) {
-      setErrorToast({
-        title: 'Registration Failed',
-        message: 'Passwords do not match. Please try again.',
-      });
-      setForm(clearPasswords);
       return;
     }
 
@@ -134,7 +133,10 @@ export default function RegisterPage() {
           </div>
 
           <div className="patient-auth-field">
-            <label className="patient-auth-label" htmlFor="password_confirm">
+            <label
+              className={`patient-auth-label${passwordsMismatch ? ' patient-auth-label--invalid' : ''}`}
+              htmlFor="password_confirm"
+            >
               Confirm Password
             </label>
             <div className="patient-auth-input-wrap">
@@ -147,8 +149,23 @@ export default function RegisterPage() {
                 autoComplete="new-password"
                 disabled={loading}
                 variant="patient"
+                matched={passwordsMatch}
+                invalid={passwordsMismatch}
+                describedBy={passwordsMismatch ? 'password_confirm-error' : undefined}
+                className={
+                  passwordsMismatch
+                    ? 'patient-auth-input--invalid'
+                    : passwordsMatch
+                      ? 'patient-auth-input--valid'
+                      : ''
+                }
               />
             </div>
+            {passwordsMismatch && (
+              <p id="password_confirm-error" className="patient-auth-field-error" role="alert">
+                It looks like the passwords do not match. Please try again.
+              </p>
+            )}
           </div>
 
           <PatientAuthButton loading={loading} icon={FaUserPlus} disabled={loading}>

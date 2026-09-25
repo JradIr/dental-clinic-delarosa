@@ -108,6 +108,35 @@
   box-shadow: 0 0 0 3px rgb(0 163 163 / 0.15);
 }
 
+.patient-auth-input--invalid {
+  border-color: var(--color-danger);
+}
+
+.patient-auth-input--invalid:focus {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgb(185 28 28 / 0.15);
+}
+
+.patient-auth-input--valid {
+  border-color: var(--color-success);
+}
+
+.patient-auth-input--valid:focus {
+  border-color: var(--color-success);
+  box-shadow: 0 0 0 3px rgb(15 118 110 / 0.15);
+}
+
+.patient-auth-label--invalid {
+  color: var(--color-danger);
+}
+
+.patient-auth-field-error {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--color-danger);
+}
+
 .patient-auth-input:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -130,8 +159,13 @@
   transition: color 0.15s;
 }
 
-.patient-auth-toggle:hover:not(:disabled) {
+.patient-auth-toggle:hover:not(:disabled):not(.is-matched) {
   color: var(--color-text-link);
+}
+
+.patient-auth-toggle.is-matched {
+  color: var(--color-success);
+  pointer-events: none;
 }
 
 .patient-auth-forgot {
