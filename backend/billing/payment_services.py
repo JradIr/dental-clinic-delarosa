@@ -91,10 +91,8 @@ def get_payment_info_payload(request):
         ),
         "has_qr": bool(config.gcash_qr),
         "instructions": (
-            "Send the exact amount via GCash to the account below "
-            "(scan the QR or use Send Money with the number and name). "
-            "Then upload a clear screenshot of your GCash receipt. "
-            "The reference number is read automatically for staff review."
+            "Send the exact amount, then upload a clear GCash receipt. "
+            "The reference number is read automatically."
         ),
     }
 

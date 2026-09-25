@@ -232,7 +232,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
       <div
         role="dialog"
         aria-modal="true"
-        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:p-6"
       >
         <h2 className="text-xl font-bold text-clinic-heading">Pay with GCash</h2>
         <p className="mt-1 text-sm text-clinic-subtle">
@@ -301,7 +301,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
                 front desk.
               </p>
             ) : (
-              <div className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/50 p-4">
+              <div className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/50 p-3 sm:p-4">
                 <p className="text-sm font-semibold text-clinic-heading">Send payment to</p>
 
                 <CopyValueRow label="GCash account name" value={info.gcash_account_name} />
@@ -312,16 +312,15 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
                     <p className="text-caption font-medium uppercase text-clinic-muted">
                       Or scan QR code
                     </p>
-                    <div className="flex justify-center">
+                    <div className="mx-auto aspect-square w-full max-w-[16rem] overflow-hidden rounded-lg border border-clinic-100 bg-white sm:max-w-[18rem]">
                       <img
                         src={info.gcash_qr_url}
                         alt="Clinic GCash QR code"
-                        className="h-44 w-44 rounded-lg border border-clinic-100 bg-white object-contain"
+                        className="h-full w-full origin-center scale-150 object-cover object-center"
                       />
                     </div>
                     <p className="text-center text-xs text-clinic-muted">
-                      QR blurry or not scanning? Use Send Money with the account name and number
-                      above.
+                      If it will not scan, use Send Money with the name and number above.
                     </p>
                   </div>
                 )}
