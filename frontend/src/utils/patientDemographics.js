@@ -30,6 +30,29 @@ export function needsProfileCompletion(user) {
   return getMissingProfileFields(user).length > 0;
 }
 
+function isoDate(date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function todayIso() {
+  return isoDate(new Date());
+}
+
+export function minBirthIso() {
+  const earliest = new Date();
+  earliest.setFullYear(earliest.getFullYear() - 120);
+  return isoDate(earliest);
+}
+
+export function birthDateError(value, { required = false } = {}) {
+  if (!value) return required ? 'Date of birth is required.' : '';
+  if (value > todayIso()) return 'Date of birth cannot be after the current year.';
+  if (value < minBirthIso()) return 'Date of birth is too far from the current year.';
+  return '';
+}
+
 export function formatMissingProfileFields(user) {
   const labels = getMissingProfileFields(user).map(
     (field) => PROFILE_FIELD_LABELS[field] || field

@@ -12,7 +12,14 @@ import { parseApiError } from '../../utils/formatters';
 import MedicalFilesSection from '../../components/patient/MedicalFilesSection';
 import PatientInformationRecordForm from '../../components/patient/PatientInformationRecordForm';
 import InformedConsentForm from '../../components/patient/InformedConsentForm';
-import { getMissingProfileFields, needsProfileCompletion, SEX_OPTIONS } from '../../utils/patientDemographics';
+import {
+  birthDateError,
+  getMissingProfileFields,
+  minBirthIso,
+  needsProfileCompletion,
+  SEX_OPTIONS,
+  todayIso,
+} from '../../utils/patientDemographics';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 import { ButtonPending } from '../../components/common/LoadingSpinner';
@@ -59,6 +66,11 @@ function ProfileDetailsForm({ user, refreshUser }) {
     const phoneErr = phMobileError(form.phone, { required: true });
     if (phoneErr) {
       setError(phoneErr);
+      return;
+    }
+    const dobErr = birthDateError(form.date_of_birth, { required: true });
+    if (dobErr) {
+      setError(dobErr);
       return;
     }
     setSaving(true);
@@ -128,13 +140,15 @@ function ProfileDetailsForm({ user, refreshUser }) {
         <input
           className={`input ${missingFields.has('date_of_birth') ? MISSING_FIELD_CLASS : ''}`}
           type="date"
+          min={minBirthIso()}
+          max={todayIso()}
           value={form.date_of_birth}
           onChange={(e) => setForm((p) => ({ ...p, date_of_birth: e.target.value }))}
           required
           disabled={saving}
         />
       </label>
-      {user.age != null && (
+      {user.age != null && user.age >= 0 && (
         <p className="text-sm text-clinic-body">Age: {user.age} years</p>
       )}
       <label className="label">

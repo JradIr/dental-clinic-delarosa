@@ -57,8 +57,11 @@ import { formatPatientEmail, isWalkInAccount } from '../../utils/patientAccount'
 import {
   CIVIL_STATUS_OPTIONS,
   SEX_OPTIONS,
+  birthDateError,
   formatCivilStatus,
   formatSex,
+  minBirthIso,
+  todayIso,
 } from '../../utils/patientDemographics';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import {
@@ -161,6 +164,11 @@ export default function AdminPatientDetailPage() {
     const emergencyErr = phMobileError(editForm.emergency_contact_phone, { allowBlank: true });
     if (emergencyErr) {
       setError(emergencyErr);
+      return;
+    }
+    const dobErr = birthDateError(editForm.date_of_birth);
+    if (dobErr) {
+      setError(dobErr);
       return;
     }
     try {
@@ -449,6 +457,8 @@ export default function AdminPatientDetailPage() {
                   <input
                     className="input"
                     type="date"
+                    min={minBirthIso()}
+                    max={todayIso()}
                     value={editForm.date_of_birth}
                     onChange={(e) => setEditForm((f) => ({ ...f, date_of_birth: e.target.value }))}
                   />

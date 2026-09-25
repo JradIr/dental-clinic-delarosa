@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ErrorMessage from '../common/ErrorMessage';
 import { useCreateWalkInPatient } from '../../hooks/usePatients';
 import { parseApiError } from '../../utils/formatters';
+import { birthDateError, minBirthIso, todayIso } from '../../utils/patientDemographics';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 import { ButtonPending } from '../common/LoadingSpinner';
@@ -34,6 +35,11 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
     const emergencyErr = phMobileError(form.emergency_contact_phone, { allowBlank: true });
     if (emergencyErr) {
       setError(emergencyErr);
+      return;
+    }
+    const dobErr = birthDateError(form.date_of_birth);
+    if (dobErr) {
+      setError(dobErr);
       return;
     }
     const payload = {
@@ -118,6 +124,8 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
         <input
           className="input"
           type="date"
+          min={minBirthIso()}
+          max={todayIso()}
           value={form.date_of_birth}
           onChange={(e) => setForm((f) => ({ ...f, date_of_birth: e.target.value }))}
         />
