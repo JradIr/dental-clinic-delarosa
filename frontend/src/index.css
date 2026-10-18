@@ -243,18 +243,20 @@
 
   .patient-page > * + *,
   .patient-dashboard > * + *,
+  .patient-dashboard > * > * + *,
   .patient-page .patient-page-stack > * + * {
-    margin-top: 2rem;
-    padding-top: 2rem;
+    margin-top: 2.75rem;
+    padding-top: 2.75rem;
     border-top: 1px solid var(--dash-divider);
   }
 
   @media (min-width: 640px) {
     .patient-page > * + *,
     .patient-dashboard > * + *,
+    .patient-dashboard > * > * + *,
     .patient-page .patient-page-stack > * + * {
-      margin-top: 2.4rem;
-      padding-top: 2.4rem;
+      margin-top: 3.25rem;
+      padding-top: 3.25rem;
     }
   }
 
@@ -486,8 +488,8 @@
 
   @media (max-width: 639px) {
     .dash-stat + .dash-stat {
-      margin-top: 0.9rem;
-      padding-top: 0.9rem;
+      margin-top: 1.35rem;
+      padding-top: 1.35rem;
       border-top: 1px solid var(--dash-divider);
     }
   }
@@ -647,8 +649,8 @@
 
   @media (max-width: 1023px) {
     .patient-dashboard__primary > .patient-dashboard__section:not(.patient-dashboard__focus) {
-      margin-top: 2rem;
-      padding-top: 2rem;
+      margin-top: 2.75rem;
+      padding-top: 2.75rem;
       border-top: 1px solid var(--dash-divider);
     }
   }
