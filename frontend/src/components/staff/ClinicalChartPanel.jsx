@@ -42,6 +42,7 @@ export default function ClinicalChartPanel({
   deleteTreatment,
   onMessage,
   onError,
+  onChartDirty,
 }) {
   const attachments = usePatientMedicalAttachments(patientId, Boolean(patientId));
   const consent = usePatientInformedConsent(patientId, Boolean(patientId));
@@ -236,6 +237,7 @@ export default function ClinicalChartPanel({
           canEdit={canEditChart}
           onMessage={onMessage}
           onError={onError}
+          onDirtyChange={onChartDirty}
         />
       </section>
 

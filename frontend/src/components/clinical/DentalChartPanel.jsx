@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   APPLIANCE_OPTIONS,
   LEGEND_CODES,
@@ -75,10 +75,28 @@ const EMPTY_CHART = {
   tmd: {},
 };
 
-export default function DentalChartPanel({ patientId, canEdit, onMessage, onError }) {
+function chartSnapshot(chartData) {
+  const source = chartData || EMPTY_CHART;
+  return JSON.stringify({
+    tooth_markings: source.tooth_markings || {},
+    periodontal: source.periodontal || {},
+    occlusion: source.occlusion || {},
+    appliances: source.appliances || {},
+    tmd: source.tmd || {},
+  });
+}
+
+export default function DentalChartPanel({ patientId, canEdit, onMessage, onError, onDirtyChange }) {
   const chart = useDentalChart(patientId);
   const updateChart = useUpdateDentalChart(patientId);
   const [draft, setDraft] = useState(null);
+  const dirty = Boolean(draft) && chartSnapshot(draft) !== chartSnapshot(chart.data);
+
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
 
   const setMarking = (tooth, code) => {
     setDraft((prev) => {
@@ -100,7 +118,7 @@ export default function DentalChartPanel({ patientId, canEdit, onMessage, onErro
   };
 
   const handleSave = async () => {
-    if (!draft) return;
+    if (!draft || !dirty) return;
     try {
       await updateChart.mutateAsync(draft);
       setDraft(null);
@@ -123,7 +141,7 @@ export default function DentalChartPanel({ patientId, canEdit, onMessage, onErro
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="font-semibold text-clinic-heading">Dental record chart</h4>
-              {canEdit && draft && (
+              {canEdit && dirty && (
                 <button
                   type="button"
                   className="btn-primary btn-sm"

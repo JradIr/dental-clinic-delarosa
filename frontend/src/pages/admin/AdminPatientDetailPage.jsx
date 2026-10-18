@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import DataTable from '../../components/common/DataTable';
 import PatientDetailAppointmentCard from '../../components/staff/PatientDetailAppointmentCard';
@@ -91,6 +91,26 @@ export default function AdminPatientDetailPage() {
   const { path } = useStaffPaths();
   const { can } = usePermission();
   const [tab, setTab] = useState('clinical_chart');
+  const [chartDirty, setChartDirty] = useState(false);
+  const handleChartDirty = useCallback((dirty) => {
+    setChartDirty(Boolean(dirty));
+  }, []);
+  const confirmLeaveChart = () => {
+    if (!chartDirty) return true;
+    return window.confirm(
+      'You have unsaved dental record chart or periodontal screening changes. Leave without saving?',
+    );
+  };
+
+  useEffect(() => {
+    if (!chartDirty) return undefined;
+    const warnBeforeUnload = (event) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warnBeforeUnload);
+    return () => window.removeEventListener('beforeunload', warnBeforeUnload);
+  }, [chartDirty]);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [receiptRecord, setReceiptRecord] = useState(null);
@@ -265,7 +285,13 @@ export default function AdminPatientDetailPage() {
         title={p ? p.full_name || `${p.first_name} ${p.last_name}`.trim() || p.email : 'Patient record'}
         subtitle={p ? formatPatientEmail(p) : ''}
         actions={
-          <Link to={path('/patients')} className="btn-outline btn-sm">
+          <Link
+            to={path('/patients')}
+            className="btn-outline btn-sm"
+            onClick={(event) => {
+              if (!confirmLeaveChart()) event.preventDefault();
+            }}
+          >
             ← Back to patients
           </Link>
         }
@@ -291,7 +317,10 @@ export default function AdminPatientDetailPage() {
                     ? 'border-clinic-500 text-clinic-700'
                     : 'border-transparent text-clinic-subtle hover:text-clinic-body'
                 }`}
-                onClick={() => setTab(t.id)}
+                onClick={() => {
+                  if (t.id !== tab && !confirmLeaveChart()) return;
+                  setTab(t.id);
+                }}
               >
                 {t.label}
               </button>
@@ -315,6 +344,7 @@ export default function AdminPatientDetailPage() {
             deleteTreatment={deleteTreatment}
             onMessage={setMessage}
             onError={(err) => setError(parseApiError(err))}
+            onChartDirty={handleChartDirty}
           />
         )}
 
