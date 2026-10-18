@@ -247,6 +247,19 @@ class ReceptionistStaffManagementTestCase(APITestCase):
         response = self.client.delete(f"/api/users/users/{self.admin.id}/")
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
+    def test_admin_cannot_drop_permissions_view(self):
+        from users.models import ClinicPermission, RolePermission
+
+        self._auth("admin-staff-mgmt@test.com")
+        admin_role = Role.objects.get(slug=Role.ADMIN)
+        link = RolePermission.objects.get(
+            role=admin_role,
+            permission=ClinicPermission.objects.get(codename="permissions.view"),
+        )
+        response = self.client.delete(f"/api/users/role-permissions/{link.id}/")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(RolePermission.objects.filter(pk=link.id).exists())
+
     def test_receptionist_cannot_deactivate_self(self):
         self._auth("recep-staff-mgmt@test.com")
         response = self.client.delete(f"/api/users/users/{self.receptionist.id}/")

@@ -5,6 +5,7 @@ from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import generics, status, viewsets
+from rest_framework.exceptions import ValidationError
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -389,6 +390,7 @@ class ClinicPermissionViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = ClinicPermissionSerializer
     permission_classes = [HasClinicPermission]
     required_permissions = ["permissions.view"]
+    pagination_class = None
 
 
 class RolePermissionViewSet(viewsets.ModelViewSet):
@@ -398,6 +400,15 @@ class RolePermissionViewSet(viewsets.ModelViewSet):
     serializer_class = RolePermissionSerializer
     permission_classes = [HasClinicPermission]
     required_permissions = ["permissions.manage"]
+    pagination_class = None
+
+    def perform_destroy(self, instance):
+        if (
+            instance.role.slug == Role.ADMIN
+            and instance.permission.codename == "permissions.view"
+        ):
+            raise ValidationError("The Admin role must keep permissions.view.")
+        super().perform_destroy(instance)
 
 
 class UserViewSet(viewsets.ModelViewSet):

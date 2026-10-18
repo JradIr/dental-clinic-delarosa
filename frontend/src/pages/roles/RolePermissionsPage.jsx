@@ -10,7 +10,14 @@ import {
   useRole,
   useRolePermissions,
 } from '../../hooks/useRoles';
+import { ROLES } from '../../utils/constants';
 import { parseApiError } from '../../utils/formatters';
+
+const LOCKED_ADMIN_PERMISSION = 'permissions.view';
+
+function isLockedAdminPermission(role, permission) {
+  return role?.slug === ROLES.ADMIN && permission?.codename === LOCKED_ADMIN_PERMISSION;
+}
 
 export default function RolePermissionsPage() {
   const { id } = useParams();
@@ -26,8 +33,10 @@ export default function RolePermissionsPage() {
   const allPermissions = permissionsQuery.data || [];
   const rolePermissions = rolePermissionsQuery.data || [];
 
-  const assignedIds = new Set(rolePermissions.map((rp) => rp.permission?.id || rp.permission_id));
-  const available = allPermissions.filter((p) => !assignedIds.has(p.id));
+  const assignedIds = new Set(
+    rolePermissions.map((rp) => String(rp.permission?.id ?? rp.permission_id)),
+  );
+  const available = allPermissions.filter((p) => !assignedIds.has(String(p.id)));
 
   const grouped = allPermissions.reduce((acc, p) => {
     if (!acc[p.module]) acc[p.module] = [];
@@ -45,12 +54,27 @@ export default function RolePermissionsPage() {
     rolePermissionsQuery.refetch();
   };
 
-  const handleAssign = (permissionId) => {
-    assignMutation.mutate({ role: Number(id), permission_id: permissionId });
+  const refreshPermissionLists = () => Promise.all([
+    rolePermissionsQuery.refetch(),
+    permissionsQuery.refetch(),
+  ]);
+
+  const handleAssign = async (permissionId) => {
+    try {
+      await assignMutation.mutateAsync({ role: Number(id), permission_id: permissionId });
+      await refreshPermissionLists();
+    } catch {
+      // Shown through mutationError.
+    }
   };
 
-  const handleRemove = (rpId) => {
-    removeMutation.mutate(rpId);
+  const handleRemove = async (rpId) => {
+    try {
+      await removeMutation.mutateAsync(rpId);
+      await refreshPermissionLists();
+    } catch {
+      // Shown through mutationError.
+    }
   };
 
   const mutationError = assignMutation.error || removeMutation.error;
@@ -89,14 +113,18 @@ export default function RolePermissionsPage() {
                       <span className="min-w-0 break-words">
                         {rp.permission?.codename || rp.permission?.name}
                       </span>
-                      <button
-                        type="button"
-                        className="btn-ghost btn-sm shrink-0 self-start text-red-600 sm:self-auto"
-                        onClick={() => handleRemove(rp.id)}
-                        disabled={removeMutation.isPending}
-                      >
-                        Remove
-                      </button>
+                      {isLockedAdminPermission(role, rp.permission) ? (
+                        <span className="shrink-0 text-xs text-clinic-subtle">Required for Admin</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn-ghost btn-sm shrink-0 self-start text-red-600 sm:self-auto"
+                          onClick={() => handleRemove(rp.id)}
+                          disabled={removeMutation.isPending}
+                        >
+                          Remove
+                        </button>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -108,11 +136,14 @@ export default function RolePermissionsPage() {
               {available.length === 0 ? (
                 <p className="text-sm text-clinic-subtle">All permissions are already assigned.</p>
               ) : (
-                Object.entries(grouped).map(([module, perms]) => (
+                Object.entries(grouped).map(([module, perms]) => {
+                  const open = perms.filter((p) => !assignedIds.has(String(p.id)));
+                  if (open.length === 0) return null;
+                  return (
                   <div key={module} className="mb-4">
                     <h4 className="mb-2 text-sm font-medium uppercase text-clinic-subtle">{module}</h4>
                     <ul className="space-y-1">
-                      {perms.filter((p) => !assignedIds.has(p.id)).map((p) => (
+                      {open.map((p) => (
                         <li
                           key={p.id}
                           className="flex flex-col gap-2 rounded-lg px-2 py-2 text-sm hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
@@ -132,7 +163,8 @@ export default function RolePermissionsPage() {
                       ))}
                     </ul>
                   </div>
-                ))
+                  );
+                })
               )}
             </section>
           </>
