@@ -71,11 +71,11 @@ export default function TimeSlotPicker({
                 <p className="text-sm font-medium text-clinic-heading">Total: {formatPrice(totalAmount)}</p>
                 <span className="badge mt-2 bg-emerald-100 text-emerald-800">Compatible · Available</span>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex w-full flex-col gap-2 sm:w-56 sm:shrink-0">
                 {mode === 'reschedule' ? (
                   <button
                     type="button"
-                    className="btn-primary btn-sm"
+                    className="btn-primary min-h-12 w-full px-4 py-3 text-base"
                     disabled={booking}
                     onClick={() => onSelectSlot?.(slot.start_time)}
                   >
@@ -85,7 +85,7 @@ export default function TimeSlotPicker({
                   <>
                     <button
                       type="button"
-                      className="btn-primary btn-sm"
+                      className="btn-primary min-h-12 w-full px-4 py-3 text-base"
                       disabled={booking}
                       onClick={() => onBook('paid', slot.start_time)}
                     >
@@ -93,7 +93,7 @@ export default function TimeSlotPicker({
                     </button>
                     <button
                       type="button"
-                      className="btn-outline btn-sm"
+                      className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-amber-700 bg-amber-400 px-4 py-3 text-base font-semibold text-amber-950 transition-colors hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                       disabled={booking}
                       onClick={() => onBook('pencil', slot.start_time)}
                     >
@@ -103,7 +103,7 @@ export default function TimeSlotPicker({
                 ) : (
                   <button
                     type="button"
-                    className="btn-primary btn-sm"
+                    className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-amber-700 bg-amber-400 px-4 py-3 text-base font-semibold text-amber-950 transition-colors hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={booking}
                     onClick={() => onBook('pencil', slot.start_time)}
                   >
