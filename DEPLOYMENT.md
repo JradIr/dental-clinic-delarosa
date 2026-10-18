@@ -124,7 +124,7 @@ Database backups are handled at the **infrastructure level** in Aiven — not in
 1. Open your Aiven project → **PostgreSQL service** → **Backups**.
 2. Enable **automated backups** (daily snapshots are the default on paid plans).
 3. Retention and restore are managed in the Aiven console (point-in-time / snapshot restore).
-4. No in-app backup UI is required; REQ024 is satisfied by this hosted configuration.
+4. There is no in-app “Backup now.” Admins see the explanation under **System Settings → Backups** (`/admin/settings`). REQ024 in the paper / defense notes is this hosted backup; the traceability matrix lists it as REQ028.
 
 For disaster recovery: create a new service or restore from backup in Aiven, then update `DATABASE_URL` on Render if the connection endpoint changes.
 
@@ -244,6 +244,16 @@ curl -s https://your-api.onrender.com/api/health/ | jq .ocr
 ```
 
 ---
+
+## Staff sessions
+
+Admin, receptionist, and dentist accounts allow **one live session**.
+
+- Closing the browser tab calls logout (a beacon). Switching apps or tabs inside the site does not sign them out.
+- A second login while the account was used in the last **15 minutes** and still has a valid refresh token returns: “This account is currently in use.”
+- If the session has been idle longer than that (no API calls), the next login is allowed and the old token is revoked.
+- Patients are not limited to one session.
+- This uses `users.last_active_at` from migration `0022_user_last_active_at`. Render’s `preDeployCommand` runs `migrate`. If that column is missing, staff login will error until migrate finishes.
 
 ## Security
 

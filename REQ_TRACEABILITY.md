@@ -26,7 +26,7 @@ Use with [DEFENSE_CHECKLIST.md](./DEFENSE_CHECKLIST.md) for demo prep.
 | REQ001 | Admin / clinic manager accounts | ✅ | `/admin` · Manage Accounts · Roles | Assign **Administrator** role in UI |
 | REQ002 | Receptionist accounts | ✅ | `/receptionist` · Add Staff | Front desk portal |
 | REQ003 | Patient self-registration & login | ✅ | `/register` · `/login` | JWT auth; email + password |
-| REQ004 | Role-based access control | ✅ | All portals · Permissions | Admin / receptionist / dentist / patient |
+| REQ004 | Role-based access control | ✅ | All portals · Permissions | Admin / receptionist / dentist / patient. Staff: one live session (tab close signs out; idle about 15 minutes). Patients may use more than one device. |
 
 ---
 
@@ -42,7 +42,7 @@ Use with [DEFENSE_CHECKLIST.md](./DEFENSE_CHECKLIST.md) for demo prep.
 | REQ009 | Pencil (temporary) hold ~4 hours | ✅ | Book flow · `expire_pencil_bookings` cron | Pay via GCash to confirm |
 | REQ009b | Walk-in / staff booking | ✅ | `/receptionist/appointments/book` | Staff bypass patient rules |
 | REQ009c | Appointment statuses | ✅ | Appointments · filters | Pending, pencil, confirmed, cancelled, completed, no-show |
-| REQ009d | One upcoming appointment (online) | ✅ | Book page · API validation | Anti-spam; cancel to rebook |
+| REQ009d | One unpaid pencil hold (online) | ✅ | Book page · API validation | A second unpaid pencil is blocked until the patient pays, cancels, or the hold expires. A confirmed visit does not block another booking. |
 
 ---
 
@@ -89,7 +89,7 @@ Use with [DEFENSE_CHECKLIST.md](./DEFENSE_CHECKLIST.md) for demo prep.
 | REQ025 | Appointment reminders (email) | ⚠️ | `send_appointment_reminders` cron | Needs **Resend/SMTP** on Render |
 | REQ026 | In-app notifications | ✅ | Notifications pages · bell icon | Works without email |
 | REQ027 | Follow-up reminders | ⚠️ | `send_follow_up_reminders` cron | Same email dependency |
-| REQ028 | Automated database backups | ⚠️ | **Aiven console** | [DEPLOYMENT.md](./DEPLOYMENT.md#automated-backups-via-aiven-postgresql-req024) — not in-app button |
+| REQ028 | Automated database backups | ⚠️ | **System Settings → Backups** · Aiven console | Daily Aiven snapshots. The admin tab explains this. There is no in-app “Backup now.” See [DEPLOYMENT.md](./DEPLOYMENT.md#automated-backups-via-aiven-postgresql-req024). |
 
 ---
 
@@ -109,7 +109,7 @@ Use with [DEFENSE_CHECKLIST.md](./DEFENSE_CHECKLIST.md) for demo prep.
 | Topic | Status | Evidence |
 |-------|--------|----------|
 | Responsive UI | ✅ | Patient bottom nav; staff sidebar; `DEFENSE_CHECKLIST` §9 |
-| Security | ✅ | JWT, RBAC, `appointments/tests_security.py` |
+| Security | ✅ | JWT, RBAC, one staff session, `appointments/tests_security.py` |
 | Automated tests | ✅ | Backend test modules; frontend Playwright smoke |
 | Deploy documentation | ✅ | DEPLOYMENT.md · GO_LIVE_CHECKLIST.md |
 | Health monitoring | ✅ | `GET /api/health/` |
@@ -124,8 +124,8 @@ Use with [DEFENSE_CHECKLIST.md](./DEFENSE_CHECKLIST.md) for demo prep.
 | Staff verifies payment | `/receptionist/payment-verifications` |
 | Clinical record | `/admin/patients/:id` |
 | Reports | `/admin/reports` |
-| Settings / GCash | `/admin/settings` |
+| Settings / GCash / backups note | `/admin/settings` (tabs: Clinic, Backups, Payment) |
 
 ---
 
-*Last updated: aligns with codebase including one-upcoming-appointment rule, OCR payment flow, and Aiven backup approach.*
+*Last updated: one unpaid pencil at a time (confirmed visits can book again), staff single session with idle release, System Settings → Backups points at daily Aiven snapshots, OCR payment flow.*

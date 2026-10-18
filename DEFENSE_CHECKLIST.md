@@ -38,6 +38,8 @@ Use this before capstone demo / panel defense.
 | Receptionist | `/receptionist` | `/login` |
 | Dentist | `/dentist` | `/login` |
 
+Staff (admin, receptionist, dentist) can be signed in **once**. Closing the browser tab signs that session out. A second login while someone is still using the account shows **“This account is currently in use.”** After about **15 minutes** with no activity, a new login is allowed and the old session is dropped. Patients may stay signed in on more than one device.
+
 ---
 
 ## 3. Environment (production)
@@ -109,7 +111,7 @@ npm run build
 12. **Patient billing** — paid balance; **Print receipt** → Save as PDF
 13. **Optional**: walk-in book, waiting list
 
-> Patient booking: **Reserve slot** → pay via GCash → staff **Payment Verifications** → slot confirmed.
+> Patient booking: **Reserve slot** (one unpaid pencil at a time, about 4 hours) → pay via GCash → staff **Payment Verifications** → slot confirmed. A confirmed visit does not block another booking.
 
 ---
 
@@ -118,8 +120,8 @@ npm run build
 - GCash is **manual proof + staff verify**, not PayMongo/Maya integration
 - Receipt **OCR prefills** reference/amount; staff always approve or reject manually
 - "Book Now (Pay)" is **staff-only** (walk-in desk). Online patients reserve a slot, then pay via GCash proof.
-- Email reminders need SMTP configured
-- **REQ024 backups** are configured in the **Aiven** console (automated daily), not as an in-app button
+- Email reminders need **Resend** on Render (`RESEND_API_KEY` + `DEFAULT_FROM_EMAIL`), not Gmail SMTP
+- **Backups** (paper REQ024 / matrix REQ028): Admin → **System Settings → Backups**. Snapshots run daily on Aiven. There is no in-app “Backup now.” Retention and restore stay in the Aiven console.
 
 ---
 
@@ -133,7 +135,7 @@ npm run build
 | Daily limit 8–10 patients | Setting **max daily patients** (default 10) |
 | Waiting list recommendation | Patient join waitlist; staff manually assign when a slot opens |
 | GCash payment | Manual proof upload + staff Payment Verifications |
-| Automated backups | Aiven PostgreSQL Backups tab |
+| Automated backups | Admin → System Settings → **Backups** (explains daily Aiven snapshots; no Backup now button) |
 
 ---
 
@@ -147,6 +149,7 @@ npm run build
 | OCR returns 503 / `ocr.available: false` | Redeploy web service (Docker image includes Tesseract); check `/api/health/` |
 | Amount mismatch on staff screen | Expected when patient amount ≠ receipt OCR — verify image before approve |
 | API 401 | Log out, log in again |
+| “This account is currently in use” | Staff session still open. Close the other tab, or wait about 15 minutes idle. Does not apply to patients. |
 | API slow / timeout | Render cold start; wait ~30s or upgrade plan |
 | `/api/health/` fails | Check `DATABASE_URL` and Aiven connectivity |
 | Pencil expired | Re-book or extend via new booking |

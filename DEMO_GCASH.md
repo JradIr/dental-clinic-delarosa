@@ -15,13 +15,15 @@ Manual GCash verification flow for capstone demo. **Walang automatic payment gat
 5. Click **Save payment settings**.
 
 > Kung 403 "Staff access required": log out, sign in ulit sa `/admin` gamit ang admin account.
+>
+> Kung “This account is currently in use”: the staff account is still open in another tab. Close that tab (closing it signs staff out), or wait about 15 minutes with no activity. Patients are not limited to one device.
 
 ---
 
 ## Patient flow (demo)
 
 1. Patient registers / logs in sa `/login`.
-2. **Book Appointment** → pick a time → **Reserve slot (4hrs)**.
+2. **Book Appointment** → pick a time → **Reserve slot (4hrs)**. Only one unpaid pencil hold at a time. After it is confirmed, the patient can reserve another visit.
 3. Go to **Appointments** or **Billing** → **Pay with GCash**.
 4. Copy **account name** and **number** (may Copy buttons), send exact amount sa GCash app.
 5. Upload receipt screenshot + GCash reference number → **Submit proof**.

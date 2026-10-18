@@ -87,14 +87,15 @@ For each cron (`expire-pencil`, `appointment-reminders`, `follow-up-reminders`):
 If no staff user yet (Render Shell often missing on free tier):
 
 ```powershell
-cd d:\barnabas-dental-system\DentalSystem\backend
+cd backend
 # Temporarily in .env (do not commit):
 # DEBUG=False
 # DATABASE_URL=<aiven uri>?sslmode=require
 # DB_SSL_REQUIRE=True
-# USE_REMOTE_DB=True
 python manage.py createsuperuser
 ```
+
+Run this from the `Dental-Clinic` repo (`backend/`), not from a parent folder. Render’s deploy already runs `migrate`, including `users.0022` (`last_active_at`) for the staff idle-session check.
 
 Then in Django admin / app:
 
@@ -103,7 +104,7 @@ Then in Django admin / app:
 - [ ] **System Settings → Payment**: GCash name + number (+ QR via Cloudinary)
 - [ ] Confirm clinic hours / procedures look right
 
-Unset remote `DATABASE_URL` / `USE_REMOTE_DB` when back to local Postgres.
+Unset remote `DATABASE_URL` when back to local Postgres.
 
 ---
 
@@ -115,6 +116,8 @@ Unset remote `DATABASE_URL` / `USE_REMOTE_DB` when back to local Postgres.
 4. [ ] Patient register / login
 5. [ ] Book → GCash proof upload → staff **Payment Verifications** approve
 6. [ ] Staff login portals: `/admin`, `/receptionist`, `/dentist` (not patient `/login` for staff)
+7. [ ] Admin → **System Settings → Backups** explains daily Aiven snapshots (no “Backup now” button)
+8. [ ] Second staff login on an open account shows “This account is currently in use”; closing the other tab (or ~15 minutes idle) allows sign-in. Patient login is not limited to one device.
 
 PowerShell health check:
 
@@ -135,6 +138,7 @@ curl.exe -s -o NUL -w "admin:%{http_code}`n" --max-time 60 "https://dental-clini
 | Uploads disappear after redeploy | Set `CLOUDINARY_URL` |
 | First request very slow | Free Render cold start — wait & retry |
 | Staff UI forbidden | Need clinic **role**, not only `createsuperuser` |
+| Staff login: “currently in use” | Account is still open. Close the other staff tab, or wait about 15 minutes with no API activity. Needs migration `0022_user_last_active_at` (runs on Render deploy). |
 
 ---
 
