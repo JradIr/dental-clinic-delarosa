@@ -14,7 +14,7 @@ PERMISSIONS = [
     ("patients.view", "View patients", "patients", "view", "View patient records"),
     ("patients.create", "Create patients", "patients", "create", "Register patients"),
     ("patients.update", "Update patients", "patients", "update", "Update patient records"),
-    ("patients.delete", "Delete patients", "patients", "delete", "Archive patient records"),
+    ("patients.delete", "Delete patients", "patients", "delete", "Deactivate patient accounts"),
     # Appointments
     ("appointments.view", "View appointments", "appointments", "view", "View appointments"),
     ("appointments.create", "Create appointments", "appointments", "create", "Book appointments"),

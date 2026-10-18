@@ -4,7 +4,15 @@ import Pagination from '../common/Pagination';
 import { UserListMobileCard } from '../staff/ListMobileCards';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 
-export default function UserTable({ users, page, totalPages, onPageChange }) {
+export default function UserTable({
+  users,
+  page,
+  totalPages,
+  onPageChange,
+  canDeactivate,
+  onDeactivate,
+  deactivatingId,
+}) {
   const { path } = useStaffPaths();
 
   const columns = [
@@ -32,6 +40,22 @@ export default function UserTable({ users, page, totalPages, onPageChange }) {
         </span>
       ),
     },
+    {
+      key: 'actions',
+      label: 'Actions',
+      render: (row) => (
+        canDeactivate?.(row) ? (
+          <button
+            type="button"
+            className="btn-danger btn-sm"
+            onClick={() => onDeactivate(row)}
+            disabled={deactivatingId === row.id}
+          >
+            {deactivatingId === row.id ? 'Deactivating…' : 'Deactivate'}
+          </button>
+        ) : null
+      ),
+    },
   ];
 
   return (
@@ -41,7 +65,13 @@ export default function UserTable({ users, page, totalPages, onPageChange }) {
         rows={users}
         emptyMessage="No users found."
         renderMobileCard={(row) => (
-          <UserListMobileCard user={row} profilePath={path(`/users/${row.id}`)} />
+          <UserListMobileCard
+            user={row}
+            profilePath={path(`/users/${row.id}`)}
+            canDeactivate={canDeactivate?.(row)}
+            deactivating={deactivatingId === row.id}
+            onDeactivate={() => onDeactivate(row)}
+          />
         )}
       />
       <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} />

@@ -7,20 +7,11 @@ import { useAuth } from '../../hooks/useAuth';
 import { usePermission } from '../../hooks/usePermission';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { useDeleteUser, useUpdateUser, useUser, useResetUserPassword } from '../../hooks/useUsers';
-import { ROLES } from '../../utils/constants';
+import { canManageStaffAccount } from '../../utils/staffAccounts';
 import { parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 import { ButtonPending } from '../../components/common/LoadingSpinner';
-
-const MANAGED_STAFF_ROLES = [ROLES.DENTIST, ROLES.RECEPTIONIST];
-
-function canManageStaffAccount(actor, target) {
-  if (!target || !actor) return false;
-  if (target.id === actor.id) return false;
-  if (target.role_slugs?.includes(ROLES.ADMIN)) return false;
-  return target.role_slugs?.some((role) => MANAGED_STAFF_ROLES.includes(role));
-}
 
 export default function UserDetailPage() {
   const { id } = useParams();

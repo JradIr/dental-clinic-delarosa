@@ -157,7 +157,7 @@ export function BracesDownPaymentMobileCard({ record, canApprove, onApprove, onR
   );
 }
 
-export function UserListMobileCard({ user, profilePath }) {
+export function UserListMobileCard({ user, profilePath, canDeactivate, deactivating, onDeactivate }) {
   return (
     <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="flex items-start justify-between gap-2">
@@ -176,6 +176,16 @@ export function UserListMobileCard({ user, profilePath }) {
           {user.is_active ? 'Active' : 'Inactive'}
         </span>
       </div>
+      {canDeactivate && (
+        <button
+          type="button"
+          className="btn-danger btn-sm mt-3"
+          onClick={onDeactivate}
+          disabled={deactivating}
+        >
+          {deactivating ? 'Deactivating…' : 'Deactivate'}
+        </button>
+      )}
     </article>
   );
 }
