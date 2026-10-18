@@ -47,6 +47,27 @@ export default function DentistDashboardPage() {
         }
       />
 
+      {can('billing.view') && (
+        <Link
+          to={path('/braces-approvals')}
+          className={`card flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between ${
+            (stats.pendingDownPayments || 0) > 0 ? 'border-amber-300 bg-amber-50' : ''
+          }`}
+        >
+          <div>
+            <p className="text-lg font-semibold text-clinic-heading">
+              {(stats.pendingDownPayments || 0) > 0
+                ? `${stats.pendingDownPayments} braces down payment${stats.pendingDownPayments === 1 ? '' : 's'} waiting for approval`
+                : 'Braces down payments'}
+            </p>
+            <p className="mt-1 text-sm text-clinic-body">
+              Reception submits these. Open the list to approve a pending request.
+            </p>
+          </div>
+          <span className="btn-primary shrink-0 text-center">Review pending approvals</span>
+        </Link>
+      )}
+
       <DentistStatsGrid stats={stats} path={path} />
 
       {can('appointments.view') && (

@@ -10,6 +10,8 @@ export function useDownPayments(params = {}) {
       const { data } = await downPaymentsService.list(params);
       return unwrapList(data);
     },
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 }
 

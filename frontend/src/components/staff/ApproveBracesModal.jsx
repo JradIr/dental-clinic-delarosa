@@ -5,10 +5,10 @@ import { PAYMENT_METHODS } from '../../utils/constants';
 import { formatPrice } from '../../utils/formatters';
 
 export default function ApproveBracesModal({ open, record, onClose, onConfirm, submitting, error }) {
-  const [paymentMethod, setPaymentMethod] = useState('cash');
+  const [paymentMethod, setPaymentMethod] = useState('');
 
   useEffect(() => {
-    if (open) setPaymentMethod('cash');
+    if (open) setPaymentMethod('');
   }, [open, record?.id]);
 
   useEffect(() => {
@@ -28,6 +28,7 @@ export default function ApproveBracesModal({ open, record, onClose, onConfirm, s
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!paymentMethod) return;
     onConfirm({ payment_method: paymentMethod });
   };
 
@@ -66,12 +67,18 @@ export default function ApproveBracesModal({ open, record, onClose, onConfirm, s
               disabled={submitting}
               required
             >
+              <option value="" disabled>
+                Choose cash, GCash, or other
+              </option>
               {PAYMENT_METHODS.filter((m) => m.value).map((m) => (
                 <option key={m.value} value={m.value}>
                   {m.label}
                 </option>
               ))}
             </select>
+            <span className="mt-1 block text-xs text-clinic-subtle">
+              Choose how this down payment was received.
+            </span>
           </label>
 
           <ErrorMessage message={error} />
@@ -80,7 +87,7 @@ export default function ApproveBracesModal({ open, record, onClose, onConfirm, s
             <button type="button" className="btn-ghost" onClick={onClose} disabled={submitting}>
               Cancel
             </button>
-            <button type="submit" className="btn-primary" disabled={submitting}>
+            <button type="submit" className="btn-primary min-h-12 px-5 text-base" disabled={submitting || !paymentMethod}>
               <ButtonPending pending={submitting} pendingLabel="Approving…">
                 Approve & create bill
               </ButtonPending>

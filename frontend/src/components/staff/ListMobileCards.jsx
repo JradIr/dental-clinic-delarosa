@@ -144,8 +144,8 @@ export function BracesDownPaymentMobileCard({ record, canApprove, onApprove, onR
         <span className="text-clinic-subtle">{formatDate(record.created_at?.slice(0, 10))}</span>
       </div>
       {canApprove && record.status === 'pending' && (
-        <div className="mt-4 flex gap-2">
-          <button type="button" className="btn-primary btn-sm flex-1" onClick={() => onApprove(record)}>
+        <div className="mt-4 flex flex-col gap-2">
+          <button type="button" className="btn-primary min-h-12 w-full text-base" onClick={() => onApprove(record)}>
             Approve
           </button>
           <button type="button" className="btn-danger btn-sm flex-1" onClick={() => onReject(record.id)}>

@@ -47,11 +47,29 @@ export default function BracesApprovalPage() {
 
   const handleApproveConfirm = async ({ payment_method }) => {
     if (!approveTarget) return;
+    if (!payment_method) {
+      setApproveError('Choose a payment method before approving.');
+      return;
+    }
     setApproveError('');
+    const targetId = approveTarget.id;
     try {
-      await approve.mutateAsync({ id: approveTarget.id, payment_method });
+      const result = await approve.mutateAsync({ id: targetId, payment_method });
+      const approvedStatus = result?.data?.status;
+      if (approvedStatus !== 'approved') {
+        setApproveError('This request was not approved. It is still pending.');
+        return;
+      }
+      const refreshed = await records.refetch();
+      const stillPending = (refreshed.data || []).some(
+        (row) => row.id === targetId && row.status === 'pending',
+      );
+      if (stillPending) {
+        setApproveError('Approval did not leave the pending list. Try again.');
+        return;
+      }
       setApproveTarget(null);
-      setMessage('Down payment approved.');
+      setMessage('Down payment approved. It is no longer pending.');
     } catch (err) {
       setApproveError(parseApiError(err));
     }
@@ -89,10 +107,10 @@ export default function BracesApprovalPage() {
             label: 'Actions',
             render: (r) =>
               r.status === 'pending' ? (
-                <div className="flex gap-2">
+                <div className="flex min-w-[14rem] flex-col gap-2">
                   <button
                     type="button"
-                    className="btn-primary btn-sm"
+                    className="btn-primary min-h-11 px-4 text-base"
                     onClick={() => {
                       setApproveError('');
                       setApproveTarget(r);
