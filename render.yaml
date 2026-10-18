@@ -8,7 +8,10 @@
 # Set secret env vars in the Render dashboard (sync: false entries):
 #   ALLOWED_HOSTS, DATABASE_URL, CORS_ALLOWED_ORIGINS, FRONTEND_URL,
 #   CSRF_TRUSTED_ORIGINS (optional; defaults to CORS list),
-#   RESEND_API_KEY + DEFAULT_FROM_EMAIL (recommended for email on Render),
+#   FRONTEND_URL=https://www.barnabasdental.com (no trailing slash),
+#   RESEND_API_KEY + DEFAULT_FROM_EMAIL=Barnabas Dental Clinic <noreply@barnabasdental.com>
+#   Cron appointment-reminders and follow-up-reminders must copy SECRET_KEY,
+#   DATABASE_URL, RESEND_API_KEY, and DEFAULT_FROM_EMAIL from the web service.
 #   PHILSMS_API_TOKEN (optional SMS; leave unset until credits are purchased)
 
 services:

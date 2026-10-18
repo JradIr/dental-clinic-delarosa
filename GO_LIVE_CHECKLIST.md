@@ -50,12 +50,12 @@ Use the **existing** service named `dental-clinic-delarosa` (the one that alread
 | `DATABASE_URL` | Aiven URI + `?sslmode=require` |
 | `ALLOWED_HOSTS` | `dental-clinic-delarosa.onrender.com` (no `https://`) |
 | `CORS_ALLOWED_ORIGINS` | `https://YOUR-APP.vercel.app` (no trailing slash) |
-| `FRONTEND_URL` | Same as CORS origin |
+| `FRONTEND_URL` | `https://www.barnabasdental.com` (no trailing slash) |
 | `CSRF_TRUSTED_ORIGINS` | Same as CORS (recommended) |
 | `SECRET_KEY` | Keep the generated value; **reuse on all crons** |
 | `CLOUDINARY_URL` | `cloudinary://…` (required for lasting GCash proofs / avatars) |
 | `RESEND_API_KEY` | Recommended for email on Render |
-| `DEFAULT_FROM_EMAIL` | e.g. `Barnabas Dental Clinic <onboarding@resend.dev>` |
+| `DEFAULT_FROM_EMAIL` | `Barnabas Dental Clinic <noreply@barnabasdental.com>` |
 
 - [ ] Env vars filled on **dental-clinic-delarosa**
 - [ ] Manual Deploy succeeded when you change backend code
@@ -67,7 +67,7 @@ For each cron (`expire-pencil`, `appointment-reminders`, `follow-up-reminders`):
 
 - [ ] Same `DATABASE_URL` as the **dental-clinic-delarosa** web service
 - [ ] Same `SECRET_KEY` as web
-- [ ] Reminder crons: email / Resend vars set
+- [ ] Reminder crons: same `RESEND_API_KEY` and `DEFAULT_FROM_EMAIL` as the web service (not Gmail SMTP)
 
 ---
 

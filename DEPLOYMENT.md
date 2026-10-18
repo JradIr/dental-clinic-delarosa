@@ -56,12 +56,12 @@ Expected (healthy):
 | `DATABASE_URL` | Yes | Aiven PostgreSQL URI — see [DATABASE_URL notes](#database_url-notes) |
 | `DB_SSL_REQUIRE` | Yes | `True` (set in `render.yaml`; keep enabled for Aiven) |
 | `CORS_ALLOWED_ORIGINS` | Yes | `https://your-app.vercel.app` (Vercel frontend URL, no trailing slash) |
-| `FRONTEND_URL` | Yes | Same Vercel URL as above |
+| `FRONTEND_URL` | Yes | `https://www.barnabasdental.com` (no trailing slash). Reset links are `{FRONTEND_URL}/reset-password?...` |
 | `CSRF_TRUSTED_ORIGINS` | Recommended | Same as `CORS_ALLOWED_ORIGINS` if not set, Django defaults to CORS list |
 | `RESEND_API_KEY` | **Recommended (production)** | Resend API key (`re_...`) — HTTPS email; works on Render where SMTP often hangs |
 | `PHILSMS_API_TOKEN` | Optional (SMS) | PhilSMS Bearer API token from https://app.philsms.com. Leave unset until you have credits — in-app + email still work |
 | `PHILSMS_SENDER_ID` | Optional | Default `BARNABAS` (max 11 characters; must be allowed in PhilSMS) |
-| `DEFAULT_FROM_EMAIL` | With Resend | e.g. `Barnabas Dental Clinic <onboarding@resend.dev>` (test) or verified domain sender |
+| `DEFAULT_FROM_EMAIL` | With Resend | `Barnabas Dental Clinic <noreply@barnabasdental.com>` (verified domain) |
 | `EMAIL_HOST` | Optional (local SMTP) | e.g. `smtp.gmail.com` — skip on Render if using Resend |
 | `EMAIL_PORT` | Set in yaml | `587` |
 | `EMAIL_USE_TLS` | Set in yaml | `True` |
@@ -88,7 +88,7 @@ Expected (healthy):
 | `send_appointment_reminders` | Daily 9:00 AM | 24-hour appointment reminders |
 | `send_follow_up_reminders` | Daily 10:00 AM | Follow-up after completed visits (7 days) |
 
-Cron services are defined in `render.yaml`. Each cron job must share `DATABASE_URL` and `SECRET_KEY` with the web service. Reminder cron jobs also need `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, and `DEFAULT_FROM_EMAIL`.
+Cron services are defined in `render.yaml`. Each cron job must share `DATABASE_URL` and `SECRET_KEY` with the web service `dental-clinic-delarosa`. Reminder crons (`appointment-reminders`, `follow-up-reminders`) must also share `RESEND_API_KEY` and `DEFAULT_FROM_EMAIL` (`Barnabas Dental Clinic <noreply@barnabasdental.com>`). Do not rely on Gmail SMTP on Render.
 
 ---
 

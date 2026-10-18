@@ -26,12 +26,37 @@ def get_smtp_credentials():
     return user, password
 
 
+# Verified Resend domain sender (barnabasdental.com). Display name is optional.
+CLINIC_FROM_EMAIL = "Barnabas Dental Clinic <noreply@barnabasdental.com>"
+
+
+def _on_verified_domain(address):
+    return "barnabasdental.com" in (address or "").lower()
+
+
 def get_from_email():
+    """From-address for clinic mail.
+
+    With Resend, always send from the verified barnabasdental.com domain.
+    A Gmail DEFAULT_FROM_EMAIL or EMAIL_HOST_USER is rejected by Resend and
+    surfaces as a 503 on forgot-password.
+    """
     configured = (settings.DEFAULT_FROM_EMAIL or "").strip()
-    if configured and configured != "noreply@barnabasdental.com":
+    if is_resend_ready():
+        if not configured or configured.lower() == "noreply@barnabasdental.com":
+            return CLINIC_FROM_EMAIL
+        if _on_verified_domain(configured):
+            return configured
+        logger.warning(
+            "DEFAULT_FROM_EMAIL %s is not on barnabasdental.com; using %s",
+            configured,
+            CLINIC_FROM_EMAIL,
+        )
+        return CLINIC_FROM_EMAIL
+    if configured:
         return configured
     user, _ = get_smtp_credentials()
-    return user or settings.DEFAULT_FROM_EMAIL
+    return user
 
 
 def is_console_email_backend():
@@ -59,7 +84,7 @@ def smtp_setup_hint():
     if is_resend_ready():
         return (
             "Resend is configured via RESEND_API_KEY. "
-            "Set DEFAULT_FROM_EMAIL (e.g. Barnabas Dental Clinic <onboarding@resend.dev>)."
+            "Set DEFAULT_FROM_EMAIL to Barnabas Dental Clinic <noreply@barnabasdental.com>."
         )
     base = (
         "Email is not configured. For production on Render, set RESEND_API_KEY and "
