@@ -11,6 +11,7 @@ import {
 } from '../utils/storage';
 import { onAuthSessionRefresh } from '../utils/authEvents';
 import { ensureApiAwake, isTimeoutOrNetworkError, markApiAwake, pingApiWake, shouldWakeDeployedApi } from '../utils/apiWake';
+import { beaconStaffLogout } from '../utils/staffSessionEnd';
 
 const AuthContext = createContext(null);
 
@@ -48,6 +49,16 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => onAuthSessionRefresh(loadUser), [loadUser]);
+
+  // Staff only. pagehide covers tab close. Do not use visibilitychange — that fires when switching apps.
+  useEffect(() => {
+    const onPageHide = (event) => {
+      if (event.persisted) return;
+      beaconStaffLogout();
+    };
+    window.addEventListener('pagehide', onPageHide);
+    return () => window.removeEventListener('pagehide', onPageHide);
+  }, []);
 
   // Safety: never leave auth in loading state forever
   useEffect(() => {

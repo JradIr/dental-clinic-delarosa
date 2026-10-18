@@ -1,5 +1,7 @@
 from datetime import date
 
+from django.db import transaction
+
 from django.contrib.auth.password_validation import validate_password
 from django.utils import timezone
 from django.utils.crypto import get_random_string
@@ -10,7 +12,7 @@ from .models import ClinicPermission, PatientProfile, Role, RolePermission, User
 from .patient_account import get_patient_profile
 from .phone_utils import validate_ph_mobile
 from .serializers_intake import INTAKE_FIELD_NAMES, PatientIntakeSerializer, extract_intake_data
-from .utils import user_has_active_session
+from .activity import release_idle_staff_session, staff_session_is_in_use, touch_staff_activity
 from .walk_in import generate_walk_in_email, is_walk_in_placeholder_email
 
 
@@ -679,11 +681,16 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
                 "No active account found with the given credentials."
             )
 
-        # Staff portals: one active session at a time (admin / dentist / receptionist).
-        if user.is_clinic_staff and user_has_active_session(user):
-            raise serializers.ValidationError(
-                "This account is currently in use. You cannot log in right now."
-            )
+        if user.is_clinic_staff:
+            with transaction.atomic():
+                locked = User.objects.select_for_update().get(pk=user.pk)
+                if staff_session_is_in_use(locked):
+                    raise serializers.ValidationError(
+                        "This account is currently in use. You cannot log in right now."
+                    )
+                release_idle_staff_session(locked)
+                touch_staff_activity(locked)
+                user = locked
 
         self.user = user
         refresh = self.get_token(user)
