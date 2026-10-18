@@ -861,7 +861,12 @@ export default function AdminPatientDetailPage() {
               >
                 <input name="procedure_name" className="input" placeholder="Procedure" required />
                 <input name="surgery_date" type="date" className="input" required />
-                <input name="notes" className="input" placeholder="Notes" />
+                <textarea
+                  name="notes"
+                  className="input min-h-28 sm:col-span-3"
+                  placeholder="Surgical notes"
+                  rows={4}
+                />
                 <button type="submit" className="btn-primary btn-sm sm:col-span-3">Add surgical record</button>
               </form>
             )}
@@ -869,7 +874,13 @@ export default function AdminPatientDetailPage() {
               columns={[
                 { key: 'procedure_name', label: 'Procedure' },
                 { key: 'surgery_date', label: 'Date', render: (r) => formatDate(r.surgery_date) },
-                { key: 'notes', label: 'Notes' },
+                {
+                  key: 'notes',
+                  label: 'Notes',
+                  render: (r) => (
+                    <span className="block max-w-md whitespace-pre-wrap">{r.notes || '—'}</span>
+                  ),
+                },
                 {
                   key: 'actions',
                   label: '',
@@ -879,7 +890,7 @@ export default function AdminPatientDetailPage() {
                       fields={[
                         { name: 'procedure_name', type: 'text' },
                         { name: 'surgery_date', type: 'date' },
-                        { name: 'notes', type: 'text' },
+                        { name: 'notes', type: 'textarea' },
                       ]}
                       canUpdate={can('treatments.update')}
                       canDelete={can('treatments.delete')}

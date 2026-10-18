@@ -92,7 +92,9 @@ export function SurgicalRecordCard({ record, canUpdate, canDelete, onUpdate, onD
     <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <p className="font-semibold text-clinic-heading">{record.procedure_name}</p>
       <p className="mt-1 text-sm text-clinic-subtle">{formatDate(record.surgery_date)}</p>
-      {record.notes && <p className="mt-2 text-sm text-clinic-body">{record.notes}</p>}
+      {record.notes && (
+        <p className="mt-2 whitespace-pre-wrap text-sm text-clinic-body">{record.notes}</p>
+      )}
       {(canUpdate || canDelete) && (
         <div className="mt-4 border-t border-slate-100 pt-4 [&_.input]:w-full">
           <ClinicalRecordActions
@@ -100,7 +102,7 @@ export function SurgicalRecordCard({ record, canUpdate, canDelete, onUpdate, onD
             fields={[
               { name: 'procedure_name', type: 'text' },
               { name: 'surgery_date', type: 'date' },
-              { name: 'notes', type: 'text' },
+              { name: 'notes', type: 'textarea' },
             ]}
             canUpdate={canUpdate}
             canDelete={canDelete}

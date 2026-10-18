@@ -55,6 +55,17 @@ export default function ClinicalRecordActions({
         {fields.map((f) => {
           const numeric = isNumericField(f);
           const integer = isIntegerField(f.name);
+          if (f.type === 'textarea') {
+            return (
+              <textarea
+                key={f.name}
+                className="input min-h-28 w-full"
+                rows={4}
+                value={form[f.name]}
+                onChange={(e) => setForm((prev) => ({ ...prev, [f.name]: e.target.value }))}
+              />
+            );
+          }
           return (
             <input
               key={f.name}
