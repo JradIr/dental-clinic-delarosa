@@ -1,18 +1,24 @@
+from django.db import transaction
 from django.db.models import Q
-from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from .email_utils import can_deliver_email
+from .password_invite import send_patient_password_invite
 from .permissions import HasClinicPermission, IsClinicStaffMember
 from .models import Role, User
 from .serializers import (
-    PublicRegisterSerializer,
+    StaffPatientCreateSerializer,
     UserSerializer,
     UserUpdateSerializer,
     WalkInPatientCreateSerializer,
 )
+
+
+class PasswordInviteFailed(Exception):
+    pass
 
 
 class PatientViewSet(viewsets.ModelViewSet):
@@ -52,7 +58,7 @@ class PatientViewSet(viewsets.ModelViewSet):
 
     def get_serializer_class(self):
         if self.action == "create":
-            return PublicRegisterSerializer
+            return StaffPatientCreateSerializer
         if self.action == "walk_in":
             return WalkInPatientCreateSerializer
         if self.action in ("update", "partial_update"):
@@ -63,13 +69,40 @@ class PatientViewSet(viewsets.ModelViewSet):
         instance.soft_delete()
 
     def create(self, request, *args, **kwargs):
+        if not can_deliver_email():
+            return Response(
+                {
+                    "detail": (
+                        "Unable to send the password email right now. "
+                        "The patient was not created."
+                    ),
+                    "code": "smtp_not_configured",
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = serializer.save()
-        if not user.email_verified_at:
-            user.email_verified_at = timezone.now()
-            user.save(update_fields=["email_verified_at", "updated_at"])
-        user = self.get_queryset().get(pk=user.pk)
+        try:
+            with transaction.atomic():
+                user = serializer.save()
+                sent, _error = send_patient_password_invite(user)
+                if not sent:
+                    raise PasswordInviteFailed
+                user_id = user.pk
+        except PasswordInviteFailed:
+            return Response(
+                {
+                    "detail": (
+                        "Unable to send the password email. "
+                        "The patient was not created. Try again."
+                    ),
+                    "code": "smtp_send_failed",
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        user = self.get_queryset().get(pk=user_id)
         return Response(
             UserSerializer(user, context={"request": request}).data,
             status=status.HTTP_201_CREATED,

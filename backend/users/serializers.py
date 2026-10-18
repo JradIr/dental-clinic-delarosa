@@ -1,6 +1,8 @@
 from datetime import date
 
 from django.contrib.auth.password_validation import validate_password
+from django.utils import timezone
+from django.utils.crypto import get_random_string
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
@@ -360,6 +362,46 @@ class WalkInPatientCreateSerializer(serializers.Serializer):
         for field, value in profile_data.items():
             setattr(profile, field, value)
         profile.save()
+        return user
+
+
+class StaffPatientCreateSerializer(serializers.ModelSerializer):
+    """Staff registers a portal patient. The clinic does not choose the password."""
+
+    class Meta:
+        model = User
+        fields = ["email", "username", "first_name", "last_name", "phone"]
+        extra_kwargs = {
+            "username": {"required": False, "allow_blank": True},
+            "last_name": {"required": False, "allow_blank": True},
+            "phone": {"required": False, "allow_blank": True},
+        }
+
+    def validate_phone(self, value):
+        return _ph_mobile_or_error(value, required=False)
+
+    def validate_email(self, value):
+        value = (value or "").strip()
+        if is_walk_in_placeholder_email(value):
+            raise serializers.ValidationError("Enter the patient's real email address.")
+        return value
+
+    def create(self, validated_data):
+        email = validated_data["email"]
+        username = (validated_data.get("username") or "").strip() or email
+        role = Role.objects.get(slug=Role.USER)
+        user = User.objects.create_user(
+            email=email,
+            username=username,
+            first_name=(validated_data.get("first_name") or "").strip(),
+            last_name=(validated_data.get("last_name") or "").strip(),
+            phone=validated_data.get("phone") or "",
+            password=get_random_string(48),
+            is_staff=False,
+            email_verified_at=timezone.now(),
+        )
+        UserRole.objects.create(user=user, role=role)
+        upsert_patient_profile(user, {})
         return user
 
 

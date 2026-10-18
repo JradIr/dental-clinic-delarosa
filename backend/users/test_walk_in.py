@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.test import override_settings
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -157,3 +159,41 @@ class WalkInPatientAPITestCase(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["email"], "walkin.real@test.com")
         self.assertFalse(response.data["is_walk_in_account"])
+
+    @patch("users.patient_views.can_deliver_email", return_value=True)
+    @patch("users.patient_views.send_patient_password_invite", return_value=(True, None))
+    def test_staff_registers_patient_without_choosing_password(self, mock_send, _ready):
+        self._auth(self.receptionist)
+        response = self.client.post(
+            "/api/patients/",
+            {
+                "first_name": "Invited",
+                "last_name": "Patient",
+                "email": "invited.patient@test.com",
+                "phone": "09171234567",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        user = User.objects.get(email="invited.patient@test.com")
+        self.assertTrue(user.has_usable_password())
+        self.assertFalse(user.check_password("TestPass123!"))
+        self.assertIn("user", user.role_slugs)
+        mock_send.assert_called_once()
+
+    @patch("users.patient_views.can_deliver_email", return_value=True)
+    @patch("users.patient_views.send_patient_password_invite", return_value=(False, "resend down"))
+    def test_staff_register_fails_when_password_email_cannot_send(self, _send, _ready):
+        self._auth(self.receptionist)
+        response = self.client.post(
+            "/api/patients/",
+            {
+                "first_name": "No",
+                "last_name": "Mail",
+                "email": "no.mail@test.com",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+        self.assertIn("password email", response.data["detail"].lower())
+        self.assertFalse(User.objects.filter(email="no.mail@test.com").exists())

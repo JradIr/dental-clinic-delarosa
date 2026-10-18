@@ -26,12 +26,9 @@ import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 const emptyForm = {
   email: '',
-  username: '',
   first_name: '',
   last_name: '',
   phone: '',
-  password: '',
-  password_confirm: '',
 };
 
 export default function PatientListPage() {
@@ -71,9 +68,8 @@ export default function PatientListPage() {
       await createMutation.mutateAsync({
         ...form,
         phone: form.phone.trim() ? normalizePhMobile(form.phone) : '',
-        username: form.username || form.email,
       });
-      setMessage('Patient registered successfully.');
+      setMessage(`Patient registered. A link to set their password was sent to ${form.email.trim()}.`);
       setShowForm(false);
       setForm(emptyForm);
     } catch (err) {
@@ -198,7 +194,12 @@ export default function PatientListPage() {
 
       {showForm && can('patients.create') && (
         <form onSubmit={handleCreate} className="card grid gap-4 sm:grid-cols-2">
-          <h2 className="sm:col-span-2 text-lg font-semibold text-clinic-heading">Register new patient</h2>
+          <div className="sm:col-span-2 space-y-1">
+            <h2 className="text-lg font-semibold text-clinic-heading">Register new patient</h2>
+            <p className="text-sm text-clinic-subtle">
+              No password needed. The patient gets an email and sets their own password from that link.
+            </p>
+          </div>
           {['first_name', 'last_name', 'email', 'phone'].map((field) => (
             <label key={field} className="label capitalize">
               {field.replace('_', ' ')}
@@ -221,26 +222,6 @@ export default function PatientListPage() {
               )}
             </label>
           ))}
-          <label className="label">
-            Password
-            <input
-              type="password"
-              className="input"
-              value={form.password}
-              onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-              required
-            />
-          </label>
-          <label className="label">
-            Confirm password
-            <input
-              type="password"
-              className="input"
-              value={form.password_confirm}
-              onChange={(e) => setForm((f) => ({ ...f, password_confirm: e.target.value }))}
-              required
-            />
-          </label>
           <div className="sm:col-span-2">
             <button type="submit" className="btn-primary" disabled={createMutation.isPending}>
               <ButtonPending pending={createMutation.isPending} pendingLabel="Registering…">

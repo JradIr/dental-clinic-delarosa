@@ -1,10 +1,59 @@
 from django.conf import settings
 
 
-def build_password_reset_email(*, recipient_email, recipient_name, reset_link, initiated_by_admin=False):
-    """Build subject and bodies for a password-reset confirmation email."""
+def build_password_reset_email(
+    *,
+    recipient_email,
+    recipient_name,
+    reset_link,
+    initiated_by_admin=False,
+    account_invite=False,
+):
+    """Build subject and bodies for a password-reset or new-account invite email."""
     clinic_name = "Barnabas Dental Clinic"
     display_name = recipient_name or recipient_email
+
+    if account_invite:
+        subject = f"Set your {clinic_name} password"
+        text_body = f"""Hello {display_name},
+
+{clinic_name} created a patient account for {recipient_email}.
+
+Set your password with this link:
+{reset_link}
+
+This link expires in 24 hours. After you set a password, sign in at the patient portal with this email address.
+
+If you were not expecting this, contact the clinic.
+
+— {clinic_name}
+"""
+        html_body = f"""<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 560px; margin: 0 auto; padding: 24px;">
+  <h2 style="color: #0284c7; margin-bottom: 8px;">{clinic_name}</h2>
+  <p style="margin-top: 0; color: #64748b;">Set your password</p>
+  <p>Hello <strong>{display_name}</strong>,</p>
+  <p>The clinic created a patient account for <strong>{recipient_email}</strong>.</p>
+  <p style="text-align: center; margin: 28px 0;">
+    <a href="{reset_link}"
+       style="background-color: #0284c7; color: #ffffff; padding: 12px 24px;
+              text-decoration: none; border-radius: 8px; font-weight: bold;
+              display: inline-block;">
+      Set my password
+    </a>
+  </p>
+  <p style="font-size: 13px; color: #64748b;">
+    Or copy this link into your browser:<br>
+    <a href="{reset_link}" style="color: #0284c7; word-break: break-all;">{reset_link}</a>
+  </p>
+  <p style="font-size: 13px; color: #64748b;">
+    This link expires in 24 hours. Sign in afterward with this email address.
+  </p>
+</body>
+</html>
+"""
+        return subject, text_body, html_body
 
     if initiated_by_admin:
         intro = (
