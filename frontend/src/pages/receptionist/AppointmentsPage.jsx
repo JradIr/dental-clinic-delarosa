@@ -16,7 +16,8 @@ import {
 import { useClinicInfo } from '../../hooks/useAppointments';
 import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks/usePaginatedList';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
-import { APPOINTMENT_STATUS_FILTERS } from '../../utils/constants';
+import { usePermission } from '../../hooks/usePermission';
+import { APPOINTMENT_STATUS_FILTERS, ROLES } from '../../utils/constants';
 import AppointmentParticipants from '../../components/appointments/AppointmentParticipants';
 import { formatDate, formatPrice, formatTime, parseApiError } from '../../utils/formatters';
 import { getStatusBadgeClass, getStatusLabel, getBookingSourceLabel, getBookingSourceBadgeClass } from '../../utils/appointmentStatus';
@@ -40,6 +41,8 @@ export default function AppointmentsPage() {
   const [message, setMessage] = useState(location.state?.message || '');
   const [error, setError] = useState('');
   const { path } = useStaffPaths();
+  const { hasAnyRole } = usePermission();
+  const mayCompleteVisit = hasAnyRole([ROLES.ADMIN, ROLES.DENTIST]);
 
   const { page, setPage } = useListPage();
   useResetPageOnChange(page, setPage, date, status, search);
@@ -178,9 +181,12 @@ export default function AppointmentsPage() {
       render: (row) => {
         if (!canActOnAppointment(row)) return '—';
 
+        const showComplete = mayCompleteVisit && Boolean(row.can_complete);
+        const showNoShow = Boolean(row.can_mark_no_show);
+
         return (
           <div className="flex flex-wrap items-end gap-2">
-            {row.can_complete || row.can_mark_no_show ? (
+            {showComplete || showNoShow ? (
               <div className="min-w-[12rem]">
                 <VisitOutcomeButtons
                   compact
@@ -188,8 +194,8 @@ export default function AppointmentsPage() {
                   disabled={updateMutation.isPending}
                   onComplete={() => handleComplete(row.id)}
                   onNoShow={() => handleNoShow(row.id)}
-                  showComplete={Boolean(row.can_complete)}
-                  showNoShow={Boolean(row.can_mark_no_show)}
+                  showComplete={showComplete}
+                  showNoShow={showNoShow}
                 />
               </div>
             ) : (
@@ -315,6 +321,7 @@ export default function AppointmentsPage() {
               updating={updateMutation.isPending}
               cancelling={cancelMutation.isPending}
               completing={updateMutation.isPending}
+              allowComplete={mayCompleteVisit}
             />
           )}
         />
