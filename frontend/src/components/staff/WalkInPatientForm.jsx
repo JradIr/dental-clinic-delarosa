@@ -76,8 +76,6 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
         </p>
       </div>
 
-      <ErrorMessage message={error} />
-
       <label className="label">
         First name
         <input
@@ -168,17 +166,20 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
         />
       </label>
 
-      <div className={`flex flex-wrap gap-2 ${compact ? '' : 'sm:col-span-2'}`}>
-        <button type="submit" className="btn-primary" disabled={createMutation.isPending}>
-          <ButtonPending pending={createMutation.isPending} pendingLabel="Registering…">
-            Register walk-in
-          </ButtonPending>
-        </button>
-        {onCancel && (
-          <button type="button" className="btn-ghost" onClick={onCancel}>
-            Cancel
+      <div className={`space-y-2 ${compact ? '' : 'sm:col-span-2'}`}>
+        <ErrorMessage message={error} />
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" className="btn-primary" disabled={createMutation.isPending}>
+            <ButtonPending pending={createMutation.isPending} pendingLabel="Registering…">
+              Register walk-in
+            </ButtonPending>
           </button>
-        )}
+          {onCancel && (
+            <button type="button" className="btn-ghost" onClick={onCancel}>
+              Cancel
+            </button>
+          )}
+        </div>
       </div>
     </form>
   );
