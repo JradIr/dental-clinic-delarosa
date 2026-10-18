@@ -10,6 +10,8 @@ export function useAuditLogs(params = {}) {
       const { data } = await auditService.list(params);
       return data;
     },
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 }
 

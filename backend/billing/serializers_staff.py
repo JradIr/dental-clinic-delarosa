@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.db import transaction
 from rest_framework import serializers
 
 from users.models import User
@@ -178,6 +179,18 @@ class StaffBillingRecordUpdateSerializer(StaffBillingAmountMixin, serializers.Mo
     def update(self, instance, validated_data):
         from .payment_services import confirm_pencil_appointment_if_paid
 
-        instance = super().update(instance, validated_data)
-        confirm_pencil_appointment_if_paid(instance)
+        requested_status = validated_data.get("payment_status")
+        with transaction.atomic():
+            instance = super().update(instance, validated_data)
+            instance.refresh_from_db()
+            if requested_status and instance.payment_status != requested_status:
+                raise serializers.ValidationError(
+                    {
+                        "payment_status": (
+                            "Payment status follows the amount paid. "
+                            f"This bill stayed {instance.get_payment_status_display()}."
+                        )
+                    }
+                )
+            confirm_pencil_appointment_if_paid(instance)
         return instance

@@ -1,3 +1,4 @@
+from audit.context import get_audit_actor
 from audit.models import AuditLog
 
 
@@ -12,6 +13,8 @@ def log_audit(
     changes=None,
     ip_address=None,
 ):
+    if actor is None:
+        actor = get_audit_actor()
     AuditLog.objects.create(
         actor=actor,
         action=action,

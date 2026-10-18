@@ -65,6 +65,9 @@ class BillingRecord(models.Model):
 
     def save(self, *args, **kwargs):
         self.update_payment_status()
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None:
+            kwargs["update_fields"] = list(set(update_fields) | {"payment_status"})
         super().save(*args, **kwargs)
 
 

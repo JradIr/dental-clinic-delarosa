@@ -34,26 +34,38 @@ def _audit_appointment(sender, instance, created, **kwargs):
         )
         return
     original = _appointment_original.pop(instance.pk, None)
-    if original and original.get("status") != instance.status:
+    if not original:
+        return
+    persisted_status = (
+        Appointment.objects.filter(pk=instance.pk).values_list("status", flat=True).first()
+    )
+    if persisted_status and original.get("status") != persisted_status:
         log_audit(
             action=AuditLog.Action.UPDATE,
             module="appointments",
             resource_type="appointment",
             resource_id=instance.pk,
-            summary=f"Appointment #{instance.pk} status → {instance.status}",
-            changes={"status": {"from": original["status"], "to": instance.status}},
+            summary=f"Appointment #{instance.pk} status → {persisted_status}",
+            changes={"status": {"from": original["status"], "to": persisted_status}},
         )
 
 
 @receiver(post_save, sender=BillingRecord)
 def _audit_billing(sender, instance, created, **kwargs):
     action = AuditLog.Action.CREATE if created else AuditLog.Action.UPDATE
+    persisted_status = (
+        BillingRecord.objects.filter(pk=instance.pk)
+        .values_list("payment_status", flat=True)
+        .first()
+    )
+    status_label = persisted_status or instance.payment_status
     log_audit(
         action=action,
         module="billing",
         resource_type="billing_record",
         resource_id=instance.pk,
-        summary=f"Billing #{instance.pk} — {instance.payment_status}",
+        summary=f"Billing #{instance.pk} — {status_label}",
+        changes={"payment_status": status_label},
     )
 
 

@@ -20,6 +20,7 @@ import { usePermission } from '../../hooks/usePermission';
 import { APPOINTMENT_STATUS_FILTERS, ROLES } from '../../utils/constants';
 import AppointmentParticipants from '../../components/appointments/AppointmentParticipants';
 import { formatDate, formatPrice, formatTime, parseApiError } from '../../utils/formatters';
+import { findListRow } from '../../utils/queryRefresh';
 import { getStatusBadgeClass, getStatusLabel, getBookingSourceLabel, getBookingSourceBadgeClass } from '../../utils/appointmentStatus';
 import {
   STAFF_STATUS_OPTIONS,
@@ -70,12 +71,33 @@ export default function AppointmentsPage() {
     setCancelTarget(appt);
   };
 
+  const confirmSavedStatus = async (id, expectedStatus) => {
+    const { data } = await appointments.refetch();
+    const row = findListRow(data, id);
+    if (row && row.status !== expectedStatus) {
+      return row.status;
+    }
+    return expectedStatus;
+  };
+
   const handleCancelConfirm = async (cancelData) => {
     if (!cancelTarget) return;
     setCancelError('');
+    const id = cancelTarget.id;
     try {
-      await cancelMutation.mutateAsync({ id: cancelTarget.id, data: cancelData });
-      if (rescheduleId === cancelTarget.id) setRescheduleId(null);
+      const result = await cancelMutation.mutateAsync({ id, data: cancelData });
+      const savedStatus = result?.data?.status;
+      if (savedStatus && savedStatus !== 'cancelled') {
+        setCancelError(`This visit stayed ${getStatusLabel(savedStatus)}.`);
+        await appointments.refetch();
+        return;
+      }
+      const shown = await confirmSavedStatus(id, 'cancelled');
+      if (shown !== 'cancelled') {
+        setCancelError(`This visit stayed ${getStatusLabel(shown)}.`);
+        return;
+      }
+      if (rescheduleId === id) setRescheduleId(null);
       setCancelTarget(null);
       setMessage('Appointment cancelled successfully.');
     } catch (err) {
@@ -87,15 +109,22 @@ export default function AppointmentsPage() {
     setError('');
     try {
       const { data } = await updateMutation.mutateAsync({ id, data: { status: newStatus } });
-      if (data?.status && data.status !== newStatus) {
+      if (!data?.status || data.status !== newStatus) {
         setError(
-          `This visit stayed ${getStatusLabel(data.status)}. The server did not change it to ${getStatusLabel(newStatus)}.`,
+          `This visit stayed ${getStatusLabel(data?.status)}. The server did not change it to ${getStatusLabel(newStatus)}.`,
         );
+        await appointments.refetch();
+        return;
+      }
+      const shown = await confirmSavedStatus(id, newStatus);
+      if (shown !== newStatus) {
+        setError(`This visit stayed ${getStatusLabel(shown)}.`);
         return;
       }
       setMessage('Appointment updated.');
     } catch (err) {
       setError(parseApiError(err));
+      await appointments.refetch();
     }
   };
 
@@ -103,20 +132,42 @@ export default function AppointmentsPage() {
     if (!window.confirm('Mark this appointment as complete?')) return;
     setError('');
     try {
-      await updateMutation.mutateAsync({ id, data: { status: 'completed' } });
+      const { data } = await updateMutation.mutateAsync({ id, data: { status: 'completed' } });
+      if (data?.status !== 'completed') {
+        setError(`This visit stayed ${getStatusLabel(data?.status)}.`);
+        await appointments.refetch();
+        return;
+      }
+      const shown = await confirmSavedStatus(id, 'completed');
+      if (shown !== 'completed') {
+        setError(`This visit stayed ${getStatusLabel(shown)}.`);
+        return;
+      }
       setMessage('Appointment marked complete.');
     } catch (err) {
       setError(parseApiError(err));
+      await appointments.refetch();
     }
   };
 
   const handleNoShow = async (id) => {
     setError('');
     try {
-      await updateMutation.mutateAsync({ id, data: { status: 'no_show' } });
+      const { data } = await updateMutation.mutateAsync({ id, data: { status: 'no_show' } });
+      if (data?.status !== 'no_show') {
+        setError(`This visit stayed ${getStatusLabel(data?.status)}.`);
+        await appointments.refetch();
+        return;
+      }
+      const shown = await confirmSavedStatus(id, 'no_show');
+      if (shown !== 'no_show') {
+        setError(`This visit stayed ${getStatusLabel(shown)}.`);
+        return;
+      }
       setMessage('Appointment marked as no-show.');
     } catch (err) {
       setError(parseApiError(err));
+      await appointments.refetch();
     }
   };
 

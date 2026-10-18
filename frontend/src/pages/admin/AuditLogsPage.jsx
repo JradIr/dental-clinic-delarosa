@@ -5,7 +5,7 @@ import QueryState from '../../components/common/QueryState';
 import Pagination from '../../components/common/Pagination';
 import { useAuditLogs } from '../../hooks/useAuditLogs';
 import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks/usePaginatedList';
-import { formatDateTime } from '../../utils/formatters';
+import { auditActorLabel, formatDateTime } from '../../utils/formatters';
 import { AuditLogMobileCard } from '../../components/staff/ListMobileCards';
 
 export default function AuditLogsPage() {
@@ -32,7 +32,7 @@ export default function AuditLogsPage() {
     {
       key: 'actor',
       label: 'User',
-      render: (r) => r.actor?.full_name || r.actor?.email || 'System',
+      render: (r) => auditActorLabel(r.actor),
     },
     { key: 'action', label: 'Action', render: (r) => r.action },
     { key: 'module', label: 'Module' },

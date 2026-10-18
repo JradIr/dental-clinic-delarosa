@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { formatDate, formatDateTime, formatPrice } from '../../utils/formatters';
+import { auditActorLabel, formatDate, formatDateTime, formatPrice } from '../../utils/formatters';
 import { formatPatientEmail, isWalkInAccount } from '../../utils/patientAccount';
 import Avatar from '../common/Avatar';
 import { ROLES } from '../../utils/constants';
@@ -185,7 +185,7 @@ export function AuditLogMobileCard({ entry }) {
     <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-medium text-clinic-heading">
-          {entry.actor?.full_name || entry.actor?.email || 'System'}
+          {auditActorLabel(entry.actor)}
         </p>
         <span className="shrink-0 text-xs text-clinic-subtle">{formatDateTime(entry.created_at)}</span>
       </div>

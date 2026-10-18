@@ -12,6 +12,7 @@ import PatientSearchResults from '../../components/staff/PatientSearchResults';
 import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks/usePaginatedList';
 import { PAYMENT_METHODS, PAYMENT_STATUS_FILTERS } from '../../utils/constants';
 import { formatDate, formatPrice, parseApiError } from '../../utils/formatters';
+import { findListRow } from '../../utils/queryRefresh';
 import { getPaymentStatusLabel } from '../../utils/appointmentStatus';
 import { decimalInputProps, sanitizeDecimalInput } from '../../utils/numericInput';
 import { ButtonPending } from '../../components/common/LoadingSpinner';
@@ -84,15 +85,27 @@ export default function BillingPage() {
     setError('');
     try {
       const { data } = await updateMutation.mutateAsync({ id, data: { [field]: value } });
-      if (field === 'payment_status' && data?.payment_status && data.payment_status !== value) {
+      if (field === 'payment_status' && data?.payment_status !== value) {
         setError(
-          `Payment stayed ${getPaymentStatusLabel(data.payment_status)}. It was not changed to ${getPaymentStatusLabel(value)}.`,
+          `Payment stayed ${getPaymentStatusLabel(data?.payment_status)}. It was not changed to ${getPaymentStatusLabel(value)}.`,
         );
+        await billing.refetch();
+        return;
+      }
+      const refreshed = await billing.refetch();
+      const row = findListRow(refreshed.data, id);
+      if (field === 'payment_status' && row && row.payment_status !== value) {
+        setError(`Payment stayed ${getPaymentStatusLabel(row.payment_status)}.`);
+        return;
+      }
+      if (field === 'amount_paid' && row && Number(row.amount_paid) !== Number(value)) {
+        setError('The paid amount on screen does not match the server.');
         return;
       }
       setMessage('Billing record updated.');
     } catch (err) {
       setError(parseApiError(err));
+      await billing.refetch();
     }
   };
 

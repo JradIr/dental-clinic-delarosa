@@ -3,6 +3,7 @@ from datetime import date
 from django.db import transaction
 from django.db.models import Q
 from rest_framework import generics, status
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -102,16 +103,26 @@ class StaffAppointmentDetailView(StaffPermissionMixin, generics.RetrieveUpdateAP
 
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop("partial", False)
-        instance = self.get_object()
-        serializer = StaffAppointmentUpdateSerializer(
-            instance,
-            data=request.data,
-            partial=partial,
-            context={"request": request},
-        )
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        instance.refresh_from_db()
+        requested_status = request.data.get("status") if hasattr(request.data, "get") else None
+        with transaction.atomic():
+            instance = self.get_object()
+            serializer = StaffAppointmentUpdateSerializer(
+                instance,
+                data=request.data,
+                partial=partial,
+                context={"request": request},
+            )
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            instance.refresh_from_db()
+            if requested_status and instance.status != requested_status:
+                raise ValidationError(
+                    {
+                        "status": (
+                            f"This visit stayed {instance.get_status_display()}."
+                        )
+                    }
+                )
         return Response(StaffAppointmentSerializer(instance, context={"request": request}).data)
 
 
@@ -155,6 +166,12 @@ class StaffAppointmentCancelView(StaffPermissionMixin, APIView):
             from billing.services import apply_cancellation_billing
 
             apply_cancellation_billing(appointment, fee)
+
+            appointment.refresh_from_db()
+            if appointment.status != Appointment.Status.CANCELLED:
+                raise ValidationError(
+                    {"status": "This visit was not cancelled."}
+                )
 
             notify_appointment_cancelled(appointment, fee)
             procedure_ids = list(appointment.procedures.values_list("id", flat=True))

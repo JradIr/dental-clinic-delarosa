@@ -228,6 +228,10 @@ def reject_payment_submission(
     cancelled_appointment = cancel_unpaid_appointment_for_rejected_proof(
         submission, reason=submission.rejection_reason
     )
+    if cancelled_appointment is not None:
+        cancelled_appointment.refresh_from_db()
+        if cancelled_appointment.status != Appointment.Status.CANCELLED:
+            raise ValueError("The appointment stayed pending and was not cancelled.")
     notify_payment_rejected(
         submission,
         reason=submission.rejection_reason,

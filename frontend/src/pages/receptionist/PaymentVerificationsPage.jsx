@@ -80,11 +80,24 @@ export default function PaymentVerificationsPage() {
     setError('');
     setModalError('');
     try {
-      await approve.mutateAsync(id);
+      const result = await approve.mutateAsync(id);
+      const saved = result?.data;
+      if (saved?.status && saved.status !== 'approved') {
+        setError('This payment was not approved.');
+        await submissions.refetch();
+        return;
+      }
+      const refreshed = await submissions.refetch();
+      const stillPending = (refreshed.data || []).find(
+        (item) => String(item.id) === String(id) && item.status === 'pending',
+      );
+      if (stillPending) {
+        setError('This payment stayed pending.');
+        return;
+      }
       setMessage('Payment approved.');
       setPreview(null);
       setShowRejectForm(false);
-      await submissions.refetch();
     } catch (err) {
       const detail = parseApiError(err);
       setError(detail);
@@ -107,6 +120,19 @@ export default function PaymentVerificationsPage() {
     setModalError('');
     try {
       const data = await reject.mutateAsync({ id, rejection_reason: text });
+      if (data?.status && data.status !== 'rejected') {
+        setError('This payment was not rejected.');
+        await submissions.refetch();
+        return;
+      }
+      const refreshed = await submissions.refetch();
+      const stillPending = (refreshed.data || []).find(
+        (item) => String(item.id) === String(id) && item.status === 'pending',
+      );
+      if (stillPending) {
+        setError('This payment stayed pending.');
+        return;
+      }
       setMessage(
         data?.appointment_cancelled
           ? 'Payment rejected. The appointment was cancelled and the patient was notified.'
@@ -115,7 +141,6 @@ export default function PaymentVerificationsPage() {
       setPreview(null);
       setShowRejectForm(false);
       setRejectReason('');
-      await submissions.refetch();
     } catch (err) {
       const detail = parseApiError(err);
       setError(detail);

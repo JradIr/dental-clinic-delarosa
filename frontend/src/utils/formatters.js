@@ -68,6 +68,12 @@ export function formatDateTime(isoStr) {
   return new Date(isoStr).toLocaleString('en-PH');
 }
 
+export function auditActorLabel(actor) {
+  if (!actor) return 'System';
+  const name = (actor.full_name || `${actor.first_name || ''} ${actor.last_name || ''}`).trim();
+  return name || actor.email || actor.username || `User #${actor.id}`;
+}
+
 function isHtmlErrorResponse(text) {
   if (typeof text !== 'string') return false;
   const sample = text.trim().slice(0, 2000).toLowerCase();
