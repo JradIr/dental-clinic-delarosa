@@ -23,12 +23,20 @@ class Command(BaseCommand):
         ).select_related("patient")
 
         sent = 0
+        skipped = 0
+        failed = 0
         for appt in appointments:
             if reminder_already_sent(appt, "appointment_reminder"):
+                skipped += 1
                 continue
-            notify_appointment_reminder(appt)
-            sent += 1
+            if notify_appointment_reminder(appt):
+                sent += 1
+            else:
+                failed += 1
 
         self.stdout.write(
-            self.style.SUCCESS(f"Sent {sent} appointment reminder(s) for {tomorrow}.")
+            self.style.SUCCESS(
+                f"Sent {sent} appointment reminder(s) for {tomorrow} "
+                f"(already sent {skipped}, failed {failed})."
+            )
         )

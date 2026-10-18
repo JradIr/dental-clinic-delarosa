@@ -207,11 +207,34 @@ def notify_waiting_list_slot(entry, appointment_date):
 
 
 def notify_appointment_reminder(appointment):
+    """Send the 24-hour reminder email, then record it.
+
+    Returns True only after Resend accepts the message (or the patient has no
+    email, in which case the in-app notice is still stored). A failed send does
+    not create the notification, so the next cron run retries.
+    """
     message = (
         f"Reminder: you have an appointment tomorrow "
         f"({appointment.appointment_date}) at "
         f"{appointment.start_time.strftime('%I:%M %p')}."
     )
+    subject, text_body = build_appointment_reminder_email(appointment)
+    recipient = (getattr(appointment.patient, "email", "") or "").strip()
+    if recipient:
+        sent, error = send_clinic_email(
+            subject=subject,
+            text_body=text_body,
+            recipient=recipient,
+        )
+        if not sent:
+            logger.warning(
+                "Appointment reminder email not sent for appointment %s to %s: %s",
+                appointment.pk,
+                recipient,
+                error,
+            )
+            return False
+
     create_notification(
         user=appointment.patient,
         notification_type=Notification.Type.APPOINTMENT_REMINDER,
@@ -219,12 +242,11 @@ def notify_appointment_reminder(appointment):
         message=message,
         appointment=appointment,
     )
-    subject, text_body = build_appointment_reminder_email(appointment)
-    _try_send_email(appointment.patient.email, subject, text_body)
     _try_send_sms(
         appointment.patient.phone,
         f"Barnabas: Reminder — visit tomorrow {_visit_when(appointment)}.",
     )
+    return True
 
 
 def notify_follow_up_reminder(appointment):

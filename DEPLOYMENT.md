@@ -85,7 +85,7 @@ Expected (healthy):
 | Command | Schedule | Purpose |
 |---------|----------|---------|
 | `expire_pencil_bookings` | Every 15 min | Release expired 4-hour pencil holds |
-| `send_appointment_reminders` | Daily 9:00 AM | 24-hour appointment reminders |
+| `send_appointment_reminders` | Daily 9:00 AM Manila (Render cron `0 1 * * *`, UTC) | 24-hour reminders for confirmed, pending, and pencil appointments dated tomorrow |
 | `send_follow_up_reminders` | Daily 10:00 AM | Follow-up after completed visits (7 days) |
 
 Cron services are defined in `render.yaml`. Each cron job must share `DATABASE_URL` and `SECRET_KEY` with the web service `dental-clinic-delarosa`. Reminder crons (`appointment-reminders`, `follow-up-reminders`) must also share `RESEND_API_KEY` and `DEFAULT_FROM_EMAIL` (`Barnabas Dental Clinic <noreply@barnabasdental.com>`). Do not rely on Gmail SMTP on Render.

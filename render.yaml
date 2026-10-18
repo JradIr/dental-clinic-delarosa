@@ -87,7 +87,8 @@ services:
     name: barnabas-appointment-reminders
     runtime: python
     rootDir: backend
-    schedule: "0 9 * * *"
+    # Render cron is UTC. 01:00 UTC = 09:00 Asia/Manila.
+    schedule: "0 1 * * *"
     buildCommand: pip install -r requirements-prod.txt
     startCommand: python manage.py send_appointment_reminders
     envVars:
