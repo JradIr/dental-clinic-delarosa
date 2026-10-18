@@ -30,11 +30,6 @@ ACTIVE_PENCIL_CAP_MESSAGE = (
     "Pay via GCash, cancel it, or wait for it to expire before booking again."
 )
 
-ACTIVE_UPCOMING_CAP_MESSAGE = (
-    "You already have an upcoming appointment. "
-    "Cancel it or wait until after your visit before booking another slot."
-)
-
 
 def expire_stale_pencils_for_patient(patient) -> int:
     """Cancel expired pencil holds for a patient. Returns how many were expired."""
@@ -67,27 +62,21 @@ def patient_has_active_pencil(patient, *, lock: bool = False) -> bool:
 
 def check_patient_can_book_online(patient, *, lock: bool = False) -> str | None:
     """
-    Return an error message if an online patient may not create another booking,
-    else None. Staff callers should skip this check.
+    Block a second unpaid pencil hold. Confirmed or other future visits do not
+    block another booking. Staff callers should skip this check.
     """
     expire_stale_pencils_for_patient(patient)
     qs = Appointment.objects.filter(
         patient=patient,
-        status__in=Appointment.ACTIVE_STATUSES,
+        status=Appointment.Status.PENCIL_BOOKED,
     )
     if lock:
-        active = list(qs.select_for_update())
-        if not active:
-            return None
-        if any(a.status == Appointment.Status.PENCIL_BOOKED for a in active):
+        if qs.select_for_update().exists():
             return ACTIVE_PENCIL_CAP_MESSAGE
-        return ACTIVE_UPCOMING_CAP_MESSAGE
-
-    if not qs.exists():
         return None
-    if qs.filter(status=Appointment.Status.PENCIL_BOOKED).exists():
+    if qs.exists():
         return ACTIVE_PENCIL_CAP_MESSAGE
-    return ACTIVE_UPCOMING_CAP_MESSAGE
+    return None
 
 
 def is_clinic_day(d: date) -> bool:

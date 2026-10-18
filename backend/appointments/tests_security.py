@@ -199,7 +199,7 @@ class SecurityHardeningTestCase(APITestCase):
         self.assertEqual(second.status_code, status.HTTP_201_CREATED)
 
     @patch("appointments.serializers.assert_slot_available")
-    def test_second_booking_rejected_when_confirmed_appointment_exists(self, mock_assert):
+    def test_second_booking_allowed_when_confirmed_appointment_exists(self, mock_assert):
         from appointments.models import Appointment
 
         self._auth(self.patient)
@@ -219,8 +219,8 @@ class SecurityHardeningTestCase(APITestCase):
             self._book_payload("11:00"),
             format="json",
         )
-        self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("upcoming appointment", str(second.data).lower())
+        self.assertEqual(second.status_code, status.HTTP_201_CREATED)
+        self.assertNotIn("upcoming appointment", str(second.data).lower())
 
     @patch("appointments.serializers.assert_slot_available")
     def test_online_booking_requires_phone_and_dob(self, mock_assert):

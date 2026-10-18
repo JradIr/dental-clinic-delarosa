@@ -220,7 +220,8 @@ class AppointmentCreateSerializer(serializers.Serializer):
             if profile_error:
                 raise serializers.ValidationError(profile_error)
 
-        # Online patients only: one upcoming appointment at a time (staff bookings exempt).
+        # Online patients only: one unpaid pencil hold at a time (staff bookings exempt).
+        # Confirmed future visits do not block another booking; slot overlap still does.
         if not (user.is_superuser or user.is_clinic_staff):
             attrs["_enforce_online_booking_cap"] = True
             block_message = check_patient_can_book_online(user)
