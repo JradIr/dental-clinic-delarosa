@@ -199,6 +199,37 @@ class SecurityHardeningTestCase(APITestCase):
         self.assertEqual(second.status_code, status.HTTP_201_CREATED)
 
     @patch("appointments.serializers.assert_slot_available")
+    @patch("appointments.serializers.assert_slot_available")
+    def test_patient_cannot_reschedule_confirmed_appointment(self, mock_assert):
+        from appointments.models import Appointment
+
+        self._auth(self.patient)
+        first = self.client.post(
+            "/api/appointments/",
+            self._book_payload("09:00"),
+            format="json",
+        )
+        self.assertEqual(first.status_code, status.HTTP_201_CREATED)
+        Appointment.objects.filter(pk=first.data["id"]).update(
+            status=Appointment.Status.CONFIRMED
+        )
+
+        response = self.client.post(
+            f"/api/appointments/{first.data['id']}/reschedule/",
+            {
+                "appointment_date": (self.booking_date + timedelta(days=1)).isoformat(),
+                "start_time": "11:00",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("contact the clinic", str(response.data).lower())
+        appt = Appointment.objects.get(pk=first.data["id"])
+        self.assertEqual(appt.appointment_date, self.booking_date)
+        self.assertEqual(appt.start_time.strftime("%H:%M"), "09:00")
+        mock_assert.assert_not_called()
+
+    @patch("appointments.serializers.assert_slot_available")
     def test_second_booking_allowed_when_confirmed_appointment_exists(self, mock_assert):
         from appointments.models import Appointment
 

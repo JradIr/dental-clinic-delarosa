@@ -195,13 +195,14 @@ export default function PatientAppointmentsPage() {
                     if (record) setPayRecord(record);
                   }}
                   onReschedule={() => {
+                    if (appt.status === 'confirmed') return;
                     setRescheduleId(appt.id);
                     setSelectedDate(null);
                     setError('');
                   }}
                   cancelling={cancellingId === appt.id}
                 />
-                {rescheduleId === appt.id && (
+                {rescheduleId === appt.id && appt.status !== 'confirmed' && (
                   <div className="reschedule-panel space-y-4">
                     <h3 className="text-section-title">Reschedule appointment</h3>
                     <p className="text-body text-clinic-subtle">

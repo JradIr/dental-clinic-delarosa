@@ -224,7 +224,21 @@ class AppointmentRescheduleView(APIView):
         except Appointment.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
 
-        if appointment.status not in Appointment.ACTIVE_STATUSES:
+        if appointment.status == Appointment.Status.CONFIRMED:
+            return Response(
+                {
+                    "detail": (
+                        "This visit is already confirmed. Contact the clinic to reschedule. "
+                        "A receptionist or dentist will move it to a new slot."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if appointment.status not in (
+            Appointment.Status.PENDING,
+            Appointment.Status.PENCIL_BOOKED,
+        ):
             return Response(
                 {"detail": "This appointment cannot be rescheduled."},
                 status=status.HTTP_400_BAD_REQUEST,

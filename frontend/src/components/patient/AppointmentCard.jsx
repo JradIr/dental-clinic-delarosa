@@ -19,6 +19,7 @@ export default function AppointmentCard({
   showNextStep = true,
 }) {
   const canManage = ACTIVE_FOR_ACTIONS.has(appointment.status);
+  const canSelfReschedule = canManage && appointment.status !== 'confirmed';
   const billBalance = billingRecord ? Number(billingRecord.balance) : null;
   const paymentPending = Boolean(billingRecord?.has_pending_payment);
   const showPay =
@@ -82,20 +83,25 @@ export default function AppointmentCard({
                 {paymentPending ? 'View payment status' : 'Pay with GCash'}
               </button>
             )}
+            {canManage && appointment.status === 'confirmed' && (
+              <p className="text-sm text-clinic-body sm:max-w-xs">
+                This visit is confirmed. Contact the clinic to change the date or time. A receptionist or dentist will reschedule it.
+              </p>
+            )}
+            {canSelfReschedule && (
+              <button type="button" className="btn-outline btn-sm min-h-10 w-full touch-manipulation sm:w-auto" onClick={onReschedule}>
+                Reschedule
+              </button>
+            )}
             {canManage && (
-              <>
-            <button type="button" className="btn-outline btn-sm min-h-10 w-full touch-manipulation sm:w-auto" onClick={onReschedule}>
-              Reschedule
-            </button>
-            <button
-              type="button"
-              className="btn-danger btn-sm min-h-10 w-full touch-manipulation sm:w-auto"
-              onClick={onCancel}
-              disabled={cancelling}
-            >
-              {cancelling ? 'Cancelling…' : 'Cancel'}
-            </button>
-              </>
+              <button
+                type="button"
+                className="btn-danger btn-sm min-h-10 w-full touch-manipulation sm:w-auto"
+                onClick={onCancel}
+                disabled={cancelling}
+              >
+                {cancelling ? 'Cancelling…' : 'Cancel'}
+              </button>
             )}
           </div>
         )}
