@@ -16,19 +16,18 @@ import { staffAppointmentsService } from '../../services';
 import { useDentistDirectory } from '../../hooks/useDentists';
 import DentistDirectoryPanel from '../../components/dentists/DentistDirectoryPanel';
 import AppointmentParticipants from '../../components/appointments/AppointmentParticipants';
-import { usePatientList } from '../../hooks/usePatients';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
+import PatientSearchResults from '../../components/staff/PatientSearchResults';
 import { parseApiDate, toApiDate } from '../../utils/clinicDates';
 import { parseApiError, formatTime } from '../../utils/formatters';
 import { getBookingSourceLabel } from '../../utils/appointmentStatus';
 import WalkInPatientForm from '../../components/staff/WalkInPatientForm';
-import { formatPatientOptionLabel } from '../../utils/patientAccount';
 
 export default function BookAppointmentPage() {
   const navigate = useNavigate();
   const { path } = useStaffPaths();
   const [patientId, setPatientId] = useState('');
-  const [patientSearch, setPatientSearch] = useState('');
+  const [selectedPatient, setSelectedPatient] = useState(null);
   const [selectedProcedures, setSelectedProcedures] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [notes, setNotes] = useState('');
@@ -43,7 +42,6 @@ export default function BookAppointmentPage() {
   const clinic = useClinicInfo();
   const procedures = useProcedures();
   const dentists = useDentistDirectory();
-  const patients = usePatientList({ search: patientSearch || undefined });
   const createMutation = useCreateStaffAppointment();
 
   const procList = procedures.data || [];
@@ -145,13 +143,6 @@ export default function BookAppointmentPage() {
     }
   };
 
-  const patientOptions = [
-    ...(walkInPatient && !(patients.data || []).some((p) => p.id === walkInPatient.id)
-      ? [walkInPatient]
-      : []),
-    ...(patients.data || []),
-  ];
-  const selectedPatient = patientOptions.find((p) => String(p.id) === String(patientId));
 
   return (
     <div className="space-y-6">
@@ -179,44 +170,25 @@ export default function BookAppointmentPage() {
             compact
             onSuccess={(patient) => {
               setPatientId(String(patient.id));
+              setSelectedPatient(patient);
               setWalkInPatient(patient);
-              setPatientSearch(patient.phone || patient.last_name || '');
               setShowWalkInForm(false);
               setError('');
-              patients.refetch();
             }}
             onCancel={() => setShowWalkInForm(false)}
           />
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="label">
-            Search patients
-            <input
-              type="search"
-              className="input"
-              placeholder="Name, email, or phone..."
-              value={patientSearch}
-              onChange={(e) => setPatientSearch(e.target.value)}
-            />
-          </label>
-          <label className="label">
-            Patient
-            <select
-              className="input"
-              value={patientId}
-              onChange={(e) => setPatientId(e.target.value)}
-              required
-            >
-              <option value="">Choose a patient...</option>
-              {patientOptions.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {formatPatientOptionLabel(p)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <PatientSearchResults
+          selectedId={patientId}
+          extraPatients={[selectedPatient, walkInPatient].filter(Boolean)}
+          required
+          onSelect={(patient) => {
+            setPatientId(String(patient.id));
+            setSelectedPatient(patient);
+            setError('');
+          }}
+        />
       </section>
 
       <QueryState

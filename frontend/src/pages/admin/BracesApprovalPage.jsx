@@ -12,7 +12,7 @@ import {
   useApproveDownPayment,
   useRejectDownPayment,
 } from '../../hooks/useDownPayments';
-import { usePatientList } from '../../hooks/usePatients';
+import PatientSearchResults from '../../components/staff/PatientSearchResults';
 import { decimalInputProps, sanitizeDecimalInput } from '../../utils/numericInput';
 import { usePermission } from '../../hooks/usePermission';
 import { formatDate, formatPrice, parseApiError } from '../../utils/formatters';
@@ -28,7 +28,6 @@ export default function BracesApprovalPage() {
   const { can } = usePermission();
 
   const records = useDownPayments({ status: status || undefined });
-  const patients = usePatientList();
   const create = useCreateDownPayment();
   const approve = useApproveDownPayment();
   const reject = useRejectDownPayment();
@@ -134,15 +133,13 @@ export default function BracesApprovalPage() {
 
       {showForm && (
         <form onSubmit={handleCreate} className="card grid gap-4 sm:grid-cols-2">
-          <label className="label">
-            Patient
-            <select className="input" value={form.patient_id} onChange={(e) => setForm((f) => ({ ...f, patient_id: e.target.value }))} required>
-              <option value="">Choose...</option>
-              {(patients.data || []).map((p) => (
-                <option key={p.id} value={p.id}>{p.full_name || p.email}</option>
-              ))}
-            </select>
-          </label>
+          <div className="sm:col-span-2">
+            <PatientSearchResults
+              selectedId={form.patient_id}
+              required
+              onSelect={(patient) => setForm((f) => ({ ...f, patient_id: String(patient.id) }))}
+            />
+          </div>
           <label className="label">
             Amount
             <input

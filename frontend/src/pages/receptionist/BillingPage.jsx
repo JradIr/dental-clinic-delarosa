@@ -8,7 +8,7 @@ import AlertBanner from '../../components/common/AlertBanner';
 import QueryState from '../../components/common/QueryState';
 import Pagination from '../../components/common/Pagination';
 import { useStaffBilling, useCreateStaffBilling, useUpdateStaffBilling } from '../../hooks/useStaffBilling';
-import { usePatientList } from '../../hooks/usePatients';
+import PatientSearchResults from '../../components/staff/PatientSearchResults';
 import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks/usePaginatedList';
 import { PAYMENT_METHODS, PAYMENT_STATUS_FILTERS } from '../../utils/constants';
 import { formatDate, formatPrice, parseApiError } from '../../utils/formatters';
@@ -57,7 +57,6 @@ export default function BillingPage() {
 
   const billing = useStaffBilling(params);
   const { results: rows, totalPages } = usePaginatedData(billing.data);
-  const patients = usePatientList();
   const createMutation = useCreateStaffBilling();
   const updateMutation = useUpdateStaffBilling();
   const totalOutstanding = rows.reduce((sum, r) => sum + Number(r.balance), 0);
@@ -206,22 +205,13 @@ export default function BillingPage() {
       {showForm && (
         <form onSubmit={handleCreate} className="card grid gap-4 sm:grid-cols-2">
           <h2 className="sm:col-span-2 text-lg font-semibold text-clinic-heading">New billing record</h2>
-          <label className="label">
-            Patient
-            <select
-              className="input"
-              value={form.patient_id}
-              onChange={(e) => setForm((f) => ({ ...f, patient_id: e.target.value }))}
+          <div className="sm:col-span-2">
+            <PatientSearchResults
+              selectedId={form.patient_id}
               required
-            >
-              <option value="">Choose patient...</option>
-              {(patients.data || []).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.full_name || p.email}
-                </option>
-              ))}
-            </select>
-          </label>
+              onSelect={(patient) => setForm((f) => ({ ...f, patient_id: String(patient.id) }))}
+            />
+          </div>
           <label className="label">
             Description
             <input

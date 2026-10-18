@@ -34,7 +34,7 @@ export default function StaffHeaderSearch({ basePath, onFocus }) {
     { search: debounced || undefined },
     { enabled: canPatients && debounced.length >= 2 },
   );
-  const patients = unwrapList(patientsQuery.data).slice(0, 5);
+  const patients = unwrapList(patientsQuery.data).slice(0, 8);
 
   const pages = useMemo(() => {
     if (!debounced) return [];
@@ -46,6 +46,7 @@ export default function StaffHeaderSearch({ basePath, onFocus }) {
   }, [basePath, can, debounced]);
 
   const showPanel = open && query.trim().length > 0;
+  const typedEnough = debounced.length >= 2;
   const searchingPatients = canPatients && debounced.length >= 2 && patientsQuery.isFetching;
   const hasResults = pages.length > 0 || patients.length > 0;
 
@@ -115,10 +116,13 @@ export default function StaffHeaderSearch({ basePath, onFocus }) {
       </div>
       {showPanel && (
         <div className="staff-header-search__results" aria-label="Search results">
-          {searchingPatients && !hasResults && (
-            <p className="staff-header-search__empty">Searching…</p>
+          {query.trim().length > 0 && query.trim().length < 2 && (
+            <p className="staff-header-search__empty">Type at least 2 characters to see patients.</p>
           )}
-          {!searchingPatients && !hasResults && (
+          {searchingPatients && patients.length === 0 && (
+            <p className="staff-header-search__empty">Searching patients…</p>
+          )}
+          {typedEnough && !searchingPatients && !hasResults && (
             <p className="staff-header-search__empty">No matches for “{query.trim()}”.</p>
           )}
           {pages.length > 0 && (
