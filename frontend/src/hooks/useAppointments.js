@@ -40,6 +40,9 @@ export function useAppointments(status) {
       const { data } = await appointmentsService.list(status ? { status } : {});
       return unwrapList(data);
     },
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
   });
 }
 

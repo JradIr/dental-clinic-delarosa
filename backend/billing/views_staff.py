@@ -93,4 +93,5 @@ class StaffBillingDetailView(StaffPermissionMixin, generics.RetrieveUpdateAPIVie
         )
         serializer.is_valid(raise_exception=True)
         serializer.save()
+        instance.refresh_from_db()
         return Response(StaffBillingRecordSerializer(instance).data)

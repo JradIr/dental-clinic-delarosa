@@ -83,7 +83,13 @@ export default function AppointmentsPage() {
   const handleStatusChange = async (id, newStatus) => {
     setError('');
     try {
-      await updateMutation.mutateAsync({ id, data: { status: newStatus } });
+      const { data } = await updateMutation.mutateAsync({ id, data: { status: newStatus } });
+      if (data?.status && data.status !== newStatus) {
+        setError(
+          `This visit stayed ${getStatusLabel(data.status)}. The server did not change it to ${getStatusLabel(newStatus)}.`,
+        );
+        return;
+      }
       setMessage('Appointment updated.');
     } catch (err) {
       setError(parseApiError(err));

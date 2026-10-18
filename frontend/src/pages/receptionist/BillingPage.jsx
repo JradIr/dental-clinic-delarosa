@@ -84,7 +84,13 @@ export default function BillingPage() {
   const handlePaymentUpdate = async (id, field, value) => {
     setError('');
     try {
-      await updateMutation.mutateAsync({ id, data: { [field]: value } });
+      const { data } = await updateMutation.mutateAsync({ id, data: { [field]: value } });
+      if (field === 'payment_status' && data?.payment_status && data.payment_status !== value) {
+        setError(
+          `Payment stayed ${getPaymentStatusLabel(data.payment_status)}. It was not changed to ${getPaymentStatusLabel(value)}.`,
+        );
+        return;
+      }
       setMessage('Billing record updated.');
     } catch (err) {
       setError(parseApiError(err));

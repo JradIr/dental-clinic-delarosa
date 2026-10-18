@@ -1,6 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { staffAppointmentsService } from '../services';
 import { QUERY_KEYS } from '../utils/constants';
+import { patchListRecord, refetchClinicRecords } from '../utils/queryRefresh';
+
+const liveListOptions = {
+  staleTime: 0,
+  refetchOnMount: 'always',
+  refetchOnWindowFocus: true,
+};
 
 export function useStaffAppointments(params = {}, { enabled = true } = {}) {
   return useQuery({
@@ -10,6 +17,7 @@ export function useStaffAppointments(params = {}, { enabled = true } = {}) {
       return data;
     },
     enabled,
+    ...liveListOptions,
   });
 }
 
@@ -21,6 +29,7 @@ export function useStaffSchedule(date) {
       return data;
     },
     enabled: Boolean(date),
+    ...liveListOptions,
   });
 }
 
@@ -49,11 +58,7 @@ export function useCreateStaffAppointment() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload) => staffAppointmentsService.create(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['staff-appointments'] });
-      queryClient.invalidateQueries({ queryKey: ['staff-schedule'] });
-      queryClient.invalidateQueries({ queryKey: ['staff-billing'] });
-    },
+    onSuccess: () => refetchClinicRecords(queryClient),
   });
 }
 
@@ -61,9 +66,17 @@ export function useUpdateStaffAppointment() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, data }) => staffAppointmentsService.update(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['staff-appointments'] });
-      queryClient.invalidateQueries({ queryKey: ['staff-schedule'] });
+    onSuccess: (response, { id }) => {
+      const saved = response?.data;
+      if (saved) {
+        queryClient.setQueriesData({ queryKey: ['staff-appointments'] }, (current) =>
+          patchListRecord(current, id, saved),
+        );
+        queryClient.setQueriesData({ queryKey: ['staff-schedule'] }, (current) =>
+          patchListRecord(current, id, saved),
+        );
+      }
+      return refetchClinicRecords(queryClient);
     },
   });
 }
@@ -73,11 +86,8 @@ export function useCancelStaffAppointment() {
   return useMutation({
     mutationFn: ({ id, data }) => staffAppointmentsService.cancel(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['staff-appointments'] });
-      queryClient.invalidateQueries({ queryKey: ['staff-schedule'] });
-      queryClient.invalidateQueries({ queryKey: ['appointments'] });
-      queryClient.invalidateQueries({ queryKey: ['staff-billing'] });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.notifications });
+      return refetchClinicRecords(queryClient);
     },
   });
 }
@@ -86,10 +96,7 @@ export function useRescheduleStaffAppointment() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, data }) => staffAppointmentsService.reschedule(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['staff-appointments'] });
-      queryClient.invalidateQueries({ queryKey: ['staff-schedule'] });
-    },
+    onSuccess: () => refetchClinicRecords(queryClient),
   });
 }
 

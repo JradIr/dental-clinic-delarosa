@@ -111,6 +111,7 @@ class StaffAppointmentDetailView(StaffPermissionMixin, generics.RetrieveUpdateAP
         )
         serializer.is_valid(raise_exception=True)
         serializer.save()
+        instance.refresh_from_db()
         return Response(StaffAppointmentSerializer(instance, context={"request": request}).data)
 
 
