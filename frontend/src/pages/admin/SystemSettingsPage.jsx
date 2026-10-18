@@ -268,7 +268,7 @@ export default function SystemSettingsPage() {
       <ErrorMessage message={error} />
 
       <div className="flex flex-wrap gap-2">
-        {['clinic', 'payment', 'email', 'procedures', 'packages'].map((t) => (
+        {['clinic', 'backups', 'payment', 'email', 'procedures', 'packages'].map((t) => (
           <button
             key={t}
             type="button"
@@ -289,6 +289,19 @@ export default function SystemSettingsPage() {
           </button>
         ))}
       </div>
+
+      {tab === 'backups' && (
+        <section className="card max-w-2xl space-y-2">
+          <h2 className="text-lg font-semibold text-clinic-heading">Database backups</h2>
+          <p className="text-sm text-clinic-body">
+            Backups run daily on Aiven. PostgreSQL snapshots are created automatically in the Aiven console.
+            There is no in-app &quot;Backup now.&quot;
+          </p>
+          <p className="text-sm text-clinic-subtle">
+            Retention and restore are managed in Aiven, on the PostgreSQL service, under Backups.
+          </p>
+        </section>
+      )}
 
       {tab === 'payment' && <PaymentSettingsPanel canManage={canManage} />}
 
