@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 PH_MOBILE_ERROR = "Use a PH mobile starting with 09 or +63."
+PH_MOBILE_LENGTH_ERROR = "Phone number is too long."
 
 
 def _digits_only(value: str) -> str:
@@ -23,6 +24,9 @@ def normalize_ph_mobile(value: str | None) -> str:
         return ""
 
     digits = _digits_only(raw)
+    # 12+ digits that are not a +63 number, or more than 12 digits, are a length error.
+    if len(digits) > 12 or (len(digits) > 11 and not digits.startswith("63")):
+        raise ValueError(PH_MOBILE_LENGTH_ERROR)
     # +639XXXXXXXXX / 639XXXXXXXXX → 09XXXXXXXXX
     if len(digits) == 12 and digits.startswith("63") and digits[2] == "9":
         return "0" + digits[2:]

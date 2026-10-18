@@ -1,6 +1,11 @@
 from django.test import SimpleTestCase
 
-from users.phone_utils import PH_MOBILE_ERROR, normalize_ph_mobile, validate_ph_mobile
+from users.phone_utils import (
+    PH_MOBILE_ERROR,
+    PH_MOBILE_LENGTH_ERROR,
+    normalize_ph_mobile,
+    validate_ph_mobile,
+)
 
 
 class NormalizePhMobileTests(SimpleTestCase):
@@ -30,8 +35,19 @@ class NormalizePhMobileTests(SimpleTestCase):
             normalize_ph_mobile("9171234567")
 
     def test_rejects_us_style(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ValueError) as ctx:
             normalize_ph_mobile("+15551234567")
+        self.assertEqual(str(ctx.exception), PH_MOBILE_ERROR)
+
+    def test_rejects_local_extra_digit(self):
+        with self.assertRaises(ValueError) as ctx:
+            normalize_ph_mobile("091712345678")
+        self.assertEqual(str(ctx.exception), PH_MOBILE_LENGTH_ERROR)
+
+    def test_rejects_more_than_12_digits(self):
+        with self.assertRaises(ValueError) as ctx:
+            normalize_ph_mobile("+6391712345678")
+        self.assertEqual(str(ctx.exception), PH_MOBILE_LENGTH_ERROR)
 
 
 class ValidatePhMobileTests(SimpleTestCase):

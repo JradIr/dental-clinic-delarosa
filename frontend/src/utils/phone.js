@@ -4,6 +4,7 @@ import { digitsOnly, sanitizePhoneInput } from './numericInput';
 
 export { sanitizePhoneInput };
 export const PH_MOBILE_ERROR = 'Use a PH mobile starting with 09 or +63.';
+export const PH_MOBILE_LENGTH_ERROR = 'Phone number is too long.';
 export const PH_MOBILE_PLACEHOLDER = '09XX XXX XXXX';
 export const PH_MOBILE_HINT = 'PH mobile: 09XXXXXXXXX or +639XXXXXXXXX';
 
@@ -17,6 +18,9 @@ export function normalizePhMobile(value) {
   if (!raw) return '';
 
   const digits = digitsOnly(raw);
+  if (digits.length > 12 || (digits.length > 11 && !digits.startsWith('63'))) {
+    throw new Error(PH_MOBILE_LENGTH_ERROR);
+  }
   if (digits.length === 12 && digits.startsWith('63') && digits[2] === '9') {
     return `0${digits.slice(2)}`;
   }
