@@ -5,8 +5,8 @@
     </clipPath>
   </defs>
   <g clip-path="url(#clip)">
-    <circle cx="32" cy="32" r="32" fill="#8E949B"/>
-    <circle cx="32" cy="26" r="10" fill="#D7DADF"/>
-    <circle cx="32" cy="58" r="20" fill="#D7DADF"/>
+    <circle cx="32" cy="32" r="32" fill="#724e93"/>
+    <circle cx="32" cy="26" r="10" fill="#f4eef8"/>
+    <circle cx="32" cy="58" r="20" fill="#f4eef8"/>
   </g>
 </svg>
