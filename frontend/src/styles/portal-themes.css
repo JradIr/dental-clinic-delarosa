@@ -826,11 +826,17 @@
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
+  container-type: size;
+  container-name: patient-scroll;
 }
 
 .patient-portal-scroll .portal-main {
   flex: 1 0 auto;
-  padding-bottom: 1.25rem;
+  box-sizing: border-box;
+  /* Fill the visible scroll area so the footer starts below the screen. */
+  min-height: 100%;
+  min-height: 100cqh;
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 1024px) {
