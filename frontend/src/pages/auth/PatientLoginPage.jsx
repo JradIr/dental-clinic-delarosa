@@ -10,7 +10,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { getSafeDashboardPath } from '../../utils/auth';
 import { hasRole, isClinicStaff } from '../../utils/permissions';
 import { DASHBOARD_PATHS, ROLES } from '../../utils/constants';
-import { setLoginPortal } from '../../utils/storage';
+import { consumeTabAuthNotice, setLoginPortal } from '../../utils/storage';
 import { parseLoginError } from '../../utils/formatters';
 
 export default function PatientLoginPage() {
@@ -19,7 +19,7 @@ export default function PatientLoginPage() {
   const { user, login, logout, isAuthenticated, loading: authLoading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() => consumeTabAuthNotice());
   const [registrationAlert, setRegistrationAlert] = useState(
     () => location.state?.registrationSuccess ?? false
   );

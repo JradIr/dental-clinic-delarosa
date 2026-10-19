@@ -4,11 +4,15 @@ import { getDashboardPath } from '../utils/auth';
 import {
   clearTokens,
   getAccessToken,
+  getLoginPortal,
   getRefreshToken,
   getStoredUser,
+  portalLoginPath,
   setStoredUser,
+  setTabAuthNotice,
   setTokens,
 } from '../utils/storage';
+import { accountsMatch } from '../utils/tabAuth';
 import { onAuthSessionRefresh } from '../utils/authEvents';
 import { ensureApiAwake, isTimeoutOrNetworkError, markApiAwake, pingApiWake, shouldWakeDeployedApi } from '../utils/apiWake';
 import { ROLES } from '../utils/constants';
@@ -22,7 +26,16 @@ export function AuthProvider({ children }) {
 
   const loadUser = useCallback(async () => {
     try {
+      const previous = getStoredUser();
       const { data } = await authService.getMe();
+      if (previous && !accountsMatch(previous, data)) {
+        const portal = getLoginPortal();
+        clearTokens();
+        setTabAuthNotice();
+        setUser(null);
+        window.location.replace(portalLoginPath(portal) || '/');
+        return;
+      }
       setUser(data);
       setStoredUser(data);
     } catch {

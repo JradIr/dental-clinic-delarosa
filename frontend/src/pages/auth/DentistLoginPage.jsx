@@ -9,7 +9,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { getSafeDashboardPath } from '../../utils/auth';
 import { hasRole } from '../../utils/permissions';
 import { DASHBOARD_PATHS, ROLES } from '../../utils/constants';
-import { setLoginPortal } from '../../utils/storage';
+import { consumeTabAuthNotice, setLoginPortal } from '../../utils/storage';
 import { parseLoginError } from '../../utils/formatters';
 
 export default function DentistLoginPage() {
@@ -17,7 +17,7 @@ export default function DentistLoginPage() {
   const { login, logout, isAuthenticated, loading: authLoading, user } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() => consumeTabAuthNotice());
   const [loading, setLoading] = useState(false);
 
   if (authLoading) {
