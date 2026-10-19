@@ -101,7 +101,7 @@ export default function StaffAppointmentCard({
 
           <button
             type="button"
-            className="btn-danger w-full"
+            className="btn-cancel w-full"
             onClick={() => onCancel(appointment.id)}
             disabled={cancelling}
           >

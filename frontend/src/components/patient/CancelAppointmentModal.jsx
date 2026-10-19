@@ -150,8 +150,8 @@ export default function CancelAppointmentModal({
             >
               Go back
             </button>
-            <button type="submit" className="btn-danger" disabled={submitting}>
-              <ButtonPending pending={submitting} pendingLabel="Cancelling…" tone="danger">
+            <button type="submit" className="btn-cancel" disabled={submitting}>
+              <ButtonPending pending={submitting} pendingLabel="Cancelling…" tone="outline">
                 Confirm cancellation
               </ButtonPending>
             </button>

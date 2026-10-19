@@ -101,14 +101,19 @@ export default function TimeSlotPicker({
                     </button>
                   </>
                 ) : (
-                  <button
-                    type="button"
-                    className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-amber-700 bg-amber-400 px-4 py-3 text-base font-semibold text-amber-950 transition-colors hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                    disabled={booking}
-                    onClick={() => onBook('pencil', slot.start_time)}
-                  >
-                    Reserve pencil slot ({pencilHours}hrs)
-                  </button>
+                  <div className="flex w-full flex-col gap-1.5">
+                    <button
+                      type="button"
+                      className="btn-primary min-h-12 w-full px-4 py-3 text-base"
+                      disabled={booking}
+                      onClick={() => onBook('pencil', slot.start_time)}
+                    >
+                      Book
+                    </button>
+                    <p className="text-center text-xs leading-snug text-clinic-subtle">
+                      Slot is held for {pencilHours} hours until GCash is verified
+                    </p>
+                  </div>
                 )}
               </div>
             </article>

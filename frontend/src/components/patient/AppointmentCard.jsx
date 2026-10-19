@@ -96,7 +96,7 @@ export default function AppointmentCard({
             {canManage && (
               <button
                 type="button"
-                className="btn-danger btn-sm min-h-10 w-full touch-manipulation sm:w-auto"
+                className="btn-cancel btn-sm min-h-10 w-full touch-manipulation sm:w-auto"
                 onClick={onCancel}
                 disabled={cancelling}
               >

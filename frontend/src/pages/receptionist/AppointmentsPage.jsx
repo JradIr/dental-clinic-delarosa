@@ -277,7 +277,7 @@ export default function AppointmentsPage() {
             )}
             <button
               type="button"
-              className="btn-danger btn-sm"
+              className="btn-cancel btn-sm"
               onClick={() => handleCancelRequest(row.id)}
               disabled={cancelMutation.isPending}
             >
