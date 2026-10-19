@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  loginPathForUnauthenticated,
   refreshFailureClearsSession,
   shouldRestoreSession,
+  shouldSkipLogoutForHide,
   staffDashboardForTab,
 } from './sessionRestore.js';
 
@@ -27,6 +29,21 @@ test('patient login with a staff refresh bounces to that staff dashboard', () =>
     '/receptionist/dashboard',
   );
   assert.equal(staffDashboardForTab('user', { role_slugs: ['user'] }), null);
+});
+
+test('staff reload does not open the patient login', () => {
+  assert.equal(loginPathForUnauthenticated('/admin/settings', ''), '/admin');
+  assert.equal(loginPathForUnauthenticated('/dentist/dashboard', ''), '/dentist');
+  assert.equal(loginPathForUnauthenticated('/receptionist/appointments', ''), '/receptionist');
+  assert.equal(loginPathForUnauthenticated('/patient/billing', 'admin'), '/login');
+  assert.equal(loginPathForUnauthenticated('/about', ''), '/login');
+});
+
+test('chrome reload skips logout and a real close does not', () => {
+  assert.equal(shouldSkipLogoutForHide({ navigationType: 'reload' }), true);
+  assert.equal(shouldSkipLogoutForHide({ reloadFlag: true }), true);
+  assert.equal(shouldSkipLogoutForHide({ persisted: true }), true);
+  assert.equal(shouldSkipLogoutForHide({}), false);
 });
 
 test('invalid refresh really signs out', () => {

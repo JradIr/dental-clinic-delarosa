@@ -1,22 +1,70 @@
 import { ROLES } from './constants';
+import { shouldSkipLogoutForHide } from './sessionRestore';
 import { getRefreshToken, getStoredUser } from './storage';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const RELOAD_KEY = 'barnabas_staff_reload';
 
 let skipHideLogout = false;
 
-/** Reload and bfcache must not blacklist this tab’s refresh token. */
-export function noteReloadNavigation() {
+function readReloadFlag() {
+  try {
+    return sessionStorage.getItem(RELOAD_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function navigationType() {
+  return window.navigation?.transition?.navigationType || '';
+}
+
+/** Remember a reload until this document actually unloads. Do not clear it on a timer. */
+export function noteReloadNavigation({ persist = true } = {}) {
   skipHideLogout = true;
-  window.setTimeout(() => {
-    if (document.visibilityState === 'visible') skipHideLogout = false;
-  }, 1500);
+  if (!persist) return;
+  try {
+    sessionStorage.setItem(RELOAD_KEY, '1');
+  } catch {
+    /* sessionStorage can be blocked */
+  }
 }
 
 export function shouldKeepSessionOnHide(event) {
-  if (event?.persisted) return true;
-  return skipHideLogout;
+  return shouldSkipLogoutForHide({
+    persisted: Boolean(event?.persisted),
+    navigationType: navigationType(),
+    reloadFlag: readReloadFlag(),
+    memoryFlag: skipHideLogout,
+  });
 }
+
+function installReloadGuard() {
+  if (typeof window === 'undefined') return;
+
+  const arrivedByReload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  if (arrivedByReload) {
+    try {
+      sessionStorage.removeItem(RELOAD_KEY);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  window.navigation?.addEventListener('navigate', (event) => {
+    if (event.navigationType === 'reload') noteReloadNavigation();
+  });
+
+  window.addEventListener('beforeunload', () => {
+    if (navigationType() === 'reload') noteReloadNavigation();
+  }, true);
+
+  window.addEventListener('pagehide', () => {
+    if (navigationType() === 'reload') noteReloadNavigation();
+  }, true);
+}
+
+installReloadGuard();
 
 function storedUser() {
   return getStoredUser();
@@ -40,6 +88,7 @@ function isDentistOrReceptionistSession() {
  * page often drops a form-encoded sendBeacon before it finishes.
  */
 export function endAdminSessionOnTabClose() {
+  if (shouldKeepSessionOnHide()) return;
   if (!isAdminSession()) return;
   const refresh = getRefreshToken();
   if (!refresh) return;
@@ -71,6 +120,7 @@ export function endAdminSessionOnTabClose() {
 
 /** Dentist and receptionist tab close. Unchanged form-encoded beacon. */
 export function beaconStaffLogout() {
+  if (shouldKeepSessionOnHide()) return;
   if (isAdminSession()) {
     endAdminSessionOnTabClose();
     return;

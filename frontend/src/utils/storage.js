@@ -1,4 +1,5 @@
 import { LOGIN_PATHS } from './constants';
+import { loginPathForUnauthenticated } from './sessionRestore';
 import { migrateSharedAuthKeys } from './tabAuth';
 
 const ACCESS_KEY = 'barnabas_access_token';
@@ -89,10 +90,5 @@ export const dismissWelcomeTip = () => localStorage.setItem(WELCOME_TIP_KEY, '1'
 export const portalLoginPath = (role) => LOGIN_PATHS[role] || '/';
 
 /** Where to send unauthenticated users based on the route they tried to open. */
-export const getUnauthenticatedLoginPath = (pathname) => {
-  if (pathname.startsWith('/patient') || pathname.startsWith('/patien')) {
-    return LOGIN_PATHS.user;
-  }
-  const portal = getLoginPortal();
-  return portal ? portalLoginPath(portal) : LOGIN_PATHS.user;
-};
+export const getUnauthenticatedLoginPath = (pathname) =>
+  loginPathForUnauthenticated(pathname, getLoginPortal());

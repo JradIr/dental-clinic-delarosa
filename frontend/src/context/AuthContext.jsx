@@ -115,7 +115,7 @@ export function AuthProvider({ children }) {
     const onKeyDown = (event) => {
       const key = event.key?.toLowerCase();
       if (key === 'f5' || (key === 'r' && (event.ctrlKey || event.metaKey))) {
-        noteReloadNavigation();
+        noteReloadNavigation({ persist: false });
       }
     };
     window.navigation?.addEventListener('navigate', onNavigate);
