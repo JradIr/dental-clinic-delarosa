@@ -89,7 +89,7 @@ def apply_cancellation_billing(appointment, fee):
         if billing:
             billing.total_amount = Decimal("0")
             billing.amount_paid = Decimal("0")
-            billing.description = "Cancelled — reservation released (no charge)"
+            billing.description = BillingRecord.VOIDED_RESERVATION_DESCRIPTION
             billing.save()
         return billing
 

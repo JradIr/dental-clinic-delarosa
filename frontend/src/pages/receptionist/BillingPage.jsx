@@ -13,7 +13,7 @@ import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks
 import { PAYMENT_METHODS, PAYMENT_STATUS_FILTERS } from '../../utils/constants';
 import { formatDate, formatPrice, parseApiError } from '../../utils/formatters';
 import { findListRow } from '../../utils/queryRefresh';
-import { getPaymentStatusLabel } from '../../utils/appointmentStatus';
+import { getPaymentStatusLabel, getStatusBadgeClass, isVoidedReservationBill } from '../../utils/appointmentStatus';
 import { decimalInputProps, sanitizeDecimalInput } from '../../utils/numericInput';
 import { ButtonPending } from '../../components/common/LoadingSpinner';
 import BillingReceiptModal from '../../components/billing/BillingReceiptModal';
@@ -174,19 +174,24 @@ export default function BillingPage() {
     {
       key: 'status',
       label: 'Status',
-      render: (row) => (
-        <select
-          className="input w-auto py-1 text-xs"
-          value={row.payment_status}
-          onChange={(e) => handlePaymentUpdate(row.id, 'payment_status', e.target.value)}
-        >
-          {PAYMENT_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {getPaymentStatusLabel(s)}
-            </option>
-          ))}
-        </select>
-      ),
+      render: (row) =>
+        isVoidedReservationBill(row) ? (
+          <span className={`badge ${getStatusBadgeClass('void')}`}>
+            {getPaymentStatusLabel('void')}
+          </span>
+        ) : (
+          <select
+            className="input w-auto py-1 text-xs"
+            value={row.payment_status}
+            onChange={(e) => handlePaymentUpdate(row.id, 'payment_status', e.target.value)}
+          >
+            {PAYMENT_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {getPaymentStatusLabel(s)}
+              </option>
+            ))}
+          </select>
+        ),
     },
     {
       key: 'receipt',

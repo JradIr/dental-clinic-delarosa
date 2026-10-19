@@ -1,5 +1,5 @@
 import { formatDate, formatPrice } from '../../utils/formatters';
-import { getPaymentStatusLabel } from '../../utils/appointmentStatus';
+import { getPaymentStatusLabel, getStatusBadgeClass, isVoidedReservationBill } from '../../utils/appointmentStatus';
 import { PAYMENT_METHODS } from '../../utils/constants';
 import ReceiptButton from '../billing/ReceiptButton';
 import { decimalInputProps, sanitizeDecimalInput } from '../../utils/numericInput';
@@ -66,21 +66,30 @@ export default function StaffBillingCard({ record, onPaymentUpdate, updating, on
             }}
           />
         </label>
-        <label className="label">
-          Payment status
-          <select
-            className="input"
-            value={record.payment_status}
-            disabled={updating}
-            onChange={(e) => onPaymentUpdate(record.id, 'payment_status', e.target.value)}
-          >
-            {PAYMENT_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {getPaymentStatusLabel(s)}
-              </option>
-            ))}
-          </select>
-        </label>
+        {isVoidedReservationBill(record) ? (
+          <p className="label">
+            Payment status
+            <span className={`badge mt-1 ${getStatusBadgeClass('void')}`}>
+              {getPaymentStatusLabel('void')}
+            </span>
+          </p>
+        ) : (
+          <label className="label">
+            Payment status
+            <select
+              className="input"
+              value={record.payment_status}
+              disabled={updating}
+              onChange={(e) => onPaymentUpdate(record.id, 'payment_status', e.target.value)}
+            >
+              {PAYMENT_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {getPaymentStatusLabel(s)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {onPrintReceipt && (
           <ReceiptButton record={record} onClick={onPrintReceipt} className="btn-outline w-full" />
         )}

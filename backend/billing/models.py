@@ -5,10 +5,13 @@ from django.db import models
 
 
 class BillingRecord(models.Model):
+    VOIDED_RESERVATION_DESCRIPTION = "Cancelled — reservation released (no charge)"
+
     class PaymentStatus(models.TextChoices):
         UNPAID = "unpaid", "Unpaid"
         PARTIAL = "partial", "Partial"
         PAID = "paid", "Paid"
+        VOID = "void", "Cancelled — no charge"
 
     class PaymentMethod(models.TextChoices):
         CASH = "cash", "Cash"
@@ -55,7 +58,20 @@ class BillingRecord(models.Model):
     def balance(self):
         return max(Decimal("0"), self.total_amount - self.amount_paid)
 
+    def is_voided_reservation(self):
+        """Unpaid hold released with nothing collected. Not a free walk-in or a paid bill."""
+        total = self.total_amount or Decimal("0")
+        paid = self.amount_paid or Decimal("0")
+        return (
+            total == Decimal("0")
+            and paid == Decimal("0")
+            and (self.description or "").strip() == self.VOIDED_RESERVATION_DESCRIPTION
+        )
+
     def update_payment_status(self):
+        if self.is_voided_reservation():
+            self.payment_status = self.PaymentStatus.VOID
+            return
         if self.amount_paid >= self.total_amount:
             self.payment_status = self.PaymentStatus.PAID
         elif self.amount_paid > 0:

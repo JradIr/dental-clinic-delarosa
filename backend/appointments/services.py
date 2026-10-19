@@ -123,7 +123,7 @@ def _void_unpaid_hold_bill(appointment):
         return
     billing.total_amount = Decimal("0")
     billing.amount_paid = Decimal("0")
-    billing.description = "Cancelled — reservation released (no charge)"
+    billing.description = BillingRecord.VOIDED_RESERVATION_DESCRIPTION
     billing.save()
 
 

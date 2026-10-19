@@ -78,6 +78,9 @@ class UnpaidHoldExpiryTests(TestCase):
         bill = appointment.billing
         bill.refresh_from_db()
         self.assertEqual(bill.total_amount, Decimal("0"))
+        self.assertEqual(bill.amount_paid, Decimal("0"))
+        self.assertEqual(bill.payment_status, BillingRecord.PaymentStatus.VOID)
+        self.assertNotEqual(bill.payment_status, BillingRecord.PaymentStatus.PAID)
         self.assertEqual(get_daily_appointment_count(self.yesterday), 0)
         self.assertIsNone(check_patient_can_book_online(self.patient))
 
@@ -132,6 +135,16 @@ class UnpaidHoldExpiryTests(TestCase):
             Appointment.CancellationReason.HOLD_EXPIRED,
         )
 
+    def test_zero_amount_walk_in_stays_paid(self):
+        bill = BillingRecord.objects.create(
+            patient=self.patient,
+            description="Walk-in consult",
+            total_amount=Decimal("0"),
+            amount_paid=Decimal("0"),
+        )
+        bill.refresh_from_db()
+        self.assertEqual(bill.payment_status, BillingRecord.PaymentStatus.PAID)
+
     def test_future_pencil_inside_window_still_blocks_booking(self):
         _visit(
             self.patient,
@@ -177,3 +190,40 @@ class UnpaidHoldHistoryApiTests(APITestCase):
         self.assertEqual(match["status"], "cancelled")
         self.assertEqual(match["cancellation_reason"], "hold_expired")
         self.assertEqual(match["cancellation_reason_label"], "Expired — not paid in time")
+
+    def test_voided_hold_is_omitted_from_patient_billing(self):
+        expired = _visit(
+            self.patient,
+            on_date=timezone.localdate() - timedelta(days=1),
+            status=Appointment.Status.PENCIL_BOOKED,
+            expires_at=timezone.now() + timedelta(hours=4),
+        )
+        BillingRecord.objects.create(
+            patient=self.patient,
+            appointment=expired,
+            description="Cleaning",
+            total_amount=Decimal("1000.00"),
+            amount_paid=Decimal("0"),
+        )
+        release_expired_unpaid_holds(patient=self.patient)
+        expired.refresh_from_db()
+        self.assertEqual(expired.status, Appointment.Status.CANCELLED)
+
+        live = BillingRecord.objects.create(
+            patient=self.patient,
+            description="Cleaning",
+            total_amount=Decimal("1000.00"),
+            amount_paid=Decimal("0"),
+        )
+        self.client.force_authenticate(self.patient)
+        response = self.client.get("/api/billing/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        rows = response.data["results"] if isinstance(response.data, dict) else response.data
+        ids = [row["id"] for row in rows]
+        self.assertIn(live.id, ids)
+        self.assertEqual(len(ids), 1)
+        shown = rows[0]
+        self.assertEqual(shown["payment_status"], "unpaid")
+        self.assertEqual(Decimal(shown["total_amount"]), Decimal("1000.00"))
+        self.assertEqual(Decimal(shown["balance"]), Decimal("1000.00"))
+        self.assertNotIn("paid", [row["payment_status"] for row in rows])

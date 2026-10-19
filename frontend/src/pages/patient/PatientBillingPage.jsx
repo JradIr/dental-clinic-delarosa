@@ -11,12 +11,12 @@ import { CardListSkeleton, TableSkeleton } from '../../components/patient/Patien
 import { useBilling } from '../../hooks/useBilling';
 import { useAuth } from '../../hooks/useAuth';
 import { formatDate, formatPrice } from '../../utils/formatters';
-import { getStatusBadgeClass } from '../../utils/appointmentStatus';
+import { getStatusBadgeClass, isVoidedReservationBill } from '../../utils/appointmentStatus';
 
 export default function PatientBillingPage() {
   const { user } = useAuth();
   const billing = useBilling();
-  const records = billing.data || [];
+  const records = (billing.data || []).filter((b) => !isVoidedReservationBill(b));
   const totalBalance = records.reduce((sum, b) => sum + Number(b.balance), 0);
   const [payRecord, setPayRecord] = useState(null);
   const [receiptRecord, setReceiptRecord] = useState(null);

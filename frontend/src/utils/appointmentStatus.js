@@ -10,6 +10,7 @@ export function getStatusBadgeClass(status) {
     unpaid: 'bg-red-100 text-red-800',
     partial: 'bg-amber-100 text-amber-800',
     paid: 'bg-emerald-100 text-emerald-800',
+    void: 'bg-slate-100 text-clinic-body',
   };
   return map[status] || 'bg-slate-100 text-clinic-body';
 }
@@ -72,11 +73,24 @@ export function getPatientNextStepHint(appointment, { paymentPending = false, bi
   return null;
 }
 
+export const VOIDED_RESERVATION_DESCRIPTION = 'Cancelled — reservation released (no charge)';
+
 export const PAYMENT_STATUS_LABELS = {
   unpaid: 'Unpaid',
   partial: 'Partial',
   paid: 'Paid',
+  void: 'Cancelled — no charge',
 };
+
+export function isVoidedReservationBill(record) {
+  if (!record) return false;
+  if (record.payment_status === 'void') return true;
+  return (
+    Number(record.total_amount) === 0 &&
+    Number(record.amount_paid) === 0 &&
+    (record.description || '').trim() === VOIDED_RESERVATION_DESCRIPTION
+  );
+}
 
 export function getPaymentStatusLabel(status) {
   return PAYMENT_STATUS_LABELS[status] || status;
