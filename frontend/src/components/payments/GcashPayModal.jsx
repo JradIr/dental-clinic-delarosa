@@ -222,7 +222,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center">
+    <div className="fixed inset-0 z-[70] flex items-end justify-center px-3 pt-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:px-4 lg:items-center lg:p-4">
       <button
         type="button"
         className="absolute inset-0 bg-black/50"
@@ -232,8 +232,9 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
       <div
         role="dialog"
         aria-modal="true"
-        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:p-6"
+        className="relative flex w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-xl max-h-[calc(100dvh-4.75rem-env(safe-area-inset-bottom)-1.5rem)] lg:max-h-[90vh]"
       >
+        <div className="min-h-0 overflow-y-auto p-4 sm:p-6">
         <h2 className="text-xl font-bold text-clinic-heading">Pay with GCash</h2>
         <p className="mt-1 text-sm text-clinic-subtle">
           Send payment to the clinic, then upload your GCash receipt. The reference number is read
@@ -273,7 +274,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <form id="gcash-pay-form" onSubmit={handleSubmit} className="mt-5 space-y-4">
             <ErrorMessage message={error} />
 
             {cannotPay && (
@@ -316,7 +317,7 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
                       <img
                         src={info.gcash_qr_url}
                         alt="Clinic GCash QR code with account name and number"
-                        className="mx-auto block h-auto max-h-[32rem] w-full object-contain"
+                        className="mx-auto block h-auto max-h-72 w-full object-contain sm:max-h-[32rem]"
                       />
                     </div>
                     <p className="text-center text-xs text-clinic-muted">
@@ -411,31 +412,35 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
               </p>
             </label>
 
-            <div className="flex gap-2 pt-2">
-              <button type="button" className="btn-ghost flex-1" onClick={onClose}>
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="btn-primary flex-1"
-                disabled={
-                  !configured ||
-                  submit.isPending ||
-                  ocr.isPending ||
-                  !referenceNumber.trim() ||
-                  cannotPay
-                }
-              >
-                {submit.isPending ? (
-                  <ButtonPending pending pendingLabel="Submitting…">
-                    Submit proof
-                  </ButtonPending>
-                ) : (
-                  'Submit proof'
-                )}
-              </button>
-            </div>
           </form>
+        )}
+        </div>
+        {!success && !liveRecord?.has_pending_payment && (
+          <div className="flex shrink-0 gap-2 border-t border-clinic-100 bg-white px-4 py-3 sm:px-6">
+            <button type="button" className="btn-cancel min-h-11 flex-1" onClick={onClose}>
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="gcash-pay-form"
+              className="btn-primary min-h-11 flex-1"
+              disabled={
+                !configured ||
+                submit.isPending ||
+                ocr.isPending ||
+                !referenceNumber.trim() ||
+                cannotPay
+              }
+            >
+              {submit.isPending ? (
+                <ButtonPending pending pendingLabel="Submitting…">
+                  Submit proof
+                </ButtonPending>
+              ) : (
+                'Submit proof'
+              )}
+            </button>
+          </div>
         )}
       </div>
     </div>
