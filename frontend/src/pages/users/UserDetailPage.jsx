@@ -8,7 +8,7 @@ import { usePermission } from '../../hooks/usePermission';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { useDeleteUser, useUpdateUser, useUser, useResetUserPassword } from '../../hooks/useUsers';
 import { canManageStaffAccount } from '../../utils/staffAccounts';
-import { parseApiError } from '../../utils/formatters';
+import { formatDateTime, parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 import { ButtonPending } from '../../components/common/LoadingSpinner';
@@ -113,6 +113,10 @@ export default function UserDetailPage() {
                 <div>
                   <dt className="text-clinic-subtle">Status</dt>
                   <dd>{user.is_active ? 'Active' : 'Inactive'}</dd>
+                </div>
+                <div>
+                  <dt className="text-clinic-subtle">Created</dt>
+                  <dd>{user.created_at ? formatDateTime(user.created_at) : '—'}</dd>
                 </div>
               </dl>
               <div className="mt-4 flex flex-wrap gap-2">
