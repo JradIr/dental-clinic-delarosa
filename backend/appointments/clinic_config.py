@@ -9,7 +9,10 @@ DEFAULTS = {
     "clinic_close": "18:00",
     "lunch_start": "12:00",
     "lunch_end": "13:00",
+    "sms_enabled": "false",
 }
+
+_SMS_ON = {"true", "1", "yes", "on"}
 
 
 def get_setting(key, default=None):
@@ -19,6 +22,12 @@ def get_setting(key, default=None):
         return ClinicSetting.objects.get(key=key).value
     except ClinicSetting.DoesNotExist:
         return default if default is not None else DEFAULTS.get(key, "")
+
+
+def sms_enabled():
+    """True only for true/1/yes/on. A missing row stays off."""
+    raw = get_setting("sms_enabled", "false")
+    return str(raw or "").strip().lower() in _SMS_ON
 
 
 def get_pencil_booking_hours():

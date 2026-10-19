@@ -56,7 +56,11 @@ def _reference_id(body):
 
 
 def send_clinic_sms(phone, message):
-    """Send one SMS via UniSMS. No-op when the secret key is empty."""
+    """Send one SMS via UniSMS. No-op when the clinic toggle is off or the key is empty."""
+    from appointments.clinic_config import sms_enabled
+
+    if not sms_enabled():
+        return False, "SMS disabled"
     if not is_sms_configured():
         return False, "SMS not configured"
     recipient = unisms_recipient(phone)

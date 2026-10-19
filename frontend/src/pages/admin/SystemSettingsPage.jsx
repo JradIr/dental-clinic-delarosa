@@ -93,7 +93,12 @@ const SETTING_HELP = {
 };
 
 function settingLabel(key) {
+  if (key === 'sms_enabled') return 'Send appointment SMS (UniSMS)';
   return key.replace(/_/g, ' ');
+}
+
+function isSmsEnabledValue(value) {
+  return ['true', '1', 'yes', 'on'].includes(String(value || '').trim().toLowerCase());
 }
 
 function settingHelp(setting) {
@@ -314,6 +319,26 @@ export default function SystemSettingsPage() {
         >
           <div className="card space-y-4">
             {(settings.data || []).map((s) => (
+              s.key === 'sms_enabled' ? (
+                <label key={s.key} className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    className="mt-1 h-4 w-4"
+                    checked={isSmsEnabledValue(settingsDraft[s.key] ?? s.value)}
+                    onChange={(e) => setSettingsDraft((d) => ({
+                      ...d,
+                      [s.key]: e.target.checked ? 'true' : 'false',
+                    }))}
+                    disabled={!canManage}
+                  />
+                  <span>
+                    <span className="font-medium text-clinic-heading">{settingLabel(s.key)}</span>
+                    <span className="mt-1 block text-xs text-clinic-muted">
+                      Off means no texts. The bell and email still work. On sends Globe/GOMO texts via Unisoft for a confirmed visit, a cancellation, the waiting list, and the 24-hour reminder.
+                    </span>
+                  </span>
+                </label>
+              ) : (
               <label key={s.key} className="label block">
                 {settingLabel(s.key)}
                 <input
@@ -332,6 +357,7 @@ export default function SystemSettingsPage() {
                   <span className="mt-1 block text-xs text-clinic-muted">{settingHelp(s)}</span>
                 ) : null}
               </label>
+              )
             ))}
             {canManage && (
               <button type="button" className="btn-primary btn-sm" onClick={handleSaveSettings} disabled={updateSettings.isPending}>

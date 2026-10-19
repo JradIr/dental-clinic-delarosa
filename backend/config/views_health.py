@@ -40,6 +40,15 @@ def health_check(_request):
         or "cloudinary" in (default_storage or "").lower()
     )
 
+    sms_on = False
+    if db_ok:
+        try:
+            from appointments.clinic_config import sms_enabled
+
+            sms_on = bool(sms_enabled())
+        except Exception:
+            sms_on = False
+
     overall = "ok" if db_ok else "degraded"
     ocr_status = check_tesseract_available()
     payload = {
@@ -49,6 +58,7 @@ def health_check(_request):
         "ocr": ocr_status,
         "sms": "configured" if getattr(settings, "UNISMS_SECRET_KEY", "").strip() else "off",
         "sms_sender_id": (getattr(settings, "UNISMS_SENDER_ID", "") or "Unisoft").strip(),
+        "sms_enabled": sms_on,
         "debug": settings.DEBUG,
     }
     if db_error and not settings.DEBUG:
