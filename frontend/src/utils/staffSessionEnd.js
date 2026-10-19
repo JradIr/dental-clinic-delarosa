@@ -4,7 +4,10 @@ import { getRefreshToken, getStoredUser } from './storage';
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 function isStaffSession() {
-  const slugs = getStoredUser()?.role_slugs || [];
+  const user = getStoredUser();
+  if (!user) return false;
+  if (user.is_superuser) return true;
+  const slugs = user.role_slugs || [];
   return slugs.some((slug) => STAFF_ROLES.includes(slug));
 }
 

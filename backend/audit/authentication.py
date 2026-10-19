@@ -11,4 +11,8 @@ class AuditJWTAuthentication(JWTAuthentication):
         if result is not None:
             user, _token = result
             set_audit_actor(user)
+            from users.activity import account_uses_single_session, touch_staff_activity
+
+            if account_uses_single_session(user):
+                touch_staff_activity(user)
         return result

@@ -5,16 +5,27 @@ from django.utils import timezone
 from .utils import blacklist_user_tokens, user_has_active_session
 
 STAFF_IDLE_AFTER = timedelta(minutes=15)
+STAFF_ACCESS_LIFETIME = timedelta(minutes=15)
 _ACTIVITY_WRITE_GAP = timedelta(seconds=60)
 
 
+def account_uses_single_session(user) -> bool:
+    """Admin, dentist, receptionist, and Django superusers get one live session."""
+    if user is None:
+        return False
+    return bool(
+        getattr(user, "is_superuser", False) or getattr(user, "is_clinic_staff", False)
+    )
+
+
 def staff_session_is_in_use(user):
-    """True when this staff account was used within the idle window and still has a token."""
+    """True when this account still has a live refresh token and is not idle."""
     if not user_has_active_session(user):
         return False
     last = user.last_active_at
+    # A token from before last_active_at existed is still a live session.
     if last is None:
-        return False
+        return True
     return timezone.now() - last < STAFF_IDLE_AFTER
 
 
@@ -24,7 +35,16 @@ def release_idle_staff_session(user):
         blacklist_user_tokens(user)
 
 
+def limit_staff_access_token(refresh):
+    """Staff access tokens expire with the idle window. Patients keep the default lifetime."""
+    access = refresh.access_token
+    access.set_exp(lifetime=STAFF_ACCESS_LIFETIME)
+    return str(access)
+
+
 def touch_staff_activity(user):
+    if not account_uses_single_session(user):
+        return
     now = timezone.now()
     last = user.last_active_at
     if last is not None and now - last < _ACTIVITY_WRITE_GAP:

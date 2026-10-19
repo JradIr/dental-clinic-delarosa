@@ -7,12 +7,12 @@ class StaffActivityMiddleware:
     def __call__(self, request):
         response = self.get_response(request)
         user = getattr(request, "user", None)
+        from .activity import account_uses_single_session, touch_staff_activity
+
         if (
             user is not None
             and getattr(user, "is_authenticated", False)
-            and getattr(user, "is_clinic_staff", False)
+            and account_uses_single_session(user)
         ):
-            from .activity import touch_staff_activity
-
             touch_staff_activity(user)
         return response

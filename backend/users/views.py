@@ -11,6 +11,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
@@ -66,7 +67,24 @@ class CustomTokenObtainPairView(TokenObtainPairView):
     throttle_classes = [AuthAnonRateThrottle]
 
 
+class SingleSessionTokenRefreshSerializer(TokenRefreshSerializer):
+    """Keep staff access tokens on the shorter lifetime after a refresh."""
+
+    def validate(self, attrs):
+        from users.activity import account_uses_single_session, limit_staff_access_token
+        from users.models import User
+
+        data = super().validate(attrs)
+        refresh_raw = data.get("refresh") or attrs["refresh"]
+        refresh = RefreshToken(refresh_raw)
+        user = User.objects.filter(pk=refresh["user_id"]).first()
+        if user and account_uses_single_session(user):
+            data["access"] = limit_staff_access_token(refresh)
+        return data
+
+
 class CustomTokenRefreshView(TokenRefreshView):
+    serializer_class = SingleSessionTokenRefreshSerializer
     permission_classes = [AllowAny]
     throttle_classes = [AuthAnonRateThrottle]
 

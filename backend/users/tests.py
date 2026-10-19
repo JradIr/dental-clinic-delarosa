@@ -170,6 +170,93 @@ class AuthAPITestCase(APITestCase):
         self.assertEqual(second.status_code, status.HTTP_200_OK)
         self.assertIn("access", second.data)
 
+    def _login(self, email):
+        return self.client.post(
+            "/api/users/token/",
+            {"email": email, "password": "TestPass123!"},
+            format="json",
+        )
+
+    def test_superuser_without_admin_role_cannot_double_login(self):
+        User.objects.create_superuser(
+            email="solo-super@test.com",
+            password="TestPass123!",
+            first_name="Solo",
+            last_name="Super",
+        )
+        solo = User.objects.get(email="solo-super@test.com")
+        self.assertFalse(solo.is_clinic_staff)
+
+        first = self._login("solo-super@test.com")
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        second = self._login("solo-super@test.com")
+        self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("currently in use", str(second.data).lower())
+
+    def test_legacy_staff_token_without_last_active_stays_in_use(self):
+        first = self._login("admin@test.com")
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        User.objects.filter(email="admin@test.com").update(last_active_at=None)
+
+        second = self._login("admin@test.com")
+        self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("currently in use", str(second.data).lower())
+
+    def test_jwt_request_refreshes_staff_last_active(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        User.objects.create_superuser(
+            email="active-super@test.com",
+            password="TestPass123!",
+            first_name="Active",
+            last_name="Super",
+        )
+        first = self._login("active-super@test.com")
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        stale = timezone.now() - timedelta(minutes=10)
+        User.objects.filter(email="active-super@test.com").update(last_active_at=stale)
+
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {first.data['access']}")
+        me = self.client.get("/api/users/me/")
+        self.assertEqual(me.status_code, status.HTTP_200_OK)
+        user = User.objects.get(email="active-super@test.com")
+        self.assertGreater(user.last_active_at, stale)
+
+    def test_dentist_and_receptionist_cannot_double_login(self):
+        for slug, email in (
+            (Role.DENTIST, "lock-dentist@test.com"),
+            (Role.RECEPTIONIST, "lock-recep@test.com"),
+        ):
+            user = User.objects.create_user(
+                email=email,
+                password="TestPass123!",
+                first_name="Lock",
+                last_name=slug,
+            )
+            UserRole.objects.create(user=user, role=Role.objects.get(slug=slug))
+            first = self._login(email)
+            self.assertEqual(first.status_code, status.HTTP_200_OK, slug)
+            second = self._login(email)
+            self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST, slug)
+            self.assertIn("currently in use", str(second.data).lower())
+
+    def test_clinic_admin_role_without_superuser_cannot_double_login(self):
+        admin = User.objects.create_user(
+            email="role-admin@test.com",
+            password="TestPass123!",
+            first_name="Role",
+            last_name="Admin",
+        )
+        UserRole.objects.create(user=admin, role=Role.objects.get(slug=Role.ADMIN))
+        self.assertFalse(admin.is_superuser)
+        first = self._login("role-admin@test.com")
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        second = self._login("role-admin@test.com")
+        self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("currently in use", str(second.data).lower())
+
 
 @override_settings(ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"])
 class ReceptionistStaffManagementTestCase(APITestCase):

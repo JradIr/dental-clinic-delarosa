@@ -12,7 +12,13 @@ from .models import ClinicPermission, PatientProfile, Role, RolePermission, User
 from .patient_account import get_patient_profile
 from .phone_utils import validate_ph_mobile
 from .serializers_intake import INTAKE_FIELD_NAMES, PatientIntakeSerializer, extract_intake_data
-from .activity import release_idle_staff_session, staff_session_is_in_use, touch_staff_activity
+from .activity import (
+    account_uses_single_session,
+    limit_staff_access_token,
+    release_idle_staff_session,
+    staff_session_is_in_use,
+    touch_staff_activity,
+)
 from .walk_in import generate_walk_in_email, is_walk_in_placeholder_email
 
 
@@ -681,7 +687,7 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
                 "No active account found with the given credentials."
             )
 
-        if user.is_clinic_staff:
+        if account_uses_single_session(user):
             with transaction.atomic():
                 locked = User.objects.select_for_update().get(pk=user.pk)
                 if staff_session_is_in_use(locked):
@@ -694,9 +700,13 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
         self.user = user
         refresh = self.get_token(user)
+        if account_uses_single_session(user):
+            access = limit_staff_access_token(refresh)
+        else:
+            access = str(refresh.access_token)
         return {
             "refresh": str(refresh),
-            "access": str(refresh.access_token),
+            "access": access,
             "user": UserSerializer(self.user, context=self.context).data,
         }
 
