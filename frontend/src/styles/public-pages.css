@@ -1032,7 +1032,6 @@ a.public-contact-text:hover {
   margin-top: auto;
   position: relative;
   z-index: 10;
-  border-top: 3px solid var(--public-primary);
   flex-shrink: 0;
 }
 

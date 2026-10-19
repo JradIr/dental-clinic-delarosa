@@ -1340,7 +1340,6 @@ html:has(.admin-portal[data-theme='dark']) body {
   z-index: 1;
   padding: clamp(1.5rem, 3.5vw, 2.25rem) 1.25rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
   background: color-mix(in srgb, var(--staff-glass-fill) 28%, rgba(255, 255, 255, 0.82));
-  border-top: 3px solid var(--portal-accent);
   box-shadow:
     var(--staff-glass-inset),
     var(--staff-glass-shadow);

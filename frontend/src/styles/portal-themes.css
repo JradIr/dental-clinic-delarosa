@@ -944,7 +944,6 @@ html:has(.patient-portal[data-theme='dark']) body {
   margin-top: auto;
   padding: 1.5rem 0.75rem calc(5.75rem + env(safe-area-inset-bottom, 0px));
   background: #152828;
-  border-top: 3px solid var(--portal-accent);
   color: #e6f7f7;
 }
 
