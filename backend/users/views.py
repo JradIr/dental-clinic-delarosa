@@ -1,3 +1,5 @@
+import json
+
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.contrib.auth.tokens import default_token_generator
@@ -89,12 +91,27 @@ class CustomTokenRefreshView(TokenRefreshView):
     throttle_classes = [AuthAnonRateThrottle]
 
 
+def _logout_refresh_token(request):
+    """Accept JSON (admin tab-close beacon) and form bodies (dentist/receptionist beacon)."""
+    data = request.data
+    refresh = data.get("refresh") if hasattr(data, "get") else None
+    if refresh:
+        return refresh
+    try:
+        parsed = json.loads(request.body.decode() or "{}")
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+        return None
+    if isinstance(parsed, dict):
+        return parsed.get("refresh") or None
+    return None
+
+
 class LogoutView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [AuthAnonRateThrottle]
 
     def post(self, request):
-        refresh_token = request.data.get("refresh")
+        refresh_token = _logout_refresh_token(request)
         if not refresh_token:
             return Response(
                 {"detail": "Refresh token is required."},

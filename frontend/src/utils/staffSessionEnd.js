@@ -1,19 +1,66 @@
-import { STAFF_ROLES } from './constants';
+import { ROLES } from './constants';
 import { getRefreshToken, getStoredUser } from './storage';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
-function isStaffSession() {
-  const user = getStoredUser();
-  if (!user) return false;
-  if (user.is_superuser) return true;
-  const slugs = user.role_slugs || [];
-  return slugs.some((slug) => STAFF_ROLES.includes(slug));
+function storedUser() {
+  return getStoredUser();
 }
 
-/** Tell the server to drop this staff session when the tab is actually going away. */
+function isAdminSession() {
+  const user = storedUser();
+  if (!user) return false;
+  if (user.is_superuser) return true;
+  return (user.role_slugs || []).includes(ROLES.ADMIN);
+}
+
+function isDentistOrReceptionistSession() {
+  if (isAdminSession()) return false;
+  const slugs = storedUser()?.role_slugs || [];
+  return slugs.some((slug) => slug === ROLES.DENTIST || slug === ROLES.RECEPTIONIST);
+}
+
+/**
+ * Admin tab close only. JSON beacon plus keepalive fetch, because the admin
+ * page often drops a form-encoded sendBeacon before it finishes.
+ */
+export function endAdminSessionOnTabClose() {
+  if (!isAdminSession()) return;
+  const refresh = getRefreshToken();
+  if (!refresh) return;
+
+  const url = `${API_BASE_URL}/users/token/logout/`;
+  const payload = JSON.stringify({ refresh });
+
+  try {
+    if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+      const blob = new Blob([payload], { type: 'application/json' });
+      navigator.sendBeacon(url, blob);
+    }
+  } catch {
+    /* fetch below still runs */
+  }
+
+  try {
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload,
+      keepalive: true,
+      credentials: 'same-origin',
+    });
+  } catch {
+    /* the tab is going away */
+  }
+}
+
+/** Dentist and receptionist tab close. Unchanged form-encoded beacon. */
 export function beaconStaffLogout() {
-  if (!isStaffSession()) return;
+  if (isAdminSession()) {
+    endAdminSessionOnTabClose();
+    return;
+  }
+  if (!isDentistOrReceptionistSession()) return;
   const refresh = getRefreshToken();
   if (!refresh || typeof navigator === 'undefined' || !navigator.sendBeacon) return;
 

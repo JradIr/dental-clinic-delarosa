@@ -11,7 +11,8 @@ import {
 } from '../utils/storage';
 import { onAuthSessionRefresh } from '../utils/authEvents';
 import { ensureApiAwake, isTimeoutOrNetworkError, markApiAwake, pingApiWake, shouldWakeDeployedApi } from '../utils/apiWake';
-import { beaconStaffLogout } from '../utils/staffSessionEnd';
+import { ROLES } from '../utils/constants';
+import { beaconStaffLogout, endAdminSessionOnTabClose } from '../utils/staffSessionEnd';
 
 const AuthContext = createContext(null);
 
@@ -51,14 +52,28 @@ export function AuthProvider({ children }) {
   useEffect(() => onAuthSessionRefresh(loadUser), [loadUser]);
 
   // Staff only. pagehide covers tab close. Do not use visibilitychange — that fires when switching apps.
+  // Admin also uses beforeunload. Dentist and receptionist stay on pagehide only.
   useEffect(() => {
     const onPageHide = (event) => {
       if (event.persisted) return;
       beaconStaffLogout();
     };
     window.addEventListener('pagehide', onPageHide);
-    return () => window.removeEventListener('pagehide', onPageHide);
-  }, []);
+
+    const stored = getStoredUser();
+    const isAdmin = Boolean(
+      stored?.is_superuser || stored?.role_slugs?.includes(ROLES.ADMIN),
+    );
+    const onBeforeUnload = () => {
+      endAdminSessionOnTabClose();
+    };
+    if (isAdmin) window.addEventListener('beforeunload', onBeforeUnload);
+
+    return () => {
+      window.removeEventListener('pagehide', onPageHide);
+      if (isAdmin) window.removeEventListener('beforeunload', onBeforeUnload);
+    };
+  }, [user]);
 
   // Safety: never leave auth in loading state forever
   useEffect(() => {

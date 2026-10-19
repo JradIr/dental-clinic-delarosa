@@ -1,3 +1,5 @@
+import json
+
 from django.test import override_settings
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -110,6 +112,29 @@ class AuthAPITestCase(APITestCase):
         )
         self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("currently in use", str(second.data).lower())
+
+    def test_admin_tab_close_logout_allows_immediate_login(self):
+        first = self.client.post(
+            "/api/users/token/",
+            {"email": "admin@test.com", "password": "TestPass123!"},
+            format="json",
+        )
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+
+        logout = self.client.post(
+            "/api/users/token/logout/",
+            data=json.dumps({"refresh": first.data["refresh"]}),
+            content_type="application/json",
+        )
+        self.assertEqual(logout.status_code, status.HTTP_204_NO_CONTENT)
+
+        again = self.client.post(
+            "/api/users/token/",
+            {"email": "admin@test.com", "password": "TestPass123!"},
+            format="json",
+        )
+        self.assertEqual(again.status_code, status.HTTP_200_OK)
+        self.assertIn("access", again.data)
 
     def test_staff_idle_session_can_be_replaced(self):
         from datetime import timedelta
