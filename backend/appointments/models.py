@@ -91,6 +91,7 @@ class Appointment(models.Model):
         OTHER_CLINIC = "other_clinic", "Found another clinic"
         HEALTH_EMERGENCY = "health_emergency", "Health / emergency"
         OTHER = "other", "Other"
+        HOLD_EXPIRED = "hold_expired", "Expired — not paid in time"
 
     ACTIVE_STATUSES = (
         Status.PENDING,
@@ -174,15 +175,10 @@ class Appointment(models.Model):
         )
 
     def expire_pencil_if_needed(self):
-        if (
-            self.status == self.Status.PENCIL_BOOKED
-            and self.pencil_expires_at
-            and timezone.now() >= self.pencil_expires_at
-        ):
-            self.status = self.Status.CANCELLED
-            self.save(update_fields=["status", "updated_at"])
-            return True
-        return False
+        """Cancel this unpaid hold if the 4-hour window or the slot time has passed."""
+        from .services import cancel_unpaid_hold_if_due
+
+        return cancel_unpaid_hold_if_due(self)
 
     def get_cancellation_summary(self):
         if not self.cancellation_reason:

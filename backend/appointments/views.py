@@ -29,6 +29,7 @@ from .services import (
     calculate_cancellation_fee,
     find_compatible_slots,
     get_slots_meta,
+    release_expired_unpaid_holds,
 )
 
 
@@ -128,6 +129,7 @@ class AppointmentListCreateView(generics.ListCreateAPIView):
         return AppointmentSerializer
 
     def get_queryset(self):
+        release_expired_unpaid_holds(patient=self.request.user)
         qs = _appointment_queryset().filter(patient=self.request.user)
         status_filter = self.request.query_params.get("status")
         if status_filter == "active":
@@ -161,6 +163,7 @@ class AppointmentDetailView(generics.RetrieveAPIView):
     permission_classes = [IsAuthenticated, IsPatientUser]
 
     def get_queryset(self):
+        release_expired_unpaid_holds(patient=self.request.user)
         return _appointment_queryset().filter(patient=self.request.user)
 
 

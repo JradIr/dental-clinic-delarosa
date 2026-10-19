@@ -19,7 +19,12 @@ from .serializers_staff import (
     StaffAppointmentUpdateSerializer,
     StaffWaitingListSerializer,
 )
-from .services import calculate_cancellation_fee, get_next_available_slot, get_slots_meta
+from .services import (
+    calculate_cancellation_fee,
+    get_next_available_slot,
+    get_slots_meta,
+    release_expired_unpaid_holds,
+)
 
 
 def _staff_appointment_queryset():
@@ -70,6 +75,7 @@ class StaffAppointmentListCreateView(PatientScopedListMixin, StaffPermissionMixi
         return StaffAppointmentSerializer
 
     def get_queryset(self):
+        release_expired_unpaid_holds()
         return _filter_appointments(_staff_appointment_queryset(), self.request)
 
     def create(self, request, *args, **kwargs):

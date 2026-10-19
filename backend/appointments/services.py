@@ -1,6 +1,7 @@
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
+from django.db import transaction
 from django.utils import timezone
 
 from users.models import Role
@@ -32,32 +33,20 @@ ACTIVE_PENCIL_CAP_MESSAGE = (
 
 
 def expire_stale_pencils_for_patient(patient) -> int:
-    """Cancel expired pencil holds for a patient. Returns how many were expired."""
-    expired = 0
-    qs = Appointment.objects.filter(
-        patient=patient,
-        status=Appointment.Status.PENCIL_BOOKED,
-    )
-    for appt in qs:
-        if appt.expire_pencil_if_needed():
-            expired += 1
-    return expired
+    """Cancel this patient's unpaid holds that are past the window or the slot time."""
+    return len(release_expired_unpaid_holds(patient=patient))
 
 
 def patient_has_active_pencil(patient, *, lock: bool = False) -> bool:
     """True if the patient still has a non-expired pencil_booked appointment."""
+    release_expired_unpaid_holds(patient=patient)
     qs = Appointment.objects.filter(
         patient=patient,
         status=Appointment.Status.PENCIL_BOOKED,
     )
     if lock:
         qs = qs.select_for_update()
-    for appt in qs:
-        appt.expire_pencil_if_needed()
-    return Appointment.objects.filter(
-        patient=patient,
-        status=Appointment.Status.PENCIL_BOOKED,
-    ).exists()
+    return qs.exists()
 
 
 def check_patient_can_book_online(patient, *, lock: bool = False) -> str | None:
@@ -104,6 +93,122 @@ class SlotUnavailableError(Exception):
         super().__init__(message)
 
 
+def _local_now(now=None):
+    return timezone.localtime(now or timezone.now())
+
+
+def unpaid_hold_slot_has_passed(appointment, now=None) -> bool:
+    """True once the visit start time is no longer in the future (clinic timezone)."""
+    local_now = _local_now(now)
+    start = _to_datetime(appointment.appointment_date, appointment.start_time)
+    return local_now >= start
+
+
+def _unpaid_hold_amount_paid(appointment):
+    from billing.models import BillingRecord
+
+    paid = (
+        BillingRecord.objects.filter(appointment=appointment)
+        .values_list("amount_paid", flat=True)
+        .first()
+    )
+    return paid or Decimal("0")
+
+
+def _void_unpaid_hold_bill(appointment):
+    from billing.models import BillingRecord
+
+    billing = BillingRecord.objects.filter(appointment=appointment).first()
+    if not billing or (billing.amount_paid or Decimal("0")) > 0:
+        return
+    billing.total_amount = Decimal("0")
+    billing.amount_paid = Decimal("0")
+    billing.description = "Cancelled — reservation released (no charge)"
+    billing.save()
+
+
+def cancel_unpaid_hold_if_due(appointment) -> bool:
+    """
+    Cancel an unpaid pending or pencil row when the 4-hour hold is over
+    or the appointment start time has passed, whichever comes first.
+    The row stays on the account as cancelled. Confirmed visits are left alone.
+    A bill with any amount paid is left for staff.
+    """
+    from notifications.services import notify_waiting_list_for_freed_slot
+
+    with transaction.atomic():
+        locked = (
+            Appointment.objects.select_for_update()
+            .filter(pk=appointment.pk)
+            .first()
+        )
+        if locked is None:
+            return False
+        if locked.status not in (
+            Appointment.Status.PENDING,
+            Appointment.Status.PENCIL_BOOKED,
+        ):
+            return False
+        if _unpaid_hold_amount_paid(locked) > 0:
+            return False
+
+        now = timezone.now()
+        pencil_window_over = (
+            locked.status == Appointment.Status.PENCIL_BOOKED
+            and locked.pencil_expires_at is not None
+            and now >= locked.pencil_expires_at
+        )
+        slot_passed = unpaid_hold_slot_has_passed(locked, now)
+        if locked.status == Appointment.Status.PENDING and not slot_passed:
+            return False
+        if locked.status == Appointment.Status.PENCIL_BOOKED and not (
+            pencil_window_over or slot_passed
+        ):
+            return False
+
+        _void_unpaid_hold_bill(locked)
+        locked.status = Appointment.Status.CANCELLED
+        locked.cancellation_fee = Decimal("0")
+        locked.cancellation_reason = Appointment.CancellationReason.HOLD_EXPIRED
+        locked.cancellation_details = ""
+        locked.save(
+            update_fields=[
+                "status",
+                "cancellation_fee",
+                "cancellation_reason",
+                "cancellation_details",
+                "updated_at",
+            ]
+        )
+        procedure_ids = list(locked.procedures.values_list("id", flat=True))
+        appointment_date = locked.appointment_date
+
+    notify_waiting_list_for_freed_slot(appointment_date, procedure_ids)
+    appointment.status = Appointment.Status.CANCELLED
+    appointment.cancellation_reason = Appointment.CancellationReason.HOLD_EXPIRED
+    appointment.cancellation_details = ""
+    return True
+
+
+def release_expired_unpaid_holds(*, patient=None, appointment_date=None):
+    """Cancel due unpaid holds. Returns the appointments that were cancelled."""
+    qs = Appointment.objects.filter(
+        status__in=(
+            Appointment.Status.PENDING,
+            Appointment.Status.PENCIL_BOOKED,
+        )
+    )
+    if patient is not None:
+        qs = qs.filter(patient=patient)
+    if appointment_date is not None:
+        qs = qs.filter(appointment_date=appointment_date)
+    released = []
+    for appt in qs.iterator():
+        if cancel_unpaid_hold_if_due(appt):
+            released.append(appt)
+    return released
+
+
 def assert_slot_available(
     appointment_date,
     start_time,
@@ -111,6 +216,7 @@ def assert_slot_available(
     exclude_appointment_id=None,
 ):
     """Lock and verify slot availability under concurrency (call inside transaction.atomic)."""
+    release_expired_unpaid_holds(appointment_date=appointment_date)
     qs = Appointment.objects.select_for_update().filter(
         appointment_date=appointment_date,
         status__in=ACTIVE_STATUSES,
@@ -130,6 +236,7 @@ def assert_slot_available(
 
 
 def get_daily_appointment_count(appointment_date: date) -> int:
+    release_expired_unpaid_holds(appointment_date=appointment_date)
     return Appointment.objects.filter(
         appointment_date=appointment_date,
         status__in=ACTIVE_STATUSES,
@@ -141,6 +248,7 @@ def is_daily_capacity_full(appointment_date: date) -> bool:
 
 
 def get_booked_ranges(appointment_date: date):
+    release_expired_unpaid_holds(appointment_date=appointment_date)
     appointments = Appointment.objects.filter(
         appointment_date=appointment_date,
         status__in=ACTIVE_STATUSES,

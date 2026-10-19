@@ -9,8 +9,17 @@ export const CANCELLATION_REASONS = [
 
 export const CANCELLATION_REASON_OTHER = 'other';
 
+const SYSTEM_CANCELLATION_LABELS = {
+  hold_expired: 'Expired — not paid in time',
+};
+
 export function getCancellationReasonLabel(value) {
-  return CANCELLATION_REASONS.find((r) => r.value === value)?.label || value || '';
+  return (
+    CANCELLATION_REASONS.find((r) => r.value === value)?.label ||
+    SYSTEM_CANCELLATION_LABELS[value] ||
+    value ||
+    ''
+  );
 }
 
 export function formatCancellationSummary(appointment) {

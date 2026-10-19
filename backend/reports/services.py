@@ -40,6 +40,9 @@ def _approved_gcash_submissions(start: date, end: date) -> dict:
 
 
 def get_dashboard_stats() -> dict:
+    from appointments.services import release_expired_unpaid_holds
+
+    release_expired_unpaid_holds()
     today = timezone.localdate()
     month_start = _month_start(today)
 

@@ -156,7 +156,11 @@ class AppointmentSerializer(serializers.ModelSerializer):
 
 class AppointmentCancelSerializer(serializers.Serializer):
     cancellation_reason = serializers.ChoiceField(
-        choices=Appointment.CancellationReason.choices,
+        choices=[
+            choice
+            for choice in Appointment.CancellationReason.choices
+            if choice[0] != Appointment.CancellationReason.HOLD_EXPIRED
+        ],
     )
     cancellation_details = serializers.CharField(
         required=False,
