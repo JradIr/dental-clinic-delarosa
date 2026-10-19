@@ -437,6 +437,19 @@ class RolePermissionViewSet(viewsets.ModelViewSet):
     required_permissions = ["permissions.manage"]
     pagination_class = None
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        role = self.request.query_params.get("role")
+        if role in (None, ""):
+            return queryset
+        try:
+            role_id = int(role)
+        except (TypeError, ValueError):
+            return queryset.none()
+        if role_id <= 0:
+            return queryset.none()
+        return queryset.filter(role_id=role_id)
+
     def perform_destroy(self, instance):
         if (
             instance.role.slug == Role.ADMIN

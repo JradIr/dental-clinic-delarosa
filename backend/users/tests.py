@@ -372,6 +372,31 @@ class ReceptionistStaffManagementTestCase(APITestCase):
         response = self.client.delete(f"/api/users/users/{self.admin.id}/")
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
+    def test_role_permission_list_is_limited_to_the_requested_role(self):
+        """
+        GET ?role=<id> must not include other roles.
+
+        If live testers already removed permissions while this list was unfiltered,
+        they may have deleted Dentist, Receptionist, or User links. After deploy,
+        re-check those roles or re-seed ROLE_PERMISSIONS.
+        """
+        self._auth("admin-staff-mgmt@test.com")
+        admin_role = Role.objects.get(slug=Role.ADMIN)
+        dentist_role = Role.objects.get(slug=Role.DENTIST)
+        receptionist_role = Role.objects.get(slug=Role.RECEPTIONIST)
+
+        response = self.client.get(f"/api/users/role-permissions/?role={admin_role.id}")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertGreater(len(response.data), 0)
+        role_ids = {row["role"] for row in response.data}
+        self.assertEqual(role_ids, {admin_role.id})
+        self.assertNotIn(dentist_role.id, role_ids)
+        self.assertNotIn(receptionist_role.id, role_ids)
+
+        invalid = self.client.get("/api/users/role-permissions/?role=not-an-id")
+        self.assertEqual(invalid.status_code, status.HTTP_200_OK)
+        self.assertEqual(invalid.data, [])
+
     def test_admin_cannot_drop_permissions_view(self):
         from users.models import ClinicPermission, RolePermission
 

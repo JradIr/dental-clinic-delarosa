@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useParams, Link } from 'react-router-dom';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import PageHeader from '../../components/common/PageHeader';
@@ -10,7 +11,7 @@ import {
   useRole,
   useRolePermissions,
 } from '../../hooks/useRoles';
-import { ROLES } from '../../utils/constants';
+import { QUERY_KEYS, ROLES } from '../../utils/constants';
 import { parseApiError } from '../../utils/formatters';
 
 const LOCKED_ADMIN_PERMISSION = 'permissions.view';
@@ -19,19 +20,30 @@ function isLockedAdminPermission(role, permission) {
   return role?.slug === ROLES.ADMIN && permission?.codename === LOCKED_ADMIN_PERMISSION;
 }
 
+function rowRoleId(row) {
+  if (row?.role && typeof row.role === 'object') return row.role.id;
+  return row?.role;
+}
+
+function rowsForRole(rows, roleId) {
+  return (rows || []).filter((row) => String(rowRoleId(row)) === String(roleId));
+}
+
 export default function RolePermissionsPage() {
   const { id } = useParams();
   const { path } = useStaffPaths();
+  const queryClient = useQueryClient();
   const roleQuery = useRole(id);
   const permissionsQuery = usePermissions();
   const rolePermissionsQuery = useRolePermissions({ role: id });
+  const listKey = QUERY_KEYS.rolePermissions({ role: id });
 
   const assignMutation = useAssignPermission();
   const removeMutation = useRemovePermission();
 
   const role = roleQuery.data;
   const allPermissions = permissionsQuery.data || [];
-  const rolePermissions = rolePermissionsQuery.data || [];
+  const rolePermissions = rowsForRole(rolePermissionsQuery.data, id);
 
   const assignedIds = new Set(
     rolePermissions.map((rp) => String(rp.permission?.id ?? rp.permission_id)),
@@ -60,20 +72,34 @@ export default function RolePermissionsPage() {
   ]);
 
   const handleAssign = async (permissionId) => {
+    const permission = allPermissions.find((item) => String(item.id) === String(permissionId));
+    const previous = queryClient.getQueryData(listKey);
+    queryClient.setQueryData(listKey, (current) => [
+      ...rowsForRole(current, id),
+      {
+        id: `pending-${permissionId}`,
+        role: Number(id),
+        permission,
+      },
+    ]);
     try {
       await assignMutation.mutateAsync({ role: Number(id), permission_id: permissionId });
       await refreshPermissionLists();
     } catch {
-      // Shown through mutationError.
+      queryClient.setQueryData(listKey, previous);
     }
   };
 
   const handleRemove = async (rpId) => {
+    const previous = queryClient.getQueryData(listKey);
+    queryClient.setQueryData(listKey, (current) =>
+      rowsForRole(current, id).filter((row) => row.id !== rpId),
+    );
     try {
       await removeMutation.mutateAsync(rpId);
       await refreshPermissionLists();
     } catch {
-      // Shown through mutationError.
+      queryClient.setQueryData(listKey, previous);
     }
   };
 
