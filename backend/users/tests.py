@@ -149,7 +149,7 @@ class AuthAPITestCase(APITestCase):
         self.assertEqual(first.status_code, status.HTTP_200_OK)
 
         admin = User.objects.get(email="admin@test.com")
-        admin.last_active_at = timezone.now() - timedelta(hours=12, minutes=1)
+        admin.last_active_at = timezone.now() - timedelta(minutes=16)
         admin.save(update_fields=["last_active_at"])
 
         second = self.client.post(
@@ -242,14 +242,14 @@ class AuthAPITestCase(APITestCase):
         self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("currently in use", str(second.data).lower())
 
-    def test_legacy_staff_token_without_last_active_stays_in_use(self):
+    def test_missing_last_active_does_not_lock_the_account(self):
         first = self._login("admin@test.com")
         self.assertEqual(first.status_code, status.HTTP_200_OK)
         User.objects.filter(email="admin@test.com").update(last_active_at=None)
 
         second = self._login("admin@test.com")
-        self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("currently in use", str(second.data).lower())
+        self.assertEqual(second.status_code, status.HTTP_200_OK)
+        self.assertIn("access", second.data)
 
     def test_jwt_request_refreshes_staff_last_active(self):
         from datetime import timedelta

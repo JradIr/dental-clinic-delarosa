@@ -4,9 +4,9 @@ from django.utils import timezone
 
 from .utils import blacklist_user_tokens, user_has_active_session
 
-# Fallback only. An open tab heartbeats about every 4 minutes, so this does not
-# log out a tab that is still open. A crashed tab stops pinging and can be replaced.
-STAFF_IDLE_AFTER = timedelta(hours=12)
+# An open tab heartbeats about every 4 minutes. If that ping stops (tab closed
+# and the logout beacon was missed), a new login may take the account after this.
+STAFF_IDLE_AFTER = timedelta(minutes=15)
 STAFF_ACCESS_LIFETIME = timedelta(minutes=30)
 _ACTIVITY_WRITE_GAP = timedelta(seconds=60)
 
@@ -25,9 +25,9 @@ def staff_session_is_in_use(user):
     if not user_has_active_session(user):
         return False
     last = user.last_active_at
-    # A token from before last_active_at existed is still a live session.
+    # No touch timestamp must not lock the account until the refresh token expires.
     if last is None:
-        return True
+        return False
     return timezone.now() - last < STAFF_IDLE_AFTER
 
 
