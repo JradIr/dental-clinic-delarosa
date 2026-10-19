@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useParams, Link } from 'react-router-dom';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import Toast from '../../components/common/Toast';
@@ -137,14 +138,15 @@ export default function RolePermissionsPage() {
 
   return (
     <div>
-      {toast && (
+      {toast && createPortal(
         <Toast
           variant={toast.variant}
           title={toast.title}
           message={toast.message}
           onDismiss={() => setToast(null)}
-          position="top"
-        />
+          position="center"
+        />,
+        document.body,
       )}
       <PageHeader
         title={role ? `${role.name} — Permissions` : 'Role permissions'}
