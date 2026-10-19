@@ -1,6 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import ErrorMessage from '../../components/common/ErrorMessage';
+import Toast from '../../components/common/Toast';
 import PageHeader from '../../components/common/PageHeader';
 import QueryState from '../../components/common/QueryState';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
@@ -39,6 +41,7 @@ export default function RolePermissionsPage() {
   const rolePermissionsQuery = useRolePermissions({ role: id });
   const listKey = QUERY_KEYS.rolePermissions({ role: id });
 
+  const [toast, setToast] = useState(null);
   const assignMutation = useAssignPermission();
   const removeMutation = useRemovePermission();
   const restoreMutation = useRestoreRolePermissions();
@@ -61,6 +64,12 @@ export default function RolePermissionsPage() {
   const isLoading = roleQuery.isLoading || permissionsQuery.isLoading || rolePermissionsQuery.isLoading;
   const isError = roleQuery.isError || permissionsQuery.isError || rolePermissionsQuery.isError;
   const error = roleQuery.error || permissionsQuery.error || rolePermissionsQuery.error;
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = window.setTimeout(() => setToast(null), 4500);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   const handleRetry = () => {
     roleQuery.refetch();
@@ -114,6 +123,11 @@ export default function RolePermissionsPage() {
     try {
       await restoreMutation.mutateAsync(Number(id));
       await refreshPermissionLists();
+      setToast({
+        variant: 'success',
+        title: 'Defaults restored',
+        message: `${role.name} permissions were reset to the original defaults.`,
+      });
     } catch {
       // Shown through mutationError.
     }
@@ -123,6 +137,15 @@ export default function RolePermissionsPage() {
 
   return (
     <div>
+      {toast && (
+        <Toast
+          variant={toast.variant}
+          title={toast.title}
+          message={toast.message}
+          onDismiss={() => setToast(null)}
+          position="top"
+        />
+      )}
       <PageHeader
         title={role ? `${role.name} — Permissions` : 'Role permissions'}
         subtitle={role?.description}
