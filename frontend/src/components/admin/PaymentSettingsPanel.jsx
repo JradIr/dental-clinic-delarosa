@@ -155,7 +155,7 @@ export default function PaymentSettingsPanel({ canManage }) {
             <img
               src={config.data.gcash_qr_url}
               alt="Clinic GCash QR"
-              className="h-44 w-44 rounded-lg border border-clinic-100 object-contain"
+              className="max-h-80 w-full max-w-sm rounded-lg border border-clinic-100 bg-white object-contain p-2"
             />
             {canManage && (
               <button

@@ -312,11 +312,11 @@ export default function GcashPayModal({ open, onClose, billingRecord }) {
                     <p className="text-caption font-medium uppercase text-clinic-muted">
                       Or scan QR code
                     </p>
-                    <div className="mx-auto aspect-square w-full max-w-[16rem] overflow-hidden rounded-lg border border-clinic-100 bg-white sm:max-w-[18rem]">
+                    <div className="rounded-lg border border-clinic-100 bg-white p-3">
                       <img
                         src={info.gcash_qr_url}
-                        alt="Clinic GCash QR code"
-                        className="h-full w-full origin-center scale-150 object-cover object-center"
+                        alt="Clinic GCash QR code with account name and number"
+                        className="mx-auto block h-auto max-h-[32rem] w-full object-contain"
                       />
                     </div>
                     <p className="text-center text-xs text-clinic-muted">
