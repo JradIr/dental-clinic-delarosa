@@ -397,6 +397,81 @@ class ReceptionistStaffManagementTestCase(APITestCase):
         self.assertEqual(invalid.status_code, status.HTTP_200_OK)
         self.assertEqual(invalid.data, [])
 
+    def test_restore_defaults_resets_only_the_requested_role(self):
+        from users.models import ClinicPermission, RolePermission
+        from users.permission_data import ROLE_PERMISSIONS
+
+        self._auth("admin-staff-mgmt@test.com")
+        dentist = Role.objects.get(slug=Role.DENTIST)
+        receptionist = Role.objects.get(slug=Role.RECEPTIONIST)
+        admin_role = Role.objects.get(slug=Role.ADMIN)
+
+        extra = ClinicPermission.objects.get(codename="audit.export")
+        RolePermission.objects.get_or_create(role=dentist, permission=extra)
+        RolePermission.objects.filter(
+            role=dentist,
+            permission__codename="patients.view",
+        ).delete()
+        receptionist_before = set(
+            RolePermission.objects.filter(role=receptionist).values_list(
+                "permission__codename", flat=True
+            )
+        )
+
+        restored = self.client.post(
+            "/api/users/role-permissions/restore_defaults/",
+            {"role": dentist.id},
+            format="json",
+        )
+        self.assertEqual(restored.status_code, status.HTTP_200_OK)
+        dentist_now = set(
+            RolePermission.objects.filter(role=dentist).values_list(
+                "permission__codename", flat=True
+            )
+        )
+        self.assertEqual(dentist_now, set(ROLE_PERMISSIONS["dentist"]))
+        self.assertEqual(
+            set(
+                RolePermission.objects.filter(role=receptionist).values_list(
+                    "permission__codename", flat=True
+                )
+            ),
+            receptionist_before,
+        )
+
+        RolePermission.objects.filter(role=admin_role).exclude(
+            permission__codename="permissions.view"
+        ).delete()
+        admin_restored = self.client.post(
+            "/api/users/role-permissions/restore_defaults/",
+            {"role": admin_role.id},
+            format="json",
+        )
+        self.assertEqual(admin_restored.status_code, status.HTTP_200_OK)
+        self.assertTrue(
+            RolePermission.objects.filter(
+                role=admin_role,
+                permission__codename="permissions.view",
+            ).exists()
+        )
+        self.assertEqual(
+            set(
+                RolePermission.objects.filter(role=admin_role).values_list(
+                    "permission__codename", flat=True
+                )
+            ),
+            set(ROLE_PERMISSIONS["admin"]),
+        )
+
+        unknown = Role.objects.create(name="Temp role", slug="temp-role")
+        rejected = self.client.post(
+            "/api/users/role-permissions/restore_defaults/",
+            {"role": unknown.id},
+            format="json",
+        )
+        self.assertEqual(rejected.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(RolePermission.objects.filter(role=unknown).exists())
+
     def test_admin_cannot_drop_permissions_view(self):
         from users.models import ClinicPermission, RolePermission
 

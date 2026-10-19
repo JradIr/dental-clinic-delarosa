@@ -1,6 +1,7 @@
 import json
 
 from django.conf import settings
+from django.db import transaction
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.contrib.auth.tokens import default_token_generator
 from django.utils import timezone
@@ -18,6 +19,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .models import ClinicPermission, Role, RolePermission, User, UserRole
+from .permission_data import ROLE_PERMISSIONS
 from .permissions import HasClinicPermission
 from .staff_management import assert_actor_can_manage_target
 from .serializers import (
@@ -457,6 +459,43 @@ class RolePermissionViewSet(viewsets.ModelViewSet):
         ):
             raise ValidationError("The Admin role must keep permissions.view.")
         super().perform_destroy(instance)
+
+    @action(detail=False, methods=["post"], url_path="restore_defaults")
+    def restore_defaults(self, request):
+        try:
+            role_id = int(request.data.get("role"))
+        except (TypeError, ValueError):
+            raise ValidationError("A valid role is required.")
+
+        role = Role.objects.filter(pk=role_id).first()
+        seed = ROLE_PERMISSIONS.get(role.slug) if role else None
+        if seed is None:
+            raise ValidationError("This role has no default permissions.")
+
+        codenames = list(seed)
+        if role.slug == Role.ADMIN and "permissions.view" not in codenames:
+            codenames.append("permissions.view")
+
+        with transaction.atomic():
+            permissions = list(ClinicPermission.objects.filter(codename__in=codenames))
+            found = {item.codename for item in permissions}
+            missing = [code for code in codenames if code not in found]
+            if missing:
+                raise ValidationError(
+                    f"Missing permissions: {', '.join(missing)}"
+                )
+            RolePermission.objects.filter(role=role).exclude(
+                permission__codename__in=codenames
+            ).delete()
+            for permission in permissions:
+                RolePermission.objects.get_or_create(role=role, permission=permission)
+
+        rows = (
+            RolePermission.objects.select_related("role", "permission")
+            .filter(role=role)
+            .order_by("permission__codename")
+        )
+        return Response(RolePermissionSerializer(rows, many=True).data)
 
 
 class UserViewSet(viewsets.ModelViewSet):

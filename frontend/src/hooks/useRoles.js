@@ -55,6 +55,18 @@ export function useAssignPermission() {
   });
 }
 
+export function useRestoreRolePermissions() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (roleId) => rolesService.restoreDefaults(roleId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['role-permissions'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.permissions });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.roles });
+    },
+  });
+}
+
 export function useRemovePermission() {
   const queryClient = useQueryClient();
   return useMutation({

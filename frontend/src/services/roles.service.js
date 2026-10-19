@@ -12,4 +12,7 @@ export const rolesService = {
   assignPermission: (data) => httpClient.post('/users/role-permissions/', data),
 
   removePermission: (id) => httpClient.delete(`/users/role-permissions/${id}/`),
+
+  restoreDefaults: (roleId) =>
+    httpClient.post('/users/role-permissions/restore_defaults/', { role: roleId }),
 };

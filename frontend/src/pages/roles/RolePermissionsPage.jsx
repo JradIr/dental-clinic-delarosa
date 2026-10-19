@@ -8,6 +8,7 @@ import {
   useAssignPermission,
   usePermissions,
   useRemovePermission,
+  useRestoreRolePermissions,
   useRole,
   useRolePermissions,
 } from '../../hooks/useRoles';
@@ -40,6 +41,7 @@ export default function RolePermissionsPage() {
 
   const assignMutation = useAssignPermission();
   const removeMutation = useRemovePermission();
+  const restoreMutation = useRestoreRolePermissions();
 
   const role = roleQuery.data;
   const allPermissions = permissionsQuery.data || [];
@@ -103,7 +105,21 @@ export default function RolePermissionsPage() {
     }
   };
 
-  const mutationError = assignMutation.error || removeMutation.error;
+  const handleRestore = async () => {
+    if (!role || restoreMutation.isPending) return;
+    const confirmed = window.confirm(
+      `Restore ${role.name} permissions to the original defaults? This replaces the current assignments for this role only.`,
+    );
+    if (!confirmed) return;
+    try {
+      await restoreMutation.mutateAsync(Number(id));
+      await refreshPermissionLists();
+    } catch {
+      // Shown through mutationError.
+    }
+  };
+
+  const mutationError = assignMutation.error || removeMutation.error || restoreMutation.error;
 
   return (
     <div>
@@ -124,6 +140,17 @@ export default function RolePermissionsPage() {
         {role && (
           <>
             <ErrorMessage message={mutationError ? parseApiError(mutationError) : ''} />
+
+            <div className="mb-4 flex justify-end">
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={handleRestore}
+                disabled={restoreMutation.isPending}
+              >
+                {restoreMutation.isPending ? 'Restoring…' : 'Restore defaults'}
+              </button>
+            </div>
 
             <section className="card mb-6">
               <h3 className="mb-4 font-semibold text-clinic-heading">Assigned permissions ({rolePermissions.length})</h3>
