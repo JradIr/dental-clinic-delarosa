@@ -288,7 +288,7 @@ export default function SystemSettingsPage() {
       <ErrorMessage message={error} />
 
       <div className="flex flex-wrap gap-2">
-        {['clinic', 'backups', 'payment', 'email', 'procedures', 'packages'].map((t) => (
+        {['clinic', 'backups', 'payment', 'email', 'procedures', 'packages', 'sms'].map((t) => (
           <button
             key={t}
             type="button"
@@ -305,30 +305,9 @@ export default function SystemSettingsPage() {
               }
             }}
           >
-            {t === 'email' ? 'Email (Gmail)' : t}
+            {t === 'email' ? 'Email (Gmail)' : t === 'sms' ? 'SMS' : t}
           </button>
         ))}
-        {smsSetting && (
-          <label className="ml-1 flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-clinic-body">
-            <span>Send appointment SMS</span>
-            <input
-              type="checkbox"
-              role="switch"
-              aria-label="Send appointment SMS (UniSMS)"
-              className="h-5 w-9 cursor-pointer appearance-none rounded-full bg-slate-300 transition checked:bg-clinic-500 disabled:cursor-not-allowed disabled:opacity-60"
-              style={{
-                backgroundImage: 'radial-gradient(circle at center, white 38%, transparent 42%)',
-                backgroundSize: '1.15rem 1.15rem',
-                backgroundRepeat: 'no-repeat',
-                backgroundPosition: smsOn ? 'right 2px center' : 'left 2px center',
-              }}
-              checked={smsOn}
-              onChange={(event) => handleSmsToggle(event.target.checked)}
-              disabled={!canManage || updateSettings.isPending}
-              title="Off means no texts. The bell and email still work. On sends Globe/GOMO texts via Unisoft."
-            />
-          </label>
-        )}
       </div>
 
       {tab === 'backups' && (
@@ -341,6 +320,44 @@ export default function SystemSettingsPage() {
           <p className="text-sm text-clinic-subtle">
             Retention and restore are managed in Aiven, on the PostgreSQL service, under Backups.
           </p>
+        </section>
+      )}
+
+      {tab === 'sms' && (
+        <section className="card max-w-2xl space-y-4">
+          <h2 className="text-lg font-semibold text-clinic-heading">SMS</h2>
+          <p className="text-sm text-clinic-body">
+            Leave this off during beta testing. Patients can have phone numbers saved, but the clinic will not send texts and will not use UniSMS credits.
+          </p>
+          <p className="text-sm text-clinic-body">
+            On defense day, turn it on. Confirmed visits, cancellations, waiting-list openings, and the 24-hour reminder then go out by text to Globe and GOMO numbers through Unisoft. The in-app bell and email stay on either way.
+          </p>
+          {smsSetting ? (
+            <label className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label="Send appointment SMS"
+                className="h-5 w-9 cursor-pointer appearance-none rounded-full bg-slate-300 transition checked:bg-clinic-500 disabled:cursor-not-allowed disabled:opacity-60"
+                style={{
+                  backgroundImage: 'radial-gradient(circle at center, white 38%, transparent 42%)',
+                  backgroundSize: '1.15rem 1.15rem',
+                  backgroundRepeat: 'no-repeat',
+                  backgroundPosition: smsOn ? 'right 2px center' : 'left 2px center',
+                }}
+                checked={Boolean(smsOn)}
+                onChange={(event) => handleSmsToggle(event.target.checked)}
+                disabled={!canManage || updateSettings.isPending}
+              />
+              <span className="text-sm font-medium text-clinic-heading">
+                {smsOn ? 'SMS is on' : 'SMS is off'}
+              </span>
+            </label>
+          ) : (
+            <p className="text-sm text-clinic-subtle">
+              The SMS setting is not on this server yet. Deploy the latest clinic settings update, then open this tab again.
+            </p>
+          )}
         </section>
       )}
 
