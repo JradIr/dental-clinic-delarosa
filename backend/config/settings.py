@@ -282,7 +282,11 @@ DEFAULT_FROM_EMAIL = (
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
 RESEND_REQUEST_TIMEOUT = int(os.environ.get("RESEND_REQUEST_TIMEOUT", "15"))
 
-# Optional SMS via PhilSMS (https://app.philsms.com). Empty token = in-app + email only.
+# Optional SMS via UniSMS. Empty secret = in-app + email only.
+UNISMS_SECRET_KEY = os.environ.get("UNISMS_SECRET_KEY", "").strip()
+UNISMS_SENDER_ID = os.environ.get("UNISMS_SENDER_ID", "Unisoft").strip() or "Unisoft"
+
+# Unused. Kept so an old PhilSMS env var does not crash settings.
 PHILSMS_API_TOKEN = (
     os.environ.get("PHILSMS_API_TOKEN", "").strip()
     or os.environ.get("PHILSMS_API_KEY", "").strip()

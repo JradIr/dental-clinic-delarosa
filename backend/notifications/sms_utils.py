@@ -3,67 +3,95 @@ import re
 
 import requests
 from django.conf import settings
+from requests.auth import HTTPBasicAuth
+
+from users.phone_utils import normalize_ph_mobile
 
 logger = logging.getLogger(__name__)
 
-PHILSMS_URL = "https://app.philsms.com/api/v3/sms/send"
+UNISMS_URL = "https://unismsapi.com/api/sms"
 SMS_MAX_LENGTH = 160
 
 
 def is_sms_configured():
-    return bool(getattr(settings, "PHILSMS_API_TOKEN", "").strip())
+    return bool(getattr(settings, "UNISMS_SECRET_KEY", "").strip())
 
 
 def to_ph_number(phone):
-    """Normalize PH mobiles to 639XXXXXXXXX. Returns '' if invalid."""
-    digits = re.sub(r"\D", "", phone or "")
-    if digits.startswith("0") and len(digits) == 11:
-        return "63" + digits[1:]
-    if digits.startswith("63") and len(digits) == 12:
-        return digits
-    if len(digits) == 10 and digits.startswith("9"):
-        return "63" + digits
-    return ""
+    """Turn a stored PH mobile (09…, +63…, or 63…) into 639XXXXXXXXX.
+
+    Returns ``""`` for blank, landline, or too-short numbers. Does not raise.
+    """
+    try:
+        local = normalize_ph_mobile(phone)
+    except ValueError:
+        return ""
+    if len(local) != 11 or not local.startswith("09"):
+        return ""
+    return "63" + local[1:]
+
+
+def unisms_recipient(phone):
+    """UniSMS accepts 09… or +639…. This sends +639… from the validated number."""
+    international = to_ph_number(phone)
+    if not international:
+        return ""
+    return f"+{international}"
 
 
 def _clip_sms(message):
     text = " ".join((message or "").split())
+    text = re.sub(r"https?://\S+|www\.\S+", "", text, flags=re.IGNORECASE)
+    text = " ".join(text.split())
     if len(text) <= SMS_MAX_LENGTH:
         return text
     return text[: SMS_MAX_LENGTH - 1].rstrip() + "…"
 
 
+def _reference_id(body):
+    message = body.get("message") if isinstance(body, dict) else None
+    if not isinstance(message, dict):
+        return ""
+    return str(message.get("reference_id") or "")
+
+
 def send_clinic_sms(phone, message):
-    """Send one SMS via PhilSMS. No-op when the API token is empty."""
+    """Send one SMS via UniSMS. No-op when the secret key is empty."""
     if not is_sms_configured():
         return False, "SMS not configured"
-    number = to_ph_number(phone)
-    if not number:
+    recipient = unisms_recipient(phone)
+    if not recipient:
         return False, "Invalid phone"
 
-    sender_id = (getattr(settings, "PHILSMS_SENDER_ID", "") or "PhilSMS").strip()[:11]
-    headers = {
-        "Authorization": f"Bearer {settings.PHILSMS_API_TOKEN}",
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-    }
+    sender_id = (getattr(settings, "UNISMS_SENDER_ID", "") or "Unisoft").strip()
     payload = {
-        "recipient": number,
+        "recipient": recipient,
+        "content": _clip_sms(message),
         "sender_id": sender_id,
-        "type": "plain",
-        "message": _clip_sms(message),
     }
     try:
-        response = requests.post(PHILSMS_URL, json=payload, headers=headers, timeout=15)
+        response = requests.post(
+            UNISMS_URL,
+            json=payload,
+            auth=HTTPBasicAuth(settings.UNISMS_SECRET_KEY, ""),
+            timeout=15,
+        )
         try:
             body = response.json()
         except ValueError:
             body = {}
-        if response.ok and str(body.get("status", "")).lower() == "success":
+        reference = _reference_id(body)
+        if response.status_code == 201 and reference.startswith("msg_"):
             return True, ""
-        detail = body.get("message") or body.get("error") or response.text[:300]
-        logger.warning("PhilSMS rejected SMS for %s: %s", number, detail)
+        detail = ""
+        if isinstance(body, dict):
+            if isinstance(body.get("message"), str):
+                detail = body["message"]
+            detail = detail or body.get("error") or body.get("detail") or ""
+        if not detail:
+            detail = (getattr(response, "text", "") or "")[:300] or f"HTTP {response.status_code}"
+        logger.warning("UniSMS rejected SMS for %s: %s", recipient, detail)
         return False, str(detail)
     except Exception as exc:  # noqa: BLE001 — SMS must not break booking
-        logger.warning("PhilSMS SMS failed for %s: %s", number, exc)
+        logger.warning("UniSMS SMS failed for %s: %s", recipient, exc)
         return False, str(exc)

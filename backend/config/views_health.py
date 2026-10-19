@@ -47,7 +47,8 @@ def health_check(_request):
         "database": "ok" if db_ok else "error",
         "media_storage": "cloudinary" if using_cloudinary else "local",
         "ocr": ocr_status,
-        "sms": "configured" if getattr(settings, "PHILSMS_API_TOKEN", "").strip() else "off",
+        "sms": "configured" if getattr(settings, "UNISMS_SECRET_KEY", "").strip() else "off",
+        "sms_sender_id": (getattr(settings, "UNISMS_SENDER_ID", "") or "Unisoft").strip(),
         "debug": settings.DEBUG,
     }
     if db_error and not settings.DEBUG:

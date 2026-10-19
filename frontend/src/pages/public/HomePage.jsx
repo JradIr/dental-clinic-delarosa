@@ -142,8 +142,7 @@ function validateFeedbackForm(form) {
 function FeedbackSection() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [toast, setToast] = useState(null);
-  // Temporary test inbox — restore to CLINIC_CONTACT.email when testing is done.
-  const feedbackTo = 'delarosajohnraven@gmail.com';
+  const feedbackTo = CLINIC_CONTACT.email;
 
   useEffect(() => {
     if (!toast) return undefined;

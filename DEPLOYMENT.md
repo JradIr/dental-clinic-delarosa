@@ -59,8 +59,8 @@ Expected (healthy):
 | `FRONTEND_URL` | Yes | `https://www.barnabasdental.com` (no trailing slash). Reset links are `{FRONTEND_URL}/reset-password?...` |
 | `CSRF_TRUSTED_ORIGINS` | Recommended | Same as `CORS_ALLOWED_ORIGINS` if not set, Django defaults to CORS list |
 | `RESEND_API_KEY` | **Recommended (production)** | Resend API key (`re_...`) — HTTPS email; works on Render where SMTP often hangs |
-| `PHILSMS_API_TOKEN` | Optional (SMS) | PhilSMS Bearer API token from https://app.philsms.com. Leave unset until you have credits — in-app + email still work |
-| `PHILSMS_SENDER_ID` | Optional | Default `BARNABAS` (max 11 characters; must be allowed in PhilSMS) |
+| `UNISMS_SECRET_KEY` | Optional (SMS) | UniSMS secret. HTTP Basic username; password empty. Leave unset and booking still works |
+| `UNISMS_SENDER_ID` | Optional | Default `Unisoft` |
 | `DEFAULT_FROM_EMAIL` | With Resend | `Barnabas Dental Clinic <noreply@barnabasdental.com>` (verified domain) |
 | `EMAIL_HOST` | Optional (local SMTP) | e.g. `smtp.gmail.com` — skip on Render if using Resend |
 | `EMAIL_PORT` | Set in yaml | `587` |
