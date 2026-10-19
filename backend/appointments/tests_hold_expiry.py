@@ -135,6 +135,16 @@ class UnpaidHoldExpiryTests(TestCase):
             Appointment.CancellationReason.HOLD_EXPIRED,
         )
 
+    def test_cancelled_without_fee_is_not_paid(self):
+        bill = BillingRecord.objects.create(
+            patient=self.patient,
+            description="Cancelled — no cancellation fee",
+            total_amount=Decimal("0"),
+            amount_paid=Decimal("0"),
+        )
+        bill.refresh_from_db()
+        self.assertEqual(bill.payment_status, BillingRecord.PaymentStatus.VOID)
+
     def test_zero_amount_walk_in_stays_paid(self):
         bill = BillingRecord.objects.create(
             patient=self.patient,

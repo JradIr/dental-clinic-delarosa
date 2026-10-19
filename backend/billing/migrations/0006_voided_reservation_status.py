@@ -1,15 +1,14 @@
 from django.db import migrations, models
-
-
-VOIDED_DESCRIPTION = "Cancelled — reservation released (no charge)"
+from django.db.models import Q
 
 
 def mark_voided_reservations(apps, schema_editor):
     BillingRecord = apps.get_model("billing", "BillingRecord")
-    BillingRecord.objects.filter(
-        total_amount=0,
-        amount_paid=0,
-        description=VOIDED_DESCRIPTION,
+    BillingRecord.objects.filter(total_amount=0, amount_paid=0).filter(
+        Q(description__icontains="Cancelled — reservation released")
+        | Q(description__icontains="Cancelled - reservation released")
+        | Q(description__icontains="Cancelled — no cancellation fee")
+        | Q(description__icontains="Cancelled - no cancellation fee")
     ).update(payment_status="void")
 
 
@@ -33,7 +32,7 @@ class Migration(migrations.Migration):
                     ("unpaid", "Unpaid"),
                     ("partial", "Partial"),
                     ("paid", "Paid"),
-                    ("void", "Cancelled — no charge"),
+                    ("void", "Cancelled"),
                 ],
                 default="unpaid",
                 max_length=20,

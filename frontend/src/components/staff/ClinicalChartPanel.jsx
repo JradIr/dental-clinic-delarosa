@@ -12,7 +12,7 @@ import {
   formatPrice,
 } from '../../utils/formatters';
 import { formatCivilStatus, formatSex } from '../../utils/patientDemographics';
-import { getPaymentStatusLabel, getStatusBadgeClass } from '../../utils/appointmentStatus';
+import { staffBillingStatus } from '../../utils/appointmentStatus';
 import { ROLES } from '../../utils/constants';
 import { formatPatientEmail, isWalkInAccount } from '../../utils/patientAccount';
 import { decimalInputProps, sanitizeDecimalInput } from '../../utils/numericInput';
@@ -312,8 +312,8 @@ export default function ClinicalChartPanel({
                     Paid {formatPrice(row.amount_paid)} of {formatPrice(row.total_amount)}
                   </p>
                 </div>
-                <span className={`badge ${getStatusBadgeClass(row.payment_status)}`}>
-                  {getPaymentStatusLabel(row.payment_status)}
+                <span className={`badge ${staffBillingStatus(row).badgeClass}`}>
+                  {staffBillingStatus(row).label}
                 </span>
               </li>
             ))}

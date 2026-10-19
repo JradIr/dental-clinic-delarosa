@@ -73,23 +73,26 @@ export function getPatientNextStepHint(appointment, { paymentPending = false, bi
   return null;
 }
 
-export const VOIDED_RESERVATION_DESCRIPTION = 'Cancelled — reservation released (no charge)';
+const CANCELLED_NO_CHARGE_MARKERS = [
+  'cancelled — reservation released',
+  'cancelled - reservation released',
+  'cancelled — no cancellation fee',
+  'cancelled - no cancellation fee',
+];
 
 export const PAYMENT_STATUS_LABELS = {
   unpaid: 'Unpaid',
   partial: 'Partial',
   paid: 'Paid',
-  void: 'cancelled',
+  void: 'Cancelled',
 };
 
 export function isVoidedReservationBill(record) {
   if (!record) return false;
   if (record.payment_status === 'void') return true;
-  return (
-    Number(record.total_amount) === 0 &&
-    Number(record.amount_paid) === 0 &&
-    (record.description || '').trim() === VOIDED_RESERVATION_DESCRIPTION
-  );
+  if (Number(record.total_amount) !== 0 || Number(record.amount_paid) !== 0) return false;
+  const text = (record.description || '').toLowerCase();
+  return CANCELLED_NO_CHARGE_MARKERS.some((marker) => text.includes(marker));
 }
 
 export function getPaymentStatusLabel(status) {
@@ -98,10 +101,20 @@ export function getPaymentStatusLabel(status) {
 
 export function patientBillingStatus(record) {
   if (isVoidedReservationBill(record)) {
-    return { label: 'cancelled', badgeClass: 'bg-slate-100 text-slate-600' };
+    return { label: 'Cancelled', badgeClass: 'bg-slate-100 text-slate-600' };
   }
   return {
     label: record?.payment_status || '',
+    badgeClass: getStatusBadgeClass(record?.payment_status),
+  };
+}
+
+export function staffBillingStatus(record) {
+  if (isVoidedReservationBill(record)) {
+    return { label: 'Cancelled', badgeClass: 'bg-slate-100 text-slate-600' };
+  }
+  return {
+    label: getPaymentStatusLabel(record?.payment_status),
     badgeClass: getStatusBadgeClass(record?.payment_status),
   };
 }

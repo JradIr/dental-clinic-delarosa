@@ -11,7 +11,7 @@ class BillingRecord(models.Model):
         UNPAID = "unpaid", "Unpaid"
         PARTIAL = "partial", "Partial"
         PAID = "paid", "Paid"
-        VOID = "void", "Cancelled — no charge"
+        VOID = "void", "Cancelled"
 
     class PaymentMethod(models.TextChoices):
         CASH = "cash", "Cash"
@@ -58,15 +58,21 @@ class BillingRecord(models.Model):
     def balance(self):
         return max(Decimal("0"), self.total_amount - self.amount_paid)
 
+    _CANCELLED_NO_CHARGE_MARKERS = (
+        "cancelled — reservation released",
+        "cancelled - reservation released",
+        "cancelled — no cancellation fee",
+        "cancelled - no cancellation fee",
+    )
+
     def is_voided_reservation(self):
-        """Unpaid hold released with nothing collected. Not a free walk-in or a paid bill."""
+        """Nothing collected on a cancelled hold or free cancellation. Not a free walk-in."""
         total = self.total_amount or Decimal("0")
         paid = self.amount_paid or Decimal("0")
-        return (
-            total == Decimal("0")
-            and paid == Decimal("0")
-            and (self.description or "").strip() == self.VOIDED_RESERVATION_DESCRIPTION
-        )
+        if total != Decimal("0") or paid != Decimal("0"):
+            return False
+        text = (self.description or "").lower()
+        return any(marker in text for marker in self._CANCELLED_NO_CHARGE_MARKERS)
 
     def update_payment_status(self):
         if self.is_voided_reservation():

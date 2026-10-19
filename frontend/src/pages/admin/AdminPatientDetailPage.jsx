@@ -51,7 +51,7 @@ import {
   parseApiError,
   unwrapList,
 } from '../../utils/formatters';
-import { getStatusBadgeClass, getStatusLabel, getPaymentStatusLabel, getBookingSourceLabel, getBookingSourceBadgeClass } from '../../utils/appointmentStatus';
+import { getStatusBadgeClass, getStatusLabel, getBookingSourceLabel, getBookingSourceBadgeClass, staffBillingStatus } from '../../utils/appointmentStatus';
 import { ROLES } from '../../utils/constants';
 import { formatPatientEmail, isWalkInAccount } from '../../utils/patientAccount';
 import {
@@ -266,11 +266,10 @@ export default function AdminPatientDetailPage() {
     {
       key: 'status',
       label: 'Status',
-      render: (r) => (
-        <span className={`badge ${getStatusBadgeClass(r.payment_status)}`}>
-          {getPaymentStatusLabel(r.payment_status)}
-        </span>
-      ),
+      render: (r) => {
+        const status = staffBillingStatus(r);
+        return <span className={`badge ${status.badgeClass}`}>{status.label}</span>;
+      },
     },
     {
       key: 'receipt',

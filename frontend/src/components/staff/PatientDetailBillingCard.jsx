@@ -1,5 +1,5 @@
 import { formatDate, formatPrice } from '../../utils/formatters';
-import { getStatusBadgeClass, getPaymentStatusLabel } from '../../utils/appointmentStatus';
+import { staffBillingStatus } from '../../utils/appointmentStatus';
 import ReceiptButton from '../billing/ReceiptButton';
 
 export default function PatientDetailBillingCard({ record, onPrintReceipt }) {
@@ -14,8 +14,8 @@ export default function PatientDetailBillingCard({ record, onPrintReceipt }) {
           <p className="font-semibold text-clinic-heading">{record.description || 'Billing record'}</p>
           <p className="mt-0.5 text-sm text-clinic-subtle">{date}</p>
         </div>
-        <span className={`badge shrink-0 ${getStatusBadgeClass(record.payment_status)}`}>
-          {getPaymentStatusLabel(record.payment_status)}
+        <span className={`badge shrink-0 ${staffBillingStatus(record).badgeClass}`}>
+          {staffBillingStatus(record).label}
         </span>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
