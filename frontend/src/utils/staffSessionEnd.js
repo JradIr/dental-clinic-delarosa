@@ -3,6 +3,21 @@ import { getRefreshToken, getStoredUser } from './storage';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
+let skipHideLogout = false;
+
+/** Reload and bfcache must not blacklist this tab’s refresh token. */
+export function noteReloadNavigation() {
+  skipHideLogout = true;
+  window.setTimeout(() => {
+    if (document.visibilityState === 'visible') skipHideLogout = false;
+  }, 1500);
+}
+
+export function shouldKeepSessionOnHide(event) {
+  if (event?.persisted) return true;
+  return skipHideLogout;
+}
+
 function storedUser() {
   return getStoredUser();
 }

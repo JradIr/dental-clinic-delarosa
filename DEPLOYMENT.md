@@ -250,7 +250,7 @@ curl -s https://your-api.onrender.com/api/health/ | jq .ocr
 Admin, receptionist, and dentist accounts allow **one live session**.
 
 - Closing the browser tab calls logout (a beacon). Switching apps or tabs inside the site does not sign them out.
-- A second login while the account was used in the last **15 minutes** and still has a valid refresh token returns: “This account is currently in use.”
+- A second login while that staff tab is still open returns: “This account is currently in use.” Closing the tab or logging out releases it. A crashed tab with no heartbeat can be replaced after about **12 hours**.
 - If the session has been idle longer than that (no API calls), the next login is allowed and the old token is revoked.
 - Patients are not limited to one session.
 - This uses `users.last_active_at` from migration `0022_user_last_active_at`. Render’s `preDeployCommand` runs `migrate`. If that column is missing, staff login will error until migrate finishes.

@@ -47,7 +47,7 @@ Show [REQ_TRACEABILITY.md](./REQ_TRACEABILITY.md) if panel asks about requiremen
 | Render cold start | “Free tier wakes in ~30 seconds — health endpoint confirms when ready.” |
 | OCR low confidence | “Patient enters reference manually — designed fallback.” |
 | Wrong login URL | “Staff use `/admin`, `/receptionist`, or `/dentist`; patients use `/login`.” |
-| “This account is currently in use” | “Staff can only be signed in once. Close the other tab, or wait about 15 minutes with no activity. Patients are not limited this way.” |
+| “This account is currently in use” | “Staff can only be signed in once. Close the other tab or log out. An open tab stays signed in. Patients are not limited this way.” |
 
 ---
 

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { authService } from '../services';
 import { getDashboardPath } from '../utils/auth';
 import {
@@ -13,46 +13,82 @@ import {
   setTokens,
 } from '../utils/storage';
 import { accountsMatch } from '../utils/tabAuth';
+import { shouldRestoreSession } from '../utils/sessionRestore';
+import { refreshAccessToken } from '../utils/sessionRefresh';
 import { onAuthSessionRefresh } from '../utils/authEvents';
 import { ensureApiAwake, isTimeoutOrNetworkError, markApiAwake, pingApiWake, shouldWakeDeployedApi } from '../utils/apiWake';
 import { ROLES } from '../utils/constants';
-import { beaconStaffLogout, endAdminSessionOnTabClose } from '../utils/staffSessionEnd';
+import {
+  beaconStaffLogout,
+  endAdminSessionOnTabClose,
+  noteReloadNavigation,
+  shouldKeepSessionOnHide,
+} from '../utils/staffSessionEnd';
+import { isStaffKeepAliveUser, startStaffSessionHeartbeat } from '../utils/staffSessionHeartbeat';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(() => Boolean(getAccessToken()));
+  const [loading, setLoading] = useState(() => Boolean(getAccessToken() || getRefreshToken()));
+  const restoreFlight = useRef(null);
 
-  const loadUser = useCallback(async () => {
-    try {
-      const previous = getStoredUser();
-      const { data } = await authService.getMe();
-      if (previous && !accountsMatch(previous, data)) {
-        const portal = getLoginPortal();
-        clearTokens();
-        setTabAuthNotice();
+  const loadUser = useCallback(() => {
+    if (restoreFlight.current) return restoreFlight.current;
+
+    const run = (async () => {
+      const refresh = getRefreshToken();
+      if (shouldRestoreSession(refresh)) {
+        const refreshed = await refreshAccessToken();
+        if (!refreshed.ok) {
+          if (refreshed.rejected) {
+            clearTokens();
+            setUser(null);
+          } else if (getStoredUser()) {
+            setUser(getStoredUser());
+          }
+          return;
+        }
+      } else if (!getAccessToken()) {
         setUser(null);
-        window.location.replace(portalLoginPath(portal) || '/');
         return;
       }
-      setUser(data);
-      setStoredUser(data);
-    } catch {
-      clearTokens();
-      setUser(null);
-    } finally {
+
+      try {
+        const previous = getStoredUser();
+        const { data } = await authService.getMe();
+        if (previous && !accountsMatch(previous, data)) {
+          const portal = getLoginPortal();
+          clearTokens();
+          setTabAuthNotice();
+          setUser(null);
+          window.location.replace(portalLoginPath(portal) || '/');
+          return;
+        }
+        setUser(data);
+        setStoredUser(data);
+      } catch {
+        // A failed /me must not wipe a still-valid refresh token or this tab’s portal.
+        const stored = getStoredUser();
+        if (stored && getRefreshToken()) setUser(stored);
+        else setUser(null);
+      }
+    })();
+
+    restoreFlight.current = run.finally(() => {
+      restoreFlight.current = null;
       setLoading(false);
-    }
+    });
+    return restoreFlight.current;
   }, []);
 
   useEffect(() => {
-    if (getAccessToken()) {
+    loadUser();
+    const onPageShow = () => {
       loadUser();
-    } else {
-      setUser(null);
-      setLoading(false);
-    }
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
   }, [loadUser]);
 
   // Wake Render on the live site so the first login is less likely to time out.
@@ -64,11 +100,37 @@ export function AuthProvider({ children }) {
 
   useEffect(() => onAuthSessionRefresh(loadUser), [loadUser]);
 
+  // Keep a staff tab signed in while it is open, including in the background.
+  // Patients are not pinged. Freeze pauses the timer if the browser discards the tab.
+  useEffect(() => {
+    if (!isStaffKeepAliveUser(user)) return undefined;
+    return startStaffSessionHeartbeat();
+  }, [user]);
+
+  // Reload must not blacklist the refresh token. visibilitychange must not log anyone out.
+  useEffect(() => {
+    const onNavigate = (event) => {
+      if (event.navigationType === 'reload') noteReloadNavigation();
+    };
+    const onKeyDown = (event) => {
+      const key = event.key?.toLowerCase();
+      if (key === 'f5' || (key === 'r' && (event.ctrlKey || event.metaKey))) {
+        noteReloadNavigation();
+      }
+    };
+    window.navigation?.addEventListener('navigate', onNavigate);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.navigation?.removeEventListener('navigate', onNavigate);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
   // Staff only. pagehide covers tab close. Do not use visibilitychange — that fires when switching apps.
   // Admin also uses beforeunload. Dentist and receptionist stay on pagehide only.
   useEffect(() => {
     const onPageHide = (event) => {
-      if (event.persisted) return;
+      if (shouldKeepSessionOnHide(event)) return;
       beaconStaffLogout();
     };
     window.addEventListener('pagehide', onPageHide);
@@ -78,6 +140,7 @@ export function AuthProvider({ children }) {
       stored?.is_superuser || stored?.role_slugs?.includes(ROLES.ADMIN),
     );
     const onBeforeUnload = () => {
+      if (shouldKeepSessionOnHide()) return;
       endAdminSessionOnTabClose();
     };
     if (isAdmin) window.addEventListener('beforeunload', onBeforeUnload);

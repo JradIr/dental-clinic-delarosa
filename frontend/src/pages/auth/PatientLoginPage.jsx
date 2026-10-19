@@ -10,7 +10,8 @@ import { useAuth } from '../../hooks/useAuth';
 import { getSafeDashboardPath } from '../../utils/auth';
 import { hasRole, isClinicStaff } from '../../utils/permissions';
 import { DASHBOARD_PATHS, ROLES } from '../../utils/constants';
-import { consumeTabAuthNotice, setLoginPortal } from '../../utils/storage';
+import { consumeTabAuthNotice, getLoginPortal, setLoginPortal } from '../../utils/storage';
+import { staffDashboardForTab, tabIsStaffSession } from '../../utils/sessionRestore';
 import { parseLoginError } from '../../utils/formatters';
 
 export default function PatientLoginPage() {
@@ -43,6 +44,11 @@ export default function PatientLoginPage() {
   }
 
   if (isAuthenticated && user) {
+    const portal = getLoginPortal();
+    if (tabIsStaffSession(portal, user)) {
+      const staffDest = staffDashboardForTab(portal, user);
+      if (staffDest) return <Navigate to={staffDest} replace />;
+    }
     if (hasRole(user, ROLES.USER)) {
       return <Navigate to={DASHBOARD_PATHS[ROLES.USER]} replace />;
     }

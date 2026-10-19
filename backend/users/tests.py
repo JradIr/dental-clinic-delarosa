@@ -149,7 +149,7 @@ class AuthAPITestCase(APITestCase):
         self.assertEqual(first.status_code, status.HTTP_200_OK)
 
         admin = User.objects.get(email="admin@test.com")
-        admin.last_active_at = timezone.now() - timedelta(minutes=16)
+        admin.last_active_at = timezone.now() - timedelta(hours=12, minutes=1)
         admin.save(update_fields=["last_active_at"])
 
         second = self.client.post(
@@ -165,6 +165,30 @@ class AuthAPITestCase(APITestCase):
             format="json",
         )
         self.assertEqual(old_refresh.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_staff_heartbeat_keeps_idle_tab_in_use(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        first = self._login("admin@test.com")
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        User.objects.filter(email="admin@test.com").update(
+            last_active_at=timezone.now() - timedelta(minutes=30)
+        )
+
+        refreshed = self.client.post(
+            "/api/users/token/refresh/",
+            {"refresh": first.data["refresh"]},
+            format="json",
+        )
+        self.assertEqual(refreshed.status_code, status.HTTP_200_OK)
+        user = User.objects.get(email="admin@test.com")
+        self.assertGreater(user.last_active_at, timezone.now() - timedelta(minutes=2))
+
+        second = self._login("admin@test.com")
+        self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("currently in use", str(second.data).lower())
 
     def test_patient_can_have_multiple_sessions(self):
         register = self.client.post(

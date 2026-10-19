@@ -16,7 +16,7 @@ Manual GCash verification flow for capstone demo. **Walang automatic payment gat
 
 > Kung 403 "Staff access required": log out, sign in ulit sa `/admin` gamit ang admin account.
 >
-> Kung “This account is currently in use”: the staff account is still open in another tab. Close that tab (closing it signs staff out), or wait about 15 minutes with no activity. Patients are not limited to one device.
+> Kung “This account is currently in use”: the staff account is still open in another tab. Close that tab or log out. An open tab stays signed in. A crashed tab can be replaced after about 12 hours. Patients are not limited to one device.
 
 ---
 

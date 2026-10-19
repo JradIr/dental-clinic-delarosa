@@ -26,7 +26,7 @@ Use with [DEFENSE_CHECKLIST.md](./DEFENSE_CHECKLIST.md) for demo prep.
 | REQ001 | Admin / clinic manager accounts | ✅ | `/admin` · Manage Accounts · Roles | Assign **Administrator** role in UI |
 | REQ002 | Receptionist accounts | ✅ | `/receptionist` · Add Staff | Front desk portal |
 | REQ003 | Patient self-registration & login | ✅ | `/register` · `/login` | JWT auth; email + password |
-| REQ004 | Role-based access control | ✅ | All portals · Permissions | Admin / receptionist / dentist / patient. Staff: one live session (tab close signs out; idle about 15 minutes). Patients may use more than one device. |
+| REQ004 | Role-based access control | ✅ | All portals · Permissions | Admin / receptionist / dentist / patient. Staff: one live session (open tab stays signed in; tab close or logout ends it; crashed tab about 12 hours). Patients may use more than one device. |
 
 ---
 

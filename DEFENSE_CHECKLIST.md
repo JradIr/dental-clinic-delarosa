@@ -38,7 +38,7 @@ Use this before capstone demo / panel defense.
 | Receptionist | `/receptionist` | `/login` |
 | Dentist | `/dentist` | `/login` |
 
-Staff (admin, receptionist, dentist) can be signed in **once**. Closing the browser tab signs that session out. A second login while someone is still using the account shows **“This account is currently in use.”** After about **15 minutes** with no activity, a new login is allowed and the old session is dropped. Patients may stay signed in on more than one device.
+Staff (admin, receptionist, dentist) can be signed in **once**. An open tab stays signed in. Closing the browser tab or logging out ends that session. A second login while the tab is still open shows **“This account is currently in use.”** A crashed tab with no heartbeat can be replaced after about **12 hours**. Patients may stay signed in on more than one device.
 
 ---
 
@@ -149,7 +149,7 @@ npm run build
 | OCR returns 503 / `ocr.available: false` | Redeploy web service (Docker image includes Tesseract); check `/api/health/` |
 | Amount mismatch on staff screen | Expected when patient amount ≠ receipt OCR — verify image before approve |
 | API 401 | Log out, log in again |
-| “This account is currently in use” | Staff session still open. Close the other tab, or wait about 15 minutes idle. Does not apply to patients. |
+| “This account is currently in use” | Staff session still open. Close the other tab or log out. An open tab stays signed in. A crashed tab releases after about 12 hours. Does not apply to patients. |
 | API slow / timeout | Render cold start; wait ~30s or upgrade plan |
 | `/api/health/` fails | Check `DATABASE_URL` and Aiven connectivity |
 | Pencil expired | Re-book or extend via new booking |

@@ -1,6 +1,7 @@
 import axios from 'axios';
-import { getAccessToken, getRefreshToken, setTokens, clearTokens } from '../utils/storage';
+import { getAccessToken, clearTokens } from '../utils/storage';
 import { notifyAuthSessionRefresh } from '../utils/authEvents';
+import { refreshAccessToken } from '../utils/sessionRefresh';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -28,18 +29,13 @@ httpClient.interceptors.response.use(
     const original = error.config;
     if (error.response?.status === 401 && original && !original._retry) {
       original._retry = true;
-      const refresh = getRefreshToken();
-      if (refresh) {
-        try {
-          const { data } = await axios.post(`${API_BASE_URL}/users/token/refresh/`, { refresh });
-          setTokens(data.access, data.refresh ?? refresh);
-          original.headers.Authorization = `Bearer ${data.access}`;
-          notifyAuthSessionRefresh();
-          return httpClient(original);
-        } catch {
-          clearTokens();
-        }
+      const refreshed = await refreshAccessToken();
+      if (refreshed.ok) {
+        original.headers.Authorization = `Bearer ${refreshed.access}`;
+        notifyAuthSessionRefresh();
+        return httpClient(original);
       }
+      if (refreshed.rejected) clearTokens();
     }
     return Promise.reject(error);
   }

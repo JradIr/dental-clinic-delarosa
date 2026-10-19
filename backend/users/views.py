@@ -75,7 +75,11 @@ class SingleSessionTokenRefreshSerializer(TokenRefreshSerializer):
     """Keep staff access tokens on the shorter lifetime after a refresh."""
 
     def validate(self, attrs):
-        from users.activity import account_uses_single_session, limit_staff_access_token
+        from users.activity import (
+            account_uses_single_session,
+            limit_staff_access_token,
+            touch_staff_activity,
+        )
         from users.models import User
 
         data = super().validate(attrs)
@@ -84,6 +88,7 @@ class SingleSessionTokenRefreshSerializer(TokenRefreshSerializer):
         user = User.objects.filter(pk=refresh["user_id"]).first()
         if user and account_uses_single_session(user):
             data["access"] = limit_staff_access_token(refresh)
+            touch_staff_activity(user)
         return data
 
 

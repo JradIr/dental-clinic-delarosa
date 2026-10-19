@@ -117,7 +117,7 @@ Unset remote `DATABASE_URL` when back to local Postgres.
 5. [ ] Book → GCash proof upload → staff **Payment Verifications** approve
 6. [ ] Staff login portals: `/admin`, `/receptionist`, `/dentist` (not patient `/login` for staff)
 7. [ ] Admin → **System Settings → Backups** explains daily Aiven snapshots (no “Backup now” button)
-8. [ ] Second staff login on an open account shows “This account is currently in use”; closing the other tab (or ~15 minutes idle) allows sign-in. Patient login is not limited to one device.
+8. [ ] Second staff login on an open account shows “This account is currently in use”; closing the other tab or logging out allows sign-in. An open tab stays signed in. A crashed tab can be replaced after about 12 hours with no heartbeat. Patient login is not limited to one device.
 
 PowerShell health check:
 
@@ -138,7 +138,7 @@ curl.exe -s -o NUL -w "admin:%{http_code}`n" --max-time 60 "https://dental-clini
 | Uploads disappear after redeploy | Set `CLOUDINARY_URL` |
 | First request very slow | Free Render cold start — wait & retry |
 | Staff UI forbidden | Need clinic **role**, not only `createsuperuser` |
-| Staff login: “currently in use” | Account is still open. Close the other staff tab, or wait about 15 minutes with no API activity. Needs migration `0022_user_last_active_at` (runs on Render deploy). |
+| Staff login: “currently in use” | Account is still open. Close the other staff tab or log out. An open tab stays signed in. A crashed tab releases after about 12 hours with no heartbeat. Needs migration `0022_user_last_active_at` (runs on Render deploy). |
 
 ---
 

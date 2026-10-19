@@ -4,8 +4,10 @@ from django.utils import timezone
 
 from .utils import blacklist_user_tokens, user_has_active_session
 
-STAFF_IDLE_AFTER = timedelta(minutes=15)
-STAFF_ACCESS_LIFETIME = timedelta(minutes=15)
+# Fallback only. An open tab heartbeats about every 4 minutes, so this does not
+# log out a tab that is still open. A crashed tab stops pinging and can be replaced.
+STAFF_IDLE_AFTER = timedelta(hours=12)
+STAFF_ACCESS_LIFETIME = timedelta(minutes=30)
 _ACTIVITY_WRITE_GAP = timedelta(seconds=60)
 
 
@@ -36,7 +38,7 @@ def release_idle_staff_session(user):
 
 
 def limit_staff_access_token(refresh):
-    """Staff access tokens expire with the idle window. Patients keep the default lifetime."""
+    """Staff access tokens are renewed by the tab heartbeat. Patients keep the default lifetime."""
     access = refresh.access_token
     access.set_exp(lifetime=STAFF_ACCESS_LIFETIME)
     return str(access)
