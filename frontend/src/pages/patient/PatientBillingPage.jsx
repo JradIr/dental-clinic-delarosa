@@ -11,13 +11,16 @@ import { CardListSkeleton, TableSkeleton } from '../../components/patient/Patien
 import { useBilling } from '../../hooks/useBilling';
 import { useAuth } from '../../hooks/useAuth';
 import { formatDate, formatPrice } from '../../utils/formatters';
-import { getStatusBadgeClass, isVoidedReservationBill } from '../../utils/appointmentStatus';
+import { isVoidedReservationBill, patientBillingStatus } from '../../utils/appointmentStatus';
 
 export default function PatientBillingPage() {
   const { user } = useAuth();
   const billing = useBilling();
-  const records = (billing.data || []).filter((b) => !isVoidedReservationBill(b));
-  const totalBalance = records.reduce((sum, b) => sum + Number(b.balance), 0);
+  const records = billing.data || [];
+  const totalBalance = records.reduce(
+    (sum, b) => (isVoidedReservationBill(b) ? sum : sum + Number(b.balance)),
+    0,
+  );
   const [payRecord, setPayRecord] = useState(null);
   const [receiptRecord, setReceiptRecord] = useState(null);
   const patientName = user?.full_name || user?.email || '';
@@ -68,7 +71,8 @@ export default function PatientBillingPage() {
             <tbody>
               {records.map((b) => {
                 const balance = Number(b.balance);
-                const hasBalance = balance > 0;
+                const hasBalance = balance > 0 && !isVoidedReservationBill(b);
+                const paymentStatus = patientBillingStatus(b);
                 return (
                   <tr key={b.id}>
                     <td>
@@ -93,8 +97,8 @@ export default function PatientBillingPage() {
                       )}
                     </td>
                     <td>
-                      <span className={`badge ${getStatusBadgeClass(b.payment_status)}`}>
-                        {b.payment_status}
+                      <span className={`badge ${paymentStatus.badgeClass}`}>
+                        {paymentStatus.label}
                       </span>
                     </td>
                     <td>

@@ -1,5 +1,5 @@
 import { formatDate, formatPrice } from '../../utils/formatters';
-import { getStatusBadgeClass } from '../../utils/appointmentStatus';
+import { isVoidedReservationBill, patientBillingStatus } from '../../utils/appointmentStatus';
 import ReceiptButton from '../billing/ReceiptButton';
 
 export default function BillingCard({ record, onPay, onPrintReceipt }) {
@@ -7,7 +7,9 @@ export default function BillingCard({ record, onPay, onPrintReceipt }) {
     ? formatDate(record.appointment_date)
     : formatDate(record.created_at?.slice(0, 10));
   const balance = Number(record.balance);
-  const hasBalance = balance > 0;
+  const cancelled = isVoidedReservationBill(record);
+  const hasBalance = balance > 0 && !cancelled;
+  const paymentStatus = patientBillingStatus(record);
 
   return (
     <article>
@@ -21,8 +23,8 @@ export default function BillingCard({ record, onPay, onPrintReceipt }) {
             <p className="text-caption mt-1 font-mono">Ref: {record.payment_reference}</p>
           )}
         </div>
-        <span className={`badge ${getStatusBadgeClass(record.payment_status)}`}>
-          {record.payment_status}
+        <span className={`badge ${paymentStatus.badgeClass}`}>
+          {paymentStatus.label}
         </span>
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">

@@ -191,7 +191,7 @@ class UnpaidHoldHistoryApiTests(APITestCase):
         self.assertEqual(match["cancellation_reason"], "hold_expired")
         self.assertEqual(match["cancellation_reason_label"], "Expired — not paid in time")
 
-    def test_voided_hold_is_omitted_from_patient_billing(self):
+    def test_voided_hold_is_not_reported_as_paid(self):
         expired = _visit(
             self.patient,
             on_date=timezone.localdate() - timedelta(days=1),
@@ -219,11 +219,12 @@ class UnpaidHoldHistoryApiTests(APITestCase):
         response = self.client.get("/api/billing/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         rows = response.data["results"] if isinstance(response.data, dict) else response.data
-        ids = [row["id"] for row in rows]
-        self.assertIn(live.id, ids)
-        self.assertEqual(len(ids), 1)
-        shown = rows[0]
-        self.assertEqual(shown["payment_status"], "unpaid")
-        self.assertEqual(Decimal(shown["total_amount"]), Decimal("1000.00"))
-        self.assertEqual(Decimal(shown["balance"]), Decimal("1000.00"))
-        self.assertNotIn("paid", [row["payment_status"] for row in rows])
+        by_id = {row["id"]: row for row in rows}
+        self.assertIn(live.id, by_id)
+        self.assertEqual(by_id[live.id]["payment_status"], "unpaid")
+        self.assertEqual(Decimal(by_id[live.id]["total_amount"]), Decimal("1000.00"))
+        voided = next(row for row in rows if row["id"] != live.id)
+        self.assertEqual(voided["payment_status"], "void")
+        self.assertNotEqual(voided["payment_status"], "paid")
+        self.assertEqual(Decimal(voided["total_amount"]), Decimal("0"))
+        self.assertEqual(Decimal(voided["balance"]), Decimal("0"))

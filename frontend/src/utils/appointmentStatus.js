@@ -10,7 +10,7 @@ export function getStatusBadgeClass(status) {
     unpaid: 'bg-red-100 text-red-800',
     partial: 'bg-amber-100 text-amber-800',
     paid: 'bg-emerald-100 text-emerald-800',
-    void: 'bg-slate-100 text-clinic-body',
+    void: 'bg-slate-100 text-slate-600',
   };
   return map[status] || 'bg-slate-100 text-clinic-body';
 }
@@ -79,7 +79,7 @@ export const PAYMENT_STATUS_LABELS = {
   unpaid: 'Unpaid',
   partial: 'Partial',
   paid: 'Paid',
-  void: 'Cancelled — no charge',
+  void: 'cancelled',
 };
 
 export function isVoidedReservationBill(record) {
@@ -94,6 +94,16 @@ export function isVoidedReservationBill(record) {
 
 export function getPaymentStatusLabel(status) {
   return PAYMENT_STATUS_LABELS[status] || status;
+}
+
+export function patientBillingStatus(record) {
+  if (isVoidedReservationBill(record)) {
+    return { label: 'cancelled', badgeClass: 'bg-slate-100 text-slate-600' };
+  }
+  return {
+    label: record?.payment_status || '',
+    badgeClass: getStatusBadgeClass(record?.payment_status),
+  };
 }
 
 export const BOOKING_SOURCE_LABELS = {
