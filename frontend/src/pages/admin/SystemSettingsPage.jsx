@@ -131,6 +131,21 @@ export default function SystemSettingsPage() {
   const updatePkg = useUpdateStaffProcedurePackage();
 
   const canManage = can('settings.manage');
+  const smsSetting = (settings.data || []).find((item) => item.key === 'sms_enabled');
+  const smsOn = isSmsEnabledValue(settingsDraft.sms_enabled ?? smsSetting?.value);
+
+  const handleSmsToggle = async (checked) => {
+    const value = checked ? 'true' : 'false';
+    setError('');
+    setSettingsDraft((draft) => ({ ...draft, sms_enabled: value }));
+    try {
+      await updateSettings.mutateAsync([{ key: 'sms_enabled', value }]);
+      setMessage(checked ? 'Appointment SMS is on.' : 'Appointment SMS is off.');
+    } catch (err) {
+      setSettingsDraft((draft) => ({ ...draft, sms_enabled: smsSetting?.value ?? 'false' }));
+      setError(parseApiError(err));
+    }
+  };
 
   const handleSaveSettings = async () => {
     setError('');
@@ -293,6 +308,27 @@ export default function SystemSettingsPage() {
             {t === 'email' ? 'Email (Gmail)' : t}
           </button>
         ))}
+        {smsSetting && (
+          <label className="ml-1 flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-clinic-body">
+            <span>Send appointment SMS</span>
+            <input
+              type="checkbox"
+              role="switch"
+              aria-label="Send appointment SMS (UniSMS)"
+              className="h-5 w-9 cursor-pointer appearance-none rounded-full bg-slate-300 transition checked:bg-clinic-500 disabled:cursor-not-allowed disabled:opacity-60"
+              style={{
+                backgroundImage: 'radial-gradient(circle at center, white 38%, transparent 42%)',
+                backgroundSize: '1.15rem 1.15rem',
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: smsOn ? 'right 2px center' : 'left 2px center',
+              }}
+              checked={smsOn}
+              onChange={(event) => handleSmsToggle(event.target.checked)}
+              disabled={!canManage || updateSettings.isPending}
+              title="Off means no texts. The bell and email still work. On sends Globe/GOMO texts via Unisoft."
+            />
+          </label>
+        )}
       </div>
 
       {tab === 'backups' && (
@@ -318,27 +354,7 @@ export default function SystemSettingsPage() {
           error={settings.error}
         >
           <div className="card space-y-4">
-            {(settings.data || []).map((s) => (
-              s.key === 'sms_enabled' ? (
-                <label key={s.key} className="flex items-start gap-3">
-                  <input
-                    type="checkbox"
-                    className="mt-1 h-4 w-4"
-                    checked={isSmsEnabledValue(settingsDraft[s.key] ?? s.value)}
-                    onChange={(e) => setSettingsDraft((d) => ({
-                      ...d,
-                      [s.key]: e.target.checked ? 'true' : 'false',
-                    }))}
-                    disabled={!canManage}
-                  />
-                  <span>
-                    <span className="font-medium text-clinic-heading">{settingLabel(s.key)}</span>
-                    <span className="mt-1 block text-xs text-clinic-muted">
-                      Off means no texts. The bell and email still work. On sends Globe/GOMO texts via Unisoft for a confirmed visit, a cancellation, the waiting list, and the 24-hour reminder.
-                    </span>
-                  </span>
-                </label>
-              ) : (
+            {(settings.data || []).filter((s) => s.key !== 'sms_enabled').map((s) => (
               <label key={s.key} className="label block">
                 {settingLabel(s.key)}
                 <input
@@ -357,7 +373,6 @@ export default function SystemSettingsPage() {
                   <span className="mt-1 block text-xs text-clinic-muted">{settingHelp(s)}</span>
                 ) : null}
               </label>
-              )
             ))}
             {canManage && (
               <button type="button" className="btn-primary btn-sm" onClick={handleSaveSettings} disabled={updateSettings.isPending}>
