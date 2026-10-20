@@ -45,11 +45,20 @@ def _try_send_sms(phone, message):
         logger.warning("SMS not sent to %s: %s", phone, error)
 
 
+def _sms_date(value):
+    if hasattr(value, "strftime"):
+        return value.strftime("%d %b")
+    return str(value)
+
+
+def _sms_time(value):
+    if hasattr(value, "strftime"):
+        return value.strftime("%I:%M %p").lstrip("0")
+    return str(value)
+
+
 def _visit_when(appointment):
-    visit_date = appointment.appointment_date
-    date_label = visit_date.strftime("%d %b") if hasattr(visit_date, "strftime") else str(visit_date)
-    time_label = appointment.start_time.strftime("%I:%M %p").lstrip("0")
-    return f"{date_label}, {time_label}"
+    return f"{_sms_date(appointment.appointment_date)}, {_sms_time(appointment.start_time)}"
 
 
 def _matching_waiting_list_entries(appointment_date, procedure_ids=None):
@@ -110,7 +119,11 @@ def notify_appointment_confirmed(appointment):
     _try_send_email(appointment.patient.email, subject, text_body)
     _try_send_sms(
         appointment.patient.phone,
-        f"Barnabas: Visit {_visit_when(appointment)} is confirmed. Arrive 15 min early.",
+        (
+            f"Barnabas Dental: Your appointment on {_sms_date(appointment.appointment_date)} "
+            f"at {_sms_time(appointment.start_time)} is confirmed. "
+            "Please arrive 15 minutes early. Thank you."
+        ),
     )
 
 
@@ -137,7 +150,11 @@ def notify_appointment_cancelled(appointment, fee=0):
     _try_send_email(appointment.patient.email, subject, text_body)
     _try_send_sms(
         appointment.patient.phone,
-        f"Barnabas: Your visit on {_visit_when(appointment)} was cancelled.",
+        (
+            f"Barnabas Dental: Your appointment on {_sms_date(appointment.appointment_date)} "
+            f"at {_sms_time(appointment.start_time)} has been cancelled. "
+            "Please book again if you still need a visit. Thank you."
+        ),
     )
 
 
@@ -202,7 +219,10 @@ def notify_waiting_list_slot(entry, appointment_date):
     _try_send_email(entry.patient.email, subject, text_body)
     _try_send_sms(
         entry.patient.phone,
-        f"Barnabas: A slot opened on {appointment_date}. Book now in the patient portal.",
+        (
+            f"Barnabas Dental: A schedule opening is available on {_sms_date(appointment_date)}. "
+            "Please book in the patient portal if you still need a visit. Thank you."
+        ),
     )
 
 
@@ -244,7 +264,11 @@ def notify_appointment_reminder(appointment):
     )
     _try_send_sms(
         appointment.patient.phone,
-        f"Barnabas: Reminder — visit tomorrow {_visit_when(appointment)}.",
+        (
+            f"Barnabas Dental: Reminder — you have an appointment tomorrow, "
+            f"{_sms_date(appointment.appointment_date)} at {_sms_time(appointment.start_time)}. "
+            "Please arrive 15 minutes early. Thank you."
+        ),
     )
     return True
 

@@ -93,7 +93,7 @@ const SETTING_HELP = {
 };
 
 function settingLabel(key) {
-  if (key === 'sms_enabled') return 'Send appointment SMS (UniSMS)';
+  if (key === 'sms_enabled') return 'Appointment SMS';
   return key.replace(/_/g, ' ');
 }
 
@@ -140,7 +140,11 @@ export default function SystemSettingsPage() {
     setSettingsDraft((draft) => ({ ...draft, sms_enabled: value }));
     try {
       await updateSettings.mutateAsync([{ key: 'sms_enabled', value }]);
-      setMessage(checked ? 'Appointment SMS is on.' : 'Appointment SMS is off.');
+      setMessage(
+        checked
+          ? 'Appointment SMS is turned on. Eligible patients will receive text messages for selected appointment events.'
+          : 'Appointment SMS is turned off. Patients will still receive in-app notifications and email.',
+      );
     } catch (err) {
       setSettingsDraft((draft) => ({ ...draft, sms_enabled: smsSetting?.value ?? 'false' }));
       setError(parseApiError(err));
@@ -325,37 +329,43 @@ export default function SystemSettingsPage() {
 
       {tab === 'sms' && (
         <section className="card max-w-2xl space-y-4">
-          <h2 className="text-lg font-semibold text-clinic-heading">SMS</h2>
+          <h2 className="text-lg font-semibold text-clinic-heading">Appointment SMS</h2>
           <p className="text-sm text-clinic-body">
-            Leave this off during beta testing. Patients can have phone numbers saved, but the clinic will not send texts and will not use UniSMS credits.
-          </p>
-          <p className="text-sm text-clinic-body">
-            On defense day, turn it on. Confirmed visits, cancellations, waiting-list openings, and the 24-hour reminder then go out by text to Globe and GOMO numbers through Unisoft. The in-app bell and email stay on either way.
+            When enabled, patients with a Philippine mobile number receive a text for confirmed visits,
+            cancellations, waiting-list openings, and 24-hour reminders. In-app notifications and email
+            continue whether this setting is on or off.
           </p>
           {smsSetting ? (
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                role="switch"
-                aria-label="Send appointment SMS"
-                className="h-5 w-9 cursor-pointer appearance-none rounded-full bg-slate-300 transition checked:bg-clinic-500 disabled:cursor-not-allowed disabled:opacity-60"
-                style={{
-                  backgroundImage: 'radial-gradient(circle at center, white 38%, transparent 42%)',
-                  backgroundSize: '1.15rem 1.15rem',
-                  backgroundRepeat: 'no-repeat',
-                  backgroundPosition: smsOn ? 'right 2px center' : 'left 2px center',
-                }}
-                checked={Boolean(smsOn)}
-                onChange={(event) => handleSmsToggle(event.target.checked)}
-                disabled={!canManage || updateSettings.isPending}
-              />
-              <span className="text-sm font-medium text-clinic-heading">
-                {smsOn ? 'SMS is on' : 'SMS is off'}
-              </span>
-            </label>
+            <>
+              <label className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-label="Appointment SMS"
+                  className="h-5 w-9 cursor-pointer appearance-none rounded-full bg-slate-300 transition checked:bg-clinic-500 disabled:cursor-not-allowed disabled:opacity-60"
+                  style={{
+                    backgroundImage: 'radial-gradient(circle at center, white 38%, transparent 42%)',
+                    backgroundSize: '1.15rem 1.15rem',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundPosition: smsOn ? 'right 2px center' : 'left 2px center',
+                  }}
+                  checked={Boolean(smsOn)}
+                  onChange={(event) => handleSmsToggle(event.target.checked)}
+                  disabled={!canManage || updateSettings.isPending}
+                />
+                <span className="text-sm font-medium text-clinic-heading">
+                  {smsOn ? 'On' : 'Off'}
+                </span>
+              </label>
+              <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-clinic-body">
+                {smsOn
+                  ? 'Appointment SMS is turned on. Eligible patients will receive text messages for selected appointment events.'
+                  : 'Appointment SMS is turned off. Patients will still receive in-app notifications and email.'}
+              </p>
+            </>
           ) : (
             <p className="text-sm text-clinic-subtle">
-              The SMS setting is not on this server yet. Deploy the latest clinic settings update, then open this tab again.
+              The Appointment SMS setting is not available on this server yet.
             </p>
           )}
         </section>
