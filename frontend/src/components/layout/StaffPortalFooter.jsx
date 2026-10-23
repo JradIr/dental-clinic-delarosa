@@ -6,6 +6,7 @@ import {
   FaYoutube,
 } from 'react-icons/fa';
 import BarnabasLogo from '../public/BarnabasLogo';
+import { CLINIC_SOCIAL_LINKS } from '../../config/publicContent';
 import { usePermission } from '../../hooks/usePermission';
 import { getPortalLabel } from '../../utils/constants';
 
@@ -45,10 +46,10 @@ const PORTAL_FOOTERS = {
 };
 
 const SOCIAL = [
-  { href: '#', label: 'Facebook', Icon: FaFacebookF },
-  { href: '#', label: 'Instagram', Icon: FaInstagram },
-  { href: '#', label: 'YouTube', Icon: FaYoutube },
-  { href: '#', label: 'TikTok', Icon: FaTiktok },
+  { href: CLINIC_SOCIAL_LINKS.facebook, label: 'Facebook', Icon: FaFacebookF },
+  { href: CLINIC_SOCIAL_LINKS.instagram, label: 'Instagram', Icon: FaInstagram },
+  { href: CLINIC_SOCIAL_LINKS.youtube, label: 'YouTube', Icon: FaYoutube },
+  { href: CLINIC_SOCIAL_LINKS.tiktok, label: 'TikTok', Icon: FaTiktok },
 ];
 
 export default function StaffPortalFooter({ basePath = '/receptionist' }) {
@@ -74,7 +75,14 @@ export default function StaffPortalFooter({ basePath = '/receptionist' }) {
 
           <div className="staff-portal-footer-social" aria-label="Social media">
             {SOCIAL.map(({ href, label, Icon }) => (
-              <a key={label} href={href} aria-label={label}>
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${label} (opens in a new tab)`}
+                title={label}
+              >
                 <Icon aria-hidden />
               </a>
             ))}

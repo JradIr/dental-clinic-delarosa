@@ -86,6 +86,14 @@ export const CLINIC_CONTACT = {
   email: 'barnabasdentalc@gmail.com',
 };
 
+/** Social media links displayed in the footer sections */
+export const CLINIC_SOCIAL_LINKS = {
+  facebook: 'https://www.facebook.com/profile.php?id=61557321902695',
+  instagram: 'https://www.instagram.com/',
+  youtube: 'https://www.youtube.com/',
+  tiktok: 'https://www.tiktok.com/',
+};
+
 export const CLINIC_HOURS = {
   days: 'Monday – Saturday',
   open: '9:00 AM',

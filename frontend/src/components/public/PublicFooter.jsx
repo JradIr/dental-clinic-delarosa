@@ -10,7 +10,7 @@ import {
   FaYoutube,
 } from 'react-icons/fa';
 import BarnabasLogo from './BarnabasLogo';
-import { CLINIC_CONTACT, CLINIC_HOURS } from '../../config/publicContent';
+import { CLINIC_CONTACT, CLINIC_HOURS, CLINIC_SOCIAL_LINKS } from '../../config/publicContent';
 import { useAuth } from '../../hooks/useAuth';
 
 export default function PublicFooter() {
@@ -35,16 +35,40 @@ export default function PublicFooter() {
               Gentle, affordable dental care in Cainta — since 2006.
             </p>
             <div className="public-footer-social" aria-label="Social media">
-              <a href="#" aria-label="Facebook">
+              <a
+                href={CLINIC_SOCIAL_LINKS.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook (opens in a new tab)"
+                title="Facebook"
+              >
                 <FaFacebookF aria-hidden />
               </a>
-              <a href="#" aria-label="Instagram">
+              <a
+                href={CLINIC_SOCIAL_LINKS.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram (opens in a new tab)"
+                title="Instagram"
+              >
                 <FaInstagram aria-hidden />
               </a>
-              <a href="#" aria-label="YouTube">
+              <a
+                href={CLINIC_SOCIAL_LINKS.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube (opens in a new tab)"
+                title="YouTube"
+              >
                 <FaYoutube aria-hidden />
               </a>
-              <a href="#" aria-label="TikTok">
+              <a
+                href={CLINIC_SOCIAL_LINKS.tiktok}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok (opens in a new tab)"
+                title="TikTok"
+              >
                 <FaTiktok aria-hidden />
               </a>
             </div>
