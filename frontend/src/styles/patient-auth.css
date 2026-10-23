@@ -1,8 +1,10 @@
 .patient-auth-intro {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   max-width: 32rem;
+  margin-inline: auto;
 }
 
 .patient-auth-page .patient-auth-intro .portal-brand-icon,
@@ -10,6 +12,7 @@
   width: 4.25rem;
   height: 4.25rem;
   margin-bottom: 1.35rem;
+  margin-inline: auto;
 }
 
 .patient-auth-page .patient-auth-intro-heading {
@@ -33,11 +36,12 @@
 }
 
 .patient-auth-intro-copy {
-  margin: 0.85rem 0 0;
+  margin: 0.85rem auto 0;
   max-width: 28rem;
   font-size: 1.02rem;
   line-height: 1.65;
   color: var(--color-text-secondary);
+  text-align: center;
 }
 
 .patient-auth-card-title {
@@ -46,6 +50,7 @@
   font-weight: 650;
   letter-spacing: -0.03em;
   color: var(--color-text-heading);
+  text-align: center;
 }
 
 .patient-auth-title {
@@ -143,7 +148,14 @@
 }
 
 .patient-auth-input--password {
-  padding-right: 2.5rem;
+  padding-right: 2.75rem;
+}
+
+.patient-auth-input--password::-ms-reveal,
+.patient-auth-input--password::-ms-clear {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 .patient-auth-toggle {
@@ -378,9 +390,11 @@ html:has(.patient-auth-page[data-theme='dark']) body {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: 2rem;
+  gap: clamp(1.75rem, 3.5vw, 2.5rem);
   width: min(68rem, 100%);
   align-items: center;
+  justify-items: center;
+  margin-inline: auto;
 }
 
 .patient-auth-card {
@@ -388,6 +402,7 @@ html:has(.patient-auth-page[data-theme='dark']) body {
   z-index: 1;
   width: 100%;
   max-width: 440px;
+  margin-inline: auto;
   padding: 2rem;
   background: rgba(255, 255, 255, 0.42);
   border: 1px solid rgba(255, 255, 255, 0.38);
@@ -421,10 +436,43 @@ html:has(.patient-auth-page[data-theme='dark']) body {
   border-color: rgba(61, 189, 189, 0.28);
 }
 
-@media (min-width: 900px) {
+@media (max-width: 1049.98px) {
+  .patient-auth-layout--card-left .patient-auth-intro {
+    order: -1;
+  }
+}
+
+@media (min-width: 1050px) {
   .patient-auth-layout {
     grid-template-columns: minmax(0, 1fr) minmax(22rem, 26rem);
-    gap: 4.5rem;
+    gap: clamp(2.5rem, 4vw, 4.5rem);
+    justify-items: stretch;
+    margin-inline: auto;
+  }
+
+  .patient-auth-intro {
+    align-items: flex-start;
+    text-align: left;
+    margin-inline: 0;
+  }
+
+  .patient-auth-page .patient-auth-intro .portal-brand-icon,
+  .patient-auth-intro-mark {
+    margin-inline: 0;
+  }
+
+  .patient-auth-intro-copy {
+    text-align: left;
+    margin-inline: 0;
+  }
+
+  .patient-auth-card {
+    margin-inline: 0;
+    max-width: none;
+  }
+
+  .patient-auth-card-title {
+    text-align: left;
   }
 
   .patient-auth-layout:has(.patient-auth-card--wide) {
@@ -513,6 +561,7 @@ html:has(.patient-auth-page[data-theme='dark']) body {
 }
 
 @media (max-width: 560px) {
+
   .patient-auth-title,
   .patient-auth-intro-heading {
     font-size: 1.55rem;

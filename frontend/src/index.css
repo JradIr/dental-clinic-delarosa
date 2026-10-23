@@ -45,6 +45,16 @@
     background: transparent;
   }
 
+  /* Suppress Edge / IE native password reveal & clear buttons to prevent duplicate eye icons */
+  input[type='password']::-ms-reveal,
+  input[type='password']::-ms-clear,
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
   body {
     @apply antialiased;
     background: var(--gradient-page);
