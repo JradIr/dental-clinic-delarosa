@@ -21,6 +21,27 @@ export const HOME_COPY = {
   feedbackLead: 'We read every note. Tell us how we can care for you better.',
 };
 
+/**
+ * Capstone Beta Testing — Patient Feedback Survey Configuration
+ * When starting beta testing, you can paste your Google Form / Microsoft Form URL into `formUrl`.
+ * Setting `enabled: false` will cleanly hide the card once beta testing concludes.
+ */
+export const BETA_FEEDBACK_CONFIG = {
+  enabled: true,
+  badge: 'Capstone Beta Testing',
+  badgePill: 'Patient Evaluation Survey',
+  title: 'Help Us Improve Your Clinic Experience',
+  description:
+    'We are currently beta testing the Barnabas Dental Clinic portal for our capstone research. Your honest feedback on ease of appointment booking, features, and overall usability is invaluable to us!',
+  buttonText: 'Answer Beta Feedback Form',
+  helperText: 'Takes ~2-3 minutes to complete • Responses are anonymous and confidential',
+  /**
+   * REPLACE THIS WITH YOUR ACTUAL GOOGLE FORM / MICROSOFT FORM LINK:
+   * e.g., 'https://forms.gle/your-form-id' or 'https://docs.google.com/forms/d/e/.../viewform'
+   */
+  formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeYj1CJXen__lZPc82o1eZo862T3jkl7cnFi8tpTggSJdFYHg/viewform',
+};
+
 /** Homepage FAQ cards */
 export const HOME_FAQS = [
   {

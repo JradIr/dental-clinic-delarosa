@@ -4296,6 +4296,125 @@ a.public-visit-value:hover {
   color: var(--public-body);
 }
 
+/* ---------- Capstone Beta Testing Feedback Card ---------- */
+.home-feedback__beta-card {
+  margin-bottom: clamp(2rem, 5vw, 3rem);
+  padding: clamp(1.5rem, 3.5vw, 2.25rem);
+  border-radius: 1.5rem;
+  border: 1px solid rgba(10, 143, 143, 0.28);
+  background: linear-gradient(135deg, rgba(10, 143, 143, 0.08) 0%, rgba(243, 245, 245, 0.95) 100%);
+  box-shadow: 0 10px 30px -10px var(--public-shadow);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.home-feedback__beta-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg, var(--public-primary), var(--public-secondary));
+  border-radius: 4px 0 0 4px;
+}
+
+.home-feedback__beta-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(10, 143, 143, 0.45);
+  box-shadow: 0 16px 36px -10px rgba(6, 114, 114, 0.16);
+}
+
+.home-feedback__beta-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.home-feedback__beta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(10, 143, 143, 0.14);
+  color: var(--public-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.home-feedback__beta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--public-surface);
+  border: 1px solid var(--public-border);
+  color: var(--public-secondary-text);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.home-feedback__beta-title {
+  margin: 0;
+  font-family: var(--public-font-display);
+  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+  font-weight: 700;
+  color: var(--public-heading);
+  letter-spacing: -0.01em;
+}
+
+.home-feedback__beta-desc {
+  margin: 0.35rem 0 0;
+  color: var(--public-secondary-text);
+  font-size: clamp(0.92rem, 1.4vw, 1.02rem);
+  line-height: 1.65;
+  max-width: 60ch;
+}
+
+.home-feedback__beta-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.35rem;
+}
+
+.home-feedback__beta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.8rem 1.45rem;
+  border-radius: 0.85rem;
+  font-size: 0.95rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.home-feedback__beta-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -6px rgba(10, 143, 143, 0.45);
+}
+
+.home-feedback__beta-icon-ext {
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.home-feedback__beta-helper {
+  font-size: 0.84rem;
+  color: var(--public-secondary-text);
+  font-weight: 500;
+}
+
 .home-feedback__grid {
   display: grid;
   gap: clamp(1.75rem, 4.5vw, 3rem);
@@ -4698,6 +4817,35 @@ a.public-visit-value:hover {
   background: var(--public-surface);
   border-color: var(--public-border);
   color: var(--public-body);
+}
+
+.public-site[data-theme='dark'] .home-feedback__beta-card {
+  background: linear-gradient(135deg, rgba(10, 143, 143, 0.15) 0%, rgba(18, 30, 30, 0.95) 100%);
+  border-color: rgba(10, 143, 143, 0.35);
+  box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.45);
+}
+
+.public-site[data-theme='dark'] .home-feedback__beta-badge {
+  background: rgba(10, 143, 143, 0.28);
+  color: #3fe0e0;
+}
+
+.public-site[data-theme='dark'] .home-feedback__beta-pill {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #a3c2c2;
+}
+
+.public-site[data-theme='dark'] .home-feedback__beta-title {
+  color: #e4ecec;
+}
+
+.public-site[data-theme='dark'] .home-feedback__beta-desc {
+  color: #a3c2c2;
+}
+
+.public-site[data-theme='dark'] .home-feedback__beta-helper {
+  color: #8fa8a8;
 }
 
 @media (prefers-reduced-motion: reduce) {

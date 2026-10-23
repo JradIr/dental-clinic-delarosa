@@ -5,8 +5,11 @@ import {
   FaCheck,
   FaChevronLeft,
   FaChevronRight,
+  FaClipboardCheck,
   FaClock,
   FaEnvelope,
+  FaExternalLinkAlt,
+  FaFlask,
   FaHeart,
   FaMapPin,
   FaPaperPlane,
@@ -15,6 +18,7 @@ import {
   FaTooth,
 } from 'react-icons/fa';
 import {
+  BETA_FEEDBACK_CONFIG,
   CLINIC_CONTACT,
   CLINIC_HOURS,
   CLINIC_MISSION,
@@ -208,6 +212,43 @@ function FeedbackSection() {
         <h2 className="home-section__title" data-scroll-reveal>
           {HOME_COPY.feedbackTitle}
         </h2>
+        {BETA_FEEDBACK_CONFIG?.enabled && (
+          <div className="home-feedback__beta-card" data-scroll-reveal>
+            <div className="home-feedback__beta-header">
+              <span className="home-feedback__beta-badge">
+                <FaFlask aria-hidden />
+                {BETA_FEEDBACK_CONFIG.badge}
+              </span>
+              {BETA_FEEDBACK_CONFIG.badgePill && (
+                <span className="home-feedback__beta-pill">
+                  {BETA_FEEDBACK_CONFIG.badgePill}
+                </span>
+              )}
+            </div>
+            <div className="home-feedback__beta-content">
+              <h3 className="home-feedback__beta-title">{BETA_FEEDBACK_CONFIG.title}</h3>
+              <p className="home-feedback__beta-desc">{BETA_FEEDBACK_CONFIG.description}</p>
+            </div>
+            <div className="home-feedback__beta-action">
+              <a
+                href={BETA_FEEDBACK_CONFIG.formUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="public-btn public-btn-primary home-feedback__beta-btn"
+                id="beta-feedback-link"
+              >
+                <FaClipboardCheck aria-hidden />
+                <span>{BETA_FEEDBACK_CONFIG.buttonText}</span>
+                <FaExternalLinkAlt aria-hidden className="home-feedback__beta-icon-ext" />
+              </a>
+              {BETA_FEEDBACK_CONFIG.helperText && (
+                <span className="home-feedback__beta-helper">
+                  {BETA_FEEDBACK_CONFIG.helperText}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
         <div className="home-feedback__grid">
         <div className="home-feedback__form-wrap" data-scroll-reveal>
           <p>{HOME_COPY.feedbackLead}</p>
