@@ -101,7 +101,7 @@ export default function StaffPortalFooter({ basePath = '/receptionist' }) {
           <Link to={`${basePath}/profile`}>Profile</Link>
           <Link to={`${basePath}/notifications`}>Notifications</Link>
           <Link to={`${basePath}/profile/change-password`}>Change password</Link>
-          <Link to="/">Clinic website</Link>
+          {/* <Link to="/" >Clinic website</Link> */}
         </nav>
 
         <p className="staff-portal-footer-copy">
