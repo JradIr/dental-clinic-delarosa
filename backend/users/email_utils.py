@@ -63,6 +63,13 @@ def is_console_email_backend():
     return settings.EMAIL_BACKEND.endswith("console.EmailBackend")
 
 
+def is_local_email_backend():
+    backend = settings.EMAIL_BACKEND or ""
+    return backend.endswith(
+        ("console.EmailBackend", "locmem.EmailBackend", "dummy.EmailBackend")
+    )
+
+
 def is_smtp_ready():
     if is_resend_ready():
         return False
@@ -72,12 +79,11 @@ def is_smtp_ready():
 
 
 def can_deliver_email():
-    """True when Resend, Gmail SMTP, or DEBUG console backend can send mail."""
-    return (
-        is_resend_ready()
-        or is_smtp_ready()
-        or (settings.DEBUG and is_console_email_backend())
+    """True when Resend, Gmail SMTP, or a local/test backend can send mail."""
+    local_ok = is_local_email_backend() and (
+        settings.DEBUG or getattr(settings, "TESTING", False)
     )
+    return is_resend_ready() or is_smtp_ready() or local_ok
 
 
 def smtp_setup_hint():

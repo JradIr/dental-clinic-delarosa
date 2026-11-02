@@ -39,6 +39,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_staff = models.BooleanField(default=False)
 
     email_verified_at = models.DateTimeField(null=True, blank=True)
+    signup_otp_hash = models.CharField(max_length=256, blank=True, default="")
+    signup_otp_expires_at = models.DateTimeField(null=True, blank=True)
+    signup_otp_attempts = models.PositiveSmallIntegerField(default=0)
+    signup_otp_sent_at = models.DateTimeField(null=True, blank=True)
     last_active_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

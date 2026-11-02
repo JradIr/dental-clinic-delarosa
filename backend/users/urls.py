@@ -10,7 +10,9 @@ from .views import (
     CustomTokenRefreshView,
     ForgotPasswordView,
     LogoutView,
+    ConfirmSignupCodeView,
     RegisterView,
+    ResendSignupCodeView,
     ResendVerificationView,
     ResetPasswordView,
     TestEmailView,
@@ -44,6 +46,8 @@ router.register("dentist-profiles", DentistProfileViewSet, basename="dentist-pro
 
 urlpatterns = [
     path("register/", RegisterView.as_view(), name="register"),
+    path("register/confirm-code/", ConfirmSignupCodeView.as_view(), name="register-confirm-code"),
+    path("register/resend-code/", ResendSignupCodeView.as_view(), name="register-resend-code"),
     path("token/", CustomTokenObtainPairView.as_view(), name="token-obtain"),
     path("token/refresh/", CustomTokenRefreshView.as_view(), name="token-refresh"),
     path("token/logout/", LogoutView.as_view(), name="token-logout"),

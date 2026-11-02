@@ -11,6 +11,8 @@ export default function PatientAuthField({
   autoComplete,
   disabled = false,
   showToggle = false,
+  inputMode,
+  maxLength,
 }) {
   const isPassword = type === 'password' || showToggle;
 
@@ -43,6 +45,8 @@ export default function PatientAuthField({
             required={required}
             autoComplete={autoComplete}
             disabled={disabled}
+            inputMode={inputMode}
+            maxLength={maxLength}
           />
         )}
       </div>

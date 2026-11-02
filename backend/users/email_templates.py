@@ -125,6 +125,43 @@ For your security, never share this link with anyone.
     return subject, text_body, html_body
 
 
+def build_signup_otp_email(*, recipient_email, recipient_name, code):
+    """Build subject and bodies for the public signup confirmation code."""
+    clinic_name = "Barnabas Dental Clinic"
+    display_name = recipient_name or recipient_email
+    digits = "".join(ch for ch in str(code or "") if ch.isdigit())
+
+    subject = f"Your {clinic_name} code"
+
+    text_body = f"""Hello {display_name},
+
+Your {clinic_name} confirmation code is: {digits}
+
+This code expires in 10 minutes. Enter it on the sign-up page to finish creating your account.
+
+If you did not create this account, you can ignore this email.
+
+— {clinic_name}
+"""
+
+    html_body = f"""<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 560px; margin: 0 auto; padding: 24px;">
+  <h2 style="color: #0284c7; margin-bottom: 8px;">{clinic_name}</h2>
+  <p style="margin-top: 0; color: #64748b;">Confirm your email</p>
+  <p>Hello <strong>{display_name}</strong>,</p>
+  <p>Use this code to finish creating your patient account:</p>
+  <p style="text-align: center; margin: 28px 0; font-size: 36px; letter-spacing: 0.28em; font-weight: 700; color: #0f172a;">
+    {digits}
+  </p>
+  <p style="font-size: 13px; color: #64748b;">This code expires in 10 minutes.</p>
+  <p style="font-size: 13px; color: #64748b;">If you did not create this account, you can ignore this email.</p>
+</body>
+</html>
+"""
+    return subject, text_body, html_body
+
+
 def build_email_verification_email(*, recipient_email, recipient_name, verify_link):
     """Build subject and bodies for a new-account email verification message."""
     clinic_name = "Barnabas Dental Clinic"

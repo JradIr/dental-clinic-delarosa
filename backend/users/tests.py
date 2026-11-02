@@ -21,34 +21,44 @@ class AuthAPITestCase(APITestCase):
         UserRole.objects.get_or_create(user=cls.admin, role=admin_role)
 
     def test_public_register_assigns_user_role_only(self):
-        response = self.client.post(
-            "/api/users/register/",
-            {
-                "email": "patient@test.com",
-                "first_name": "Pat",
-                "last_name": "Ient",
-                "password": "TestPass123!",
-                "password_confirm": "TestPass123!",
-            },
-            format="json",
-        )
+        from unittest.mock import patch
+
+        with patch("users.signup_otp.generate_otp_code", return_value="123456"), patch(
+            "users.signup_otp.send_clinic_email", return_value=(True, None)
+        ):
+            response = self.client.post(
+                "/api/users/register/",
+                {
+                    "email": "patient@test.com",
+                    "first_name": "Pat",
+                    "last_name": "Ient",
+                    "password": "TestPass123!",
+                    "password_confirm": "TestPass123!",
+                },
+                format="json",
+            )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["role_slugs"], ["user"])
         self.assertNotIn("password", response.data)
 
     def test_public_register_ignores_role_slug_escalation(self):
-        response = self.client.post(
-            "/api/users/register/",
-            {
-                "email": "hacker@test.com",
-                "first_name": "Hack",
-                "last_name": "Er",
-                "password": "TestPass123!",
-                "password_confirm": "TestPass123!",
-                "role_slug": "admin",
-            },
-            format="json",
-        )
+        from unittest.mock import patch
+
+        with patch("users.signup_otp.generate_otp_code", return_value="123456"), patch(
+            "users.signup_otp.send_clinic_email", return_value=(True, None)
+        ):
+            response = self.client.post(
+                "/api/users/register/",
+                {
+                    "email": "hacker@test.com",
+                    "first_name": "Hack",
+                    "last_name": "Er",
+                    "password": "TestPass123!",
+                    "password_confirm": "TestPass123!",
+                    "role_slug": "admin",
+                },
+                format="json",
+            )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         user = User.objects.get(email="hacker@test.com")
         self.assertEqual(list(user.role_slugs), ["user"])
@@ -191,18 +201,29 @@ class AuthAPITestCase(APITestCase):
         self.assertIn("currently in use", str(second.data).lower())
 
     def test_patient_can_have_multiple_sessions(self):
-        register = self.client.post(
-            "/api/users/register/",
-            {
-                "email": "multi-patient@test.com",
-                "first_name": "Multi",
-                "last_name": "Patient",
-                "password": "TestPass123!",
-                "password_confirm": "TestPass123!",
-            },
+        from unittest.mock import patch
+
+        with patch("users.signup_otp.generate_otp_code", return_value="123456"), patch(
+            "users.signup_otp.send_clinic_email", return_value=(True, None)
+        ):
+            register = self.client.post(
+                "/api/users/register/",
+                {
+                    "email": "multi-patient@test.com",
+                    "first_name": "Multi",
+                    "last_name": "Patient",
+                    "password": "TestPass123!",
+                    "password_confirm": "TestPass123!",
+                },
+                format="json",
+            )
+        self.assertEqual(register.status_code, status.HTTP_201_CREATED)
+        confirm = self.client.post(
+            "/api/users/register/confirm-code/",
+            {"email": "multi-patient@test.com", "code": "123456"},
             format="json",
         )
-        self.assertEqual(register.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(confirm.status_code, status.HTTP_200_OK)
 
         first = self.client.post(
             "/api/users/token/",

@@ -6,6 +6,10 @@ export const authService = {
 
   register: (data) => httpClient.post('/users/register/', data),
 
+  confirmSignupCode: (data) => httpClient.post('/users/register/confirm-code/', data),
+
+  resendSignupCode: (data) => httpClient.post('/users/register/resend-code/', data),
+
   logout: (refresh) => httpClient.post('/users/token/logout/', { refresh }),
 
   refresh: (refresh) => httpClient.post('/users/token/refresh/', { refresh }),

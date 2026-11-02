@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { FaEnvelope, FaLock, FaUser, FaUserPlus } from 'react-icons/fa';
 import PatientAuthButton from '../../components/auth/patient/PatientAuthButton';
@@ -8,10 +8,21 @@ import PatientAuthShell from '../../components/auth/patient/PatientAuthShell';
 import PasswordInput from '../../components/common/PasswordInput';
 import Toast from '../../components/common/Toast';
 import { useAuth } from '../../hooks/useAuth';
+import { authService } from '../../services';
 import { parseApiError } from '../../utils/formatters';
+
+const OTP_SECONDS = 10 * 60;
+const RESEND_SECONDS = 60;
 
 function clearPasswords(prev) {
   return { ...prev, password: '', password_confirm: '' };
+}
+
+function formatCountdown(total) {
+  const safe = Math.max(0, total);
+  const minutes = Math.floor(safe / 60);
+  const seconds = safe % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
 export default function RegisterPage() {
@@ -24,8 +35,20 @@ export default function RegisterPage() {
     password: '',
     password_confirm: '',
   });
+  const [step, setStep] = useState('form');
+  const [code, setCode] = useState('');
+  const [otpError, setOtpError] = useState('');
+  const [otpExpiresAt, setOtpExpiresAt] = useState(0);
+  const [resendAt, setResendAt] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
   const [loading, setLoading] = useState(false);
   const [errorToast, setErrorToast] = useState(null);
+
+  useEffect(() => {
+    if (step !== 'otp') return undefined;
+    const timer = window.setInterval(() => setNow(Date.now()), 250);
+    return () => window.clearInterval(timer);
+  }, [step]);
 
   if (isAuthenticated) return <Navigate to="/patient/dashboard" replace />;
 
@@ -36,6 +59,16 @@ export default function RegisterPage() {
   const bothFilled = form.password.length > 0 && form.password_confirm.length > 0;
   const passwordsMatch = bothFilled && form.password === form.password_confirm;
   const passwordsMismatch = bothFilled && form.password !== form.password_confirm;
+  const remaining = Math.max(0, Math.ceil((otpExpiresAt - now) / 1000));
+  const resendWait = Math.max(0, Math.ceil((resendAt - now) / 1000));
+  const codeExpired = step === 'otp' && remaining <= 0;
+
+  const startOtpTimers = () => {
+    const stamp = Date.now();
+    setOtpExpiresAt(stamp + OTP_SECONDS * 1000);
+    setResendAt(stamp + RESEND_SECONDS * 1000);
+    setNow(stamp);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -48,16 +81,53 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       await register(form);
-      navigate('/login', {
-        replace: true,
-        state: { registrationSuccess: true },
-      });
+      setCode('');
+      setOtpError('');
+      startOtpTimers();
+      setStep('otp');
+      setForm(clearPasswords);
     } catch (err) {
       setErrorToast({
         title: 'Registration Failed',
         message: parseApiError(err),
       });
       setForm(clearPasswords);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleConfirmCode = async (e) => {
+    e.preventDefault();
+    setOtpError('');
+    if (codeExpired) {
+      setOtpError('This code has expired. Request a new code.');
+      return;
+    }
+    setLoading(true);
+    try {
+      await authService.confirmSignupCode({ email: form.email, code });
+      navigate('/login', {
+        replace: true,
+        state: { registrationSuccess: true },
+      });
+    } catch (err) {
+      setOtpError(parseApiError(err) || 'That code is incorrect. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResend = async () => {
+    if (resendWait > 0 || loading) return;
+    setOtpError('');
+    setLoading(true);
+    try {
+      await authService.resendSignupCode({ email: form.email });
+      setCode('');
+      startOtpTimers();
+    } catch (err) {
+      setOtpError(parseApiError(err) || 'Unable to send a new code right now.');
     } finally {
       setLoading(false);
     }
@@ -79,114 +149,165 @@ export default function RegisterPage() {
         wide
         cardLeft
         heading="Barnabas Dental"
-        copy="New here? Write your name once — your molars will thank you for years."
-        title="Sign up"
+        copy={
+          step === 'otp'
+            ? 'Enter the 6-digit code we emailed you to finish creating your account.'
+            : 'New here? Write your name once — your molars will thank you for years.'
+        }
+        title={step === 'otp' ? 'Confirm email' : 'Sign up'}
       >
-        <form onSubmit={handleSubmit}>
-          <PatientAuthField
-            icon={FaUser}
-            label="First Name"
-            name="first_name"
-            value={form.first_name}
-            onChange={handleChange}
-            autoComplete="given-name"
-            disabled={loading}
-          />
-
-          <PatientAuthField
-            icon={FaUser}
-            label="Last Name"
-            name="last_name"
-            value={form.last_name}
-            onChange={handleChange}
-            autoComplete="family-name"
-            disabled={loading}
-          />
-
-          <PatientAuthField
-            icon={FaEnvelope}
-            label="Email"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={handleChange}
-            autoComplete="email"
-            disabled={loading}
-          />
-
-          <div className="patient-auth-field">
-            <label className="patient-auth-label" htmlFor="password">
-              Password
-            </label>
-            <div className="patient-auth-input-wrap">
-              <FaLock className="patient-auth-input-icon" aria-hidden />
-              <PasswordInput
-                id="password"
-                name="password"
-                value={form.password}
-                onChange={handleChange}
-                autoComplete="new-password"
-                disabled={loading}
-                variant="patient"
-              />
-            </div>
-          </div>
-
-          <div className="patient-auth-field">
-            <label
-              className={`patient-auth-label${passwordsMismatch ? ' patient-auth-label--invalid' : ''}`}
-              htmlFor="password_confirm"
-            >
-              Confirm Password
-            </label>
-            <div className="patient-auth-input-wrap">
-              <FaLock className="patient-auth-input-icon" aria-hidden />
-              <PasswordInput
-                id="password_confirm"
-                name="password_confirm"
-                value={form.password_confirm}
-                onChange={handleChange}
-                autoComplete="new-password"
-                disabled={loading}
-                variant="patient"
-                matched={passwordsMatch}
-                invalid={passwordsMismatch}
-                describedBy={passwordsMismatch ? 'password_confirm-error' : undefined}
-                className={
-                  passwordsMismatch
-                    ? 'patient-auth-input--invalid'
-                    : passwordsMatch
-                      ? 'patient-auth-input--valid'
-                      : ''
-                }
-              />
-            </div>
-            {passwordsMismatch && (
-              <p id="password_confirm-error" className="patient-auth-field-error" role="alert">
-                It looks like the passwords do not match. Please try again.
-              </p>
+        {step === 'otp' ? (
+          <form onSubmit={handleConfirmCode}>
+            {otpError && (
+              <div className="patient-auth-alert patient-auth-alert--error" role="alert">
+                {otpError}
+              </div>
             )}
-          </div>
+            <p className="patient-auth-privacy">
+              We sent a code to <strong>{form.email}</strong>. This code expires in 10 minutes.
+            </p>
+            <PatientAuthField
+              icon={FaEnvelope}
+              label="6-digit code"
+              name="code"
+              type="text"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              maxLength={6}
+              disabled={loading}
+            />
+            <p className="patient-auth-privacy" role="status">
+              {codeExpired
+                ? 'This code has expired. Request a new code.'
+                : `This code expires in ${formatCountdown(remaining)}.`}
+            </p>
+            <PatientAuthButton loading={loading} disabled={loading || codeExpired || code.length !== 6}>
+              {loading ? 'Checking…' : 'Confirm code'}
+            </PatientAuthButton>
+            <button
+              type="button"
+              className="patient-auth-back"
+              onClick={handleResend}
+              disabled={loading || resendWait > 0}
+            >
+              {resendWait > 0 ? `Resend code in ${resendWait}s` : 'Resend code'}
+            </button>
+            <PatientAuthDivider />
+            <p className="patient-auth-switch">
+              Already have an account? <Link to="/login">Patient login</Link>
+            </p>
+          </form>
+        ) : (
+          <>
+            <form onSubmit={handleSubmit}>
+              <PatientAuthField
+                icon={FaUser}
+                label="First Name"
+                name="first_name"
+                value={form.first_name}
+                onChange={handleChange}
+                autoComplete="given-name"
+                disabled={loading}
+              />
 
-          <PatientAuthButton loading={loading} icon={FaUserPlus} disabled={loading}>
-            {loading ? 'Creating Account...' : 'Create Account'}
-          </PatientAuthButton>
+              <PatientAuthField
+                icon={FaUser}
+                label="Last Name"
+                name="last_name"
+                value={form.last_name}
+                onChange={handleChange}
+                autoComplete="family-name"
+                disabled={loading}
+              />
 
-          <p className="patient-auth-privacy">
-            By creating an account, you agree that Barnabas Dental Clinic may store your
-            registration details to manage appointments and billing, in line with the
-            Philippine Data Privacy Act of 2012 (RA 10173). We limit access to authorized
-            clinic staff only.
-          </p>
-        </form>
+              <PatientAuthField
+                icon={FaEnvelope}
+                label="Email"
+                name="email"
+                type="email"
+                value={form.email}
+                onChange={handleChange}
+                autoComplete="email"
+                disabled={loading}
+              />
 
-        <PatientAuthDivider />
-        <p className="patient-auth-switch">
-          Already have an account? <Link to="/login">Patient login</Link>
-        </p>
-        <Link to="/" className="patient-auth-back">
-          ← Back to home
-        </Link>
+              <div className="patient-auth-field">
+                <label className="patient-auth-label" htmlFor="password">
+                  Password
+                </label>
+                <div className="patient-auth-input-wrap">
+                  <FaLock className="patient-auth-input-icon" aria-hidden />
+                  <PasswordInput
+                    id="password"
+                    name="password"
+                    value={form.password}
+                    onChange={handleChange}
+                    autoComplete="new-password"
+                    disabled={loading}
+                    variant="patient"
+                  />
+                </div>
+              </div>
+
+              <div className="patient-auth-field">
+                <label
+                  className={`patient-auth-label${passwordsMismatch ? ' patient-auth-label--invalid' : ''}`}
+                  htmlFor="password_confirm"
+                >
+                  Confirm Password
+                </label>
+                <div className="patient-auth-input-wrap">
+                  <FaLock className="patient-auth-input-icon" aria-hidden />
+                  <PasswordInput
+                    id="password_confirm"
+                    name="password_confirm"
+                    value={form.password_confirm}
+                    onChange={handleChange}
+                    autoComplete="new-password"
+                    disabled={loading}
+                    variant="patient"
+                    matched={passwordsMatch}
+                    invalid={passwordsMismatch}
+                    describedBy={passwordsMismatch ? 'password_confirm-error' : undefined}
+                    className={
+                      passwordsMismatch
+                        ? 'patient-auth-input--invalid'
+                        : passwordsMatch
+                          ? 'patient-auth-input--valid'
+                          : ''
+                    }
+                  />
+                </div>
+                {passwordsMismatch && (
+                  <p id="password_confirm-error" className="patient-auth-field-error" role="alert">
+                    It looks like the passwords do not match. Please try again.
+                  </p>
+                )}
+              </div>
+
+              <PatientAuthButton loading={loading} icon={FaUserPlus} disabled={loading}>
+                {loading ? 'Creating Account...' : 'Create Account'}
+              </PatientAuthButton>
+
+              <p className="patient-auth-privacy">
+                By creating an account, you agree that Barnabas Dental Clinic may store your
+                registration details to manage appointments and billing, in line with the
+                Philippine Data Privacy Act of 2012 (RA 10173). We limit access to authorized
+                clinic staff only.
+              </p>
+            </form>
+
+            <PatientAuthDivider />
+            <p className="patient-auth-switch">
+              Already have an account? <Link to="/login">Patient login</Link>
+            </p>
+            <Link to="/" className="patient-auth-back">
+              ← Back to home
+            </Link>
+          </>
+        )}
       </PatientAuthShell>
     </>
   );

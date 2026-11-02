@@ -19,6 +19,7 @@ from .activity import (
     staff_session_is_in_use,
     touch_staff_activity,
 )
+from .signup_otp import signup_otp_blocks_login
 from .walk_in import generate_walk_in_email, is_walk_in_placeholder_email
 
 
@@ -687,6 +688,12 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
                 "No active account found with the given credentials."
             )
 
+        if signup_otp_blocks_login(user):
+            raise serializers.ValidationError(
+                "Enter the 6-digit code we emailed you before signing in. "
+                "The code expires in 10 minutes."
+            )
+
         if account_uses_single_session(user):
             with transaction.atomic():
                 locked = User.objects.select_for_update().get(pk=user.pk)
@@ -731,6 +738,21 @@ class VerifyEmailSerializer(serializers.Serializer):
 
 class ResendVerificationSerializer(serializers.Serializer):
     email = serializers.EmailField(required=False)
+
+
+class ConfirmSignupCodeSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    code = serializers.CharField(max_length=12)
+
+    def validate_code(self, value):
+        digits = "".join(ch for ch in str(value or "") if ch.isdigit())
+        if len(digits) != 6:
+            raise serializers.ValidationError("Enter the 6-digit code from your email.")
+        return digits
+
+
+class ResendSignupCodeSerializer(serializers.Serializer):
+    email = serializers.EmailField()
 
 
 class ResetPasswordSerializer(serializers.Serializer):

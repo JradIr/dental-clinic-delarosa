@@ -27,7 +27,9 @@ from .serializers import (
     ClinicPermissionSerializer,
     CustomTokenObtainPairSerializer,
     ForgotPasswordSerializer,
+    ConfirmSignupCodeSerializer,
     PublicRegisterSerializer,
+    ResendSignupCodeSerializer,
     ResendVerificationSerializer,
     ResetPasswordSerializer,
     RolePermissionSerializer,
@@ -41,6 +43,13 @@ from .serializers import (
 from .email_templates import build_password_reset_email
 from .email_verification import send_email_verification
 from .patient_account import patient_must_verify_email
+from .signup_otp import (
+    OTP_RESEND_SECONDS,
+    confirm_signup_otp,
+    issue_and_email_signup_otp,
+    seconds_until_resend_allowed,
+    signup_otp_blocks_login,
+)
 from .throttles import AuthAnonRateThrottle
 from .email_utils import can_deliver_email, is_smtp_ready, send_password_reset_email, smtp_setup_hint
 from .utils import blacklist_user_tokens
@@ -56,13 +65,99 @@ class RegisterView(generics.CreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        if not can_deliver_email():
+            return Response(
+                {
+                    "detail": (
+                        "We could not send a confirmation code because email is not configured. "
+                        "Please try again later."
+                    )
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
         user = serializer.save()
+        sent, error = issue_and_email_signup_otp(user)
+        if not sent:
+            user.delete()
+            detail = (
+                "We could not send a confirmation code to that email. "
+                "The account was not created. Please try again."
+            )
+            if settings.DEBUG and error:
+                detail = f"{detail} ({error})"
+            return Response({"detail": detail}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
-        send_email_verification(user)
         response_data = UserSerializer(user, context={"request": request}).data
-        response_data["message"] = "Account created. Please sign in."
-
+        response_data["message"] = (
+            "We sent a 6-digit code to your email. This code expires in 10 minutes."
+        )
         return Response(response_data, status=status.HTTP_201_CREATED)
+
+
+class ConfirmSignupCodeView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = [AuthAnonRateThrottle]
+
+    def post(self, request):
+        serializer = ConfirmSignupCodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"]
+        user = User.objects.filter(
+            email__iexact=email, deleted_at__isnull=True, is_active=True
+        ).first()
+        if not user:
+            return Response(
+                {"detail": "That code is incorrect. Please try again."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        ok, error = confirm_signup_otp(user, serializer.validated_data["code"])
+        if not ok:
+            return Response({"detail": error}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {"detail": "Email confirmed. You can sign in with your email and password."}
+        )
+
+
+class ResendSignupCodeView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = [AuthAnonRateThrottle]
+
+    def post(self, request):
+        serializer = ResendSignupCodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"]
+        user = User.objects.filter(
+            email__iexact=email, deleted_at__isnull=True, is_active=True
+        ).first()
+        wait_message = {
+            "detail": "If this email still needs a code, a new one has been sent."
+        }
+        if not user or user.email_verified_at or not signup_otp_blocks_login(user):
+            return Response(wait_message)
+
+        wait = seconds_until_resend_allowed(user)
+        if wait > 0:
+            return Response(
+                {
+                    "detail": f"Please wait {wait} seconds before requesting a new code.",
+                    "retry_after": wait,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        sent, error = issue_and_email_signup_otp(user)
+        if not sent:
+            detail = "Unable to send a new code right now. Please try again later."
+            if settings.DEBUG and error:
+                detail = f"{detail} ({error})"
+            return Response({"detail": detail}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response(
+            {
+                "detail": "A new code was sent. This code expires in 10 minutes.",
+                "retry_after": OTP_RESEND_SECONDS,
+            }
+        )
 
 
 class CustomTokenObtainPairView(TokenObtainPairView):
