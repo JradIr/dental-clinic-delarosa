@@ -63,6 +63,7 @@ import {
   minBirthIso,
   todayIso,
 } from '../../utils/patientDemographics';
+import { personNameError } from '../../utils/namePassword';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import {
   phoneInputProps,
@@ -176,6 +177,11 @@ export default function AdminPatientDetailPage() {
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     setError('');
+    const nameErr = personNameError(editForm.first_name) || personNameError(editForm.last_name);
+    if (nameErr) {
+      setError(nameErr);
+      return;
+    }
     const phoneErr = phMobileError(editForm.phone, { required: true });
     if (phoneErr) {
       setError(phoneErr);
@@ -476,6 +482,9 @@ export default function AdminPatientDetailPage() {
                       }))}
                       required={field === 'phone'}
                     />
+                    {(field === 'first_name' || field === 'last_name') && personNameError(editForm[field]) ? (
+                      <span className="mt-1 block text-xs text-red-600">{personNameError(editForm[field])}</span>
+                    ) : null}
                     {field === 'phone' && (
                       <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>
                     )}

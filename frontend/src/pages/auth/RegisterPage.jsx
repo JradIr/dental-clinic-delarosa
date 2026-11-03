@@ -10,6 +10,7 @@ import Toast from '../../components/common/Toast';
 import { useAuth } from '../../hooks/useAuth';
 import { authService } from '../../services';
 import { parseApiError } from '../../utils/formatters';
+import { passwordWhitespaceError, personNameError } from '../../utils/namePassword';
 
 const OTP_SECONDS = 10 * 60;
 const RESEND_SECONDS = 60;
@@ -59,6 +60,10 @@ export default function RegisterPage() {
   const bothFilled = form.password.length > 0 && form.password_confirm.length > 0;
   const passwordsMatch = bothFilled && form.password === form.password_confirm;
   const passwordsMismatch = bothFilled && form.password !== form.password_confirm;
+  const firstNameError = personNameError(form.first_name);
+  const lastNameError = personNameError(form.last_name);
+  const passwordSpaceError = passwordWhitespaceError(form.password);
+  const confirmSpaceError = passwordWhitespaceError(form.password_confirm);
   const remaining = Math.max(0, Math.ceil((otpExpiresAt - now) / 1000));
   const resendWait = Math.max(0, Math.ceil((resendAt - now) / 1000));
   const codeExpired = step === 'otp' && remaining <= 0;
@@ -75,6 +80,9 @@ export default function RegisterPage() {
     setErrorToast(null);
 
     if (form.password !== form.password_confirm) {
+      return;
+    }
+    if (firstNameError || lastNameError || passwordSpaceError || confirmSpaceError) {
       return;
     }
 
@@ -210,6 +218,7 @@ export default function RegisterPage() {
                 onChange={handleChange}
                 autoComplete="given-name"
                 disabled={loading}
+                error={firstNameError}
               />
 
               <PatientAuthField
@@ -220,6 +229,7 @@ export default function RegisterPage() {
                 onChange={handleChange}
                 autoComplete="family-name"
                 disabled={loading}
+                error={lastNameError}
               />
 
               <PatientAuthField
@@ -247,8 +257,15 @@ export default function RegisterPage() {
                     autoComplete="new-password"
                     disabled={loading}
                     variant="patient"
+                    invalid={Boolean(passwordSpaceError)}
+                    describedBy={passwordSpaceError ? 'password-space-error' : undefined}
                   />
                 </div>
+                {passwordSpaceError ? (
+                  <p id="password-space-error" className="patient-auth-field-error" role="alert">
+                    {passwordSpaceError}
+                  </p>
+                ) : null}
               </div>
 
               <div className="patient-auth-field">
@@ -269,10 +286,12 @@ export default function RegisterPage() {
                     disabled={loading}
                     variant="patient"
                     matched={passwordsMatch}
-                    invalid={passwordsMismatch}
-                    describedBy={passwordsMismatch ? 'password_confirm-error' : undefined}
+                    invalid={Boolean(confirmSpaceError) || passwordsMismatch}
+                    describedBy={
+                      confirmSpaceError || passwordsMismatch ? 'password_confirm-error' : undefined
+                    }
                     className={
-                      passwordsMismatch
+                      confirmSpaceError || passwordsMismatch
                         ? 'patient-auth-input--invalid'
                         : passwordsMatch
                           ? 'patient-auth-input--valid'
@@ -280,11 +299,15 @@ export default function RegisterPage() {
                     }
                   />
                 </div>
-                {passwordsMismatch && (
+                {confirmSpaceError ? (
+                  <p id="password_confirm-error" className="patient-auth-field-error" role="alert">
+                    {confirmSpaceError}
+                  </p>
+                ) : passwordsMismatch ? (
                   <p id="password_confirm-error" className="patient-auth-field-error" role="alert">
                     It looks like the passwords do not match. Please try again.
                   </p>
-                )}
+                ) : null}
               </div>
 
               <PatientAuthButton loading={loading} icon={FaUserPlus} disabled={loading}>

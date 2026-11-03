@@ -22,6 +22,7 @@ import {
 } from '../../utils/patientDemographics';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
+import { passwordWhitespaceError, personNameError } from '../../utils/namePassword';
 import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 const TABS = [
@@ -63,6 +64,11 @@ function ProfileDetailsForm({ user, refreshUser }) {
     e.preventDefault();
     setError('');
     setMessage('');
+    const nameErr = personNameError(form.first_name) || personNameError(form.last_name);
+    if (nameErr) {
+      setError(nameErr);
+      return;
+    }
     const phoneErr = phMobileError(form.phone, { required: true });
     if (phoneErr) {
       setError(phoneErr);
@@ -100,18 +106,22 @@ function ProfileDetailsForm({ user, refreshUser }) {
         Phone and date of birth are required before you can book appointments.
       </p>
       <SectionFeedback message={message} error={error} onDismissMessage={() => setMessage('')} />
-      {['first_name', 'last_name'].map((field) => (
-        <label key={field} className="label">
-          {field.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
-          <input
-            className="input"
-            value={form[field]}
-            onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
-            required
-            disabled={saving}
-          />
-        </label>
-      ))}
+      {['first_name', 'last_name'].map((field) => {
+        const nameErr = personNameError(form[field]);
+        return (
+          <label key={field} className="label">
+            {field.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+            <input
+              className="input"
+              value={form[field]}
+              onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
+              required
+              disabled={saving}
+            />
+            {nameErr ? <span className="mt-1 block text-xs text-red-600">{nameErr}</span> : null}
+          </label>
+        );
+      })}
       <label className="label">
         <span className="flex items-center gap-2">
           Phone
@@ -208,6 +218,13 @@ export default function PatientProfilePage() {
       setPasswordError('New passwords do not match.');
       return;
     }
+    const spaceError =
+      passwordWhitespaceError(passwordForm.new_password) ||
+      passwordWhitespaceError(passwordForm.new_password_confirm);
+    if (spaceError) {
+      setPasswordError(spaceError);
+      return;
+    }
     setPasswordSaving(true);
     try {
       await changePassword(passwordForm);
@@ -294,19 +311,26 @@ export default function PatientProfilePage() {
             error={passwordError}
             onDismissMessage={() => setPasswordMessage('')}
           />
-          {['current_password', 'new_password', 'new_password_confirm'].map((field) => (
-            <label key={field} className="label capitalize">
-              {field.replace(/_/g, ' ')}
-              <input
-                className="input"
-                type="password"
-                value={passwordForm[field]}
-                onChange={(e) => setPasswordForm((p) => ({ ...p, [field]: e.target.value }))}
-                required
-                disabled={passwordSaving}
-              />
-            </label>
-          ))}
+          {['current_password', 'new_password', 'new_password_confirm'].map((field) => {
+            const spaceError =
+              field === 'current_password' ? '' : passwordWhitespaceError(passwordForm[field]);
+            return (
+              <label key={field} className="label capitalize">
+                {field.replace(/_/g, ' ')}
+                <input
+                  className="input"
+                  type="password"
+                  value={passwordForm[field]}
+                  onChange={(e) => setPasswordForm((p) => ({ ...p, [field]: e.target.value }))}
+                  required
+                  disabled={passwordSaving}
+                />
+                {spaceError ? (
+                  <span className="mt-1 block text-xs text-red-600">{spaceError}</span>
+                ) : null}
+              </label>
+            );
+          })}
           <button type="submit" className="btn-primary" disabled={passwordSaving}>
             {passwordSaving ? 'Updating…' : 'Update password'}
           </button>

@@ -9,6 +9,7 @@ import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { useDeleteUser, useUpdateUser, useUser, useResetUserPassword } from '../../hooks/useUsers';
 import { canManageStaffAccount } from '../../utils/staffAccounts';
 import { formatDateTime, parseApiError } from '../../utils/formatters';
+import { personNameError } from '../../utils/namePassword';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 import { ButtonPending } from '../../components/common/LoadingSpinner';
@@ -41,6 +42,11 @@ export default function UserDetailPage() {
     e.preventDefault();
     setError('');
     setMessage('');
+    const nameErr = personNameError(current.first_name) || personNameError(current.last_name);
+    if (nameErr) {
+      setError(nameErr);
+      return;
+    }
     const phoneErr = phMobileError(current.phone, { allowBlank: true });
     if (phoneErr) {
       setError(phoneErr);
@@ -169,6 +175,9 @@ export default function UserDetailPage() {
                           : e.target.value,
                       })}
                     />
+                    {(field === 'first_name' || field === 'last_name') && personNameError(current[field]) ? (
+                      <span className="mt-1 block text-xs text-red-600">{personNameError(current[field])}</span>
+                    ) : null}
                     {field === 'phone' && (
                       <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>
                     )}

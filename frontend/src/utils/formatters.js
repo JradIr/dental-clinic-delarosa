@@ -218,6 +218,10 @@ export async function parseLoginError(error) {
     if (healthMsg) return healthMsg;
   }
 
+  if (status === 429) {
+    return parseApiError(error) || 'Too many attempts. Try again in 15 minutes.';
+  }
+
   if (status === 400 || status === 401) {
     const parsed = parseApiError(error) || '';
     if (/currently in use/i.test(parsed)) {

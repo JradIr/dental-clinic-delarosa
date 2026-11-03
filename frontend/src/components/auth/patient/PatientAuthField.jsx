@@ -13,6 +13,7 @@ export default function PatientAuthField({
   showToggle = false,
   inputMode,
   maxLength,
+  error,
 }) {
   const isPassword = type === 'password' || showToggle;
 
@@ -50,6 +51,11 @@ export default function PatientAuthField({
           />
         )}
       </div>
+      {error ? (
+        <p className="patient-auth-field-error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

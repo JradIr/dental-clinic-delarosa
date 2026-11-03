@@ -165,6 +165,19 @@ class CustomTokenObtainPairView(TokenObtainPairView):
     permission_classes = [AllowAny]
     throttle_classes = [AuthAnonRateThrottle]
 
+    def handle_exception(self, exc):
+        from .login_lockout import LOCK_DETAIL, AccountLocked
+
+        if isinstance(exc, AccountLocked):
+            retry = exc.retry_after
+            response = Response(
+                {"detail": LOCK_DETAIL, "retry_after": retry},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+            response["Retry-After"] = str(retry)
+            return response
+        return super().handle_exception(exc)
+
 
 class SingleSessionTokenRefreshSerializer(TokenRefreshSerializer):
     """Keep staff access tokens on the shorter lifetime after a refresh."""

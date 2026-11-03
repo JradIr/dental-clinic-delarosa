@@ -15,6 +15,7 @@ import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks
 import { usePermission } from '../../hooks/usePermission';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { parseApiError } from '../../utils/formatters';
+import { personNameError } from '../../utils/namePassword';
 import Avatar from '../../components/common/Avatar';
 import { ROLES } from '../../utils/constants';
 import WalkInPatientForm from '../../components/staff/WalkInPatientForm';
@@ -59,6 +60,11 @@ export default function PatientListPage() {
   const handleCreate = async (e) => {
     e.preventDefault();
     setError('');
+    const nameErr = personNameError(form.first_name) || personNameError(form.last_name);
+    if (nameErr) {
+      setError(nameErr);
+      return;
+    }
     const phoneErr = phMobileError(form.phone, { allowBlank: true });
     if (phoneErr) {
       setError(phoneErr);
@@ -217,6 +223,9 @@ export default function PatientListPage() {
                 }))}
                 required={field === 'email' || field === 'first_name'}
               />
+              {(field === 'first_name' || field === 'last_name') && personNameError(form[field]) ? (
+                <span className="mt-1 block text-xs text-red-600">{personNameError(form[field])}</span>
+              ) : null}
               {field === 'phone' && (
                 <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>
               )}

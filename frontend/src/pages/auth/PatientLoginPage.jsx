@@ -63,7 +63,7 @@ export default function PatientLoginPage() {
     setError('');
     setLoading(true);
     try {
-      const loggedInUser = await login(email, password);
+      const loggedInUser = await login(email, password, { portal: 'patient' });
       if (!hasRole(loggedInUser, ROLES.USER)) {
         await logout();
         setError('This account is not a patient account. Please use the correct portal.');

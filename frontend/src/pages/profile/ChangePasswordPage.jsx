@@ -4,6 +4,7 @@ import ErrorMessage from '../../components/common/ErrorMessage';
 import PageHeader from '../../components/common/PageHeader';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { parseApiError } from '../../utils/formatters';
+import { passwordWhitespaceError } from '../../utils/namePassword';
 import { useAuth } from '../../hooks/useAuth';
 
 export default function ChangePasswordPage() {
@@ -25,6 +26,13 @@ export default function ChangePasswordPage() {
     e.preventDefault();
     setError('');
     setMessage('');
+    const spaceError =
+      passwordWhitespaceError(form.new_password) ||
+      passwordWhitespaceError(form.new_password_confirm);
+    if (spaceError) {
+      setError(spaceError);
+      return;
+    }
     try {
       await changePassword(form);
       setMessage('Password changed successfully.');
@@ -40,19 +48,25 @@ export default function ChangePasswordPage() {
       {message && <div className="alert-success mb-4">{message}</div>}
       <form className="card space-y-4" onSubmit={handleSubmit}>
         <ErrorMessage message={error} />
-        {Object.keys(form).map((field) => (
-          <label key={field} className="label">
-            {field.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
-            <input
-              className="input"
-              name={field}
-              type="password"
-              value={form[field]}
-              onChange={handleChange}
-              required
-            />
-          </label>
-        ))}
+        {Object.keys(form).map((field) => {
+          const spaceError = field === 'current_password' ? '' : passwordWhitespaceError(form[field]);
+          return (
+            <label key={field} className="label">
+              {field.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+              <input
+                className="input"
+                name={field}
+                type="password"
+                value={form[field]}
+                onChange={handleChange}
+                required
+              />
+              {spaceError ? (
+                <span className="mt-1 block text-xs text-red-600">{spaceError}</span>
+              ) : null}
+            </label>
+          );
+        })}
         <button type="submit" className="btn-primary">Update password</button>
         <p className="text-sm">
           <Link to={path('/profile')} className="text-clinic-500">← Back to profile</Link>

@@ -19,6 +19,21 @@ from .activity import (
     staff_session_is_in_use,
     touch_staff_activity,
 )
+from .name_password import (
+    PersonNameFieldsMixin,
+    validate_password_no_whitespace,
+)
+from .login_lockout import (
+    PATIENT_UNKNOWN,
+    PATIENT_WRONG_PASSWORD,
+    STAFF_GENERIC,
+    audit_login_event,
+    clear_login_failures,
+    is_login_locked,
+    is_patient_portal,
+    raise_account_locked,
+    record_failed_login,
+)
 from .signup_otp import signup_otp_blocks_login
 from .walk_in import generate_walk_in_email, is_walk_in_placeholder_email
 
@@ -303,7 +318,7 @@ class UserSerializer(serializers.ModelSerializer):
         return False
 
 
-class WalkInPatientCreateSerializer(serializers.Serializer):
+class WalkInPatientCreateSerializer(PersonNameFieldsMixin, serializers.Serializer):
     """Staff-only walk-in registration — no password or real email required."""
 
     first_name = serializers.CharField(max_length=100)
@@ -374,7 +389,7 @@ class WalkInPatientCreateSerializer(serializers.Serializer):
         return user
 
 
-class StaffPatientCreateSerializer(serializers.ModelSerializer):
+class StaffPatientCreateSerializer(PersonNameFieldsMixin, serializers.ModelSerializer):
     """Staff registers a portal patient. The clinic does not choose the password."""
 
     class Meta:
@@ -414,11 +429,13 @@ class StaffPatientCreateSerializer(serializers.ModelSerializer):
         return user
 
 
-class PublicRegisterSerializer(serializers.ModelSerializer):
+class PublicRegisterSerializer(PersonNameFieldsMixin, serializers.ModelSerializer):
     """Public patient self-registration — always assigns the `user` role."""
 
-    password = serializers.CharField(write_only=True, validators=[validate_password])
-    password_confirm = serializers.CharField(write_only=True)
+    password = serializers.CharField(
+        write_only=True, validators=[validate_password], trim_whitespace=False
+    )
+    password_confirm = serializers.CharField(write_only=True, trim_whitespace=False)
     date_of_birth = serializers.DateField(required=False, allow_null=True)
     sex = serializers.ChoiceField(
         choices=PatientProfile.Sex.choices, required=False, allow_blank=True
@@ -461,6 +478,9 @@ class PublicRegisterSerializer(serializers.ModelSerializer):
     def validate_emergency_contact_phone(self, value):
         return _ph_mobile_or_error(value, required=False)
 
+    def validate_password(self, value):
+        return validate_password_no_whitespace(value)
+
     def validate(self, attrs):
         if attrs["password"] != attrs.pop("password_confirm"):
             raise serializers.ValidationError(
@@ -487,9 +507,11 @@ class PublicRegisterSerializer(serializers.ModelSerializer):
         return user
 
 
-class UserCreateSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, validators=[validate_password])
-    password_confirm = serializers.CharField(write_only=True)
+class UserCreateSerializer(PersonNameFieldsMixin, serializers.ModelSerializer):
+    password = serializers.CharField(
+        write_only=True, validators=[validate_password], trim_whitespace=False
+    )
+    password_confirm = serializers.CharField(write_only=True, trim_whitespace=False)
     role_slug = serializers.SlugField(write_only=True)
 
     class Meta:
@@ -518,6 +540,9 @@ class UserCreateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Invalid role.")
         return value
 
+    def validate_password(self, value):
+        return validate_password_no_whitespace(value)
+
     def validate(self, attrs):
         if attrs["password"] != attrs.pop("password_confirm"):
             raise serializers.ValidationError(
@@ -540,7 +565,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
         return user
 
 
-class UserUpdateSerializer(serializers.ModelSerializer):
+class UserUpdateSerializer(PersonNameFieldsMixin, serializers.ModelSerializer):
     email = serializers.EmailField(required=False)
     date_of_birth = serializers.DateField(required=False, allow_null=True)
     sex = serializers.ChoiceField(
@@ -633,9 +658,14 @@ class UserUpdateSerializer(serializers.ModelSerializer):
 
 
 class ChangePasswordSerializer(serializers.Serializer):
-    current_password = serializers.CharField(write_only=True)
-    new_password = serializers.CharField(write_only=True, validators=[validate_password])
-    new_password_confirm = serializers.CharField(write_only=True)
+    current_password = serializers.CharField(write_only=True, trim_whitespace=False)
+    new_password = serializers.CharField(
+        write_only=True, validators=[validate_password], trim_whitespace=False
+    )
+    new_password_confirm = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate_new_password(self, value):
+        return validate_password_no_whitespace(value)
 
     def validate(self, attrs):
         if attrs["new_password"] != attrs["new_password_confirm"]:
@@ -653,10 +683,38 @@ class ChangePasswordSerializer(serializers.Serializer):
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     username_field = "email"
+    portal = serializers.CharField(required=False, allow_blank=True, default="")
+
+    def _credentials_error(self, patient_portal, *, patient_wrong_password=False):
+        if patient_portal:
+            if patient_wrong_password:
+                raise serializers.ValidationError(PATIENT_WRONG_PASSWORD)
+            raise serializers.ValidationError(PATIENT_UNKNOWN)
+        raise serializers.ValidationError(STAFF_GENERIC)
+
+    def _handle_wrong_password(self, request, user, patient_portal):
+        updated = record_failed_login(user)
+        staff_account = account_uses_single_session(updated)
+        if is_login_locked(updated):
+            audit_login_event(
+                request,
+                updated,
+                f"Account locked after failed logins for {updated.email}",
+            )
+            if patient_portal and staff_account:
+                raise serializers.ValidationError(PATIENT_UNKNOWN)
+            raise_account_locked(updated)
+        audit_login_event(request, updated, f"Failed login for {updated.email}")
+        self._credentials_error(
+            patient_portal,
+            patient_wrong_password=not staff_account,
+        )
 
     def validate(self, attrs):
         identifier = (attrs.get("email") or attrs.get("username") or "").strip()
         password = attrs.get("password")
+        patient_portal = is_patient_portal(attrs)
+        request = self.context.get("request")
 
         if not identifier or not password:
             raise serializers.ValidationError("Email/username and password are required.")
@@ -669,23 +727,29 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         )
 
         if not user:
-            raise serializers.ValidationError(
-                "No active account found with the given credentials."
-            )
+            audit_login_event(request, None, "Failed login for unknown email")
+            self._credentials_error(patient_portal)
+
+        if is_login_locked(user):
+            if patient_portal and account_uses_single_session(user):
+                raise serializers.ValidationError(PATIENT_UNKNOWN)
+            raise_account_locked(user)
 
         if not user.is_active:
-            raise serializers.ValidationError("User account is inactive.")
+            self._credentials_error(patient_portal)
+
+        if not user.check_password(password):
+            self._handle_wrong_password(request, user, patient_portal)
+
+        with transaction.atomic():
+            user = User.objects.select_for_update().get(pk=user.pk)
+            clear_login_failures(user)
 
         profile = get_patient_profile(user)
         if profile and profile.is_walk_in_account:
             raise serializers.ValidationError(
                 "This account was created at the clinic and cannot sign in online. "
                 "Ask reception to add your email, or register at the patient portal."
-            )
-
-        if not user.check_password(password):
-            raise serializers.ValidationError(
-                "No active account found with the given credentials."
             )
 
         if signup_otp_blocks_login(user):
@@ -758,8 +822,11 @@ class ResendSignupCodeSerializer(serializers.Serializer):
 class ResetPasswordSerializer(serializers.Serializer):
     uid = serializers.CharField()
     token = serializers.CharField()
-    new_password = serializers.CharField(write_only=True)
-    new_password_confirm = serializers.CharField(write_only=True)
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False)
+    new_password_confirm = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate_new_password(self, value):
+        return validate_password_no_whitespace(value)
 
     def validate(self, attrs):
         if attrs["new_password"] != attrs["new_password_confirm"]:

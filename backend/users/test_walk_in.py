@@ -84,7 +84,7 @@ class WalkInPatientAPITestCase(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("clinic", str(response.data).lower())
+        self.assertIn("invalid credentials", str(response.data).lower())
 
     def test_public_register_still_requires_email_and_password(self):
         response = self.client.post(

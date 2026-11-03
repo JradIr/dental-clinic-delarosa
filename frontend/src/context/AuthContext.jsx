@@ -158,9 +158,9 @@ export function AuthProvider({ children }) {
     return () => window.clearTimeout(timer);
   }, [loading]);
 
-  const login = async (email, password) => {
+  const login = async (email, password, extras = {}) => {
     const attempt = async () => {
-      const { data } = await authService.login(email, password);
+      const { data } = await authService.login(email, password, extras);
       setTokens(data.access, data.refresh);
       setUser(data.user);
       setStoredUser(data.user);
