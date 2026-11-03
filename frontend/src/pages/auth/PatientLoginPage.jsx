@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { FaEnvelope, FaLock, FaSignInAlt } from 'react-icons/fa';
+import { FaEnvelope, FaLock } from 'react-icons/fa';
 import PatientAuthButton from '../../components/auth/patient/PatientAuthButton';
 import PatientAuthDivider from '../../components/auth/patient/PatientAuthDivider';
 import PatientAuthField from '../../components/auth/patient/PatientAuthField';
@@ -124,14 +124,11 @@ export default function PatientLoginPage() {
       )}
 
       {showGoogle && (
-        <>
-          <GoogleContinueButton
-            onSuccess={handleGoogleSuccess}
-            onError={() => setError('Google sign-in was cancelled. You can use email instead.')}
-            disabled={loading}
-          />
-          <PatientAuthDivider />
-        </>
+        <GoogleContinueButton
+          onSuccess={handleGoogleSuccess}
+          onError={() => setError('Google sign-in was cancelled. You can use email instead.')}
+          disabled={loading}
+        />
       )}
 
       <form onSubmit={handleSubmit}>
@@ -160,8 +157,8 @@ export default function PatientLoginPage() {
           <Link to="/forgot-password">Forgot password?</Link>
         </div>
 
-        <PatientAuthButton loading={loading} icon={FaSignInAlt}>
-          {loading ? 'Signing in...' : 'Go to Dashboard'}
+        <PatientAuthButton loading={loading}>
+          {loading ? 'Signing in...' : 'Sign in'}
         </PatientAuthButton>
       </form>
 

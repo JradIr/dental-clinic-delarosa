@@ -231,6 +231,62 @@
   animation: patientAuthSpin 0.7s linear infinite;
 }
 
+.patient-auth-otp-row {
+  margin: 0.35rem 0 1rem;
+}
+
+.patient-auth-otp-box {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 3rem;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-text-body);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.patient-auth-otp-box:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgb(0 163 163 / 0.15);
+}
+
+.patient-auth-otp-box--invalid {
+  border-color: var(--color-danger);
+}
+
+.patient-auth-otp-box--invalid:focus {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgb(185 28 28 / 0.15);
+}
+
+.patient-auth-otp-box:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.patient-auth-page .patient-auth-otp-box {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(10, 143, 143, 0.22);
+}
+
+.patient-auth-page[data-theme='dark'] .patient-auth-otp-box {
+  background: rgba(12, 20, 20, 0.5);
+  border-color: rgba(61, 189, 189, 0.28);
+}
+
+.patient-auth-page[data-theme='dark'] .patient-auth-otp-box--invalid,
+.patient-auth-otp-box--invalid {
+  border-color: var(--color-danger);
+}
+
 .patient-auth-google {
   display: flex;
   justify-content: center;
