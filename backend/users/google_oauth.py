@@ -3,13 +3,12 @@ from django.db import transaction
 from django.utils import timezone
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
-from rest_framework import serializers
-from rest_framework.exceptions import ValidationError
+from rest_framework import serializers, status
+from rest_framework.exceptions import APIException
 
 from .activity import account_uses_single_session, limit_staff_access_token
 from .login_lockout import clear_login_failures, is_login_locked, raise_account_locked
 from .models import PatientProfile, Role, User, UserRole
-from .name_password import NAME_MAX_LENGTH
 from .patient_account import get_patient_profile
 from .signup_otp import clear_signup_otp
 from .walk_in import is_walk_in_placeholder_email
@@ -17,12 +16,22 @@ from .walk_in import is_walk_in_placeholder_email
 STAFF_NOT_PATIENT = "This account is not a patient account. Please use the correct portal."
 GOOGLE_FAILED = "Google sign-in failed. Please try again."
 GOOGLE_EMAIL_UNVERIFIED = "Google did not verify this email address."
+GOOGLE_NO_ACCOUNT = "No account found for this Google email. Create an account first."
+
+
+class GoogleAuthError(APIException):
+    status_code = status.HTTP_400_BAD_REQUEST
+    default_detail = GOOGLE_FAILED
+    default_code = "google_auth"
+
+    def __init__(self, detail=GOOGLE_FAILED):
+        super().__init__(detail=detail)
 
 
 def verify_google_id_token(token: str) -> dict:
     client_id = (getattr(settings, "GOOGLE_OAUTH_CLIENT_ID", None) or "").strip()
     if not client_id:
-        raise ValidationError("Google sign-in is not configured.")
+        raise GoogleAuthError("Google sign-in is not configured.")
     try:
         idinfo = id_token.verify_oauth2_token(
             token,
@@ -30,19 +39,12 @@ def verify_google_id_token(token: str) -> dict:
             audience=client_id,
         )
     except Exception as exc:
-        raise ValidationError(GOOGLE_FAILED) from exc
+        raise GoogleAuthError(GOOGLE_FAILED) from exc
     email = (idinfo.get("email") or "").strip()
     verified = idinfo.get("email_verified")
     if not email or verified not in (True, "true", "True"):
-        raise ValidationError(GOOGLE_EMAIL_UNVERIFIED)
+        raise GoogleAuthError(GOOGLE_EMAIL_UNVERIFIED)
     return idinfo
-
-
-def _google_name(value) -> str:
-    trimmed = str(value or "").strip()
-    if not trimmed:
-        return "Patient"
-    return trimmed[:NAME_MAX_LENGTH]
 
 
 def build_auth_payload(user, request=None):
@@ -86,41 +88,20 @@ def _prepare_existing_patient(user):
     return user
 
 
-def _create_google_patient(idinfo):
-    email = User.objects.normalize_email(idinfo["email"].strip())
-    user = User(
-        email=email,
-        first_name=_google_name(idinfo.get("given_name")),
-        last_name=_google_name(idinfo.get("family_name")),
-        is_active=True,
-        email_verified_at=timezone.now(),
-    )
-    user.set_unusable_password()
-    user.save()
-    UserRole.objects.create(user=user, role=Role.objects.get(slug=Role.USER))
-    PatientProfile.objects.get_or_create(user=user)
-    return user
-
-
 def complete_google_login(token: str, request=None):
     idinfo = verify_google_id_token(token)
     email = idinfo["email"].strip()
     user = User.objects.filter(email__iexact=email).first()
 
-    if user is not None:
-        if user.deleted_at is not None or not user.is_active:
-            raise ValidationError(GOOGLE_FAILED)
-        if account_uses_single_session(user):
-            raise ValidationError(STAFF_NOT_PATIENT)
-        if is_login_locked(user):
-            raise_account_locked(user)
-        with transaction.atomic():
-            user = User.objects.select_for_update().get(pk=user.pk)
-            user = _prepare_existing_patient(user)
-        return build_auth_payload(user, request)
-
+    if user is None or user.deleted_at is not None or not user.is_active:
+        raise GoogleAuthError(GOOGLE_NO_ACCOUNT)
+    if account_uses_single_session(user):
+        raise GoogleAuthError(STAFF_NOT_PATIENT)
+    if is_login_locked(user):
+        raise_account_locked(user)
     with transaction.atomic():
-        user = _create_google_patient(idinfo)
+        user = User.objects.select_for_update().get(pk=user.pk)
+        user = _prepare_existing_patient(user)
     return build_auth_payload(user, request)
 
 
@@ -131,6 +112,6 @@ class GoogleLoginSerializer(serializers.Serializer):
     def validate(self, attrs):
         token = (attrs.get("credential") or attrs.get("id_token") or "").strip()
         if not token:
-            raise serializers.ValidationError(GOOGLE_FAILED)
+            raise GoogleAuthError(GOOGLE_FAILED)
         attrs["token"] = token
         return attrs

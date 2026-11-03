@@ -290,11 +290,33 @@
 .patient-auth-google {
   display: flex;
   justify-content: center;
+  width: 100%;
+  max-width: 100%;
   margin: 0 0 0.25rem;
+  background: transparent;
 }
 
-.patient-auth-google iframe {
-  margin-inline: auto;
+.patient-auth-page[data-theme='light'] .patient-auth-google,
+.patient-auth-page[data-theme='light'] .patient-auth-google iframe {
+  color-scheme: light;
+  background: transparent;
+}
+
+.patient-auth-page[data-theme='dark'] .patient-auth-google,
+.patient-auth-page[data-theme='dark'] .patient-auth-google iframe {
+  color-scheme: dark;
+  background: transparent;
+}
+
+.patient-auth-google-btn {
+  width: 100%;
+  max-width: 100%;
+}
+
+.patient-auth-google-g {
+  display: block;
+  flex-shrink: 0;
+  background: none;
 }
 
 .patient-auth-divider {
