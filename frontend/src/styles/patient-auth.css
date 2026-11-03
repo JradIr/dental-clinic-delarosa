@@ -231,6 +231,16 @@
   animation: patientAuthSpin 0.7s linear infinite;
 }
 
+.patient-auth-google {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 0.25rem;
+}
+
+.patient-auth-google iframe {
+  margin-inline: auto;
+}
+
 .patient-auth-divider {
   display: flex;
   align-items: center;

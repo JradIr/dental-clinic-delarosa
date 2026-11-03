@@ -278,6 +278,8 @@ DEFAULT_FROM_EMAIL = (
     or "noreply@barnabasdental.com"
 )
 
+GOOGLE_OAUTH_CLIENT_ID = os.environ.get("GOOGLE_OAUTH_CLIENT_ID", "").strip()
+
 # Production email via Resend HTTPS API (preferred on Render; SMTP ports often blocked).
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
 RESEND_REQUEST_TIMEOUT = int(os.environ.get("RESEND_REQUEST_TIMEOUT", "15"))

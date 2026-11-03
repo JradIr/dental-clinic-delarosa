@@ -5,6 +5,7 @@ import PatientAuthButton from '../../components/auth/patient/PatientAuthButton';
 import PatientAuthDivider from '../../components/auth/patient/PatientAuthDivider';
 import PatientAuthField from '../../components/auth/patient/PatientAuthField';
 import PatientAuthShell from '../../components/auth/patient/PatientAuthShell';
+import GoogleContinueButton, { googleClientId } from '../../components/auth/patient/GoogleContinueButton';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { useAuth } from '../../hooks/useAuth';
 import { getSafeDashboardPath } from '../../utils/auth';
@@ -17,7 +18,8 @@ import { parseLoginError } from '../../utils/formatters';
 export default function PatientLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, login, logout, isAuthenticated, loading: authLoading } = useAuth();
+  const { user, login, loginWithGoogle, logout, isAuthenticated, loading: authLoading } = useAuth();
+  const showGoogle = Boolean(googleClientId());
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(() => consumeTabAuthNotice());
@@ -58,19 +60,36 @@ export default function PatientLoginPage() {
     }
   }
 
+  const finishPatientLogin = async (loggedInUser) => {
+    if (!hasRole(loggedInUser, ROLES.USER)) {
+      await logout();
+      setError('This account is not a patient account. Please use the correct portal.');
+      return;
+    }
+    setLoginPortal(ROLES.USER);
+    navigate(DASHBOARD_PATHS[ROLES.USER], { replace: true });
+  };
+
+  const handleGoogleSuccess = async (credential) => {
+    setError('');
+    setLoading(true);
+    try {
+      const loggedInUser = await loginWithGoogle(credential);
+      await finishPatientLogin(loggedInUser);
+    } catch (err) {
+      setError(await parseLoginError(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
       const loggedInUser = await login(email, password, { portal: 'patient' });
-      if (!hasRole(loggedInUser, ROLES.USER)) {
-        await logout();
-        setError('This account is not a patient account. Please use the correct portal.');
-        return;
-      }
-      setLoginPortal(ROLES.USER);
-      navigate(DASHBOARD_PATHS[ROLES.USER], { replace: true });
+      await finishPatientLogin(loggedInUser);
     } catch (err) {
       setError(await parseLoginError(err));
     } finally {
@@ -84,27 +103,38 @@ export default function PatientLoginPage() {
       copy="Your chair’s still warm — sign in and we’ll pick up the smile from here."
       title="Patient"
     >
+      {error && (
+        <div className="patient-auth-alert patient-auth-alert--error" role="alert">
+          {error}
+        </div>
+      )}
+
+      {registrationAlert && (
+        <div className="patient-auth-alert patient-auth-alert--success" role="status">
+          <span className="block font-semibold">Email confirmed</span>
+          <span className="mt-1 block">You can sign in with your email and password.</span>
+          <button
+            type="button"
+            onClick={() => setRegistrationAlert(false)}
+            className="mt-2 text-xs font-semibold underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {showGoogle && (
+        <>
+          <GoogleContinueButton
+            onSuccess={handleGoogleSuccess}
+            onError={() => setError('Google sign-in was cancelled. You can use email instead.')}
+            disabled={loading}
+          />
+          <PatientAuthDivider />
+        </>
+      )}
+
       <form onSubmit={handleSubmit}>
-        {error && (
-          <div className="patient-auth-alert patient-auth-alert--error" role="alert">
-            {error}
-          </div>
-        )}
-
-        {registrationAlert && (
-          <div className="patient-auth-alert patient-auth-alert--success" role="status">
-            <span className="block font-semibold">Email confirmed</span>
-            <span className="mt-1 block">You can sign in with your email and password.</span>
-            <button
-              type="button"
-              onClick={() => setRegistrationAlert(false)}
-              className="mt-2 text-xs font-semibold underline"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
-
         <PatientAuthField
           icon={FaEnvelope}
           label="Email"

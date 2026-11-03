@@ -115,6 +115,7 @@ function ProfileDetailsForm({ user, refreshUser }) {
               className="input"
               value={form[field]}
               onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
+              maxLength={50}
               required
               disabled={saving}
             />

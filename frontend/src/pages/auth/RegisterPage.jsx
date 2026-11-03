@@ -217,6 +217,7 @@ export default function RegisterPage() {
                 value={form.first_name}
                 onChange={handleChange}
                 autoComplete="given-name"
+                maxLength={50}
                 disabled={loading}
                 error={firstNameError}
               />
@@ -228,6 +229,7 @@ export default function RegisterPage() {
                 value={form.last_name}
                 onChange={handleChange}
                 autoComplete="family-name"
+                maxLength={50}
                 disabled={loading}
                 error={lastNameError}
               />
@@ -240,6 +242,7 @@ export default function RegisterPage() {
                 value={form.email}
                 onChange={handleChange}
                 autoComplete="email"
+                placeholder="name@gmail.com"
                 disabled={loading}
               />
 

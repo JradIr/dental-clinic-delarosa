@@ -181,6 +181,27 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const loginWithGoogle = async (credential) => {
+    const attempt = async () => {
+      const { data } = await authService.googleLogin(credential);
+      setTokens(data.access, data.refresh);
+      setUser(data.user);
+      setStoredUser(data.user);
+      markApiAwake();
+      return data.user;
+    };
+
+    try {
+      return await attempt();
+    } catch (err) {
+      if (!isTimeoutOrNetworkError(err) || !shouldWakeDeployedApi()) {
+        throw err;
+      }
+      await ensureApiAwake({ timeoutMs: 35000 });
+      return attempt();
+    }
+  };
+
   const register = async (formData) => {
     const { data } = await authService.register(formData);
     return data;
@@ -206,6 +227,7 @@ export function AuthProvider({ children }) {
       loading,
       isAuthenticated: Boolean(user),
       login,
+      loginWithGoogle,
       register,
       logout,
       forgotPassword,

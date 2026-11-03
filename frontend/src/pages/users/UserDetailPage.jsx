@@ -168,6 +168,7 @@ export default function UserDetailPage() {
                       {...(field === 'phone' ? phoneInputProps() : { type: 'text' })}
                       placeholder={field === 'phone' ? PH_MOBILE_PLACEHOLDER : undefined}
                       value={current[field]}
+                      maxLength={field === 'first_name' || field === 'last_name' ? 50 : undefined}
                       onChange={(e) => setForm({
                         ...current,
                         [field]: field === 'phone'

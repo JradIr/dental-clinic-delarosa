@@ -221,6 +221,7 @@ export default function PatientListPage() {
                     ? sanitizePhoneInput(e.target.value)
                     : e.target.value,
                 }))}
+                maxLength={field === 'first_name' || field === 'last_name' ? 50 : undefined}
                 required={field === 'email' || field === 'first_name'}
               />
               {(field === 'first_name' || field === 'last_name') && personNameError(form[field]) ? (

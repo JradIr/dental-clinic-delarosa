@@ -10,6 +10,7 @@ from rest_framework.test import APITestCase
 
 from users.models import Role, User, UserRole
 from users.name_password import (
+    NAME_LENGTH_ERROR,
     NAME_LETTERS_ERROR,
     PASSWORD_SPACE_ERROR,
     validate_person_name,
@@ -28,6 +29,14 @@ class PersonNameRuleTests(SimpleTestCase):
         with self.assertRaises(ValidationError) as ctx:
             validate_person_name("Juan2")
         self.assertIn(NAME_LETTERS_ERROR, ctx.exception.detail)
+
+    def test_name_length_limit(self):
+        fifty = "A" * 50
+        self.assertEqual(validate_person_name(fifty), fifty)
+        with self.assertRaises(ValidationError) as ctx:
+            validate_person_name("A" * 51)
+        self.assertIn(NAME_LENGTH_ERROR, ctx.exception.detail)
+        self.assertEqual(validate_person_name("Dela Rosa"), "Dela Rosa")
 
 
 @override_settings(ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"])

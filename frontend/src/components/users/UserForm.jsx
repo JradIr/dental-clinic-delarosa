@@ -42,6 +42,9 @@ export default function UserForm({ form, onChange, onSubmit, submitLabel, loadin
               type={field.type}
               {...(field.name === 'phone' ? phoneInputProps() : {})}
               placeholder={field.name === 'phone' ? PH_MOBILE_PLACEHOLDER : undefined}
+              maxLength={
+                field.name === 'first_name' || field.name === 'last_name' ? 50 : undefined
+              }
               value={form[field.name] || ''}
               onChange={handleChange}
               required={field.required !== false}

@@ -88,6 +88,7 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
           className="input"
           value={form.first_name}
           onChange={(e) => setForm((f) => ({ ...f, first_name: e.target.value }))}
+          maxLength={50}
           required
         />
         {personNameError(form.first_name) ? (
@@ -100,6 +101,7 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
           className="input"
           value={form.last_name}
           onChange={(e) => setForm((f) => ({ ...f, last_name: e.target.value }))}
+          maxLength={50}
           required
         />
         {personNameError(form.last_name) ? (

@@ -1,6 +1,8 @@
 from rest_framework import serializers
 
 NAME_LETTERS_ERROR = "Use letters only. No numbers."
+NAME_LENGTH_ERROR = "Use 50 characters or fewer."
+NAME_MAX_LENGTH = 50
 PASSWORD_SPACE_ERROR = "Password cannot contain spaces."
 
 # Letters (including ñ and accents) plus spaces, hyphens, apostrophes, and periods.
@@ -20,6 +22,8 @@ def validate_person_name(value):
         if ch.isalpha() or ch in _NAME_EXTRA:
             continue
         raise serializers.ValidationError(NAME_LETTERS_ERROR)
+    if len(trimmed) > NAME_MAX_LENGTH:
+        raise serializers.ValidationError(NAME_LENGTH_ERROR)
     return trimmed
 
 
