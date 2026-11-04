@@ -11,7 +11,7 @@ import Toast from '../../components/common/Toast';
 import { useAuth } from '../../hooks/useAuth';
 import { authService } from '../../services';
 import { parseApiError } from '../../utils/formatters';
-import { passwordWhitespaceError, personNameError } from '../../utils/namePassword';
+import { NAME_MAX_LENGTH, passwordWhitespaceError, personNameError } from '../../utils/namePassword';
 
 const OTP_SECONDS = 10 * 60;
 const RESEND_SECONDS = 60;
@@ -55,7 +55,12 @@ export default function RegisterPage() {
   if (isAuthenticated) return <Navigate to="/patient/dashboard" replace />;
 
   const handleChange = (e) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    let next = value;
+    if (name === 'first_name' || name === 'last_name') {
+      next = String(next).replace(/\d/g, '').slice(0, NAME_MAX_LENGTH);
+    }
+    setForm((prev) => ({ ...prev, [name]: next }));
   };
 
   const bothFilled = form.password.length > 0 && form.password_confirm.length > 0;
