@@ -5,6 +5,7 @@ import CancellationReasonDisplay from '../appointments/CancellationReasonDisplay
 import PencilCountdown from './PencilCountdown';
 
 const ACTIVE_FOR_ACTIONS = new Set(['pending', 'pencil_booked', 'pencil', 'confirmed']);
+const UNPAID_HOLD_STATUSES = new Set(['pending', 'pencil_booked', 'pencil']);
 const PENCIL_STATUSES = new Set(['pencil_booked', 'pencil']);
 
 export default function AppointmentCard({
@@ -13,6 +14,7 @@ export default function AppointmentCard({
   onCancel,
   onReschedule,
   onPay,
+  onPayCash,
   cancelling,
   showActions = true,
   compactTime = false,
@@ -22,13 +24,20 @@ export default function AppointmentCard({
   const canSelfReschedule = canManage && appointment.status !== 'confirmed';
   const billBalance = billingRecord ? Number(billingRecord.balance) : null;
   const paymentPending = Boolean(billingRecord?.has_pending_payment);
+  const cashCommitted =
+    billingRecord?.payment_method === 'cash' && billBalance != null && billBalance > 0;
   const showPay =
-    PENCIL_STATUSES.has(appointment.status) &&
-    onPay &&
+    UNPAID_HOLD_STATUSES.has(appointment.status) &&
     billBalance != null &&
     billBalance > 0;
-  const nextStep = getPatientNextStepHint(appointment, { paymentPending, billBalance });
-  const showHoldTimer = Boolean(appointment.pencil_expires_at && PENCIL_STATUSES.has(appointment.status));
+  const nextStep = getPatientNextStepHint(appointment, {
+    paymentPending,
+    billBalance,
+    paymentMethod: billingRecord?.payment_method,
+  });
+  const showHoldTimer = Boolean(
+    appointment.pencil_expires_at && PENCIL_STATUSES.has(appointment.status) && !cashCommitted
+  );
   const showNextStepHint = showNextStep && nextStep && !showHoldTimer;
   const startLabel = formatTime(appointment.start_time);
   const endLabel = appointment.end_time ? formatTime(appointment.end_time) : null;
@@ -70,7 +79,7 @@ export default function AppointmentCard({
         </div>
         {(showActions && (canManage || showPay)) && (
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row lg:flex-col lg:items-stretch xl:flex-row">
-            {showPay && (
+            {showPay && !cashCommitted && onPay && (
               <button
                 type="button"
                 className={
@@ -81,6 +90,15 @@ export default function AppointmentCard({
                 onClick={onPay}
               >
                 {paymentPending ? 'View payment status' : 'Pay with GCash'}
+              </button>
+            )}
+            {showPay && !cashCommitted && !paymentPending && onPayCash && (
+              <button
+                type="button"
+                className="btn-outline btn-sm min-h-10 w-full touch-manipulation sm:w-auto"
+                onClick={onPayCash}
+              >
+                Pay at the clinic (cash)
               </button>
             )}
             {canManage && appointment.status === 'confirmed' && (

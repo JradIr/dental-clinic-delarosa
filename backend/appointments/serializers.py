@@ -434,6 +434,7 @@ class WaitingListSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "preferred_date",
+            "preferred_start_time",
             "procedures",
             "procedure_ids",
             "notes",
@@ -443,6 +444,19 @@ class WaitingListSerializer(serializers.ModelSerializer):
             "created_at",
         ]
         read_only_fields = ["id", "is_active", "suggested_for_date", "is_suggested", "created_at"]
+
+    def validate(self, attrs):
+        preferred_date = attrs.get(
+            "preferred_date", getattr(self.instance, "preferred_date", None)
+        )
+        preferred_start = attrs.get(
+            "preferred_start_time", getattr(self.instance, "preferred_start_time", None)
+        )
+        if preferred_start and not preferred_date:
+            raise serializers.ValidationError(
+                {"preferred_start_time": "Pick a preferred date before choosing a time."}
+            )
+        return attrs
 
     def get_is_suggested(self, obj):
         return obj.suggested_for_date is not None

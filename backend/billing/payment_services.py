@@ -19,19 +19,48 @@ from .models import BillingRecord, PaymentSubmission
 
 
 def confirm_pencil_appointment_if_paid(billing: BillingRecord):
-    """Promote pencil_booked → confirmed when the linked bill is fully paid."""
+    """Promote unpaid holds → confirmed when the linked bill is fully paid."""
     if billing.payment_status != BillingRecord.PaymentStatus.PAID:
         return False
     appointment = billing.appointment
-    if (
-        appointment
-        and appointment.status == Appointment.Status.PENCIL_BOOKED
+    if appointment and appointment.status in (
+        Appointment.Status.PENCIL_BOOKED,
+        Appointment.Status.PENDING,
     ):
         appointment.status = Appointment.Status.CONFIRMED
         appointment.save(update_fields=["status", "updated_at"])
         notify_appointment_confirmed(appointment)
         return True
     return False
+
+
+def commit_cash_clinic_payment(billing: BillingRecord) -> BillingRecord:
+    """Record a clinic cash choice. Balance stays unpaid until reception collects it."""
+    appointment = billing.appointment
+    if appointment is None or appointment.status not in (
+        Appointment.Status.PENDING,
+        Appointment.Status.PENCIL_BOOKED,
+    ):
+        raise ValueError("This visit cannot be paid at the clinic.")
+    if billing.balance <= 0:
+        raise ValueError("This bill is already paid.")
+
+    with transaction.atomic():
+        locked = (
+            BillingRecord.objects.select_for_update()
+            .select_related("appointment")
+            .get(pk=billing.pk)
+        )
+        if locked.balance <= 0:
+            raise ValueError("This bill is already paid.")
+        locked.payment_method = BillingRecord.PaymentMethod.CASH
+        locked.save(update_fields=["payment_method", "updated_at"])
+        appt = locked.appointment
+        if appt is not None and appt.pencil_expires_at is not None:
+            appt.pencil_expires_at = None
+            appt.save(update_fields=["pencil_expires_at", "updated_at"])
+        locked.refresh_from_db()
+    return locked
 
 
 def build_payment_reference(billing_record_id):
@@ -197,7 +226,11 @@ def cancel_unpaid_appointment_for_rejected_proof(submission, reason=""):
     apply_cancellation_billing(appointment, fee)
     notify_appointment_cancelled(appointment, fee)
     procedure_ids = list(appointment.procedures.values_list("id", flat=True))
-    notify_waiting_list_for_freed_slot(appointment.appointment_date, procedure_ids)
+    notify_waiting_list_for_freed_slot(
+        appointment.appointment_date,
+        procedure_ids,
+        start_time=appointment.start_time,
+    )
     return appointment
 
 

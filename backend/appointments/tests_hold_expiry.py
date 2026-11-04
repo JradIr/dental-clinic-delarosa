@@ -155,6 +155,46 @@ class UnpaidHoldExpiryTests(TestCase):
         bill.refresh_from_db()
         self.assertEqual(bill.payment_status, BillingRecord.PaymentStatus.PAID)
 
+    def test_cash_clinic_commitment_does_not_expire_with_pencil_window(self):
+        appointment = _visit(
+            self.patient,
+            on_date=self.tomorrow,
+            status=Appointment.Status.PENCIL_BOOKED,
+            expires_at=timezone.now() - timedelta(minutes=1),
+        )
+        BillingRecord.objects.create(
+            patient=self.patient,
+            appointment=appointment,
+            description="Cleaning",
+            total_amount=Decimal("500.00"),
+            amount_paid=Decimal("0"),
+            payment_method=BillingRecord.PaymentMethod.CASH,
+        )
+        released = release_expired_unpaid_holds(patient=self.patient)
+        appointment.refresh_from_db()
+        self.assertEqual(released, [])
+        self.assertEqual(appointment.status, Appointment.Status.PENCIL_BOOKED)
+        self.assertEqual(get_daily_appointment_count(self.tomorrow), 1)
+
+    def test_gcash_unpaid_pencil_still_expires_after_four_hours(self):
+        appointment = _visit(
+            self.patient,
+            on_date=self.tomorrow,
+            status=Appointment.Status.PENCIL_BOOKED,
+            expires_at=timezone.now() - timedelta(minutes=1),
+        )
+        BillingRecord.objects.create(
+            patient=self.patient,
+            appointment=appointment,
+            description="Cleaning",
+            total_amount=Decimal("500.00"),
+            amount_paid=Decimal("0"),
+            payment_method="",
+        )
+        release_expired_unpaid_holds(patient=self.patient)
+        appointment.refresh_from_db()
+        self.assertEqual(appointment.status, Appointment.Status.CANCELLED)
+
     def test_future_pencil_inside_window_still_blocks_booking(self):
         _visit(
             self.patient,

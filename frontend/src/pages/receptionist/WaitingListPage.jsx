@@ -13,7 +13,7 @@ import {
 import { staffAppointmentsService } from '../../services';
 import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks/usePaginatedList';
 import { usePermission } from '../../hooks/usePermission';
-import { formatDate, parseApiError } from '../../utils/formatters';
+import { formatDate, formatTime, parseApiError } from '../../utils/formatters';
 import { WaitingListMobileCard } from '../../components/staff/ListMobileCards';
 
 export default function WaitingListPage() {
@@ -46,6 +46,17 @@ export default function WaitingListPage() {
     } catch (err) {
       setError(parseApiError(err));
     }
+  };
+
+  const openBookForm = (row) => {
+    setBookEntry(row);
+    setBookForm({
+      appointment_date: row.preferred_date || '',
+      start_time: row.preferred_start_time
+        ? String(row.preferred_start_time).slice(0, 5)
+        : '',
+      booking_type: 'pencil',
+    });
   };
 
   const handleBook = async (e) => {
@@ -104,6 +115,11 @@ export default function WaitingListPage() {
       render: (row) => (row.preferred_date ? formatDate(row.preferred_date) : 'Any'),
     },
     {
+      key: 'preferred_start_time',
+      label: 'Preferred time',
+      render: (row) => (row.preferred_start_time ? formatTime(row.preferred_start_time) : 'Any'),
+    },
+    {
       key: 'procedures',
       label: 'Procedures',
       render: (row) => (row.procedures || []).map((p) => p.name).join(', ') || '—',
@@ -144,7 +160,11 @@ export default function WaitingListPage() {
             </button>
           )}
           {can('appointments.create') && (
-            <button type="button" className="btn-outline btn-sm" onClick={() => setBookEntry(row)}>
+            <button
+              type="button"
+              className="btn-outline btn-sm"
+              onClick={() => openBookForm(row)}
+            >
               Book slot
             </button>
           )}
@@ -249,7 +269,7 @@ export default function WaitingListPage() {
               row={row}
               canBook={can('appointments.create')}
               onBookSuggested={handleBookSuggested}
-              onBookSlot={setBookEntry}
+              onBookSlot={openBookForm}
               onRemove={handleDeactivate}
               booking={book.isPending}
               removing={deactivate.isPending}

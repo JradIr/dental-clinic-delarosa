@@ -560,6 +560,21 @@ class PaymentFlowTestCase(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertIn("Staff access", response.data["detail"])
 
+    def test_patient_can_commit_cash_clinic_payment(self):
+        appt, billing = self._pencil_appointment_with_billing()
+        appt.pencil_expires_at = timezone.now() + timedelta(hours=4)
+        appt.save(update_fields=["pencil_expires_at"])
+        self._auth(self.patient)
+        response = self.client.post(f"/api/billing/{billing.id}/pay-at-clinic/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        billing.refresh_from_db()
+        appt.refresh_from_db()
+        self.assertEqual(billing.payment_method, BillingRecord.PaymentMethod.CASH)
+        self.assertEqual(billing.amount_paid, Decimal("0"))
+        self.assertEqual(billing.payment_status, BillingRecord.PaymentStatus.UNPAID)
+        self.assertEqual(appt.status, Appointment.Status.PENCIL_BOOKED)
+        self.assertIsNone(appt.pencil_expires_at)
+
     def test_staff_cash_payment_confirms_pencil_booking(self):
         appt, billing = self._pencil_appointment_with_billing()
         self._auth(self.receptionist)

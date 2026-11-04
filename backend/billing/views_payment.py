@@ -9,13 +9,15 @@ from audit.services import client_ip
 from users.permissions import IsPatientUser
 
 from .media_storage import safe_delete_file_field, storage_field_error_response
-from .models import ClinicPaymentConfig, PaymentSubmission
+from .models import BillingRecord, ClinicPaymentConfig, PaymentSubmission
 from .payment_proof import validate_payment_proof_file
 from .payment_services import (
     approve_payment_submission,
+    commit_cash_clinic_payment,
     get_payment_info_payload,
     reject_payment_submission,
 )
+from .serializers import BillingRecordSerializer
 from .ocr_services import OcrUnavailableError, ocr_payment_proof
 from .serializers_payment import (
     ClinicPaymentConfigSerializer,
@@ -24,6 +26,24 @@ from .serializers_payment import (
     PaymentProofOcrSerializer,
     PaymentSubmissionSerializer,
 )
+
+
+class PayAtClinicView(APIView):
+    permission_classes = [IsAuthenticated, IsPatientUser]
+
+    def post(self, request, pk):
+        billing = (
+            BillingRecord.objects.select_related("appointment")
+            .filter(pk=pk, patient=request.user)
+            .first()
+        )
+        if billing is None:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        try:
+            billing = commit_cash_clinic_payment(billing)
+        except ValueError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(BillingRecordSerializer(billing).data)
 
 
 class PaymentInfoView(APIView):

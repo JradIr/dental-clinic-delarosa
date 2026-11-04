@@ -197,6 +197,7 @@ class WaitingListEntry(models.Model):
         related_name="waiting_list_entries",
     )
     preferred_date = models.DateField(null=True, blank=True)
+    preferred_start_time = models.TimeField(null=True, blank=True)
     procedures = models.ManyToManyField(Procedure, related_name="waiting_list_entries")
     notes = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)

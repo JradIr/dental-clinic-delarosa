@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { auditActorLabel, formatDate, formatDateTime, formatPrice } from '../../utils/formatters';
+import { auditActorLabel, formatDate, formatDateTime, formatPrice, formatTime } from '../../utils/formatters';
 import { formatPatientEmail, isWalkInAccount } from '../../utils/patientAccount';
 import Avatar from '../common/Avatar';
 import { ROLES } from '../../utils/constants';
@@ -79,6 +79,12 @@ export function WaitingListMobileCard({
           <dt className="text-clinic-subtle">Preferred date</dt>
           <dd className="font-medium text-clinic-heading">
             {row.preferred_date ? formatDate(row.preferred_date) : 'Any'}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-clinic-subtle">Preferred time</dt>
+          <dd className="font-medium text-clinic-heading">
+            {row.preferred_start_time ? formatTime(row.preferred_start_time) : 'Any'}
           </dd>
         </div>
         <div>

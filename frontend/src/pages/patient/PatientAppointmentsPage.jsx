@@ -9,6 +9,7 @@ import QueryState from '../../components/common/QueryState';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import GcashPayModal from '../../components/payments/GcashPayModal';
 import CancelAppointmentModal from '../../components/patient/CancelAppointmentModal';
+import CashClinicConfirmModal from '../../components/patient/CashClinicConfirmModal';
 import { CardListSkeleton } from '../../components/patient/PatientSkeletons';
 import {
   useAppointments,
@@ -17,7 +18,7 @@ import {
   useRescheduleAppointment,
   useSlots,
 } from '../../hooks/useAppointments';
-import { useBilling } from '../../hooks/useBilling';
+import { useBilling, usePayAtClinic } from '../../hooks/useBilling';
 import { parseApiError, formatDuration } from '../../utils/formatters';
 import { buildCancelSuccessMessage } from '../../utils/cancellationBilling';
 import { toApiDate } from '../../utils/clinicDates';
@@ -42,6 +43,8 @@ export default function PatientAppointmentsPage() {
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelError, setCancelError] = useState('');
   const [payRecord, setPayRecord] = useState(null);
+  const [cashRecord, setCashRecord] = useState(null);
+  const [cashError, setCashError] = useState('');
 
   const active = useAppointments('active');
   const history = useAppointments('history');
@@ -60,6 +63,7 @@ export default function PatientAppointmentsPage() {
   const slots = useSlots(dateStr, duration, Boolean(rescheduleId && selectedDate));
   const cancelMutation = useCancelAppointment();
   const rescheduleMutation = useRescheduleAppointment();
+  const payAtClinic = usePayAtClinic();
 
   const cancelHours = clinic.data?.cancellation_window_hours || 24;
   const noShowFee = clinic.data?.no_show_fee || '300';
@@ -194,6 +198,13 @@ export default function PatientAppointmentsPage() {
                     const record = billingByAppointment[appt.id];
                     if (record) setPayRecord(record);
                   }}
+                  onPayCash={() => {
+                    const record = billingByAppointment[appt.id];
+                    if (record) {
+                      setCashError('');
+                      setCashRecord(record);
+                    }
+                  }}
                   onReschedule={() => {
                     if (appt.status === 'confirmed') return;
                     setRescheduleId(appt.id);
@@ -252,6 +263,31 @@ export default function PatientAppointmentsPage() {
         open={Boolean(payRecord)}
         onClose={() => setPayRecord(null)}
         billingRecord={payRecord}
+      />
+
+      <CashClinicConfirmModal
+        open={Boolean(cashRecord)}
+        onClose={() => {
+          if (!payAtClinic.isPending) {
+            setCashRecord(null);
+            setCashError('');
+          }
+        }}
+        onConfirm={async () => {
+          if (!cashRecord) return;
+          setCashError('');
+          try {
+            await payAtClinic.mutateAsync(cashRecord.id);
+            setCashRecord(null);
+            setMessage(
+              'You will pay the receptionist at the clinic. Your balance stays unpaid until then.',
+            );
+          } catch (err) {
+            setCashError(parseApiError(err));
+          }
+        }}
+        submitting={payAtClinic.isPending}
+        error={cashError}
       />
 
       <CancelAppointmentModal

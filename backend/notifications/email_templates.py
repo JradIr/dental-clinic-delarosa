@@ -58,10 +58,14 @@ def build_follow_up_reminder_email(appointment):
     return subject, text_body
 
 
-def build_waiting_list_slot_email(appointment_date):
+def build_waiting_list_slot_email(appointment_date, start_time=None):
     subject = f"Slot available — {CLINIC_NAME}"
+    when = str(appointment_date)
+    if start_time:
+        clock = start_time.strftime("%I:%M %p").lstrip("0") if hasattr(start_time, "strftime") else str(start_time)
+        when = f"{appointment_date} at {clock}"
     text_body = (
-        f"A slot opened on {appointment_date}. "
+        f"A slot opened on {when}. "
         f"Sign in to your patient portal to book before it is taken.\n\n"
         f"— {CLINIC_NAME}"
     )

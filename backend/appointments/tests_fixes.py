@@ -8,9 +8,10 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from appointments.models import Appointment, Procedure, WaitingListEntry
+from appointments.services import generate_time_slots
 from billing.models import BillingRecord, DownPaymentRequest
 from notifications.models import Notification
-from users.models import Role, User, UserRole
+from users.models import PatientProfile, Role, User, UserRole
 
 PATIENT_CANCEL_PAYLOAD = {
     "cancellation_reason": "schedule_conflict",
@@ -126,6 +127,127 @@ class AuditFixesTestCase(APITestCase):
                 notification_type=Notification.Type.WAITING_LIST_SLOT,
             ).exists()
         )
+        note = Notification.objects.get(
+            user=self.other_patient,
+            notification_type=Notification.Type.WAITING_LIST_SLOT,
+        )
+        self.assertIn(str(self.booking_date), note.message)
+        self.assertIn("10:00", note.message.replace(" ", ""))
+
+    def test_pending_hold_hides_overlapping_braces_slot(self):
+        braces, _ = Procedure.objects.get_or_create(
+            slug="braces-overlap-test",
+            defaults={
+                "name": "Braces/Orthodontics",
+                "category": "major",
+                "duration_minutes": 180,
+                "price": Decimal("50000.00"),
+                "is_active": True,
+            },
+        )
+        Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=self.booking_date,
+            start_time=time(9, 0),
+            end_time=time(12, 0),
+            status=Appointment.Status.PENDING,
+            total_duration_minutes=180,
+            total_amount=Decimal("50000.00"),
+        )
+        slots = generate_time_slots(self.booking_date, braces.duration_minutes)
+        self.assertNotIn("09:00", {slot["start_time"] for slot in slots})
+
+    def test_second_patient_cannot_book_over_active_pencil_hold(self):
+        User.objects.filter(pk=self.other_patient.pk).update(phone="09179876543")
+        self.other_patient.phone = "09179876543"
+        profile, _ = PatientProfile.objects.get_or_create(user=self.other_patient)
+        profile.date_of_birth = date(1995, 5, 15)
+        profile.save(update_fields=["date_of_birth"])
+        first = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=self.booking_date,
+            start_time=time(9, 0),
+            end_time=time(12, 0),
+            status=Appointment.Status.PENCIL_BOOKED,
+            total_duration_minutes=180,
+            total_amount=Decimal("50000.00"),
+        )
+        first.procedures.add(self.procedure)
+        self._auth(self.other_patient)
+        response = self.client.post(
+            "/api/appointments/",
+            {
+                "appointment_date": self.booking_date.isoformat(),
+                "start_time": "09:00",
+                "procedure_ids": [self.procedure.id],
+                "booking_type": "pencil",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            Appointment.objects.filter(
+                appointment_date=self.booking_date,
+                start_time=time(9, 0),
+                status__in=[
+                    Appointment.Status.PENDING,
+                    Appointment.Status.PENCIL_BOOKED,
+                    Appointment.Status.CONFIRMED,
+                ],
+            ).count(),
+            1,
+        )
+
+    def test_waiting_list_prefers_matching_start_time(self):
+        date_only = WaitingListEntry.objects.create(
+            patient=self.patient,
+            preferred_date=self.booking_date,
+            is_active=True,
+        )
+        date_only.created_at = timezone.now() - timedelta(days=2)
+        date_only.save(update_fields=["created_at"])
+        timed = WaitingListEntry.objects.create(
+            patient=self.other_patient,
+            preferred_date=self.booking_date,
+            preferred_start_time=time(9, 0),
+            is_active=True,
+        )
+        timed.procedures.add(self.procedure)
+        appt = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=self.booking_date,
+            start_time=time(9, 0),
+            end_time=time(12, 0),
+            status=Appointment.Status.PENCIL_BOOKED,
+            total_duration_minutes=180,
+            total_amount=Decimal("50000.00"),
+        )
+        appt.procedures.add(self.procedure)
+        self._auth(self.patient)
+        with patch("notifications.services._try_send_email"):
+            self.client.post(
+                f"/api/appointments/{appt.id}/cancel/",
+                PATIENT_CANCEL_PAYLOAD,
+                format="json",
+            )
+        self.assertTrue(
+            Notification.objects.filter(
+                user=self.other_patient,
+                notification_type=Notification.Type.WAITING_LIST_SLOT,
+            ).exists()
+        )
+        self.assertFalse(
+            Notification.objects.filter(
+                user=self.patient,
+                notification_type=Notification.Type.WAITING_LIST_SLOT,
+            ).exists()
+        )
+        note = Notification.objects.get(
+            user=self.other_patient,
+            notification_type=Notification.Type.WAITING_LIST_SLOT,
+        )
+        self.assertIn(str(self.booking_date), note.message)
+        self.assertRegex(note.message, r"9:00\s*AM")
 
     def test_cancellation_creates_billing_fee(self):
         appt = Appointment.objects.create(

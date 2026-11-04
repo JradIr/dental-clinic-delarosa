@@ -47,27 +47,35 @@ export function getPatientStatusLabel(status) {
 }
 
 /** Short “what happens next?” copy for patient appointment cards. */
-export function getPatientNextStepHint(appointment, { paymentPending = false, billBalance = null } = {}) {
+export function getPatientNextStepHint(
+  appointment,
+  { paymentPending = false, billBalance = null, paymentMethod = '' } = {},
+) {
   if (!appointment) return null;
 
   const { status } = appointment;
+  const cashAtClinic = paymentMethod === 'cash' && billBalance != null && billBalance > 0;
 
-  if (PENCIL_STATUSES.has(status)) {
+  if (PENCIL_STATUSES.has(status) || status === 'pending') {
+    if (cashAtClinic) {
+      return 'You will pay the receptionist at the clinic. Your balance stays unpaid until then.';
+    }
     if (paymentPending) {
       return 'The clinic is reviewing your GCash receipt. You will be notified when it is approved.';
     }
-    if (billBalance != null && billBalance > 0) {
+    if (status === 'pending' && !(billBalance != null && billBalance > 0)) {
+      return 'Your booking is being processed. Check back soon for updates.';
+    }
+    if (PENCIL_STATUSES.has(status) && billBalance != null && billBalance > 0) {
       return null;
     }
-    return 'Complete GCash payment to keep this slot.';
+    if (PENCIL_STATUSES.has(status)) {
+      return 'Complete GCash payment to keep this slot.';
+    }
   }
 
   if (status === 'confirmed') {
     return 'Your visit is confirmed. See you at the clinic!';
-  }
-
-  if (status === 'pending') {
-    return 'Your booking is being processed. Check back soon for updates.';
   }
 
   return null;

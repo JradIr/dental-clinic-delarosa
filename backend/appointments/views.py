@@ -211,7 +211,11 @@ class AppointmentCancelView(APIView):
             notify_appointment_cancelled(appointment, fee)
             notify_staff_patient_cancelled(appointment, fee)
             procedure_ids = list(appointment.procedures.values_list("id", flat=True))
-            notify_waiting_list_for_freed_slot(appointment.appointment_date, procedure_ids)
+            notify_waiting_list_for_freed_slot(
+                appointment.appointment_date,
+                procedure_ids,
+                start_time=appointment.start_time,
+            )
 
         data = AppointmentSerializer(appointment, context={"request": request}).data
         data["message"] = "Appointment cancelled successfully."

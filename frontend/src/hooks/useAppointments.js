@@ -46,7 +46,7 @@ export function useAppointments(status) {
   });
 }
 
-export function useCompatibleSlots(procedureIds, date, packageId = null) {
+export function useCompatibleSlots(procedureIds, date, packageId = null, enabled = true) {
   return useQuery({
     queryKey: QUERY_KEYS.compatibleSlots(procedureIds, date, packageId),
     queryFn: async () => {
@@ -57,7 +57,7 @@ export function useCompatibleSlots(procedureIds, date, packageId = null) {
       );
       return data;
     },
-    enabled: procedureIds.length > 0 || Boolean(packageId),
+    enabled: enabled && (procedureIds.length > 0 || Boolean(packageId)),
   });
 }
 

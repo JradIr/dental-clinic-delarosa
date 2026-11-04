@@ -10,6 +10,7 @@ from .views_payment import (
     ClinicPaymentConfigView,
     ClinicPaymentQrUploadView,
     PatientPaymentSubmissionListCreateView,
+    PayAtClinicView,
     PaymentInfoView,
     PaymentProofOcrView,
     StaffPaymentSubmissionApproveView,
@@ -70,5 +71,10 @@ urlpatterns = [
     ),
     path("staff/", StaffBillingListCreateView.as_view(), name="staff-list-create"),
     path("staff/<int:pk>/", StaffBillingDetailView.as_view(), name="staff-detail"),
+    path(
+        "<int:pk>/pay-at-clinic/",
+        PayAtClinicView.as_view(),
+        name="pay-at-clinic",
+    ),
     path("", BillingRecordListView.as_view(), name="list"),
 ]

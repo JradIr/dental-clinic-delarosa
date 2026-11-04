@@ -21,6 +21,11 @@ SLOT_INTERVAL_MINUTES = 30
 COMPLETION_GRACE_MINUTES = 30
 
 ACTIVE_STATUSES = Appointment.ACTIVE_STATUSES
+CHAIR_BLOCKING_STATUSES = (
+    Appointment.Status.PENDING,
+    Appointment.Status.PENCIL_BOOKED,
+    Appointment.Status.CONFIRMED,
+)
 COMPLETABLE_STATUSES = (
     Appointment.Status.CONFIRMED,
     Appointment.Status.PENCIL_BOOKED,
@@ -82,7 +87,26 @@ def _overlaps_lunch(start: time, end: time) -> bool:
     return start < lunch_end and end > lunch_start
 
 
+def _as_clock(value):
+    if value is None or value == "":
+        return None
+    if isinstance(value, time):
+        return time(value.hour, value.minute, value.second)
+    if isinstance(value, str):
+        raw = value.strip()
+        for fmt in ("%H:%M:%S", "%H:%M"):
+            try:
+                return datetime.strptime(raw, fmt).time()
+            except ValueError:
+                continue
+    return value
+
+
 def _times_overlap(start_a: time, end_a: time, start_b: time, end_b: time) -> bool:
+    start_a = _as_clock(start_a)
+    end_a = _as_clock(end_a)
+    start_b = _as_clock(start_b)
+    end_b = _as_clock(end_b)
     return start_a < end_b and end_a > start_b
 
 
@@ -113,6 +137,17 @@ def _unpaid_hold_amount_paid(appointment):
         .first()
     )
     return paid or Decimal("0")
+
+
+def _has_cash_clinic_commitment(appointment):
+    from billing.models import BillingRecord
+
+    method = (
+        BillingRecord.objects.filter(appointment=appointment)
+        .values_list("payment_method", flat=True)
+        .first()
+    )
+    return method == BillingRecord.PaymentMethod.CASH
 
 
 def _void_unpaid_hold_bill(appointment):
@@ -151,6 +186,8 @@ def cancel_unpaid_hold_if_due(appointment) -> bool:
             return False
         if _unpaid_hold_amount_paid(locked) > 0:
             return False
+        if _has_cash_clinic_commitment(locked):
+            return False
 
         now = timezone.now()
         pencil_window_over = (
@@ -182,8 +219,11 @@ def cancel_unpaid_hold_if_due(appointment) -> bool:
         )
         procedure_ids = list(locked.procedures.values_list("id", flat=True))
         appointment_date = locked.appointment_date
+        start_time = locked.start_time
 
-    notify_waiting_list_for_freed_slot(appointment_date, procedure_ids)
+    notify_waiting_list_for_freed_slot(
+        appointment_date, procedure_ids, start_time=start_time
+    )
     appointment.status = Appointment.Status.CANCELLED
     appointment.cancellation_reason = Appointment.CancellationReason.HOLD_EXPIRED
     appointment.cancellation_details = ""
@@ -209,6 +249,12 @@ def release_expired_unpaid_holds(*, patient=None, appointment_date=None):
     return released
 
 
+def _lock_chair():
+    from .models import ClinicSetting
+
+    list(ClinicSetting.objects.select_for_update().order_by("pk")[:1])
+
+
 def assert_slot_available(
     appointment_date,
     start_time,
@@ -217,18 +263,20 @@ def assert_slot_available(
 ):
     """Lock and verify slot availability under concurrency (call inside transaction.atomic)."""
     release_expired_unpaid_holds(appointment_date=appointment_date)
+    _lock_chair()
     qs = Appointment.objects.select_for_update().filter(
         appointment_date=appointment_date,
-        status__in=ACTIVE_STATUSES,
+        status__in=CHAIR_BLOCKING_STATUSES,
     )
     if exclude_appointment_id:
         qs = qs.exclude(pk=exclude_appointment_id)
+    existing = list(qs.order_by("pk"))
 
-    if qs.count() >= get_max_daily_patients():
+    if len(existing) >= get_max_daily_patients():
         raise SlotUnavailableError("appointment_date", "This day is fully booked.")
 
-    for existing in qs:
-        if _times_overlap(start_time, end_time, existing.start_time, existing.end_time):
+    for booked in existing:
+        if _times_overlap(start_time, end_time, booked.start_time, booked.end_time):
             raise SlotUnavailableError(
                 "start_time",
                 "Selected time slot is no longer available.",
@@ -239,7 +287,7 @@ def get_daily_appointment_count(appointment_date: date) -> int:
     release_expired_unpaid_holds(appointment_date=appointment_date)
     return Appointment.objects.filter(
         appointment_date=appointment_date,
-        status__in=ACTIVE_STATUSES,
+        status__in=CHAIR_BLOCKING_STATUSES,
     ).count()
 
 
@@ -251,7 +299,7 @@ def get_booked_ranges(appointment_date: date):
     release_expired_unpaid_holds(appointment_date=appointment_date)
     appointments = Appointment.objects.filter(
         appointment_date=appointment_date,
-        status__in=ACTIVE_STATUSES,
+        status__in=CHAIR_BLOCKING_STATUSES,
     )
     return [(a.start_time, a.end_time) for a in appointments]
 

@@ -61,10 +61,28 @@ def _visit_when(appointment):
     return f"{_sms_date(appointment.appointment_date)}, {_sms_time(appointment.start_time)}"
 
 
-def _matching_waiting_list_entries(appointment_date, procedure_ids=None):
+def _as_clock(value):
+    from datetime import datetime, time as time_cls
+
+    if value is None or value == "":
+        return None
+    if isinstance(value, time_cls):
+        return time_cls(value.hour, value.minute, value.second)
+    if isinstance(value, str):
+        raw = value.strip()
+        for fmt in ("%H:%M:%S", "%H:%M"):
+            try:
+                return datetime.strptime(raw, fmt).time()
+            except ValueError:
+                continue
+    return value
+
+
+def _matching_waiting_list_entries(appointment_date, procedure_ids=None, start_time=None):
     from appointments.models import WaitingListEntry
 
     procedure_ids = set(procedure_ids or [])
+    freed_start = _as_clock(start_time)
     entries = []
 
     for entry in WaitingListEntry.objects.filter(is_active=True).prefetch_related(
@@ -72,6 +90,10 @@ def _matching_waiting_list_entries(appointment_date, procedure_ids=None):
     ):
         if entry.preferred_date and entry.preferred_date != appointment_date:
             continue
+        preferred_start = _as_clock(entry.preferred_start_time)
+        if preferred_start is not None and freed_start is not None:
+            if preferred_start != freed_start:
+                continue
         if procedure_ids:
             entry_ids = set(entry.procedures.values_list("id", flat=True))
             if entry_ids and not entry_ids.intersection(procedure_ids):
@@ -81,17 +103,25 @@ def _matching_waiting_list_entries(appointment_date, procedure_ids=None):
     return sorted(
         entries,
         key=lambda e: (
+            0
+            if freed_start is not None
+            and _as_clock(e.preferred_start_time) == freed_start
+            else 1,
             0 if e.preferred_date == appointment_date else 1,
             e.created_at,
         ),
     )
 
 
-def notify_waiting_list_for_freed_slot(appointment_date, procedure_ids=None):
+def notify_waiting_list_for_freed_slot(
+    appointment_date, procedure_ids=None, start_time=None
+):
     """Recommend and notify the top-ranked waiting-list patient when a slot opens."""
     from appointments.models import WaitingListEntry
 
-    matches = _matching_waiting_list_entries(appointment_date, procedure_ids)
+    matches = _matching_waiting_list_entries(
+        appointment_date, procedure_ids, start_time=start_time
+    )
     WaitingListEntry.objects.filter(is_active=True).update(suggested_for_date=None)
 
     if not matches:
@@ -100,7 +130,7 @@ def notify_waiting_list_for_freed_slot(appointment_date, procedure_ids=None):
     top_entry = matches[0]
     top_entry.suggested_for_date = appointment_date
     top_entry.save(update_fields=["suggested_for_date"])
-    notify_waiting_list_slot(top_entry, appointment_date)
+    notify_waiting_list_slot(top_entry, appointment_date, start_time=start_time)
 
 
 def notify_appointment_confirmed(appointment):
@@ -204,23 +234,27 @@ def notify_staff_patient_cancelled(appointment, fee=0):
         )
 
 
-def notify_waiting_list_slot(entry, appointment_date):
-    message = (
-        f"A slot opened on {appointment_date}. "
-        "Book now before it is taken."
-    )
+def notify_waiting_list_slot(entry, appointment_date, start_time=None):
+    clock = _as_clock(start_time)
+    when = str(appointment_date)
+    if clock:
+        when = f"{appointment_date} at {clock.strftime('%I:%M %p').lstrip('0')}"
+    message = f"A slot opened on {when}. Book now before it is taken."
     create_notification(
         user=entry.patient,
         notification_type=Notification.Type.WAITING_LIST_SLOT,
         title="Slot available",
         message=message,
     )
-    subject, text_body = build_waiting_list_slot_email(appointment_date)
+    subject, text_body = build_waiting_list_slot_email(appointment_date, start_time=clock)
     _try_send_email(entry.patient.email, subject, text_body)
+    sms_when = _sms_date(appointment_date)
+    if clock:
+        sms_when = f"{sms_when} at {_sms_time(clock)}"
     _try_send_sms(
         entry.patient.phone,
         (
-            f"Barnabas Dental: A schedule opening is available on {_sms_date(appointment_date)}. "
+            f"Barnabas Dental: A schedule opening is available on {sms_when}. "
             "Please book in the patient portal if you still need a visit. Thank you."
         ),
     )
