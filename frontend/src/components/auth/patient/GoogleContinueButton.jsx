@@ -1,6 +1,8 @@
 import { useRef } from 'react';
-import { GoogleOAuthProvider, useGoogleOAuth } from '@react-oauth/google';
+import { GoogleOAuthProvider, useGoogleLogin, useGoogleOAuth } from '@react-oauth/google';
 import { useTheme } from '../../../hooks/useTheme';
+
+export const GOOGLE_SCRIPT_LOAD_ERROR = 'Google sign-in could not load. Use email and password.';
 
 export function googleClientId() {
   return String(import.meta.env.VITE_GOOGLE_CLIENT_ID || '')
@@ -39,31 +41,38 @@ function GoogleGIcon() {
 
 function GoogleContinueInner({ onSuccess, onError, disabled = false }) {
   const { theme } = useTheme();
-  const { clientId, scriptLoadedSuccessfully } = useGoogleOAuth();
+  const { scriptLoadedSuccessfully } = useGoogleOAuth();
   const callbacks = useRef({ onSuccess, onError, disabled });
   callbacks.current = { onSuccess, onError, disabled };
 
+  const startPopup = useGoogleLogin({
+    flow: 'implicit',
+    ux_mode: 'popup',
+    scope: 'openid email profile',
+    onSuccess: (tokenResponse) => {
+      if (callbacks.current.disabled) return;
+      const accessToken = tokenResponse?.access_token;
+      if (!accessToken) {
+        callbacks.current.onError?.();
+        return;
+      }
+      callbacks.current.onSuccess(accessToken);
+    },
+    onError: () => {
+      if (!callbacks.current.disabled) callbacks.current.onError?.();
+    },
+    onNonOAuthError: () => {
+      if (!callbacks.current.disabled) callbacks.current.onError?.();
+    },
+  });
+
   const handleClick = () => {
-    if (disabled || !scriptLoadedSuccessfully || !window.google?.accounts?.id) {
+    if (disabled) return;
+    if (!scriptLoadedSuccessfully || !window.google?.accounts?.oauth2) {
+      onError?.(GOOGLE_SCRIPT_LOAD_ERROR);
       return;
     }
-    window.google.accounts.id.initialize({
-      client_id: clientId,
-      auto_select: false,
-      cancel_on_tap_outside: true,
-      context: 'signin',
-      ux_mode: 'popup',
-      callback: (response) => {
-        if (callbacks.current.disabled) return;
-        const credential = response?.credential;
-        if (!credential) {
-          callbacks.current.onError?.();
-          return;
-        }
-        callbacks.current.onSuccess(credential);
-      },
-    });
-    window.google.accounts.id.prompt();
+    startPopup();
   };
 
   return (
@@ -72,7 +81,7 @@ function GoogleContinueInner({ onSuccess, onError, disabled = false }) {
       type="button"
       className="patient-auth-btn patient-auth-google-btn"
       onClick={handleClick}
-      disabled={disabled || !scriptLoadedSuccessfully}
+      disabled={disabled}
     >
       <GoogleGIcon />
       Continue with Google

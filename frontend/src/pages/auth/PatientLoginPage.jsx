@@ -70,17 +70,21 @@ export default function PatientLoginPage() {
     navigate(DASHBOARD_PATHS[ROLES.USER], { replace: true });
   };
 
-  const handleGoogleSuccess = async (credential) => {
+  const handleGoogleSuccess = async (accessToken) => {
     setError('');
     setLoading(true);
     try {
-      const loggedInUser = await loginWithGoogle(credential);
+      const loggedInUser = await loginWithGoogle(accessToken);
       await finishPatientLogin(loggedInUser);
     } catch (err) {
       setError(await parseLoginError(err));
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleGoogleError = (message) => {
+    setError(message || 'Google sign-in was cancelled. You can use email instead.');
   };
 
   const handleSubmit = async (e) => {
@@ -123,14 +127,6 @@ export default function PatientLoginPage() {
         </div>
       )}
 
-      {showGoogle && (
-        <GoogleContinueButton
-          onSuccess={handleGoogleSuccess}
-          onError={() => setError('Google sign-in was cancelled. You can use email instead.')}
-          disabled={loading}
-        />
-      )}
-
       <form onSubmit={handleSubmit}>
         <PatientAuthField
           icon={FaEnvelope}
@@ -160,6 +156,14 @@ export default function PatientLoginPage() {
         <PatientAuthButton loading={loading}>
           {loading ? 'Signing in...' : 'Sign in'}
         </PatientAuthButton>
+
+        {showGoogle && (
+          <GoogleContinueButton
+            onSuccess={handleGoogleSuccess}
+            onError={handleGoogleError}
+            disabled={loading}
+          />
+        )}
       </form>
 
       <PatientAuthDivider />

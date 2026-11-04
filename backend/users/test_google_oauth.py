@@ -16,12 +16,14 @@ from users.google_oauth import (
 )
 
 
-GOOGLE_IDINFO = {
+GOOGLE_USERINFO = {
     "email": "google.patient@gmail.com",
     "email_verified": True,
     "given_name": "Gita",
     "family_name": "Patient",
 }
+
+GOOGLE_ACCESS_TOKEN = {"access_token": "fake-google-access-token"}
 
 
 @override_settings(
@@ -31,12 +33,12 @@ GOOGLE_IDINFO = {
 class GoogleLoginTests(APITestCase):
     def test_invalid_token_is_rejected(self):
         with patch(
-            "users.google_oauth.id_token.verify_oauth2_token",
-            side_effect=ValueError("bad token"),
+            "users.google_oauth.urllib.request.urlopen",
+            side_effect=OSError("bad token"),
         ):
             response = self.client.post(
                 "/api/users/google/",
-                {"credential": "not-a-real-token"},
+                GOOGLE_ACCESS_TOKEN,
                 format="json",
             )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -44,10 +46,10 @@ class GoogleLoginTests(APITestCase):
         self.assertFalse(User.objects.filter(email="google.patient@gmail.com").exists())
 
     def test_unknown_google_email_does_not_create_user(self):
-        with patch("users.google_oauth.verify_google_id_token", return_value=GOOGLE_IDINFO):
+        with patch("users.google_oauth.fetch_google_userinfo", return_value=GOOGLE_USERINFO):
             response = self.client.post(
                 "/api/users/google/",
-                {"credential": "fake-google-id-token"},
+                GOOGLE_ACCESS_TOKEN,
                 format="json",
             )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -64,10 +66,10 @@ class GoogleLoginTests(APITestCase):
         existing.signup_otp_hash = "pending-hash"
         existing.save(update_fields=["signup_otp_hash", "updated_at"])
         UserRole.objects.create(user=existing, role=Role.objects.get(slug=Role.USER))
-        with patch("users.google_oauth.verify_google_id_token", return_value=GOOGLE_IDINFO):
+        with patch("users.google_oauth.fetch_google_userinfo", return_value=GOOGLE_USERINFO):
             response = self.client.post(
                 "/api/users/google/",
-                {"credential": "fake-google-id-token"},
+                GOOGLE_ACCESS_TOKEN,
                 format="json",
             )
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
@@ -88,10 +90,10 @@ class GoogleLoginTests(APITestCase):
             is_staff=True,
         )
         UserRole.objects.create(user=staff, role=Role.objects.get(slug=Role.RECEPTIONIST))
-        with patch("users.google_oauth.verify_google_id_token", return_value=GOOGLE_IDINFO):
+        with patch("users.google_oauth.fetch_google_userinfo", return_value=GOOGLE_USERINFO):
             response = self.client.post(
                 "/api/users/google/",
-                {"credential": "fake-google-id-token"},
+                GOOGLE_ACCESS_TOKEN,
                 format="json",
             )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -108,10 +110,10 @@ class GoogleLoginTests(APITestCase):
             locked_until=timezone.now() + timedelta(minutes=10),
         )
         UserRole.objects.create(user=user, role=Role.objects.get(slug=Role.USER))
-        with patch("users.google_oauth.verify_google_id_token", return_value=GOOGLE_IDINFO):
+        with patch("users.google_oauth.fetch_google_userinfo", return_value=GOOGLE_USERINFO):
             response = self.client.post(
                 "/api/users/google/",
-                {"credential": "fake-google-id-token"},
+                GOOGLE_ACCESS_TOKEN,
                 format="json",
             )
         self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
@@ -120,11 +122,11 @@ class GoogleLoginTests(APITestCase):
         self.assertNotIn("access", response.data)
 
     def test_unverified_google_email_is_rejected(self):
-        unverified = {**GOOGLE_IDINFO, "email_verified": False}
-        with patch("users.google_oauth.id_token.verify_oauth2_token", return_value=unverified):
+        unverified = {**GOOGLE_USERINFO, "email_verified": False}
+        with patch("users.google_oauth._request_google_userinfo", return_value=unverified):
             response = self.client.post(
                 "/api/users/google/",
-                {"credential": "fake-google-id-token"},
+                GOOGLE_ACCESS_TOKEN,
                 format="json",
             )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -140,10 +142,10 @@ class GoogleLoginTests(APITestCase):
             is_active=False,
         )
         UserRole.objects.create(user=user, role=Role.objects.get(slug=Role.USER))
-        with patch("users.google_oauth.verify_google_id_token", return_value=GOOGLE_IDINFO):
+        with patch("users.google_oauth.fetch_google_userinfo", return_value=GOOGLE_USERINFO):
             response = self.client.post(
                 "/api/users/google/",
-                {"credential": "fake-google-id-token"},
+                GOOGLE_ACCESS_TOKEN,
                 format="json",
             )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -161,10 +163,10 @@ class GoogleLoginTests(APITestCase):
         UserRole.objects.create(user=user, role=Role.objects.get(slug=Role.USER))
         user.deleted_at = timezone.now()
         user.save(update_fields=["deleted_at", "updated_at"])
-        with patch("users.google_oauth.verify_google_id_token", return_value=GOOGLE_IDINFO):
+        with patch("users.google_oauth.fetch_google_userinfo", return_value=GOOGLE_USERINFO):
             response = self.client.post(
                 "/api/users/google/",
-                {"credential": "fake-google-id-token"},
+                GOOGLE_ACCESS_TOKEN,
                 format="json",
             )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)

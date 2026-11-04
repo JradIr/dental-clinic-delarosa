@@ -1,8 +1,9 @@
-from django.conf import settings
+import json
+import urllib.error
+import urllib.request
+
 from django.db import transaction
 from django.utils import timezone
-from google.auth.transport import requests as google_requests
-from google.oauth2 import id_token
 from rest_framework import serializers, status
 from rest_framework.exceptions import APIException
 
@@ -17,6 +18,7 @@ STAFF_NOT_PATIENT = "This account is not a patient account. Please use the corre
 GOOGLE_FAILED = "Google sign-in failed. Please try again."
 GOOGLE_EMAIL_UNVERIFIED = "Google did not verify this email address."
 GOOGLE_NO_ACCOUNT = "No account found for this Google email. Create an account first."
+GOOGLE_USERINFO_URL = "https://www.googleapis.com/oauth2/v3/userinfo"
 
 
 class GoogleAuthError(APIException):
@@ -28,20 +30,32 @@ class GoogleAuthError(APIException):
         super().__init__(detail=detail)
 
 
-def verify_google_id_token(token: str) -> dict:
-    client_id = (getattr(settings, "GOOGLE_OAUTH_CLIENT_ID", None) or "").strip()
-    if not client_id:
-        raise GoogleAuthError("Google sign-in is not configured.")
+def _request_google_userinfo(access_token: str) -> dict:
+    request = urllib.request.Request(
+        GOOGLE_USERINFO_URL,
+        headers={
+            "Authorization": f"Bearer {access_token}",
+            "Accept": "application/json",
+        },
+        method="GET",
+    )
     try:
-        idinfo = id_token.verify_oauth2_token(
-            token,
-            google_requests.Request(),
-            audience=client_id,
-        )
-    except Exception as exc:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            payload = response.read().decode("utf-8")
+            return json.loads(payload)
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError, OSError) as exc:
         raise GoogleAuthError(GOOGLE_FAILED) from exc
+
+
+def fetch_google_userinfo(access_token: str) -> dict:
+    token = (access_token or "").strip()
+    if not token:
+        raise GoogleAuthError(GOOGLE_FAILED)
+    idinfo = _request_google_userinfo(token)
+    if not isinstance(idinfo, dict):
+        raise GoogleAuthError(GOOGLE_FAILED)
     email = (idinfo.get("email") or "").strip()
-    verified = idinfo.get("email_verified")
+    verified = idinfo.get("email_verified", idinfo.get("verified_email"))
     if not email or verified not in (True, "true", "True"):
         raise GoogleAuthError(GOOGLE_EMAIL_UNVERIFIED)
     return idinfo
@@ -89,7 +103,7 @@ def _prepare_existing_patient(user):
 
 
 def complete_google_login(token: str, request=None):
-    idinfo = verify_google_id_token(token)
+    idinfo = fetch_google_userinfo(token)
     email = idinfo["email"].strip()
     user = User.objects.filter(email__iexact=email).first()
 
@@ -106,11 +120,17 @@ def complete_google_login(token: str, request=None):
 
 
 class GoogleLoginSerializer(serializers.Serializer):
+    access_token = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False)
     credential = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False)
     id_token = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False)
 
     def validate(self, attrs):
-        token = (attrs.get("credential") or attrs.get("id_token") or "").strip()
+        token = (
+            attrs.get("access_token")
+            or attrs.get("credential")
+            or attrs.get("id_token")
+            or ""
+        ).strip()
         if not token:
             raise GoogleAuthError(GOOGLE_FAILED)
         attrs["token"] = token
