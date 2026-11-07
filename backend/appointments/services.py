@@ -103,6 +103,10 @@ def _as_clock(value):
 
 
 def _times_overlap(start_a: time, end_a: time, start_b: time, end_b: time) -> bool:
+    """True when two visits share any minute of the chair.
+
+    A visit that ends at the same minute the next one starts does not overlap.
+    """
     start_a = _as_clock(start_a)
     end_a = _as_clock(end_a)
     start_b = _as_clock(start_b)
