@@ -10,6 +10,7 @@ from audit.services import log_audit
 from notifications.services import (
     notify_appointment_cancelled,
     notify_appointment_confirmed,
+    notify_cash_payment_recorded,
     notify_payment_approved,
     notify_payment_rejected,
     notify_waiting_list_for_freed_slot,
@@ -29,6 +30,8 @@ def confirm_pencil_appointment_if_paid(billing: BillingRecord):
     ):
         appointment.status = Appointment.Status.CONFIRMED
         appointment.save(update_fields=["status", "updated_at"])
+        if billing.payment_method == BillingRecord.PaymentMethod.CASH:
+            notify_cash_payment_recorded(billing)
         notify_appointment_confirmed(appointment)
         return True
     return False
@@ -47,7 +50,7 @@ def commit_cash_clinic_payment(billing: BillingRecord) -> BillingRecord:
 
     with transaction.atomic():
         locked = (
-            BillingRecord.objects.select_for_update()
+            BillingRecord.objects.select_for_update(of=("self",))
             .select_related("appointment")
             .get(pk=billing.pk)
         )
