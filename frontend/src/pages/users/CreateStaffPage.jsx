@@ -6,7 +6,7 @@ import { useCreateUser } from '../../hooks/useUsers';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { ROLES } from '../../utils/constants';
 import { parseApiError } from '../../utils/formatters';
-import { passwordWhitespaceError, personNameError } from '../../utils/namePassword';
+import { passwordRequirementsError, passwordWhitespaceError, personNameError } from '../../utils/namePassword';
 import { normalizePhMobile, phMobileError } from '../../utils/phone';
 
 const STAFF_ROLES = [
@@ -50,10 +50,10 @@ export default function CreateStaffPage() {
       setError(nameErr);
       return;
     }
-    const spaceError =
-      passwordWhitespaceError(form.password) || passwordWhitespaceError(form.password_confirm);
-    if (spaceError) {
-      setError(spaceError);
+    const ruleError =
+      passwordRequirementsError(form.password) || passwordWhitespaceError(form.password_confirm);
+    if (ruleError) {
+      setError(ruleError);
       return;
     }
     const phoneErr = phMobileError(form.phone, { allowBlank: true });

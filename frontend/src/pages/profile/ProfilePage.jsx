@@ -9,7 +9,8 @@ import { ROLES } from '../../utils/constants';
 import { parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
-import { passwordWhitespaceError, personNameError } from '../../utils/namePassword';
+import PasswordRules from '../../components/common/PasswordRules';
+import { passwordRequirementsError, passwordWhitespaceError, personNameError } from '../../utils/namePassword';
 import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
@@ -107,11 +108,11 @@ export default function ProfilePage() {
     e.preventDefault();
     setError('');
     setMessage('');
-    const spaceError =
-      passwordWhitespaceError(passwordForm.new_password) ||
+    const ruleError =
+      passwordRequirementsError(passwordForm.new_password) ||
       passwordWhitespaceError(passwordForm.new_password_confirm);
-    if (spaceError) {
-      setError(spaceError);
+    if (ruleError) {
+      setError(ruleError);
       return;
     }
     try {
@@ -167,7 +168,8 @@ export default function ProfilePage() {
                 onChange={(e) => setPasswordForm((p) => ({ ...p, [field]: e.target.value }))}
                 required
               />
-              {spaceError ? (
+              {field === 'new_password' ? <PasswordRules password={passwordForm.new_password} /> : null}
+              {spaceError && field !== 'new_password' ? (
                 <span className="mt-1 block text-xs text-red-600">{spaceError}</span>
               ) : null}
             </label>
