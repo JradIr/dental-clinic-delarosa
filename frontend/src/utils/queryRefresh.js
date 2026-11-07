@@ -5,6 +5,7 @@ const CLINIC_LIST_KEYS = [
   ['staff-schedule'],
   ['staff-billing'],
   ['appointments'],
+  ['braces-plans'],
   ['billing'],
   ['staff-payment-submissions'],
   ['audit-logs'],

@@ -34,6 +34,12 @@ class Procedure(models.Model):
     )
     duration_minutes = models.PositiveIntegerField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
+    initial_payment = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -132,6 +138,7 @@ class Appointment(models.Model):
     procedures = models.ManyToManyField(Procedure, related_name="appointments")
     total_duration_minutes = models.PositiveIntegerField(default=0)
     total_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    series_role = models.CharField(max_length=20, blank=True, default="")
     notes = models.TextField(blank=True)
     pencil_expires_at = models.DateTimeField(null=True, blank=True)
     cancellation_fee = models.DecimalField(
@@ -188,6 +195,66 @@ class Appointment(models.Model):
         if details:
             return f"{label}: {details}"
         return label
+
+
+class BracesPlan(models.Model):
+    """Three-year monthly braces series opened by the first visit."""
+
+    patient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="braces_plans",
+    )
+    procedure = models.ForeignKey(
+        Procedure,
+        on_delete=models.CASCADE,
+        related_name="braces_plans",
+    )
+    first_appointment = models.OneToOneField(
+        Appointment,
+        on_delete=models.CASCADE,
+        related_name="braces_plan",
+    )
+    orthodontics_price = models.DecimalField(max_digits=10, decimal_places=2)
+    initial_payment = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "braces_plans"
+        ordering = ["-created_at"]
+
+
+class BracesPlanVisit(models.Model):
+    class Status(models.TextChoices):
+        BOOKED = "booked", "Booked"
+        SKIPPED = "skipped", "Skipped"
+
+    plan = models.ForeignKey(
+        BracesPlan,
+        on_delete=models.CASCADE,
+        related_name="visits",
+    )
+    month_offset = models.PositiveIntegerField()
+    visit_date = models.DateField(null=True, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices)
+    skip_reason = models.CharField(max_length=255, blank=True)
+    appointment = models.ForeignKey(
+        Appointment,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="braces_plan_visits",
+    )
+
+    class Meta:
+        db_table = "braces_plan_visits"
+        ordering = ["month_offset"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["plan", "month_offset"],
+                name="braces_plan_visit_month",
+            )
+        ]
 
 
 class WaitingListEntry(models.Model):

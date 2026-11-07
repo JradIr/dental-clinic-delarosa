@@ -32,6 +32,11 @@ export default function ProcedureCard({ procedure, canManage, onEdit, onDeactiva
         <div>
           <span className="text-clinic-subtle">Price</span>
           <p className="font-medium text-clinic-heading">{formatPrice(procedure.price)}</p>
+          {procedure.initial_payment != null && procedure.initial_payment !== '' && (
+            <p className="text-clinic-subtle">
+              Initial payment {formatPrice(procedure.initial_payment)}
+            </p>
+          )}
         </div>
       </div>
       {canManage && (

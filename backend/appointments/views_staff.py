@@ -9,10 +9,16 @@ from rest_framework.views import APIView
 
 from notifications.services import notify_appointment_cancelled, notify_waiting_list_for_freed_slot
 
+from .braces_schedule import braces_plan_queryset
 from .mixins import StaffPermissionMixin
 from config.pagination import PatientScopedListMixin
 from .models import Appointment, WaitingListEntry
-from .serializers import AppointmentCancelSerializer, AppointmentRescheduleSerializer, AvailableSlotsSerializer
+from .serializers import (
+    AppointmentCancelSerializer,
+    AppointmentRescheduleSerializer,
+    AvailableSlotsSerializer,
+    BracesScheduleSerializer,
+)
 from .serializers_staff import (
     StaffAppointmentCreateSerializer,
     StaffAppointmentSerializer,
@@ -90,6 +96,20 @@ class StaffAppointmentListCreateView(PatientScopedListMixin, StaffPermissionMixi
             StaffAppointmentSerializer(appointment, context={"request": request}).data,
             status=status.HTTP_201_CREATED,
         )
+
+
+class StaffBracesPlanListView(StaffPermissionMixin, APIView):
+    staff_permissions = {"GET": "appointments.view"}
+
+    def get(self, request):
+        patient_id = request.query_params.get("patient_id")
+        if not patient_id:
+            return Response(
+                {"detail": "patient_id is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        plans = braces_plan_queryset().filter(patient_id=patient_id)
+        return Response(BracesScheduleSerializer(plans, many=True).data)
 
 
 class StaffAppointmentDetailView(StaffPermissionMixin, generics.RetrieveUpdateAPIView):

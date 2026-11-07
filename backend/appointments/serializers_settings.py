@@ -21,6 +21,7 @@ class StaffProcedureSerializer(serializers.ModelSerializer):
             "category",
             "duration_minutes",
             "price",
+            "initial_payment",
             "is_active",
             "created_at",
         ]

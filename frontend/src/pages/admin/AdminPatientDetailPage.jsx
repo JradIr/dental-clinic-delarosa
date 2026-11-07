@@ -17,7 +17,8 @@ import PageHeader from '../../components/common/PageHeader';
 import AlertBanner from '../../components/common/AlertBanner';
 import QueryState from '../../components/common/QueryState';
 import { usePatient, useUpdatePatient } from '../../hooks/usePatients';
-import { useStaffAppointments } from '../../hooks/useStaffAppointments';
+import { useStaffAppointments, useStaffBracesPlans } from '../../hooks/useStaffAppointments';
+import BracesSchedulePanel from '../../components/appointments/BracesSchedulePanel';
 import { useStaffBilling } from '../../hooks/useStaffBilling';
 import {
   usePatientTreatments,
@@ -134,6 +135,7 @@ export default function AdminPatientDetailPage() {
     tab === 'treatments' || tab === 'timeline' || tab === 'clinical_chart'
   );
   const orthodontic = usePatientOrthodontic(id, tab === 'orthodontic' || tab === 'timeline');
+  const bracesPlans = useStaffBracesPlans(id, tab === 'orthodontic');
   const surgical = usePatientSurgical(id, tab === 'surgical' || tab === 'timeline');
   const prescriptions = usePatientPrescriptions(
     id,
@@ -705,6 +707,8 @@ export default function AdminPatientDetailPage() {
         )}
 
         {tab === 'orthodontic' && can('treatments.view') && (
+          <>
+          <BracesSchedulePanel plans={bracesPlans.data} />
           <QueryState isLoading={orthodontic.isLoading} isError={orthodontic.isError} error={orthodontic.error}>
             {can('treatments.create') && (
               <form
@@ -845,6 +849,7 @@ export default function AdminPatientDetailPage() {
               )}
             />
           </QueryState>
+          </>
         )}
 
         {tab === 'surgical' && can('treatments.view') && (

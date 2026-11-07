@@ -195,6 +195,7 @@ export const QUERY_KEYS = {
   procedures: ['procedures'],
   procedurePackages: ['procedure-packages'],
   appointments: (status) => ['appointments', status],
+  bracesPlans: (patientId) => ['braces-plans', patientId || 'me'],
   appointment: (id) => ['appointments', 'detail', id],
   compatibleSlots: (ids, date, packageId) => ['slots', 'compatible', ids, date, packageId],
   slots: (date, duration) => ['slots', date, duration],

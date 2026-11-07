@@ -8,8 +8,12 @@ const CATEGORY_LABELS = {
 
 export default function ProcedureSelector({ procedures, selected, onToggle }) {
   const selectedList = procedures.filter((p) => selected.includes(Number(p.id)));
+  const chargedPrice = (proc) =>
+    proc.initial_payment != null && proc.initial_payment !== ''
+      ? Number(proc.initial_payment)
+      : Number(proc.price);
   const totalDuration = selectedList.reduce((sum, p) => sum + p.duration_minutes, 0);
-  const totalPrice = selectedList.reduce((sum, p) => sum + Number(p.price), 0);
+  const totalPrice = selectedList.reduce((sum, p) => sum + chargedPrice(p), 0);
 
   return (
     <div className="space-y-4">
@@ -30,7 +34,11 @@ export default function ProcedureSelector({ procedures, selected, onToggle }) {
               {isSelected ? '✓' : '+'} {proc.name}{' '}
               <span className="text-clinic-subtle">
                 ({CATEGORY_LABELS[proc.category] || proc.category} ·{' '}
-                {formatDuration(proc.duration_minutes)} · {formatPrice(proc.price)})
+                {formatDuration(proc.duration_minutes)} · {formatPrice(proc.price)}
+                {proc.initial_payment != null && proc.initial_payment !== ''
+                  ? ` · initial ${formatPrice(proc.initial_payment)}`
+                  : ''}
+                )
               </span>
             </button>
           );
@@ -46,6 +54,9 @@ export default function ProcedureSelector({ procedures, selected, onToggle }) {
               {selectedList.map((p) => (
                 <li key={p.id}>
                   {p.name} — {formatDuration(p.duration_minutes)} / {formatPrice(p.price)}
+                  {p.initial_payment != null && p.initial_payment !== ''
+                    ? ` · initial payment ${formatPrice(p.initial_payment)}`
+                    : ''}
                 </li>
               ))}
             </ul>

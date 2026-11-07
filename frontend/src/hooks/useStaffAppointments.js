@@ -54,6 +54,17 @@ export function useStaffWaitingList(params = {}) {
   });
 }
 
+export function useStaffBracesPlans(patientId, enabled = true) {
+  return useQuery({
+    queryKey: QUERY_KEYS.bracesPlans(patientId),
+    enabled: Boolean(patientId) && enabled,
+    queryFn: async () => {
+      const { data } = await staffAppointmentsService.listBracesPlans(patientId);
+      return data;
+    },
+  });
+}
+
 export function useCreateStaffAppointment() {
   const queryClient = useQueryClient();
   return useMutation({

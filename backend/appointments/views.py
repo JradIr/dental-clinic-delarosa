@@ -14,6 +14,7 @@ from notifications.services import (
 from users.permissions import IsPatientUser, IsPatientUserOrClinicStaff
 
 from .clinic_config import get_clinic_info
+from .braces_schedule import braces_plan_queryset
 from .models import Appointment, Procedure, ProcedurePackage, WaitingListEntry
 from .serializers import (
     AppointmentCancelSerializer,
@@ -21,6 +22,7 @@ from .serializers import (
     AppointmentRescheduleSerializer,
     AppointmentSerializer,
     AvailableSlotsSerializer,
+    BracesScheduleSerializer,
     ProcedurePackageSerializer,
     ProcedureSerializer,
     WaitingListSerializer,
@@ -156,6 +158,14 @@ class AppointmentListCreateView(generics.ListCreateAPIView):
             AppointmentSerializer(appointment, context={"request": request}).data,
             status=status.HTTP_201_CREATED,
         )
+
+
+class BracesPlanListView(APIView):
+    permission_classes = [IsAuthenticated, IsPatientUser]
+
+    def get(self, request):
+        plans = braces_plan_queryset().filter(patient=request.user)
+        return Response(BracesScheduleSerializer(plans, many=True).data)
 
 
 class AppointmentDetailView(generics.RetrieveAPIView):

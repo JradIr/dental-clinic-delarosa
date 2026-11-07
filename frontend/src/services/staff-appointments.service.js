@@ -3,6 +3,9 @@ import httpClient from './httpClient';
 export const staffAppointmentsService = {
   list: (params) => httpClient.get('/appointments/staff/', { params }),
 
+  listBracesPlans: (patientId) =>
+    httpClient.get('/appointments/staff/braces-plans/', { params: { patient_id: patientId } }),
+
   get: (id) => httpClient.get(`/appointments/staff/${id}/`),
 
   create: (data) => httpClient.post('/appointments/staff/', data),
