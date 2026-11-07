@@ -63,12 +63,7 @@ class ProcedurePackage(models.Model):
 
     @property
     def total_duration_minutes(self):
-        from .durations import scheduled_duration_minutes
-
-        return sum(
-            scheduled_duration_minutes(p)
-            for p in self.procedures.filter(is_active=True)
-        )
+        return sum(p.duration_minutes for p in self.procedures.filter(is_active=True))
 
 
 class Appointment(models.Model):

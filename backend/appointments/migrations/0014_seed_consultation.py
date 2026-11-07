@@ -12,7 +12,7 @@ def seed_consultation(apps, schema_editor):
         defaults={
             "name": "Consultation",
             "category": "minor",
-            "duration_minutes": 60,
+            "duration_minutes": 30,
             "price": Decimal("500.00"),
             "is_active": True,
         },

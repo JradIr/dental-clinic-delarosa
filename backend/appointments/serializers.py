@@ -9,7 +9,6 @@ from notifications.services import notify_appointment_cancelled, notify_appointm
 from users.models import Role, User
 from users.patient_account import patient_booking_profile_incomplete_message
 
-from .durations import scheduled_duration_minutes
 from .models import Appointment, Procedure, ProcedurePackage, WaitingListEntry
 from .services import (
     SlotUnavailableError,
@@ -40,13 +39,8 @@ class ProcedureSerializer(serializers.ModelSerializer):
         ]
 
     def get_duration_hours(self, obj):
-        hours = scheduled_duration_minutes(obj) / 60
+        hours = obj.duration_minutes / 60
         return int(hours) if hours == int(hours) else hours
-
-    def to_representation(self, instance):
-        data = super().to_representation(instance)
-        data["duration_minutes"] = scheduled_duration_minutes(instance)
-        return data
 
 
 class ProcedurePackageSerializer(serializers.ModelSerializer):
