@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import AppointmentCalendar from './AppointmentCalendar';
 import ProcedureSelector from './ProcedureSelector';
 import { ButtonPending } from '../common/LoadingSpinner';
-import { useCompatibleSlots } from '../../hooks/useAppointments';
+import { useCompatibleSlots, useSlots } from '../../hooks/useAppointments';
 import { toApiDate } from '../../utils/clinicDates';
 import { formatTime } from '../../utils/formatters';
 
@@ -13,13 +13,16 @@ export default function WaitingListForm({ procedures = [], onSubmit, onCancel, l
   const [notes, setNotes] = useState('');
 
   const dateParam = selectedDate ? toApiDate(selectedDate) : null;
+  const hasProcedures = selectedProcedures.length > 0;
   const slotsQuery = useCompatibleSlots(
     selectedProcedures,
     dateParam,
     null,
-    Boolean(dateParam) && selectedProcedures.length > 0
+    Boolean(dateParam) && hasProcedures
   );
-  const slots = slotsQuery.data?.slots || [];
+  const openDayQuery = useSlots(dateParam, 30, Boolean(dateParam) && !hasProcedures);
+  const timeQuery = hasProcedures ? slotsQuery : openDayQuery;
+  const timeChoices = timeQuery.data?.start_times || [];
 
   const procedureKey = selectedProcedures.join(',');
   useEffect(() => {
@@ -35,9 +38,10 @@ export default function WaitingListForm({ procedures = [], onSubmit, onCancel, l
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!dateParam || !preferredStartTime) return;
     onSubmit({
       preferred_date: dateParam,
-      preferred_start_time: preferredStartTime || null,
+      preferred_start_time: preferredStartTime,
       procedure_ids: selectedProcedures,
       notes,
     });
@@ -49,7 +53,7 @@ export default function WaitingListForm({ procedures = [], onSubmit, onCancel, l
         <p className="patient-dashboard__kicker">New request</p>
         <h3 className="text-lg font-semibold text-clinic-heading">Join waiting list</h3>
         <p className="patient-dashboard__lead">
-          Select procedures and an optional preferred date. We will notify you when a slot opens.
+          Choose a preferred date and start time. We will notify you when that time opens.
         </p>
       </div>
 
@@ -63,28 +67,21 @@ export default function WaitingListForm({ procedures = [], onSubmit, onCancel, l
       </div>
 
       <div>
-        <p className="label mb-2">Preferred date (optional)</p>
+        <p className="label mb-2">Preferred date</p>
         <AppointmentCalendar selectedDate={selectedDate} onSelectDate={setSelectedDate} />
       </div>
 
-      {selectedDate && selectedProcedures.length > 0 && (
+      {selectedDate && (
         <div>
-          <p className="label mb-2">Preferred time (optional)</p>
+          <p className="label mb-2">Preferred start time</p>
           <p className="mb-2 text-sm text-clinic-subtle">
-            Open slots for this date. Pick one start time, or leave it blank for any time that day.
+            Pick the start time you want. A time that is already booked can still be requested.
           </p>
-          {slotsQuery.isLoading ? (
-            <p className="text-sm text-clinic-subtle">Loading open slots…</p>
+          {timeQuery.isLoading ? (
+            <p className="text-sm text-clinic-subtle">Loading start times…</p>
           ) : (
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                className={preferredStartTime ? 'btn-outline btn-sm' : 'btn-primary btn-sm'}
-                onClick={() => setPreferredStartTime('')}
-              >
-                Any time
-              </button>
-              {slots.map((slot) => {
+              {timeChoices.map((slot) => {
                 const selected = preferredStartTime === slot.start_time;
                 return (
                   <button
@@ -99,9 +96,14 @@ export default function WaitingListForm({ procedures = [], onSubmit, onCancel, l
               })}
             </div>
           )}
-          {!slotsQuery.isLoading && slots.length === 0 && (
+          {preferredStartTime && (
+            <p className="mt-2 text-sm font-medium text-clinic-heading">
+              Preferred start time: {formatTime(preferredStartTime)}
+            </p>
+          )}
+          {!timeQuery.isLoading && timeChoices.length === 0 && (
             <p className="mt-2 text-sm text-clinic-subtle">
-              No open slots on this date. You can still join for the day without a start time.
+              No start times fit on this date. Choose another date.
             </p>
           )}
         </div>
@@ -119,7 +121,11 @@ export default function WaitingListForm({ procedures = [], onSubmit, onCancel, l
       </label>
 
       <div className="flex gap-2">
-        <button type="submit" className="btn-primary" disabled={loading}>
+        <button
+          type="submit"
+          className="btn-primary"
+          disabled={loading || !dateParam || !preferredStartTime}
+        >
           <ButtonPending pending={loading} pendingLabel="Joining…">
             Join waiting list
           </ButtonPending>
