@@ -6,6 +6,7 @@ from rest_framework import serializers
 
 from config.media_urls import absolute_media_url
 
+from .dental_chart_data import TOOTH_LEGEND
 from .models import DentalChart, InformedConsentRecord
 
 
@@ -21,6 +22,23 @@ class DentalChartSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["updated_at"]
+
+    def validate_tooth_markings(self, value):
+        if not isinstance(value, dict):
+            raise serializers.ValidationError("Tooth markings must be a tooth and a chart symbol.")
+        allowed = set(TOOTH_LEGEND)
+        unknown = sorted(
+            str(code)
+            for code in value.values()
+            if code not in ("", None) and code not in allowed
+        )
+        if unknown:
+            raise serializers.ValidationError(
+                "Choose a chart symbol. These are not chart symbols: "
+                + ", ".join(unknown)
+                + "."
+            )
+        return value
 
 
 class InformedConsentSerializer(serializers.ModelSerializer):
