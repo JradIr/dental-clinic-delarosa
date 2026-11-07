@@ -11,6 +11,7 @@ import Pagination from '../../components/common/Pagination';
 import {
   useStaffAppointments,
   useCancelStaffAppointment,
+  useConfirmCashAppointment,
   useUpdateStaffAppointment,
 } from '../../hooks/useStaffAppointments';
 import { useClinicInfo } from '../../hooks/useAppointments';
@@ -61,6 +62,7 @@ export default function AppointmentsPage() {
   const cancelHours = clinic.data?.cancellation_window_hours || 24;
   const { results: rows, totalPages } = usePaginatedData(appointments.data);
   const cancelMutation = useCancelStaffAppointment();
+  const confirmCashMutation = useConfirmCashAppointment();
   const updateMutation = useUpdateStaffAppointment();
   const rescheduleAppt = rows.find((row) => row.id === rescheduleId);
 
@@ -102,6 +104,16 @@ export default function AppointmentsPage() {
       setMessage('Appointment cancelled successfully.');
     } catch (err) {
       setCancelError(parseApiError(err));
+    }
+  };
+
+  const handleConfirmCash = async (id) => {
+    setError('');
+    try {
+      await confirmCashMutation.mutateAsync(id);
+      setMessage('Cash confirmed. The visit is no longer a pencil hold.');
+    } catch (err) {
+      setError(parseApiError(err));
     }
   };
 
@@ -263,6 +275,16 @@ export default function AppointmentsPage() {
                 ))}
               </select>
             )}
+            {row.cash_awaiting_confirmation && (
+              <button
+                type="button"
+                className="btn-primary btn-sm"
+                onClick={() => handleConfirmCash(row.id)}
+                disabled={confirmCashMutation.isPending}
+              >
+                Confirm cash
+              </button>
+            )}
             {canRescheduleAppointment(row) && (
               <button
                 type="button"
@@ -362,6 +384,7 @@ export default function AppointmentsPage() {
               onNoShow={handleNoShow}
               noShowFee={noShowFee}
               onCancel={handleCancelRequest}
+              onConfirmCash={handleConfirmCash}
               onReschedule={(id) => {
                 setRescheduleId(id);
                 setError('');

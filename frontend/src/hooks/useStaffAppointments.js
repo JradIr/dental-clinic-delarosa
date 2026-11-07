@@ -81,6 +81,14 @@ export function useUpdateStaffAppointment() {
   });
 }
 
+export function useConfirmCashAppointment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => staffAppointmentsService.confirmCash(id),
+    onSuccess: () => refetchClinicRecords(queryClient),
+  });
+}
+
 export function useCancelStaffAppointment() {
   const queryClient = useQueryClient();
   return useMutation({

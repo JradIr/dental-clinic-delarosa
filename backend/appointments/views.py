@@ -8,12 +8,13 @@ from rest_framework.views import APIView
 
 from notifications.services import (
     notify_appointment_cancelled,
+    notify_cancellation_rejected,
     notify_staff_patient_cancelled,
     notify_waiting_list_for_freed_slot,
 )
 from users.permissions import IsPatientUser, IsPatientUserOrClinicStaff
 
-from .clinic_config import get_clinic_info
+from .clinic_config import get_cancellation_window_hours, get_clinic_info
 from .models import Appointment, Procedure, ProcedurePackage, WaitingListEntry
 from .serializers import (
     AppointmentCancelSerializer,
@@ -28,13 +29,16 @@ from .serializers import (
 from .services import (
     calculate_cancellation_fee,
     find_compatible_slots,
+    patient_can_cancel_appointment,
     get_slots_meta,
     release_expired_unpaid_holds,
 )
 
 
 def _appointment_queryset():
-    return Appointment.objects.select_related("dentist").prefetch_related("procedures")
+    return Appointment.objects.select_related("dentist", "billing").prefetch_related(
+        "procedures"
+    )
 
 
 class ProcedureListView(generics.ListAPIView):
@@ -179,6 +183,19 @@ class AppointmentCancelView(APIView):
         if appointment.status not in Appointment.ACTIVE_STATUSES:
             return Response(
                 {"detail": "This appointment cannot be cancelled."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not patient_can_cancel_appointment(appointment):
+            notify_cancellation_rejected(appointment)
+            hours = get_cancellation_window_hours()
+            return Response(
+                {
+                    "detail": (
+                        "You can cancel only when the appointment is at least "
+                        f"{hours} hours away."
+                    )
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

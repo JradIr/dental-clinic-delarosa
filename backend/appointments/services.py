@@ -389,6 +389,16 @@ def get_slots_meta(appointment_date: date, duration_minutes: int):
     }
 
 
+def hours_until_appointment(appointment) -> float:
+    appt_dt = _to_datetime(appointment.appointment_date, appointment.start_time)
+    return (appt_dt - timezone.now()).total_seconds() / 3600
+
+
+def patient_can_cancel_appointment(appointment) -> bool:
+    """Patients may cancel only when the visit is at least the clinic window away."""
+    return hours_until_appointment(appointment) >= get_cancellation_window_hours()
+
+
 def calculate_cancellation_fee(appointment: Appointment):
     from billing.services import is_uncommitted_booking
 

@@ -344,6 +344,131 @@ def notify_payment_approved(submission, billing):
     )
 
 
+def _notify_users(users, *, notification_type, title, message, appointment):
+    seen = set()
+    for user in users:
+        if user is None or user.pk in seen:
+            continue
+        if getattr(user, "deleted_at", None) or not getattr(user, "is_active", True):
+            continue
+        seen.add(user.pk)
+        create_notification(
+            user=user,
+            notification_type=notification_type,
+            title=title,
+            message=message,
+            appointment=appointment,
+        )
+
+
+def _visit_when(appointment):
+    return (
+        f"{appointment.appointment_date} at "
+        f"{appointment.start_time.strftime('%I:%M %p')}"
+    )
+
+
+def _patient_and_staff(appointment):
+    from users.models import User
+
+    users = [appointment.patient]
+    staff_ids = set(_front_desk_staff_users().values_list("id", flat=True))
+    if appointment.dentist_id:
+        staff_ids.add(appointment.dentist_id)
+    users.extend(
+        User.objects.filter(pk__in=staff_ids, deleted_at__isnull=True, is_active=True)
+    )
+    return users
+
+
+def notify_cash_pencil_booking(appointment):
+    """Tell the patient and staff that a cash visit is waiting to be confirmed."""
+    when = _visit_when(appointment)
+    patient_name = appointment.patient.full_name or appointment.patient.email
+    patient_message = (
+        f"Your cash booking on {when} is a pencil hold. "
+        "It stays on hold until a receptionist or dentist confirms the cash."
+    )
+    staff_message = (
+        f"{patient_name} booked a cash visit on {when}. "
+        "It stays a pencil hold until cash is confirmed."
+    )
+    create_notification(
+        user=appointment.patient,
+        notification_type=Notification.Type.CASH_BOOKING,
+        title="Cash booking on hold",
+        message=patient_message,
+        appointment=appointment,
+    )
+    _try_send_email(appointment.patient.email, "Barnabas Dental — cash booking on hold", patient_message)
+    _notify_users(
+        _patient_and_staff(appointment)[1:],
+        notification_type=Notification.Type.CASH_BOOKING,
+        title="Cash booking on hold",
+        message=staff_message,
+        appointment=appointment,
+    )
+
+
+def notify_cash_confirmed(appointment):
+    """Tell the patient and staff that cash was confirmed and the visit is confirmed."""
+    when = _visit_when(appointment)
+    patient_name = appointment.patient.full_name or appointment.patient.email
+    patient_message = f"Your cash payment for the visit on {when} is confirmed."
+    staff_message = f"Cash was confirmed for {patient_name} on {when}."
+    create_notification(
+        user=appointment.patient,
+        notification_type=Notification.Type.CASH_CONFIRMED,
+        title="Cash confirmed",
+        message=patient_message,
+        appointment=appointment,
+    )
+    _try_send_email(appointment.patient.email, "Barnabas Dental — cash confirmed", patient_message)
+    _notify_users(
+        _patient_and_staff(appointment)[1:],
+        notification_type=Notification.Type.CASH_CONFIRMED,
+        title="Cash confirmed",
+        message=staff_message,
+        appointment=appointment,
+    )
+
+
+def notify_cancellation_rejected(appointment):
+    """Tell the patient and staff that a cancellation inside the window was refused."""
+    from appointments.clinic_config import get_cancellation_window_hours
+
+    hours = get_cancellation_window_hours()
+    when = _visit_when(appointment)
+    patient_name = appointment.patient.full_name or appointment.patient.email
+    patient_message = (
+        f"Your cancellation for {when} was not accepted. "
+        f"You can cancel only when the appointment is at least {hours} hours away."
+    )
+    staff_message = (
+        f"{patient_name} tried to cancel the visit on {when} inside {hours} hours. "
+        "The cancellation was rejected."
+    )
+    create_notification(
+        user=appointment.patient,
+        notification_type=Notification.Type.CANCELLATION_REJECTED,
+        title="Cancellation not accepted",
+        message=patient_message,
+        appointment=appointment,
+    )
+    _try_send_email(
+        appointment.patient.email,
+        "Barnabas Dental — cancellation not accepted",
+        patient_message,
+    )
+    _notify_users(
+        _patient_and_staff(appointment)[1:],
+        notification_type=Notification.Type.CANCELLATION_REJECTED,
+        title="Cancellation not accepted",
+        message=staff_message,
+        appointment=appointment,
+    )
+
+
 def notify_payment_rejected(submission, reason="", *, appointment_cancelled=False):
     ref = submission.reference_number
     reason_text = f" Staff comment: {reason}" if reason else ""

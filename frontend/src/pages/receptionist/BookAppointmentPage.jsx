@@ -136,7 +136,12 @@ export default function BookAppointmentPage() {
       });
       navigate(path('/appointments'), {
         replace: true,
-        state: { message: 'Appointment booked successfully.' },
+        state: {
+          message:
+            bookingType === 'paid'
+              ? 'Cash booking is a pencil hold until a receptionist or dentist confirms it.'
+              : 'Appointment booked successfully.',
+        },
       });
     } catch (err) {
       setError(parseApiError(err));
@@ -272,7 +277,7 @@ export default function BookAppointmentPage() {
                 disabled={createMutation.isPending}
                 onClick={() => handleBook('paid', quickBookOffer.startTime, quickBookOffer.source)}
               >
-                Book & pay now
+                Pay with Cash
               </button>
             </div>
           </div>

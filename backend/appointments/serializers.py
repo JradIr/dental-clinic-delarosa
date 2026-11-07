@@ -4,7 +4,7 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
-from notifications.services import notify_appointment_cancelled, notify_appointment_confirmed
+from notifications.services import notify_cash_pencil_booking
 
 from users.models import Role, User
 from users.patient_account import patient_booking_profile_incomplete_message
@@ -110,6 +110,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
     dentist = AppointmentUserSummarySerializer(read_only=True)
     is_active = serializers.BooleanField(read_only=True)
     cancellation_reason_label = serializers.SerializerMethodField()
+    cash_awaiting_confirmation = serializers.SerializerMethodField()
 
     class Meta:
         model = Appointment
@@ -133,6 +134,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "cancellation_details",
             "cancellation_reason_label",
             "is_active",
+            "cash_awaiting_confirmation",
             "created_at",
         ]
         read_only_fields = [
@@ -152,6 +154,16 @@ class AppointmentSerializer(serializers.ModelSerializer):
         if not obj.cancellation_reason:
             return ""
         return obj.get_cancellation_reason_display()
+
+    def get_cash_awaiting_confirmation(self, obj):
+        billing = getattr(obj, "billing", None)
+        if billing is None:
+            return False
+        return (
+            obj.status in (Appointment.Status.PENDING, Appointment.Status.PENCIL_BOOKED)
+            and billing.payment_method == "cash"
+            and (billing.amount_paid or 0) <= 0
+        )
 
 
 class AppointmentCancelSerializer(serializers.Serializer):
@@ -204,6 +216,11 @@ class AppointmentCreateSerializer(serializers.Serializer):
     )
     notes = serializers.CharField(required=False, allow_blank=True, default="")
     dentist_id = serializers.IntegerField(required=False, allow_null=True)
+    payment_method = serializers.ChoiceField(
+        choices=(("cash", "Cash"), ("gcash", "GCash")),
+        required=False,
+        default="gcash",
+    )
 
     def validate_dentist_id(self, value):
         return _validate_dentist_user(value)
@@ -212,10 +229,17 @@ class AppointmentCreateSerializer(serializers.Serializer):
         user = self.context["request"].user
 
         booking_type = attrs.get("booking_type", Appointment.BookingType.PENCIL)
-        if booking_type == Appointment.BookingType.PAID and not (
-            user.is_superuser or user.is_clinic_staff
-        ):
+        payment_method = attrs.get("payment_method", "gcash")
+        is_staff = user.is_superuser or user.is_clinic_staff
+        if booking_type == Appointment.BookingType.PAID and not is_staff:
             # Online patients must pencil-book, then pay via GCash proof verification.
+            booking_type = Appointment.BookingType.PENCIL
+            attrs["booking_type"] = booking_type
+
+        # Cash is chosen at booking, but the visit stays a pencil hold until staff confirm it.
+        pay_cash = payment_method == "cash" or booking_type == Appointment.BookingType.PAID
+        attrs["_pay_cash"] = pay_cash
+        if pay_cash:
             attrs["booking_type"] = Appointment.BookingType.PENCIL
 
         # Online patients only: require phone + DOB (staff bookings exempt).
@@ -301,6 +325,8 @@ class AppointmentCreateSerializer(serializers.Serializer):
         total_duration = validated_data.pop("total_duration_minutes")
         total_amount = validated_data.pop("total_amount")
         end_time = validated_data.pop("end_time")
+        validated_data.pop("payment_method", None)
+        pay_cash = validated_data.pop("_pay_cash", False)
         enforce_booking_cap = validated_data.pop("_enforce_online_booking_cap", False)
         appt_date = validated_data["appointment_date"]
         start_time = validated_data["start_time"]
@@ -310,11 +336,9 @@ class AppointmentCreateSerializer(serializers.Serializer):
         except SlotUnavailableError as exc:
             raise serializers.ValidationError({exc.field: exc.message}) from exc
 
-        status = (
-            Appointment.Status.CONFIRMED
-            if booking_type == Appointment.BookingType.PAID
-            else Appointment.Status.PENCIL_BOOKED
-        )
+        status = Appointment.Status.PENCIL_BOOKED
+        if pay_cash:
+            booking_type = Appointment.BookingType.PENCIL
 
         if enforce_booking_cap:
             block_message = check_patient_can_book_online(user, lock=True)
@@ -334,23 +358,23 @@ class AppointmentCreateSerializer(serializers.Serializer):
         )
         appointment.procedures.set(procedures)
 
-        if status == Appointment.Status.PENCIL_BOOKED:
+        if pay_cash:
+            appointment.pencil_expires_at = None
+            appointment.save(update_fields=["pencil_expires_at"])
+            notify_cash_pencil_booking(appointment)
+        else:
             appointment.set_pencil_expiry()
             appointment.save(update_fields=["pencil_expires_at"])
 
-        if status == Appointment.Status.CONFIRMED:
-            notify_appointment_confirmed(appointment)
-
         from billing.models import BillingRecord
 
-        is_paid_booking = booking_type == Appointment.BookingType.PAID
         BillingRecord.objects.create(
             patient=user,
             appointment=appointment,
             total_amount=total_amount,
-            amount_paid=total_amount if is_paid_booking else 0,
+            amount_paid=0,
             payment_method=(
-                BillingRecord.PaymentMethod.CASH if is_paid_booking else ""
+                BillingRecord.PaymentMethod.CASH if pay_cash else ""
             ),
         )
 
