@@ -18,7 +18,8 @@ function shiftDate(date, days) {
 export default function SchedulePage() {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const dateStr = toApiDate(selectedDate);
-  const { path } = useStaffPaths();
+  const { path, basePath } = useStaffPaths();
+  const showManualBooking = basePath !== '/admin';
   const schedule = useStaffSchedule(dateStr);
   const appointments = schedule.data?.appointments || [];
 
@@ -28,9 +29,11 @@ export default function SchedulePage() {
         title="Daily Schedule"
         subtitle="Today's clinic appointments at a glance"
         actions={
-          <Link to={path('/appointments/book')} className="btn-primary btn-sm">
-            + Book appointment
-          </Link>
+          showManualBooking ? (
+            <Link to={path('/appointments/book')} className="btn-primary btn-sm">
+              + Book appointment
+            </Link>
+          ) : null
         }
       />
 
@@ -79,9 +82,11 @@ export default function SchedulePage() {
         emptyDescription={`No active appointments on ${formatDate(dateStr)}.`}
         onRetry={() => schedule.refetch()}
         emptyAction={
-          <Link to={path('/appointments/book')} className="btn-primary btn-sm">
-            Book appointment
-          </Link>
+          showManualBooking ? (
+            <Link to={path('/appointments/book')} className="btn-primary btn-sm">
+              Book appointment
+            </Link>
+          ) : null
         }
       >
         <div className="space-y-3">

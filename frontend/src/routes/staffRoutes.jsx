@@ -1,4 +1,4 @@
-import { Route } from 'react-router-dom';
+import { Navigate, Route } from 'react-router-dom';
 import StaffLayout from '../layouts/StaffLayout';
 import StaffDashboardPage from '../pages/dashboard/StaffDashboardPage';
 import PatientListPage from '../pages/patients/PatientListPage';
@@ -81,9 +81,16 @@ function staffPageRoutes(prefix) {
         <Route path={`${prefix}/waiting-list`} element={<ReceptionistWaitingListPage />} />
       </Route>
 
-      <Route element={<PermissionRoute permission="appointments.create" />}>
-        <Route path={`${prefix}/appointments/book`} element={<ReceptionistBookPage />} />
-      </Route>
+      {prefix === '/admin' ? (
+        <Route
+          path={`${prefix}/appointments/book`}
+          element={<Navigate to="/unauthorized" replace />}
+        />
+      ) : (
+        <Route element={<PermissionRoute permission="appointments.create" />}>
+          <Route path={`${prefix}/appointments/book`} element={<ReceptionistBookPage />} />
+        </Route>
+      )}
 
       <Route element={<PermissionRoute permission="billing.view" />}>
         <Route path={`${prefix}/billing`} element={<ReceptionistBillingPage />} />
