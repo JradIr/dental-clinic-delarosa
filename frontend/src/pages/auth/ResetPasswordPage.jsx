@@ -3,7 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import { authService } from '../../services';
 import { APP_NAME } from '../../utils/constants';
-import { passwordWhitespaceError } from '../../utils/namePassword';
+import PasswordRules from '../../components/common/PasswordRules';
+import { passwordRequirementsError, passwordWhitespaceError } from '../../utils/namePassword';
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -28,11 +29,11 @@ export default function ResetPasswordPage() {
       setError('Invalid reset link. Request a new one.');
       return;
     }
-    const spaceError =
-      passwordWhitespaceError(form.new_password) ||
+    const ruleError =
+      passwordRequirementsError(form.new_password) ||
       passwordWhitespaceError(form.new_password_confirm);
-    if (spaceError) {
-      setError(spaceError);
+    if (ruleError) {
+      setError(ruleError);
       return;
     }
     setLoading(true);
@@ -58,9 +59,7 @@ export default function ResetPasswordPage() {
           <label className="label">
             New password
             <input className="input" name="new_password" type="password" value={form.new_password} onChange={handleChange} required />
-            {passwordWhitespaceError(form.new_password) ? (
-              <span className="mt-1 block text-xs text-red-600">{passwordWhitespaceError(form.new_password)}</span>
-            ) : null}
+            <PasswordRules password={form.new_password} />
           </label>
           <label className="label">
             Confirm new password

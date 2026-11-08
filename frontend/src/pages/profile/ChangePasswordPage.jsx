@@ -4,7 +4,8 @@ import ErrorMessage from '../../components/common/ErrorMessage';
 import PageHeader from '../../components/common/PageHeader';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { parseApiError } from '../../utils/formatters';
-import { passwordWhitespaceError } from '../../utils/namePassword';
+import PasswordRules from '../../components/common/PasswordRules';
+import { passwordRequirementsError, passwordWhitespaceError } from '../../utils/namePassword';
 import { useAuth } from '../../hooks/useAuth';
 
 export default function ChangePasswordPage() {
@@ -26,11 +27,11 @@ export default function ChangePasswordPage() {
     e.preventDefault();
     setError('');
     setMessage('');
-    const spaceError =
-      passwordWhitespaceError(form.new_password) ||
+    const ruleError =
+      passwordRequirementsError(form.new_password) ||
       passwordWhitespaceError(form.new_password_confirm);
-    if (spaceError) {
-      setError(spaceError);
+    if (ruleError) {
+      setError(ruleError);
       return;
     }
     try {
@@ -61,7 +62,8 @@ export default function ChangePasswordPage() {
                 onChange={handleChange}
                 required
               />
-              {spaceError ? (
+              {field === 'new_password' ? <PasswordRules password={form.new_password} /> : null}
+              {spaceError && field !== 'new_password' ? (
                 <span className="mt-1 block text-xs text-red-600">{spaceError}</span>
               ) : null}
             </label>

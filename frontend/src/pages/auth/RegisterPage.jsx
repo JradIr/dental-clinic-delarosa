@@ -11,7 +11,8 @@ import Toast from '../../components/common/Toast';
 import { useAuth } from '../../hooks/useAuth';
 import { authService } from '../../services';
 import { parseApiError } from '../../utils/formatters';
-import { NAME_MAX_LENGTH, passwordWhitespaceError, personNameError } from '../../utils/namePassword';
+import PasswordRules from '../../components/common/PasswordRules';
+import { NAME_MAX_LENGTH, passwordRequirementsError, passwordWhitespaceError, personNameError } from '../../utils/namePassword';
 
 const OTP_SECONDS = 10 * 60;
 const RESEND_SECONDS = 60;
@@ -88,7 +89,13 @@ export default function RegisterPage() {
     if (form.password !== form.password_confirm) {
       return;
     }
-    if (firstNameError || lastNameError || passwordSpaceError || confirmSpaceError) {
+    if (
+      firstNameError ||
+      lastNameError ||
+      passwordSpaceError ||
+      confirmSpaceError ||
+      passwordRequirementsError(form.password)
+    ) {
       return;
     }
 
@@ -269,6 +276,7 @@ export default function RegisterPage() {
                     {passwordSpaceError}
                   </p>
                 ) : null}
+                <PasswordRules password={form.password} />
               </div>
 
               <div className="patient-auth-field">
