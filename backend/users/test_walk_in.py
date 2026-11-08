@@ -130,7 +130,7 @@ class WalkInPatientAPITestCase(APITestCase):
                 "patient_id": patient_id,
                 "appointment_date": tomorrow.isoformat(),
                 "start_time": start_time,
-                "procedure_ids": [self.procedure.id],
+                "procedure_ids": [Procedure.objects.get(slug="cleaning").id],
                 "booking_type": "pencil",
                 "booking_source": "walk_in",
             },

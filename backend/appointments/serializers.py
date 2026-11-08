@@ -14,6 +14,12 @@ from notifications.services import notify_cash_pencil_booking
 from users.models import Role, User
 from users.patient_account import patient_booking_profile_incomplete_message
 
+from .braces_schedule import (
+    attach_braces_schedule,
+    braces_booking_total,
+    braces_procedure_in,
+)
+from .models import Appointment, BracesPlanVisit, Procedure, ProcedurePackage, WaitingListEntry
 from .durations import scheduled_duration_minutes
 from .models import Appointment, Procedure, ProcedurePackage, WaitingListEntry
 from .services import (
@@ -42,6 +48,7 @@ class ProcedureSerializer(serializers.ModelSerializer):
             "duration_minutes",
             "duration_hours",
             "price",
+            "initial_payment",
         ]
 
     def get_duration_hours(self, obj):
@@ -109,6 +116,44 @@ def _validate_dentist_user(user_id):
     return user
 
 
+class BracesScheduleSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    orthodontics_price = serializers.DecimalField(max_digits=10, decimal_places=2)
+    initial_payment = serializers.DecimalField(max_digits=10, decimal_places=2)
+    booked = serializers.SerializerMethodField()
+    skipped = serializers.SerializerMethodField()
+
+    def get_booked(self, plan):
+        rows = []
+        for visit in plan.visits.all():
+            if visit.status != BracesPlanVisit.Status.BOOKED or not visit.visit_date:
+                continue
+            start = None
+            if visit.appointment_id and visit.appointment.start_time:
+                start = visit.appointment.start_time.strftime("%H:%M")
+            rows.append(
+                {
+                    "date": visit.visit_date.isoformat(),
+                    "appointment_id": visit.appointment_id,
+                    "start_time": start,
+                }
+            )
+        return rows
+
+    def get_skipped(self, plan):
+        rows = []
+        for visit in plan.visits.all():
+            if visit.status != BracesPlanVisit.Status.SKIPPED:
+                continue
+            rows.append(
+                {
+                    "date": visit.visit_date.isoformat() if visit.visit_date else None,
+                    "reason": visit.skip_reason,
+                }
+            )
+        return rows
+
+
 class AppointmentSerializer(serializers.ModelSerializer):
     procedures = ProcedureSerializer(many=True, read_only=True)
     procedure_ids = serializers.PrimaryKeyRelatedField(
@@ -121,6 +166,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
     dentist = AppointmentUserSummarySerializer(read_only=True)
     is_active = serializers.BooleanField(read_only=True)
     cancellation_reason_label = serializers.SerializerMethodField()
+    braces_schedule = serializers.SerializerMethodField()
     cash_awaiting_confirmation = serializers.SerializerMethodField()
 
     class Meta:
@@ -145,6 +191,8 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "cancellation_details",
             "cancellation_reason_label",
             "is_active",
+            "series_role",
+            "braces_schedule",
             "cash_awaiting_confirmation",
             "created_at",
         ]
@@ -158,6 +206,8 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "cancellation_fee",
             "cancellation_reason",
             "cancellation_details",
+            "series_role",
+            "braces_schedule",
             "created_at",
         ]
 
@@ -166,6 +216,11 @@ class AppointmentSerializer(serializers.ModelSerializer):
             return ""
         return obj.get_cancellation_reason_display()
 
+    def get_braces_schedule(self, obj):
+        plan = getattr(obj, "braces_plan", None)
+        if plan is None:
+            return None
+        return BracesScheduleSerializer(plan).data
     def get_cash_awaiting_confirmation(self, obj):
         billing = getattr(obj, "billing", None)
         if billing is None:
@@ -319,7 +374,11 @@ class AppointmentCreateSerializer(serializers.Serializer):
         )
         attrs["procedures"] = procedures
         attrs["total_duration_minutes"] = duration
-        attrs["total_amount"] = resolved["total_amount"]
+        attrs["total_amount"] = braces_booking_total(
+            procedures,
+            resolved["total_amount"],
+            package=resolved.get("package"),
+        )
         attrs["end_time"] = end_dt.time()
         return attrs
 
@@ -382,12 +441,16 @@ class AppointmentCreateSerializer(serializers.Serializer):
         BillingRecord.objects.create(
             patient=user,
             appointment=appointment,
+            description=(
+                "Braces initial payment" if braces_procedure_in(procedures) else ""
+            ),
             total_amount=total_amount,
             amount_paid=0,
             payment_method=(
                 BillingRecord.PaymentMethod.CASH if pay_cash else ""
             ),
         )
+        attach_braces_schedule(appointment, procedures)
 
         from .braces_schedule import attach_braces_schedule
 

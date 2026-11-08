@@ -11,10 +11,12 @@ import GcashPayModal from '../../components/payments/GcashPayModal';
 import CancelAppointmentModal from '../../components/patient/CancelAppointmentModal';
 import CashClinicConfirmModal from '../../components/patient/CashClinicConfirmModal';
 import { CardListSkeleton } from '../../components/patient/PatientSkeletons';
+import BracesSchedulePanel from '../../components/appointments/BracesSchedulePanel';
 import {
   useAppointments,
   useClinicInfo,
   useCancelAppointment,
+  useMyBracesPlans,
   useRescheduleAppointment,
   useSlots,
 } from '../../hooks/useAppointments';
@@ -48,6 +50,7 @@ export default function PatientAppointmentsPage() {
 
   const active = useAppointments('active');
   const history = useAppointments('history');
+  const bracesPlans = useMyBracesPlans();
   const billing = useBilling();
   const clinic = useClinicInfo();
 
@@ -120,6 +123,8 @@ export default function PatientAppointmentsPage() {
   };
 
   const currentData = tab === 'active' ? active : history;
+  const visibleActive = (active.data || []).filter((appt) => appt.series_role !== 'braces_monthly');
+  const visibleRows = tab === 'active' ? visibleActive : history.data || [];
   const isLoading = active.isLoading || history.isLoading;
   const isError = active.isError || history.isError;
 
@@ -145,6 +150,8 @@ export default function PatientAppointmentsPage() {
         </div>
       )}
 
+      <BracesSchedulePanel plans={bracesPlans.data} />
+
       <section>
         <div className="patient-tabs" role="tablist" aria-label="Appointment lists">
           {['active', 'history'].map((t) => (
@@ -166,7 +173,7 @@ export default function PatientAppointmentsPage() {
             isLoading={isLoading}
             isError={isError}
             error={currentData.error}
-            isEmpty={!(currentData.data || []).length}
+            isEmpty={!visibleRows.length}
             emptyTitle={tab === 'active' ? 'No active appointments' : 'No appointment history'}
             emptyDescription={
               tab === 'active'
@@ -185,7 +192,7 @@ export default function PatientAppointmentsPage() {
           >
         {tab === 'active' ? (
           <div className="patient-record-list">
-            {(active.data || []).map((appt) => (
+            {visibleActive.map((appt) => (
               <div key={appt.id}>
                 <AppointmentCard
                   appointment={appt}

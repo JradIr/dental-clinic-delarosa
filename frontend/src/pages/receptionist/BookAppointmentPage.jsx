@@ -16,6 +16,7 @@ import { staffAppointmentsService } from '../../services';
 import { useDentistDirectory } from '../../hooks/useDentists';
 import DentistDirectoryPanel from '../../components/dentists/DentistDirectoryPanel';
 import AppointmentParticipants from '../../components/appointments/AppointmentParticipants';
+import { formatBracesBookingMessage } from '../../utils/patientBooking';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 import PatientSearchResults from '../../components/staff/PatientSearchResults';
 import { parseApiDate, toApiDate } from '../../utils/clinicDates';
@@ -124,7 +125,7 @@ export default function BookAppointmentPage() {
       return;
     }
     try {
-      await createMutation.mutateAsync({
+      const response = await createMutation.mutateAsync({
         patient_id: Number(patientId),
         appointment_date: toApiDate(displayDate),
         start_time: startTime,
@@ -134,9 +135,13 @@ export default function BookAppointmentPage() {
         dentist_id: preferredDentist?.user_id ?? null,
         notes,
       });
+      const bracesNote = formatBracesBookingMessage(response.data?.braces_schedule);
       navigate(path('/appointments'), {
         replace: true,
         state: {
+          message: bracesNote
+            ? `${bracesNote} Appointment booked.`
+            : 'Appointment booked successfully.',
           message:
             bookingType === 'paid'
               ? 'Cash booking is a pencil hold until a receptionist or dentist confirms it.'

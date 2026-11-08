@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     AppointmentCancelView,
     AppointmentDetailView,
+    BracesPlanListView,
     AppointmentListCreateView,
     AppointmentRescheduleView,
     AvailableSlotsView,
@@ -16,6 +17,7 @@ from .views import (
 from .views_staff import (
     StaffAppointmentCancelView,
     StaffAppointmentDetailView,
+    StaffBracesPlanListView,
     StaffConfirmCashView,
     StaffAppointmentListCreateView,
     StaffAppointmentRescheduleView,
@@ -36,6 +38,7 @@ urlpatterns = [
     path("slots/", AvailableSlotsView.as_view(), name="slots"),
     path("slots/compatible/", CompatibleSlotsView.as_view(), name="slots-compatible"),
     # Staff routes (must precede <int:pk>/ patterns)
+    path("staff/braces-plans/", StaffBracesPlanListView.as_view(), name="staff-braces-plans"),
     path("staff/schedule/", StaffScheduleView.as_view(), name="staff-schedule"),
     path("staff/slots/", StaffAvailableSlotsView.as_view(), name="staff-slots"),
     path(
@@ -68,6 +71,7 @@ urlpatterns = [
         name="staff-waiting-list-deactivate",
     ),
     # Patient routes
+    path("braces-plans/", BracesPlanListView.as_view(), name="braces-plans"),
     path("", AppointmentListCreateView.as_view(), name="list-create"),
     path("<int:pk>/", AppointmentDetailView.as_view(), name="detail"),
     path("<int:pk>/cancel/", AppointmentCancelView.as_view(), name="cancel"),

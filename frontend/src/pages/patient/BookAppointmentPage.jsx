@@ -22,7 +22,11 @@ import { useAuth } from '../../hooks/useAuth';
 import { parseApiDate, toApiDate } from '../../utils/clinicDates';
 import { parseApiError } from '../../utils/formatters';
 import { isBookingBlocked, needsProfileCompletion } from '../../utils/patientDemographics';
-import { formatBookingSuccessMessage, getUpcomingBookingBlock } from '../../utils/patientBooking';
+import {
+  formatBookingSuccessMessage,
+  formatBracesBookingMessage,
+  getUpcomingBookingBlock,
+} from '../../utils/patientBooking';
 
 export default function BookAppointmentPage() {
   const navigate = useNavigate();
@@ -107,10 +111,14 @@ export default function BookAppointmentPage() {
       } else {
         payload.procedure_ids = selectedProcedures;
       }
-      await createMutation.mutateAsync(payload);
+      const response = await createMutation.mutateAsync(payload);
+      const bracesNote = formatBracesBookingMessage(response.data?.braces_schedule);
       navigate('/patient/appointments', {
         replace: true,
         state: {
+          message: bracesNote
+            ? `${bracesNote} ${formatBookingSuccessMessage(pencilHours)}`
+            : formatBookingSuccessMessage(pencilHours),
           message:
             paymentMethod === 'cash'
               ? 'Cash booking is a pencil hold until a receptionist or dentist confirms it. You can cancel only when the visit is at least 24 hours away.'

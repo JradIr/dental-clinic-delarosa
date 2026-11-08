@@ -82,6 +82,16 @@ export function useWaitingList() {
   });
 }
 
+export function useMyBracesPlans() {
+  return useQuery({
+    queryKey: QUERY_KEYS.bracesPlans(),
+    queryFn: async () => {
+      const { data } = await appointmentsService.listBracesPlans();
+      return data;
+    },
+  });
+}
+
 export function useCreateAppointment() {
   const queryClient = useQueryClient();
   return useMutation({

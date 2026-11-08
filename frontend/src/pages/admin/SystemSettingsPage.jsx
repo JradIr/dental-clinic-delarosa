@@ -252,7 +252,14 @@ export default function SystemSettingsPage() {
     { key: 'name', label: 'Name' },
     { key: 'category', label: 'Category' },
     { key: 'duration_minutes', label: 'Duration (min)' },
-    { key: 'price', label: 'Price', render: (r) => formatPrice(r.price) },
+    {
+      key: 'price',
+      label: 'Price',
+      render: (r) =>
+        r.initial_payment != null && r.initial_payment !== ''
+          ? `${formatPrice(r.price)} · initial ${formatPrice(r.initial_payment)}`
+          : formatPrice(r.price),
+    },
     {
       key: 'active',
       label: 'Active',

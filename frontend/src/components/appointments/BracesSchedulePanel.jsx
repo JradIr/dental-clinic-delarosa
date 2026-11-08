@@ -1,0 +1,55 @@
+import { formatDate, formatPrice, formatTime } from '../../utils/formatters';
+
+export default function BracesSchedulePanel({ plans }) {
+  if (!plans?.length) return null;
+
+  return (
+    <section className="card mb-6 space-y-5">
+      <div>
+        <h2 className="text-section-title">Braces history</h2>
+        <p className="text-body text-clinic-subtle">
+          Monthly visits reserved from the first booking through three years.
+        </p>
+      </div>
+      {plans.map((plan) => (
+        <div key={plan.id} className="space-y-3">
+          <p className="text-sm text-clinic-body">
+            Orthodontics price <strong>{formatPrice(plan.orthodontics_price)}</strong>
+            {' · '}
+            Initial payment <strong>{formatPrice(plan.initial_payment)}</strong>
+          </p>
+          <div>
+            <h3 className="text-sm font-semibold text-clinic-heading">
+              Booked ({plan.booked?.length || 0})
+            </h3>
+            <ul className="mt-1 space-y-1 text-sm text-clinic-body">
+              {(plan.booked || []).map((row) => (
+                <li key={`${plan.id}-booked-${row.date}`}>
+                  {formatDate(row.date)}
+                  {row.start_time ? ` · ${formatTime(row.start_time)}` : ''}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-clinic-heading">
+              Skipped ({plan.skipped?.length || 0})
+            </h3>
+            {plan.skipped?.length ? (
+              <ul className="mt-1 space-y-1 text-sm text-clinic-body">
+                {plan.skipped.map((row) => (
+                  <li key={`${plan.id}-skipped-${row.date || row.reason}`}>
+                    {row.date ? `${formatDate(row.date)} — ` : ''}
+                    {row.reason}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-sm text-clinic-subtle">No months skipped.</p>
+            )}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}

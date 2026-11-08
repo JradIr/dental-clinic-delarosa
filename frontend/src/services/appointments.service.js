@@ -24,6 +24,8 @@ export const appointmentsService = {
 
   list: (params) => httpClient.get('/appointments/', { params }),
 
+  listBracesPlans: () => httpClient.get('/appointments/braces-plans/'),
+
   get: (id) => httpClient.get(`/appointments/${id}/`),
 
   create: (data) => httpClient.post('/appointments/', data),
