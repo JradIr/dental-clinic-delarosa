@@ -21,8 +21,11 @@ export default function WaitingListPanel({ entries, onLeave, leavingId }) {
             >
               <div>
                 <p className="font-medium text-clinic-heading">
-                  {entry.preferred_date ? formatDate(entry.preferred_date) : 'Any date'}
-                  {entry.preferred_start_time ? ` · ${formatTime(entry.preferred_start_time)}` : ''}
+                  {entry.preferred_date ? formatDate(entry.preferred_date) : '—'}
+                  {' · '}
+                  {entry.preferred_start_time
+                    ? formatTime(entry.preferred_start_time)
+                    : '—'}
                 </p>
                 <p className="mt-0.5 text-clinic-subtle">
                   Joined {new Date(entry.created_at).toLocaleDateString()}

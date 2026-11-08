@@ -91,7 +91,7 @@ export default function BookAppointmentPage() {
     setSelectedDate(null);
   };
 
-  const handleBook = async (bookingType, startTime) => {
+  const handleBook = async (bookingType, startTime, paymentMethod = 'gcash') => {
     setError('');
     if (!displayDate || !startTime || (!selectedPackageId && selectedProcedures.length === 0)) {
       setError('Please select a service, date, and time.');
@@ -102,6 +102,7 @@ export default function BookAppointmentPage() {
         appointment_date: toApiDate(displayDate),
         start_time: startTime,
         booking_type: bookingType,
+        payment_method: paymentMethod,
         dentist_id: preferredDentist?.user_id ?? null,
         notes,
       };
@@ -118,6 +119,10 @@ export default function BookAppointmentPage() {
           message: bracesNote
             ? `${bracesNote} ${formatBookingSuccessMessage(pencilHours)}`
             : formatBookingSuccessMessage(pencilHours),
+          message:
+            paymentMethod === 'cash'
+              ? 'Cash booking is a pencil hold until a receptionist or dentist confirms it. You can cancel only when the visit is at least 24 hours away.'
+              : formatBookingSuccessMessage(pencilHours),
         },
       });
     } catch (err) {

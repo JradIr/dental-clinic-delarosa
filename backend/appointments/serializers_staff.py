@@ -126,7 +126,17 @@ class StaffAppointmentUpdateSerializer(serializers.ModelSerializer):
             old_status != instance.status
             and instance.status == Appointment.Status.CONFIRMED
         ):
-            notify_appointment_confirmed(instance)
+            from billing.payment_services import confirm_cash_hold
+
+            billing = getattr(instance, "billing", None)
+            if (
+                billing is not None
+                and billing.payment_method == "cash"
+                and (billing.amount_paid or 0) <= 0
+            ):
+                confirm_cash_hold(instance)
+            else:
+                notify_appointment_confirmed(instance)
         if (
             old_status != instance.status
             and instance.status == Appointment.Status.NO_SHOW

@@ -17,6 +17,7 @@ export default function StaffAppointmentCard({
   onNoShow,
   noShowFee,
   onCancel,
+  onConfirmCash,
   onReschedule,
   onRescheduleSuccess,
   onRescheduleCancel,
@@ -62,6 +63,16 @@ export default function StaffAppointmentCard({
 
       {canAct && (
         <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
+          {appointment.cash_awaiting_confirmation && onConfirmCash && (
+            <button
+              type="button"
+              className="btn-primary btn-sm"
+              disabled={updating}
+              onClick={() => onConfirmCash(appointment.id)}
+            >
+              Confirm cash
+            </button>
+          )}
           {(allowComplete && appointment.can_complete) || appointment.can_mark_no_show ? (
             <VisitOutcomeButtons
               onComplete={() => onComplete(appointment.id)}

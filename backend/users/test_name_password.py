@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.test import SimpleTestCase, override_settings
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
@@ -13,8 +14,20 @@ from users.name_password import (
     NAME_LENGTH_ERROR,
     NAME_LETTERS_ERROR,
     PASSWORD_SPACE_ERROR,
+    PASSWORD_SYMBOL_ERROR,
+    PasswordComplexityValidator,
     validate_person_name,
 )
+
+
+class PasswordComplexityRuleTests(SimpleTestCase):
+    def test_missing_symbol_is_rejected(self):
+        with self.assertRaises(DjangoValidationError) as ctx:
+            PasswordComplexityValidator().validate("ClinicVisit1")
+        self.assertIn(PASSWORD_SYMBOL_ERROR, ctx.exception.messages)
+
+    def test_complete_password_is_accepted(self):
+        PasswordComplexityValidator().validate("TestPass123!")
 
 
 class PersonNameRuleTests(SimpleTestCase):
@@ -75,6 +88,22 @@ class NamePasswordAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
         user = User.objects.get(email="delarosa@test.com")
         self.assertEqual(user.last_name, "Dela Rosa")
+
+    def test_password_without_symbol_is_rejected_on_register(self):
+        response = self.client.post(
+            "/api/users/register/",
+            {
+                "email": "weakpass@test.com",
+                "first_name": "Pat",
+                "last_name": "Ient",
+                "password": "ClinicVisit1",
+                "password_confirm": "ClinicVisit1",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn(PASSWORD_SYMBOL_ERROR, str(response.data))
+        self.assertFalse(User.objects.filter(email="weakpass@test.com").exists())
 
     def test_password_with_space_is_rejected_on_register(self):
         response = self.client.post(

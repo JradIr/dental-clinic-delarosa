@@ -28,7 +28,9 @@ function ToothRow({ label, teeth, markings, onChange, readOnly }) {
             ) : (
               <select
                 className="input h-8 w-14 px-1 py-0 text-xs"
-                value={markings[tooth] || ''}
+                aria-label={`Symbol for tooth ${tooth}`}
+                title={TOOTH_LEGEND[markings[tooth]] || 'No symbol'}
+                value={LEGEND_CODES.includes(markings[tooth]) ? markings[tooth] : ''}
                 onChange={(e) => onChange(tooth, e.target.value)}
               >
                 <option value="">—</option>
@@ -153,34 +155,36 @@ export default function DentalChartPanel({ patientId, canEdit, onMessage, onErro
               )}
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-2">
-              <div className="clinical-muted-surface space-y-3 rounded-lg border p-3">
-                <p className="text-sm font-medium text-clinic-heading">Permanent teeth</p>
-                <ToothRow label="Upper right" teeth={PERMANENT_TEETH.upper_right} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
-                <ToothRow label="Upper left" teeth={PERMANENT_TEETH.upper_left} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
-                <ToothRow label="Lower left" teeth={PERMANENT_TEETH.lower_left} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
-                <ToothRow label="Lower right" teeth={PERMANENT_TEETH.lower_right} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
+            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_220px]">
+              <div className="grid gap-4 lg:grid-cols-2">
+                <div className="clinical-muted-surface space-y-3 rounded-lg border p-3">
+                  <p className="text-sm font-medium text-clinic-heading">Permanent teeth</p>
+                  <ToothRow label="Upper right" teeth={PERMANENT_TEETH.upper_right} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
+                  <ToothRow label="Upper left" teeth={PERMANENT_TEETH.upper_left} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
+                  <ToothRow label="Lower left" teeth={PERMANENT_TEETH.lower_left} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
+                  <ToothRow label="Lower right" teeth={PERMANENT_TEETH.lower_right} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
+                </div>
+                <div className="clinical-muted-surface space-y-3 rounded-lg border p-3">
+                  <p className="text-sm font-medium text-clinic-heading">Primary (temporary) teeth</p>
+                  <ToothRow label="Upper right" teeth={PRIMARY_TEETH.upper_right} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
+                  <ToothRow label="Upper left" teeth={PRIMARY_TEETH.upper_left} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
+                  <ToothRow label="Lower left" teeth={PRIMARY_TEETH.lower_left} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
+                  <ToothRow label="Lower right" teeth={PRIMARY_TEETH.lower_right} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
+                </div>
               </div>
-              <div className="clinical-muted-surface space-y-3 rounded-lg border p-3">
-                <p className="text-sm font-medium text-clinic-heading">Primary (temporary) teeth</p>
-                <ToothRow label="Upper right" teeth={PRIMARY_TEETH.upper_right} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
-                <ToothRow label="Upper left" teeth={PRIMARY_TEETH.upper_left} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
-                <ToothRow label="Lower left" teeth={PRIMARY_TEETH.lower_left} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
-                <ToothRow label="Lower right" teeth={PRIMARY_TEETH.lower_right} markings={data.tooth_markings} onChange={setMarking} readOnly={!canEdit} />
-              </div>
-            </div>
 
-            <details className="clinical-muted-surface rounded-lg border p-3">
-              <summary className="cursor-pointer text-sm font-semibold text-clinic-heading">Legend</summary>
-              <dl className="mt-3 grid gap-1 text-xs sm:grid-cols-2 lg:grid-cols-3">
-                {Object.entries(TOOTH_LEGEND).map(([code, label]) => (
-                  <div key={code} className="flex gap-2">
-                    <dt className="font-bold text-clinic-heading">{code}</dt>
-                    <dd className="text-clinic-body">{label}</dd>
-                  </div>
-                ))}
-              </dl>
-            </details>
+              <aside className="clinical-muted-surface rounded-lg border p-3" aria-label="Chart symbol legend">
+                <p className="text-sm font-semibold text-clinic-heading">Legend</p>
+                <dl className="mt-3 space-y-1 text-xs">
+                  {Object.entries(TOOTH_LEGEND).map(([code, label]) => (
+                    <div key={code} className="flex gap-2">
+                      <dt className="w-8 shrink-0 font-bold text-clinic-heading">{code}</dt>
+                      <dd className="text-clinic-body">{label}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </aside>
+            </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <ScreeningGroup title="Periodontal screening" options={PERIODONTAL_OPTIONS} values={data.periodontal} onToggle={(k) => toggleScreen('periodontal', k)} readOnly={!canEdit} />

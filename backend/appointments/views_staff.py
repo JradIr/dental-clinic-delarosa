@@ -34,7 +34,7 @@ from .services import (
 
 
 def _staff_appointment_queryset():
-    return Appointment.objects.select_related("patient", "dentist").prefetch_related(
+    return Appointment.objects.select_related("patient", "dentist", "billing").prefetch_related(
         "procedures"
     )
 
@@ -150,6 +150,31 @@ class StaffAppointmentDetailView(StaffPermissionMixin, generics.RetrieveUpdateAP
                     }
                 )
         return Response(StaffAppointmentSerializer(instance, context={"request": request}).data)
+
+
+class StaffConfirmCashView(StaffPermissionMixin, APIView):
+    """Receptionist or dentist confirms a cash pencil hold. Booking does not do this."""
+
+    staff_permissions = {"POST": "appointments.update"}
+
+    def post(self, request, pk):
+        from billing.payment_services import confirm_cash_hold
+
+        try:
+            appointment = _staff_appointment_queryset().get(pk=pk)
+        except Appointment.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        try:
+            with transaction.atomic():
+                confirm_cash_hold(appointment)
+        except ValueError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+
+        appointment = _staff_appointment_queryset().get(pk=pk)
+        return Response(
+            StaffAppointmentSerializer(appointment, context={"request": request}).data
+        )
 
 
 class StaffAppointmentCancelView(StaffPermissionMixin, APIView):

@@ -101,7 +101,6 @@ export const ADMIN_NAV_ITEMS = [
   { path: '/dashboard', label: 'Dashboard', permission: null, section: 'Overview' },
   { path: '/appointments', label: 'Appointments', permission: 'appointments.view', section: 'Scheduling' },
   { path: '/schedule', label: 'Daily Schedule', permission: 'appointments.view', section: 'Scheduling' },
-  { path: '/appointments/book', label: 'Book Appointment', permission: 'appointments.create', section: 'Scheduling' },
   { path: '/waiting-list', label: 'Waiting List', permission: 'appointments.view', section: 'Scheduling' },
   { path: '/patients', label: 'Patient Records', permission: 'patients.view', section: 'Patients' },
   { path: '/dentists', label: 'Dentist Directory', permission: 'dentists.view', section: 'Clinic' },

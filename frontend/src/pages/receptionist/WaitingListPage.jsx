@@ -112,12 +112,13 @@ export default function WaitingListPage() {
     {
       key: 'preferred_date',
       label: 'Preferred date',
-      render: (row) => (row.preferred_date ? formatDate(row.preferred_date) : 'Any'),
+      render: (row) => (row.preferred_date ? formatDate(row.preferred_date) : '—'),
     },
     {
       key: 'preferred_start_time',
       label: 'Preferred time',
-      render: (row) => (row.preferred_start_time ? formatTime(row.preferred_start_time) : 'Any'),
+      render: (row) =>
+        row.preferred_start_time ? formatTime(row.preferred_start_time) : '—',
     },
     {
       key: 'procedures',

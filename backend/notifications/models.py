@@ -12,6 +12,9 @@ class Notification(models.Model):
         PAYMENT_APPROVED = "payment_approved", "Payment approved"
         PAYMENT_REJECTED = "payment_rejected", "Payment rejected"
         PATIENT_CANCELLED = "patient_cancelled_appointment", "Patient cancelled appointment"
+        CASH_BOOKING = "cash_booking", "Cash booking created"
+        CASH_CONFIRMED = "cash_confirmed", "Cash confirmed"
+        CANCELLATION_REJECTED = "cancellation_rejected", "Cancellation rejected"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
