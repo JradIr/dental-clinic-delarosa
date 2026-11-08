@@ -78,13 +78,13 @@ export function WaitingListMobileCard({
         <div>
           <dt className="text-clinic-subtle">Preferred date</dt>
           <dd className="font-medium text-clinic-heading">
-            {row.preferred_date ? formatDate(row.preferred_date) : 'Any'}
+            {row.preferred_date ? formatDate(row.preferred_date) : '—'}
           </dd>
         </div>
         <div>
           <dt className="text-clinic-subtle">Preferred time</dt>
           <dd className="font-medium text-clinic-heading">
-            {row.preferred_start_time ? formatTime(row.preferred_start_time) : 'Any'}
+            {row.preferred_start_time ? formatTime(row.preferred_start_time) : '—'}
           </dd>
         </div>
         <div>

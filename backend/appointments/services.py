@@ -309,6 +309,40 @@ def get_booked_ranges(appointment_date: date):
     return [(a.start_time, a.end_time) for a in appointments]
 
 
+def list_chair_start_times(appointment_date: date, duration_minutes: int):
+    """Clinic start times that fit the visit, including times that are already booked."""
+    if not is_clinic_day(appointment_date) or duration_minutes < 1:
+        return []
+
+    today = timezone.localdate()
+    now = timezone.localtime()
+    times = []
+    current = datetime.combine(appointment_date, get_clinic_open_time())
+    end_of_day = datetime.combine(appointment_date, get_clinic_close_time())
+
+    while current + timedelta(minutes=duration_minutes) <= end_of_day:
+        slot_start = current.time()
+        slot_end = (current + timedelta(minutes=duration_minutes)).time()
+
+        if _overlaps_lunch(slot_start, slot_end):
+            current = datetime.combine(appointment_date, get_lunch_end_time())
+            continue
+
+        if appointment_date == today:
+            slot_dt = _to_datetime(appointment_date, slot_start)
+            if slot_dt <= now:
+                current += timedelta(minutes=SLOT_INTERVAL_MINUTES)
+                continue
+
+        times.append(
+            {
+                "start_time": slot_start.strftime("%H:%M"),
+                "end_time": slot_end.strftime("%H:%M"),
+            }
+        )
+        current += timedelta(minutes=SLOT_INTERVAL_MINUTES)
+
+    return times
 def _align_to_hour_grid(moment: datetime, appointment_date: date) -> datetime:
     """Move a clock time forward onto the clinic open-time hour grid."""
     origin = datetime.combine(appointment_date, get_clinic_open_time())
@@ -408,6 +442,7 @@ def get_slots_meta(appointment_date: date, duration_minutes: int):
         )
     return {
         "slots": slots,
+        "start_times": list_chair_start_times(appointment_date, duration_minutes),
         "daily_full": daily_full,
         "daily_count": get_daily_appointment_count(appointment_date),
         "max_daily_patients": get_max_daily_patients(),
@@ -560,6 +595,7 @@ def find_compatible_slots(procedure_ids, preferred_date=None, scan_days=21, pack
             **base,
             "date": preferred_date.isoformat(),
             "slots": meta["slots"],
+            "start_times": meta["start_times"],
             "daily_full": meta["daily_full"],
             "message": msg,
         }

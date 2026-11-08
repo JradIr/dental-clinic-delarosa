@@ -493,10 +493,13 @@ class WaitingListSerializer(serializers.ModelSerializer):
         preferred_start = attrs.get(
             "preferred_start_time", getattr(self.instance, "preferred_start_time", None)
         )
-        if preferred_start and not preferred_date:
-            raise serializers.ValidationError(
-                {"preferred_start_time": "Pick a preferred date before choosing a time."}
-            )
+        errors = {}
+        if not preferred_date:
+            errors["preferred_date"] = "Choose a preferred date."
+        if not preferred_start:
+            errors["preferred_start_time"] = "Choose a preferred start time."
+        if errors:
+            raise serializers.ValidationError(errors)
         return attrs
 
     def get_is_suggested(self, obj):
