@@ -142,6 +142,33 @@
   color: var(--color-danger);
 }
 
+.password-rules {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.password-rules__item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--color-clinic-subtle, #64748b);
+}
+
+.password-rules__item--met {
+  color: var(--color-success);
+}
+
+.password-rules__mark {
+  width: 0.9rem;
+  flex: none;
+  font-weight: 700;
+}
+
 .patient-auth-input:disabled {
   opacity: 0.6;
   cursor: not-allowed;

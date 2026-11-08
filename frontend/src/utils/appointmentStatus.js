@@ -58,7 +58,7 @@ export function getPatientNextStepHint(
 
   if (PENCIL_STATUSES.has(status) || status === 'pending') {
     if (cashAtClinic) {
-      return 'You will pay the receptionist at the clinic. Your balance stays unpaid until then.';
+      return 'Cash is selected. This stays a pencil hold until a receptionist or dentist confirms it.';
     }
     if (paymentPending) {
       return 'The clinic is reviewing your GCash receipt. You will be notified when it is approved.';

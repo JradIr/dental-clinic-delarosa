@@ -179,6 +179,9 @@ class SecurityHardeningTestCase(APITestCase):
             format="json",
         )
         self.assertEqual(first.status_code, status.HTTP_201_CREATED)
+        Appointment.objects.filter(pk=first.data["id"]).update(
+            appointment_date=timezone.localdate() + timedelta(days=4)
+        )
 
         cancel = self.client.post(
             f"/api/appointments/{first.data['id']}/cancel/",

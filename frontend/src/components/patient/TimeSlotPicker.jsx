@@ -42,7 +42,9 @@ export default function TimeSlotPicker({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="min-w-0 text-sm text-clinic-body">
           Auto-matched · {durationLabel} ·{' '}
-          {showPaidOption ? `${pencilHours}hr hold after booking` : 'GCash payment after booking'}
+          {showPaidOption
+            ? 'Cash stays a pencil hold until the clinic confirms it'
+            : 'Choose Cash or GCash. Cash stays on hold until the clinic confirms it.'}
         </p>
         <button type="button" className="btn-ghost btn-sm shrink-0 self-start sm:self-auto" onClick={onRefresh}>
           ↻ Refresh
@@ -89,7 +91,7 @@ export default function TimeSlotPicker({
                       disabled={booking}
                       onClick={() => onBook('paid', slot.start_time)}
                     >
-                      Book Now (Pay)
+                      Pay with Cash
                     </button>
                     <button
                       type="button"
@@ -106,12 +108,20 @@ export default function TimeSlotPicker({
                       type="button"
                       className="btn-primary min-h-12 w-full px-4 py-3 text-base"
                       disabled={booking}
-                      onClick={() => onBook('pencil', slot.start_time)}
+                      onClick={() => onBook('pencil', slot.start_time, 'cash')}
                     >
-                      Book
+                      Pay with Cash
+                    </button>
+                    <button
+                      type="button"
+                      className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-clinic-heading transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-clinic-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      disabled={booking}
+                      onClick={() => onBook('pencil', slot.start_time, 'gcash')}
+                    >
+                      Pay with GCash
                     </button>
                     <p className="text-center text-xs leading-snug text-clinic-subtle">
-                      Slot is held for {pencilHours} hours until GCash is verified
+                      Cash stays a pencil hold until the clinic confirms it. GCash is verified from your receipt.
                     </p>
                   </div>
                 )}

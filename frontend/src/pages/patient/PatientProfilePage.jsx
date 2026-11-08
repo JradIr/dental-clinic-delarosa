@@ -22,7 +22,8 @@ import {
 } from '../../utils/patientDemographics';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
-import { passwordWhitespaceError, personNameError } from '../../utils/namePassword';
+import PasswordRules from '../../components/common/PasswordRules';
+import { passwordRequirementsError, passwordWhitespaceError, personNameError } from '../../utils/namePassword';
 import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 const TABS = [
@@ -219,11 +220,11 @@ export default function PatientProfilePage() {
       setPasswordError('New passwords do not match.');
       return;
     }
-    const spaceError =
-      passwordWhitespaceError(passwordForm.new_password) ||
+    const ruleError =
+      passwordRequirementsError(passwordForm.new_password) ||
       passwordWhitespaceError(passwordForm.new_password_confirm);
-    if (spaceError) {
-      setPasswordError(spaceError);
+    if (ruleError) {
+      setPasswordError(ruleError);
       return;
     }
     setPasswordSaving(true);
@@ -326,7 +327,10 @@ export default function PatientProfilePage() {
                   required
                   disabled={passwordSaving}
                 />
-                {spaceError ? (
+                {field === 'new_password' ? (
+                  <PasswordRules password={passwordForm.new_password} />
+                ) : null}
+                {spaceError && field !== 'new_password' ? (
                   <span className="mt-1 block text-xs text-red-600">{spaceError}</span>
                 ) : null}
               </label>
