@@ -42,7 +42,8 @@ export default function AppointmentsPage() {
   const [cancelError, setCancelError] = useState('');
   const [message, setMessage] = useState(location.state?.message || '');
   const [error, setError] = useState('');
-  const { path } = useStaffPaths();
+  const { path, basePath } = useStaffPaths();
+  const showManualBooking = basePath !== '/admin';
   const { hasAnyRole } = usePermission();
   const mayCompleteVisit = hasAnyRole([ROLES.ADMIN, ROLES.DENTIST]);
 
@@ -317,9 +318,11 @@ export default function AppointmentsPage() {
         title="Appointments"
         subtitle="Manage all clinic appointments"
         actions={
-          <Link to={path('/appointments/book')} className="btn-primary btn-sm">
-            + Book appointment
-          </Link>
+          showManualBooking ? (
+            <Link to={path('/appointments/book')} className="btn-primary btn-sm">
+              + Book appointment
+            </Link>
+          ) : null
         }
       />
 
