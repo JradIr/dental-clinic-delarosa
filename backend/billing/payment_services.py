@@ -10,6 +10,7 @@ from audit.services import log_audit
 from notifications.services import (
     notify_appointment_cancelled,
     notify_appointment_confirmed,
+    notify_cash_confirmed,
     notify_payment_approved,
     notify_payment_rejected,
     notify_waiting_list_for_freed_slot,
@@ -28,10 +29,47 @@ def confirm_pencil_appointment_if_paid(billing: BillingRecord):
         Appointment.Status.PENDING,
     ):
         appointment.status = Appointment.Status.CONFIRMED
-        appointment.save(update_fields=["status", "updated_at"])
-        notify_appointment_confirmed(appointment)
+        appointment.pencil_expires_at = None
+        appointment.save(update_fields=["status", "pencil_expires_at", "updated_at"])
+        if billing.payment_method == BillingRecord.PaymentMethod.CASH:
+            notify_cash_confirmed(appointment)
+        else:
+            notify_appointment_confirmed(appointment)
         return True
     return False
+
+
+def confirm_cash_hold(appointment):
+    """Collect cash on a pencil hold and confirm the visit. Booking itself never does this."""
+    if appointment.status not in (
+        Appointment.Status.PENDING,
+        Appointment.Status.PENCIL_BOOKED,
+        Appointment.Status.CONFIRMED,
+    ):
+        raise ValueError("This visit cannot be confirmed for cash.")
+
+    billing = (
+        BillingRecord.objects.select_for_update()
+        .filter(appointment=appointment)
+        .first()
+    )
+    if billing is None or billing.payment_method != BillingRecord.PaymentMethod.CASH:
+        raise ValueError("This visit is not a cash booking.")
+    if (
+        appointment.status == Appointment.Status.CONFIRMED
+        and billing.amount_paid >= billing.total_amount
+    ):
+        return appointment
+
+    billing.amount_paid = billing.total_amount
+    billing.payment_method = BillingRecord.PaymentMethod.CASH
+    billing.save()
+    if appointment.status != Appointment.Status.CONFIRMED:
+        confirm_pencil_appointment_if_paid(billing)
+    else:
+        notify_cash_confirmed(appointment)
+    appointment.refresh_from_db()
+    return appointment
 
 
 def commit_cash_clinic_payment(billing: BillingRecord) -> BillingRecord:
@@ -47,7 +85,7 @@ def commit_cash_clinic_payment(billing: BillingRecord) -> BillingRecord:
 
     with transaction.atomic():
         locked = (
-            BillingRecord.objects.select_for_update()
+            BillingRecord.objects.select_for_update(of=("self",))
             .select_related("appointment")
             .get(pk=billing.pk)
         )
