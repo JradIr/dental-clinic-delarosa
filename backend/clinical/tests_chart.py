@@ -54,6 +54,18 @@ class DentalChartAndConsentTests(APITestCase):
         chart = DentalChart.objects.get(patient=self.patient)
         self.assertEqual(chart.tooth_markings["11"], "D")
 
+    def test_unknown_tooth_symbol_is_rejected(self):
+        self._login("chart-dentist@test.com")
+        response = self.client.patch(
+            f"/api/patients/{self.patient.id}/dental-chart/",
+            {"tooth_markings": {"11": "ZZZ"}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("tooth_markings", response.data)
+        chart = DentalChart.objects.get(patient=self.patient)
+        self.assertNotIn("11", chart.tooth_markings)
+
     def test_patient_signs_informed_consent(self):
         self._login("chart-patient@test.com")
         response = self.client.post(

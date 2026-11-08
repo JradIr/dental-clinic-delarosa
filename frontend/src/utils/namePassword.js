@@ -21,3 +21,26 @@ export function passwordWhitespaceError(value) {
   if (value == null || value === '') return '';
   return /\s/.test(value) ? PASSWORD_SPACE_ERROR : '';
 }
+
+export const PASSWORD_RULES = [
+  { id: 'length', label: 'At least 8 characters', test: (value) => value.length >= 8 },
+  { id: 'upper', label: 'One capital letter', test: (value) => /[A-Z]/.test(value) },
+  { id: 'lower', label: 'One lowercase letter', test: (value) => /[a-z]/.test(value) },
+  { id: 'number', label: 'One number', test: (value) => /\d/.test(value) },
+  { id: 'symbol', label: 'One symbol', test: (value) => /[^A-Za-z0-9\s]/.test(value) },
+  { id: 'spaces', label: 'No spaces', test: (value) => value.length > 0 && !/\s/.test(value) },
+];
+
+export function passwordRuleStates(value) {
+  const text = String(value ?? '');
+  return PASSWORD_RULES.map((rule) => ({
+    id: rule.id,
+    label: rule.label,
+    met: rule.test(text),
+  }));
+}
+
+export function passwordRequirementsError(value) {
+  if (passwordRuleStates(value).every((rule) => rule.met)) return '';
+  return 'Use 8 characters with a capital letter, a lowercase letter, a number, a symbol, and no spaces.';
+}

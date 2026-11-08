@@ -15,9 +15,10 @@ from .clinic_config import (
     get_max_daily_patients,
     get_no_show_fee,
 )
+from .durations import SLOT_GRID_MINUTES, scheduled_duration_minutes
 from .models import Appointment, Procedure
 
-SLOT_INTERVAL_MINUTES = 30
+SLOT_INTERVAL_MINUTES = SLOT_GRID_MINUTES
 COMPLETION_GRACE_MINUTES = 30
 
 ACTIVE_STATUSES = Appointment.ACTIVE_STATUSES
@@ -103,6 +104,10 @@ def _as_clock(value):
 
 
 def _times_overlap(start_a: time, end_a: time, start_b: time, end_b: time) -> bool:
+    """True when two visits share any minute of the chair.
+
+    A visit that ends at the same minute the next one starts does not overlap.
+    """
     start_a = _as_clock(start_a)
     end_a = _as_clock(end_a)
     start_b = _as_clock(start_b)
@@ -304,6 +309,17 @@ def get_booked_ranges(appointment_date: date):
     return [(a.start_time, a.end_time) for a in appointments]
 
 
+def _align_to_hour_grid(moment: datetime, appointment_date: date) -> datetime:
+    """Move a clock time forward onto the clinic open-time hour grid."""
+    origin = datetime.combine(appointment_date, get_clinic_open_time())
+    step = timedelta(minutes=SLOT_INTERVAL_MINUTES)
+    if moment <= origin:
+        return origin
+    elapsed = moment - origin
+    steps = (elapsed + step - timedelta(microseconds=1)) // step
+    return origin + (steps * step)
+
+
 def generate_time_slots(appointment_date: date, duration_minutes: int):
     if not is_clinic_day(appointment_date):
         return []
@@ -316,15 +332,27 @@ def generate_time_slots(appointment_date: date, duration_minutes: int):
     booked = get_booked_ranges(appointment_date)
     slots = []
 
-    current = datetime.combine(appointment_date, get_clinic_open_time())
+    current = _align_to_hour_grid(
+        datetime.combine(appointment_date, get_clinic_open_time()),
+        appointment_date,
+    )
     end_of_day = datetime.combine(appointment_date, get_clinic_close_time())
 
     while current + timedelta(minutes=duration_minutes) <= end_of_day:
+        aligned = _align_to_hour_grid(current, appointment_date)
+        if aligned != current:
+            current = aligned
+            continue
+
         slot_start = current.time()
         slot_end = (current + timedelta(minutes=duration_minutes)).time()
 
         if _overlaps_lunch(slot_start, slot_end):
-            current = datetime.combine(appointment_date, get_lunch_end_time())
+            lunch_end = datetime.combine(appointment_date, get_lunch_end_time())
+            nxt = _align_to_hour_grid(lunch_end, appointment_date)
+            if nxt <= current:
+                nxt = current + timedelta(minutes=SLOT_INTERVAL_MINUTES)
+            current = nxt
             continue
 
         if appointment_date == today:
@@ -389,6 +417,16 @@ def get_slots_meta(appointment_date: date, duration_minutes: int):
     }
 
 
+def hours_until_appointment(appointment) -> float:
+    appt_dt = _to_datetime(appointment.appointment_date, appointment.start_time)
+    return (appt_dt - timezone.now()).total_seconds() / 3600
+
+
+def patient_can_cancel_appointment(appointment) -> bool:
+    """Patients may cancel only when the visit is at least the clinic window away."""
+    return hours_until_appointment(appointment) >= get_cancellation_window_hours()
+
+
 def calculate_cancellation_fee(appointment: Appointment):
     from billing.services import is_uncommitted_booking
 
@@ -408,7 +446,7 @@ def get_procedure_duration_and_total(procedure_ids):
     )
     if len(procedures) != len(procedure_ids):
         return None, None, None
-    duration = sum(p.duration_minutes for p in procedures)
+    duration = sum(scheduled_duration_minutes(p) for p in procedures)
     total_amount = sum(p.price for p in procedures)
     return procedures, duration, total_amount
 
@@ -428,7 +466,7 @@ def resolve_booking_package(package_id):
     if not procedures:
         return None, None, None, None
 
-    duration = sum(p.duration_minutes for p in procedures)
+    duration = sum(scheduled_duration_minutes(p) for p in procedures)
     return package, procedures, duration, package.package_price
 
 
@@ -487,7 +525,12 @@ def find_compatible_slots(procedure_ids, preferred_date=None, scan_days=21, pack
 
     base = {
         "procedures": [
-            {"id": p.id, "name": p.name, "duration_minutes": p.duration_minutes, "price": str(p.price)}
+            {
+                "id": p.id,
+                "name": p.name,
+                "duration_minutes": scheduled_duration_minutes(p),
+                "price": str(p.price),
+            }
             for p in procedures
         ],
         "duration_minutes": duration,

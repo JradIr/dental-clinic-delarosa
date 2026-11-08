@@ -72,6 +72,9 @@ export default function CancelAppointmentModal({
   };
 
   const isStaff = variant === 'staff';
+  const patientWindowNotice = isStaff
+    ? ''
+    : `You can cancel only when the visit is at least ${cancelHours} hours away.`;
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center">
@@ -135,6 +138,11 @@ export default function CancelAppointmentModal({
             />
           </label>
 
+          {patientWindowNotice ? (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+              {patientWindowNotice}
+            </div>
+          ) : null}
           <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
             {feeNotice}
           </div>

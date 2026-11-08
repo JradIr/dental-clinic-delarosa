@@ -2,6 +2,7 @@ import ErrorMessage from '../common/ErrorMessage';
 import { ButtonPending } from '../common/LoadingSpinner';
 import { PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
+import PasswordRules from '../common/PasswordRules';
 import { passwordWhitespaceError, personNameError } from '../../utils/namePassword';
 
 export default function UserForm({ form, onChange, onSubmit, submitLabel, loading, error }) {
@@ -53,7 +54,10 @@ export default function UserForm({ form, onChange, onSubmit, submitLabel, loadin
               <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>
             )}
             {nameErr ? <span className="mt-1 block text-xs text-red-600">{nameErr}</span> : null}
-            {spaceErr ? <span className="mt-1 block text-xs text-red-600">{spaceErr}</span> : null}
+            {field.name === 'password' ? <PasswordRules password={form.password} /> : null}
+            {spaceErr && field.name !== 'password' ? (
+              <span className="mt-1 block text-xs text-red-600">{spaceErr}</span>
+            ) : null}
           </label>
         );
       })}
