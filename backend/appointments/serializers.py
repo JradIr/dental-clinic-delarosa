@@ -4,6 +4,11 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
+from notifications.services import (
+    notify_appointment_cancelled,
+    notify_appointment_confirmed,
+    notify_braces_booked,
+)
 from notifications.services import notify_cash_pencil_booking
 
 from users.models import Role, User
@@ -383,6 +388,12 @@ class AppointmentCreateSerializer(serializers.Serializer):
                 BillingRecord.PaymentMethod.CASH if pay_cash else ""
             ),
         )
+
+        from .braces_schedule import attach_braces_schedule
+
+        booked_visits = attach_braces_schedule(appointment, procedures)
+        if booked_visits:
+            notify_braces_booked(appointment, booked_visits)
 
         return appointment
 
