@@ -191,6 +191,7 @@ export const QUERY_KEYS = {
   permissions: ['permissions'],
   rolePermissions: (params) => ['role-permissions', params],
   clinicInfo: ['clinic-info'],
+  clinicClosures: (from, to) => ['clinic-closures', from, to],
   procedures: ['procedures'],
   procedurePackages: ['procedure-packages'],
   appointments: (status) => ['appointments', status],

@@ -3,6 +3,17 @@ import { appointmentsService } from '../services';
 import { QUERY_KEYS } from '../utils/constants';
 import { unwrapList } from '../utils/formatters';
 
+export function useClinicClosures(from, to) {
+  return useQuery({
+    queryKey: QUERY_KEYS.clinicClosures(from, to),
+    queryFn: async () => {
+      const { data } = await appointmentsService.getClosures(from, to);
+      return data;
+    },
+    enabled: Boolean(from && to),
+  });
+}
+
 export function useClinicInfo() {
   return useQuery({
     queryKey: QUERY_KEYS.clinicInfo,

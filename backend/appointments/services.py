@@ -13,9 +13,12 @@ from .clinic_config import (
     get_clinic_open_time,
     get_lunch_end_time,
     get_lunch_start_time,
+    get_manual_closure,
     get_max_daily_patients,
     get_no_show_fee,
+    is_clinic_open_day,
     unpaid_hold_expires_at,
+    weekday_clinic_day,
 )
 from .durations import SLOT_GRID_MINUTES, scheduled_duration_minutes
 from .models import Appointment, Procedure
@@ -109,7 +112,25 @@ def check_phone_has_unpaid_online_hold(phone) -> str | None:
 
 
 def is_clinic_day(d: date) -> bool:
-    return d.weekday() < 6
+    return is_clinic_open_day(d)
+
+
+def clinic_unavailable_message(d: date):
+    if not weekday_clinic_day(d):
+        return "Clinic is open Mon–Sat only."
+    closure = get_manual_closure(d)
+    if closure:
+        return f"Clinic is closed this day ({closure.reason})."
+    return None
+
+
+def user_can_manage_clinic_closures(user) -> bool:
+    if user is None:
+        return False
+    if getattr(user, "is_superuser", False):
+        return True
+    slugs = set(user.user_roles.values_list("role__slug", flat=True))
+    return Role.ADMIN in slugs or Role.DENTIST in slugs
 
 
 ORDINARY_BOOKING_MONTHS = 3
@@ -517,8 +538,13 @@ def get_slots_meta(appointment_date: date, duration_minutes: int):
     daily_full = is_daily_capacity_full(appointment_date)
     slots = [] if daily_full else generate_time_slots(appointment_date, duration_minutes)
     message = ""
-    if not is_clinic_day(appointment_date):
-        message = "Clinic is closed on Sundays."
+    closed_message = clinic_unavailable_message(appointment_date)
+    if closed_message:
+        message = (
+            "Clinic is closed on Sundays."
+            if not weekday_clinic_day(appointment_date)
+            else closed_message
+        )
     elif daily_full:
         message = (
             f"This day is fully booked ({get_max_daily_patients()} patients max). "

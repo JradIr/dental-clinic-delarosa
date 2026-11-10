@@ -29,9 +29,9 @@ from .services import (
     calculate_cancellation_fee,
     check_patient_can_book_online,
     check_phone_has_unpaid_online_hold,
+    clinic_unavailable_message,
     generate_time_slots,
     get_slots_meta,
-    is_clinic_day,
     is_daily_capacity_full,
     ordinary_booking_window_message,
     resolve_booking_selection,
@@ -367,9 +367,10 @@ class AppointmentCreateSerializer(serializers.Serializer):
                 raise serializers.ValidationError(
                     {"appointment_date": window_error}
                 )
-        if not is_clinic_day(appt_date):
+        closed_message = clinic_unavailable_message(appt_date)
+        if closed_message:
             raise serializers.ValidationError(
-                {"appointment_date": "Clinic is open Mon–Sat only."}
+                {"appointment_date": closed_message}
             )
         if is_daily_capacity_full(appt_date):
             raise serializers.ValidationError(
@@ -504,9 +505,10 @@ class AppointmentRescheduleSerializer(serializers.Serializer):
                 raise serializers.ValidationError(
                     {"appointment_date": window_error}
                 )
-        if not is_clinic_day(appt_date):
+        closed_message = clinic_unavailable_message(appt_date)
+        if closed_message:
             raise serializers.ValidationError(
-                {"appointment_date": "Clinic is open Mon–Sat only."}
+                {"appointment_date": closed_message}
             )
 
         duration = appointment.total_duration_minutes
@@ -597,6 +599,9 @@ class WaitingListSerializer(serializers.ModelSerializer):
             window_error = ordinary_booking_window_message(preferred_date)
             if window_error:
                 errors["preferred_date"] = window_error
+            closed_message = clinic_unavailable_message(preferred_date)
+            if closed_message:
+                errors["preferred_date"] = closed_message
         if errors:
             raise serializers.ValidationError(errors)
 
@@ -649,6 +654,29 @@ class AvailableSlotsSerializer(serializers.Serializer):
     def validate_date(self, value):
         if value < timezone.localdate():
             raise serializers.ValidationError("Cannot view past dates.")
-        if not is_clinic_day(value):
-            raise serializers.ValidationError("Clinic is open Mon–Sat only.")
+        closed_message = clinic_unavailable_message(value)
+        if closed_message:
+            raise serializers.ValidationError(closed_message)
+        return value
+
+
+class ClinicClosureSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    reason = serializers.CharField(max_length=120)
+
+    def validate_reason(self, value):
+        text = (value or "").strip()
+        if not text:
+            raise serializers.ValidationError(
+                "Enter a short reason, such as holiday, outing, or birthday."
+            )
+        return text
+
+    def validate_date(self, value):
+        from .clinic_config import weekday_clinic_day
+
+        if not weekday_clinic_day(value):
+            raise serializers.ValidationError(
+                "Sunday stays closed and cannot be changed from this control."
+            )
         return value

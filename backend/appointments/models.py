@@ -263,6 +263,26 @@ class BracesPlanVisit(models.Model):
         ]
 
 
+class ClinicClosure(models.Model):
+    closed_date = models.DateField(unique=True)
+    reason = models.CharField(max_length=120)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="clinic_closures",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "clinic_closures"
+        ordering = ["closed_date"]
+
+    def __str__(self):
+        return f"{self.closed_date}: {self.reason}"
+
+
 class WaitingListEntry(models.Model):
     patient = models.ForeignKey(
         settings.AUTH_USER_MODEL,

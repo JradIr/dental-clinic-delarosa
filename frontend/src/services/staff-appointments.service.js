@@ -21,6 +21,10 @@ export const staffAppointmentsService = {
   getSchedule: (date) =>
     httpClient.get('/appointments/staff/schedule/', { params: { date } }),
 
+  closeClinicDay: (data) => httpClient.post('/appointments/staff/closures/', data),
+
+  openClinicDay: (date) => httpClient.delete(`/appointments/staff/closures/${date}/`),
+
   getSlots: (date, durationMinutes) =>
     httpClient.get('/appointments/staff/slots/', {
       params: { date, duration_minutes: durationMinutes },

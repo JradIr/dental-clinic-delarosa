@@ -21,6 +21,29 @@ export function useStaffAppointments(params = {}, { enabled = true } = {}) {
   });
 }
 
+function invalidateClinicDayQueries(queryClient) {
+  queryClient.invalidateQueries({ queryKey: ['clinic-closures'] });
+  queryClient.invalidateQueries({ queryKey: ['staff-schedule'] });
+  queryClient.invalidateQueries({ queryKey: ['staff-slots'] });
+  queryClient.invalidateQueries({ queryKey: ['slots'] });
+}
+
+export function useCloseClinicDay() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) => staffAppointmentsService.closeClinicDay(payload),
+    onSuccess: () => invalidateClinicDayQueries(queryClient),
+  });
+}
+
+export function useOpenClinicDay() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (date) => staffAppointmentsService.openClinicDay(date),
+    onSuccess: () => invalidateClinicDayQueries(queryClient),
+  });
+}
+
 export function useStaffSchedule(date) {
   return useQuery({
     queryKey: QUERY_KEYS.staffSchedule(date),

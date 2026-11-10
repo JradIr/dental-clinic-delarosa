@@ -7,6 +7,7 @@ from .views import (
     AppointmentListCreateView,
     AppointmentRescheduleView,
     AvailableSlotsView,
+    ClinicClosureListView,
     ClinicInfoView,
     CompatibleSlotsView,
     ProcedureListView,
@@ -23,6 +24,7 @@ from .views_staff import (
     StaffAppointmentRescheduleView,
     StaffAvailableSlotsView,
     StaffNextAvailableSlotView,
+    StaffClinicClosureView,
     StaffScheduleView,
     StaffWaitingListBookView,
     StaffWaitingListDeactivateView,
@@ -33,6 +35,7 @@ app_name = "appointments"
 
 urlpatterns = [
     path("clinic-info/", ClinicInfoView.as_view(), name="clinic-info"),
+    path("closures/", ClinicClosureListView.as_view(), name="clinic-closures"),
     path("procedures/", ProcedureListView.as_view(), name="procedures"),
     path("procedure-packages/", ProcedurePackageListView.as_view(), name="procedure-packages"),
     path("slots/", AvailableSlotsView.as_view(), name="slots"),
@@ -40,6 +43,12 @@ urlpatterns = [
     # Staff routes (must precede <int:pk>/ patterns)
     path("staff/braces-plans/", StaffBracesPlanListView.as_view(), name="staff-braces-plans"),
     path("staff/schedule/", StaffScheduleView.as_view(), name="staff-schedule"),
+    path("staff/closures/", StaffClinicClosureView.as_view(), name="staff-closures"),
+    path(
+        "staff/closures/<str:closed_date>/",
+        StaffClinicClosureView.as_view(),
+        name="staff-closure-detail",
+    ),
     path("staff/slots/", StaffAvailableSlotsView.as_view(), name="staff-slots"),
     path(
         "staff/next-available-slot/",

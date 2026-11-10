@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
+import { useClinicClosures } from '../../hooks/useAppointments';
 import { getStatusBadgeClass, getPatientStatusLabel } from '../../utils/appointmentStatus';
 import { formatDate, formatTime } from '../../utils/formatters';
-import { toApiDate } from '../../utils/clinicDates';
+import { monthDateRange, toApiDate } from '../../utils/clinicDates';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -24,6 +25,16 @@ export default function AppointmentMonthView({ appointments = [], onDateClick, s
   const [viewYear, setViewYear] = useState(today.getFullYear());
   const [viewMonth, setViewMonth] = useState(today.getMonth());
   const [pickedDay, setPickedDay] = useState(null);
+
+  const monthRange = monthDateRange(viewYear, viewMonth);
+  const closuresQuery = useClinicClosures(monthRange.from, monthRange.to);
+  const closedReasons = useMemo(() => {
+    const map = {};
+    (closuresQuery.data || []).forEach((row) => {
+      map[row.date] = row.reason;
+    });
+    return map;
+  }, [closuresQuery.data]);
 
   const apptsByDate = useMemo(() => {
     const map = {};
@@ -73,7 +84,10 @@ export default function AppointmentMonthView({ appointments = [], onDateClick, s
     if (!day) return;
     setPickedDay(day);
     const date = new Date(viewYear, viewMonth, day);
-    onDateClick?.(date);
+    const key = dateKey(viewYear, viewMonth, day);
+    const sunday = date.getDay() === 0;
+    const closed = sunday || Boolean(closedReasons[key]);
+    if (!closed) onDateClick?.(date);
   };
 
   const pickedKey = pickedDay ? dateKey(viewYear, viewMonth, pickedDay) : null;
@@ -102,6 +116,9 @@ export default function AppointmentMonthView({ appointments = [], onDateClick, s
 
             const key = dateKey(viewYear, viewMonth, day);
             const dayAppts = apptsByDate[key] || [];
+            const closedReason = closedReasons[key];
+            const sunday = new Date(viewYear, viewMonth, day).getDay() === 0;
+            const closed = sunday || Boolean(closedReason);
             const isSelected =
               selectedDate &&
               selectedDate.getFullYear() === viewYear &&
@@ -117,16 +134,28 @@ export default function AppointmentMonthView({ appointments = [], onDateClick, s
               <button
                 key={i}
                 type="button"
+                title={
+                  closedReason
+                    ? `Closed: ${closedReason}`
+                    : sunday
+                      ? 'Closed on Sundays'
+                      : undefined
+                }
                 onClick={() => handleDayClick(day)}
                 className={`flex h-12 flex-col items-center justify-center rounded-lg text-sm transition-colors ${
                   isSelected || isPicked
                     ? 'bg-clinic-500 text-white'
-                    : isToday
-                      ? 'bg-clinic-50 text-clinic-700 ring-1 ring-clinic-200'
-                      : 'text-clinic-body hover:bg-slate-100'
+                    : closed
+                      ? 'text-slate-400 hover:bg-slate-50'
+                      : isToday
+                        ? 'bg-clinic-50 text-clinic-700 ring-1 ring-clinic-200'
+                        : 'text-clinic-body hover:bg-slate-100'
                 }`}
               >
                 <span className="font-medium">{day}</span>
+                {closed && !dayAppts.length ? (
+                  <span className="mt-0.5 text-[10px] leading-none">Closed</span>
+                ) : null}
                 {dayAppts.length > 0 && (
                   <span className="mt-0.5 flex gap-0.5">
                     {dayAppts.slice(0, 3).map((a) => (
@@ -152,8 +181,19 @@ export default function AppointmentMonthView({ appointments = [], onDateClick, s
           <h3 className="mb-3 font-semibold text-clinic-heading">
             {formatDate(pickedKey)}
           </h3>
+          {closedReasons[pickedKey] ? (
+            <p className="mb-3 text-sm text-clinic-body">
+              Closed: {closedReasons[pickedKey]}
+            </p>
+          ) : new Date(viewYear, viewMonth, pickedDay).getDay() === 0 ? (
+            <p className="mb-3 text-sm text-clinic-body">Clinic is closed on Sundays.</p>
+          ) : null}
           {pickedAppts.length === 0 ? (
-            <p className="text-sm text-clinic-subtle">No appointments on this day.</p>
+            <p className="text-sm text-clinic-subtle">
+              {closedReasons[pickedKey] || new Date(viewYear, viewMonth, pickedDay).getDay() === 0
+                ? 'This day is not bookable.'
+                : 'No appointments on this day.'}
+            </p>
           ) : (
             <ul className="space-y-2">
               {pickedAppts.map((a) => (

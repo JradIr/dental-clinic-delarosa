@@ -16,12 +16,14 @@ from notifications.services import (
 from .braces_schedule import braces_plan_queryset
 from .mixins import StaffPermissionMixin
 from config.pagination import PatientScopedListMixin
-from .models import Appointment, WaitingListEntry
+from .clinic_config import get_manual_closure, weekday_clinic_day
+from .models import Appointment, ClinicClosure, WaitingListEntry
 from .serializers import (
     AppointmentCancelSerializer,
     AppointmentRescheduleSerializer,
     AvailableSlotsSerializer,
     BracesScheduleSerializer,
+    ClinicClosureSerializer,
 )
 from .serializers_staff import (
     StaffAppointmentCreateSerializer,
@@ -34,6 +36,7 @@ from .services import (
     get_next_available_slot,
     get_slots_meta,
     release_expired_unpaid_holds,
+    user_can_manage_clinic_closures,
 )
 
 
@@ -291,14 +294,90 @@ class StaffScheduleView(StaffPermissionMixin, APIView):
             .exclude(status=Appointment.Status.CANCELLED)
             .order_by("start_time")
         )
+        closure = get_manual_closure(schedule_date)
         return Response(
             {
                 "date": schedule_date.isoformat(),
+                "is_sunday": schedule_date.weekday() == 6,
+                "can_manage_closure": user_can_manage_clinic_closures(request.user),
+                "closure": (
+                    {"date": closure.closed_date.isoformat(), "reason": closure.reason}
+                    if closure
+                    else None
+                ),
                 "appointments": StaffAppointmentSerializer(
                     appointments, many=True, context={"request": request}
                 ).data,
             }
         )
+
+
+class StaffClinicClosureView(StaffPermissionMixin, APIView):
+    staff_permissions = {
+        "GET": "appointments.view",
+        "POST": "appointments.view",
+        "DELETE": "appointments.view",
+    }
+
+    def _forbid_if_needed(self, request):
+        if user_can_manage_clinic_closures(request.user):
+            return None
+        return Response(
+            {"detail": "Only an admin or dentist can close or open a clinic day."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    def post(self, request):
+        forbidden = self._forbid_if_needed(request)
+        if forbidden:
+            return forbidden
+        serializer = ClinicClosureSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        closed_date = serializer.validated_data["date"]
+        reason = serializer.validated_data["reason"]
+        if ClinicClosure.objects.filter(closed_date=closed_date).exists():
+            return Response(
+                {"date": "This date is already closed."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        closure = ClinicClosure.objects.create(
+            closed_date=closed_date,
+            reason=reason,
+            created_by=request.user,
+        )
+        return Response(
+            {"date": closure.closed_date.isoformat(), "reason": closure.reason},
+            status=status.HTTP_201_CREATED,
+        )
+
+    def delete(self, request, closed_date=None):
+        forbidden = self._forbid_if_needed(request)
+        if forbidden:
+            return forbidden
+        if not closed_date:
+            return Response(
+                {"detail": "Date is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            day = date.fromisoformat(closed_date)
+        except ValueError:
+            return Response(
+                {"detail": "Invalid date format. Use YYYY-MM-DD."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not weekday_clinic_day(day):
+            return Response(
+                {"detail": "Sunday stays closed and cannot be opened from this control."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        deleted, _ = ClinicClosure.objects.filter(closed_date=day).delete()
+        if not deleted:
+            return Response(
+                {"detail": "This date is not marked closed."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class StaffWaitingListView(StaffPermissionMixin, generics.ListAPIView):

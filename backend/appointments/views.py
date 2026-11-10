@@ -1,6 +1,7 @@
-from datetime import date
+from datetime import date, timedelta
 
 from django.db import transaction
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -18,7 +19,7 @@ from users.permissions import IsPatientUser, IsPatientUserOrClinicStaff
 from .clinic_config import get_clinic_info
 from .braces_schedule import braces_plan_queryset
 from .clinic_config import get_cancellation_window_hours, get_clinic_info
-from .models import Appointment, Procedure, ProcedurePackage, WaitingListEntry
+from .models import Appointment, ClinicClosure, Procedure, ProcedurePackage, WaitingListEntry
 from .serializers import (
     AppointmentCancelSerializer,
     AppointmentCreateSerializer,
@@ -66,6 +67,32 @@ class ClinicInfoView(APIView):
 
     def get(self, request):
         return Response(get_clinic_info())
+
+
+class ClinicClosureListView(APIView):
+    permission_classes = [IsAuthenticated, IsPatientUserOrClinicStaff]
+
+    def get(self, request):
+        start_raw = request.query_params.get("from")
+        end_raw = request.query_params.get("to")
+        today = timezone.localdate()
+        try:
+            start = date.fromisoformat(start_raw) if start_raw else today
+            end = date.fromisoformat(end_raw) if end_raw else start + timedelta(days=92)
+        except ValueError:
+            return Response(
+                {"detail": "Invalid date format. Use YYYY-MM-DD."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if end < start:
+            start, end = end, start
+        rows = ClinicClosure.objects.filter(
+            closed_date__gte=start,
+            closed_date__lte=end,
+        ).order_by("closed_date")
+        return Response(
+            [{"date": row.closed_date.isoformat(), "reason": row.reason} for row in rows]
+        )
 
 
 class AvailableSlotsView(APIView):

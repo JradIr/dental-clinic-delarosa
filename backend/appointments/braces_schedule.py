@@ -7,6 +7,7 @@ from decimal import Decimal
 from django.db.models import Prefetch
 
 from .models import Appointment, BracesPlan, BracesPlanVisit
+from .clinic_config import get_manual_closure, weekday_clinic_day
 from .services import CHAIR_BLOCKING_STATUSES, _times_overlap, release_expired_unpaid_holds
 
 BRACES_SLUG = "braces-orthodontics"
@@ -141,6 +142,24 @@ def _monthly_visit_row(plan, appointment, braces, visit):
                 f"{_month_name(visit['year'], visit['month'])} has no "
                 f"day {appointment.appointment_date.day}."
             ),
+        )
+
+    if not weekday_clinic_day(visit["date"]):
+        return BracesPlanVisit(
+            plan=plan,
+            month_offset=visit["offset"],
+            visit_date=visit["date"],
+            status=BracesPlanVisit.Status.SKIPPED,
+            skip_reason="Clinic is closed on Sundays.",
+        )
+    closure = get_manual_closure(visit["date"])
+    if closure:
+        return BracesPlanVisit(
+            plan=plan,
+            month_offset=visit["offset"],
+            visit_date=visit["date"],
+            status=BracesPlanVisit.Status.SKIPPED,
+            skip_reason=f"Clinic is closed ({closure.reason}).",
         )
 
     if slot_is_taken(visit["date"], appointment.start_time, appointment.end_time):

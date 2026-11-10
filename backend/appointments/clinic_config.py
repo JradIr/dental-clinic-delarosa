@@ -72,19 +72,46 @@ def get_lunch_end_time():
     return _parse_time_string(get_setting("lunch_end", DEFAULTS["lunch_end"]))
 
 
-def is_clinic_open_day(day):
+def weekday_clinic_day(day):
     return day.weekday() < 6
+
+
+def get_manual_closure(day):
+    from .models import ClinicClosure
+
+    return ClinicClosure.objects.filter(closed_date=day).first()
+
+
+def closed_dates_between(start_day, end_day):
+    from .models import ClinicClosure
+
+    return set(
+        ClinicClosure.objects.filter(
+            closed_date__gte=start_day,
+            closed_date__lte=end_day,
+        ).values_list("closed_date", flat=True)
+    )
+
+
+def is_clinic_open_day(day, closed_dates=None):
+    if not weekday_clinic_day(day):
+        return False
+    if closed_dates is not None:
+        return day not in closed_dates
+    return get_manual_closure(day) is None
 
 
 def _aware_on(day, clock):
     return timezone.make_aware(datetime.combine(day, clock))
 
 
-def next_clinic_open_datetime(when=None):
+def next_clinic_open_datetime(when=None, closed_dates=None):
     """First instant the clinic is open at or after `when` (Mon–Sat open–close)."""
     local = timezone.localtime(when or timezone.now())
-    for _ in range(16):
-        if is_clinic_open_day(local.date()):
+    if closed_dates is None:
+        closed_dates = closed_dates_between(local.date(), local.date() + timedelta(days=60))
+    for _ in range(60):
+        if is_clinic_open_day(local.date(), closed_dates=closed_dates):
             open_dt = _aware_on(local.date(), get_clinic_open_time())
             close_dt = _aware_on(local.date(), get_clinic_close_time())
             if local < open_dt:
@@ -96,21 +123,29 @@ def next_clinic_open_datetime(when=None):
 
 
 def add_clinic_open_hours(start, hours):
-    """Add `hours` that count only while the clinic is open (not after close or Sunday)."""
+    """Add `hours` that count only while the clinic is open (not after close, Sunday, or a closed date)."""
     remaining = timedelta(hours=float(hours))
-    cursor = next_clinic_open_datetime(start)
-    for _ in range(16):
+    local = timezone.localtime(start)
+    closed_dates = closed_dates_between(local.date(), local.date() + timedelta(days=60))
+    cursor = next_clinic_open_datetime(start, closed_dates=closed_dates)
+    for _ in range(60):
         if remaining <= timedelta(0):
             return cursor
         close_dt = _aware_on(cursor.date(), get_clinic_close_time())
-        if not is_clinic_open_day(cursor.date()) or cursor >= close_dt:
-            cursor = next_clinic_open_datetime(close_dt + timedelta(seconds=1))
+        if not is_clinic_open_day(cursor.date(), closed_dates=closed_dates) or cursor >= close_dt:
+            cursor = next_clinic_open_datetime(
+                close_dt + timedelta(seconds=1),
+                closed_dates=closed_dates,
+            )
             continue
         chunk = close_dt - cursor
         if remaining <= chunk:
             return cursor + remaining
         remaining -= chunk
-        cursor = next_clinic_open_datetime(close_dt + timedelta(seconds=1))
+        cursor = next_clinic_open_datetime(
+            close_dt + timedelta(seconds=1),
+            closed_dates=closed_dates,
+        )
     return cursor
 
 

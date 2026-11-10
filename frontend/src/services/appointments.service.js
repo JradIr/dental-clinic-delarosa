@@ -3,6 +3,9 @@ import httpClient from './httpClient';
 export const appointmentsService = {
   getClinicInfo: () => httpClient.get('/appointments/clinic-info/'),
 
+  getClosures: (from, to) =>
+    httpClient.get('/appointments/closures/', { params: { from, to } }),
+
   getProcedures: () => httpClient.get('/appointments/procedures/'),
 
   getProcedurePackages: () => httpClient.get('/appointments/procedure-packages/'),

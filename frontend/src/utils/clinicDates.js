@@ -4,6 +4,13 @@ export function parseApiDate(dateStr) {
   return new Date(y, m - 1, d);
 }
 
+export function monthDateRange(year, monthIndex) {
+  return {
+    from: toApiDate(new Date(year, monthIndex, 1)),
+    to: toApiDate(new Date(year, monthIndex + 1, 0)),
+  };
+}
+
 export function toApiDate(date) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');

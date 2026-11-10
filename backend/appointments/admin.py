@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Appointment, ClinicSetting, Procedure, WaitingListEntry
+from .models import Appointment, ClinicClosure, ClinicSetting, Procedure, WaitingListEntry
 
 @admin.register(Appointment)
 class AppointmentAdmin(admin.ModelAdmin):
@@ -17,5 +17,6 @@ class AppointmentAdmin(admin.ModelAdmin):
 
 
 admin.site.register(ClinicSetting)
+admin.site.register(ClinicClosure)
 admin.site.register(Procedure)
 admin.site.register(WaitingListEntry)
