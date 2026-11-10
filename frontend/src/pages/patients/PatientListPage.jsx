@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import DataTable from '../../components/common/DataTable';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import PageHeader from '../../components/common/PageHeader';
@@ -9,7 +9,6 @@ import Pagination from '../../components/common/Pagination';
 import {
   usePatients,
   useCreatePatient,
-  useDeletePatient,
 } from '../../hooks/usePatients';
 import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks/usePaginatedList';
 import { usePermission } from '../../hooks/usePermission';
@@ -45,20 +44,25 @@ export default function PatientListPage() {
   const [error, setError] = useState('');
   const { can } = usePermission();
   const { path } = useStaffPaths();
+  const navigate = useNavigate();
+  const [includeDeactivated, setIncludeDeactivated] = useState(false);
 
   const { page, setPage } = useListPage();
   const searchTerm = search.trim() || undefined;
-  useResetPageOnChange(page, setPage, searchTerm);
+  useResetPageOnChange(page, setPage, searchTerm, includeDeactivated);
 
   useEffect(() => {
     const next = searchParams.get('q') || '';
     setSearch((current) => (current === next ? current : next));
   }, [searchParams]);
 
-  const patients = usePatients({ search: searchTerm, page });
-  const { results: rows, totalPages } = usePaginatedData(patients.data);
+  const patients = usePatients({
+    search: searchTerm,
+    page,
+    include_deactivated: includeDeactivated ? '1' : undefined,
+  });
+  const { results: rows, totalPages, count } = usePaginatedData(patients.data);
   const createMutation = useCreatePatient();
-  const deleteMutation = useDeletePatient();
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -104,15 +108,8 @@ export default function PatientListPage() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Deactivate this patient account?')) return;
-    setError('');
-    try {
-      await deleteMutation.mutateAsync(id);
-      setMessage('Patient deactivated.');
-    } catch (err) {
-      setError(parseApiError(err));
-    }
+  const openPatient = (row) => {
+    navigate(path(`/patients/${row.id}`));
   };
 
   const columns = [
@@ -148,27 +145,6 @@ export default function PatientListPage() {
         <span className={`badge ${row.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
           {row.is_active ? 'Active' : 'Inactive'}
         </span>
-      ),
-    },
-    {
-      key: 'actions',
-      label: '',
-      render: (row) => (
-        <div className="flex gap-3">
-          <Link to={path(`/patients/${row.id}`)} className="text-sm text-clinic-500 hover:text-clinic-700">
-            View
-          </Link>
-          {can('patients.delete') && (
-            <button
-              type="button"
-              className="text-sm text-red-600 hover:text-red-800"
-              onClick={() => handleDelete(row.id)}
-              disabled={deleteMutation.isPending}
-            >
-              Deactivate
-            </button>
-          )}
-        </div>
       ),
     },
   ];
@@ -294,8 +270,8 @@ export default function PatientListPage() {
         </form>
       )}
 
-      <div className="card">
-        <label className="label">
+      <div className="card flex flex-wrap items-end gap-4">
+        <label className="label min-w-[12rem] flex-1">
           Search
           <input
             type="search"
@@ -305,6 +281,20 @@ export default function PatientListPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
+        <label className="flex items-center gap-2 pb-1 text-sm text-clinic-body">
+          <input
+            type="checkbox"
+            checked={includeDeactivated}
+            onChange={(e) => setIncludeDeactivated(e.target.checked)}
+          />
+          Include deactivated
+        </label>
+        <p className="ml-auto pb-1 text-sm text-clinic-body">
+          <span className="text-clinic-subtle">Total patients</span>{' '}
+          <span className="font-semibold text-clinic-heading">
+            {patients.data != null ? count : '—'}
+          </span>
+        </p>
       </div>
 
       <QueryState
@@ -317,14 +307,9 @@ export default function PatientListPage() {
           columns={columns}
           rows={rows}
           emptyMessage="No patients found."
+          onRowClick={openPatient}
           renderMobileCard={(row) => (
-            <PatientListMobileCard
-              patient={row}
-              viewPath={path(`/patients/${row.id}`)}
-              onDeactivate={handleDelete}
-              canDelete={can('patients.delete')}
-              deleting={deleteMutation.isPending}
-            />
+            <PatientListMobileCard patient={row} onOpen={openPatient} />
           )}
         />
         <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />

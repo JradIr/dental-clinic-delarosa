@@ -66,6 +66,9 @@ export function useDeletePatient() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id) => patientsService.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['patients'] }),
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: ['patients'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.patient(id) });
+    },
   });
 }

@@ -62,11 +62,12 @@ def get_dashboard_stats() -> dict:
         total=Sum("amount_paid")
     )["total"] or Decimal("0")
 
-    active_patients = User.objects.filter(
+    patient_records = User.objects.filter(
         deleted_at__isnull=True,
-        is_active=True,
         user_roles__role__slug=Role.USER,
-    ).distinct().count()
+    ).distinct()
+    total_patients = patient_records.count()
+    active_patients = patient_records.filter(is_active=True).count()
 
     new_patients_month = User.objects.filter(
         deleted_at__isnull=True,
@@ -100,6 +101,7 @@ def get_dashboard_stats() -> dict:
         "revenue_month": str(revenue_month),
         "outstanding_balance": str(outstanding_balance),
         "outstanding_records": unpaid_records.count(),
+        "total_patients": total_patients,
         "active_patients": active_patients,
         "new_patients_month": new_patients_month,
     }

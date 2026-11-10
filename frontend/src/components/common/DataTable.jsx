@@ -7,6 +7,7 @@ export default function DataTable({
   loading,
   emptyMessage = 'No records found.',
   renderMobileCard,
+  onRowClick,
 }) {
   if (loading) return <LoadingSpinner />;
 
@@ -31,7 +32,22 @@ export default function DataTable({
         </thead>
         <tbody className="divide-y divide-clinic-50">
           {rows.map((row) => (
-            <tr key={row[keyField]} className="hover:bg-clinic-50/60">
+            <tr
+              key={row[keyField]}
+              className={`hover:bg-clinic-50/60${onRowClick ? ' cursor-pointer' : ''}`}
+              onClick={onRowClick ? () => onRowClick(row) : undefined}
+              onKeyDown={
+                onRowClick
+                  ? (event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onRowClick(row);
+                      }
+                    }
+                  : undefined
+              }
+              tabIndex={onRowClick ? 0 : undefined}
+            >
               {columns.map((col) => (
                 <td key={col.key} className="text-body px-4 py-3">
                   {col.render ? col.render(row) : row[col.key]}

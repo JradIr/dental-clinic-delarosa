@@ -4,9 +4,21 @@ import { formatPatientEmail, isWalkInAccount } from '../../utils/patientAccount'
 import Avatar from '../common/Avatar';
 import { ROLES } from '../../utils/constants';
 
-export function PatientListMobileCard({ patient, viewPath, onDeactivate, canDelete, deleting }) {
+export function PatientListMobileCard({ patient, onOpen }) {
+  const open = () => onOpen?.(patient);
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <article
+      role="link"
+      tabIndex={0}
+      className="cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+      onClick={open}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open();
+        }
+      }}
+    >
       <div className="flex items-start gap-3">
         <Avatar
           user={{
@@ -31,21 +43,6 @@ export function PatientListMobileCard({ patient, viewPath, onDeactivate, canDele
       {isWalkInAccount(patient) && (
         <span className="badge mt-2 bg-amber-100 text-amber-800">Walk-in account</span>
       )}
-      <div className="mt-3 flex gap-3">
-        <Link to={viewPath} className="btn-outline btn-sm">
-          View record
-        </Link>
-        {canDelete && (
-          <button
-            type="button"
-            className="btn-danger btn-sm"
-            onClick={() => onDeactivate(patient.id)}
-            disabled={deleting}
-          >
-            Deactivate
-          </button>
-        )}
-      </div>
     </article>
   );
 }

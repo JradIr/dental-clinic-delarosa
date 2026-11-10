@@ -272,3 +272,32 @@ class WalkInPatientAPITestCase(APITestCase):
             User.objects.filter(email__iexact="demo.unique@example.com").count(),
             1,
         )
+
+    def test_patient_list_hides_deactivated_until_included(self):
+        self._auth(self.receptionist)
+        gone = User.objects.create_user(
+            email="gone.patient@test.com",
+            password="TestPass123!",
+            first_name="Gone",
+            last_name="Patient",
+        )
+        UserRole.objects.create(user=gone, role=Role.objects.get(slug=Role.USER))
+        gone.soft_delete()
+
+        hidden = self.client.get("/api/patients/")
+        self.assertEqual(hidden.status_code, status.HTTP_200_OK)
+        emails = [row["email"] for row in hidden.data["results"]]
+        self.assertNotIn("gone.patient@test.com", emails)
+        self.assertIn("patient@test.com", emails)
+        self.assertEqual(hidden.data["count"], len(emails))
+
+        shown = self.client.get("/api/patients/?include_deactivated=1")
+        self.assertEqual(shown.status_code, status.HTTP_200_OK)
+        included = [row["email"] for row in shown.data["results"]]
+        self.assertIn("gone.patient@test.com", included)
+        self.assertIn("patient@test.com", included)
+        self.assertGreater(shown.data["count"], hidden.data["count"])
+
+        detail = self.client.get(f"/api/patients/{gone.id}/")
+        self.assertEqual(detail.status_code, status.HTTP_200_OK)
+        self.assertFalse(detail.data["is_active"])

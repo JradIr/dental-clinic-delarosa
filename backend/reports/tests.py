@@ -5,7 +5,8 @@ from django.test import TestCase
 from django.utils import timezone
 
 from billing.models import BillingRecord
-from reports.services import get_payment_details_report, get_period_report
+from reports.services import get_dashboard_stats, get_payment_details_report, get_period_report
+from users.models import Role, User, UserRole
 
 
 class ReportsServiceTests(TestCase):
@@ -76,3 +77,44 @@ class ReportsServiceTests(TestCase):
         self.assertEqual(details["cash"][0]["amount"], "500.00")
         self.assertEqual(len(details["gcash"]), 1)
         self.assertEqual(len(details["other"]), 0)
+
+    def test_dashboard_total_patients_includes_inactive_not_deleted(self):
+        role = Role.objects.get(slug=Role.USER)
+        active = User.objects.create_user(
+            email="dash-active@test.com",
+            password="TestPass123!",
+            first_name="Active",
+            last_name="Patient",
+        )
+        UserRole.objects.create(user=active, role=role)
+        inactive = User.objects.create_user(
+            email="dash-inactive@test.com",
+            password="TestPass123!",
+            first_name="Inactive",
+            last_name="Patient",
+            is_active=False,
+        )
+        UserRole.objects.create(user=inactive, role=role)
+        deleted = User.objects.create_user(
+            email="dash-deleted@test.com",
+            password="TestPass123!",
+            first_name="Deleted",
+            last_name="Patient",
+        )
+        UserRole.objects.create(user=deleted, role=role)
+        deleted.soft_delete()
+
+        stats = get_dashboard_stats()
+        expected_total = User.objects.filter(
+            deleted_at__isnull=True,
+            user_roles__role__slug=Role.USER,
+        ).distinct().count()
+        expected_active = User.objects.filter(
+            deleted_at__isnull=True,
+            is_active=True,
+            user_roles__role__slug=Role.USER,
+        ).distinct().count()
+        self.assertEqual(stats["total_patients"], expected_total)
+        self.assertEqual(stats["active_patients"], expected_active)
+        self.assertGreater(stats["total_patients"], stats["active_patients"])
+        self.assertIsNotNone(deleted.deleted_at)

@@ -21,6 +21,15 @@ class PasswordInviteFailed(Exception):
     pass
 
 
+def _query_flag(params, name) -> bool:
+    value = params.get(name) if hasattr(params, "get") else None
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return False
+    return str(value).strip().lower() in {"1", "true", "yes", "on"}
+
+
 def _wants_demo_account(data) -> bool:
     value = data.get("demo_account") if hasattr(data, "get") else None
     if isinstance(value, bool):
@@ -49,7 +58,6 @@ class PatientViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs = (
             User.objects.filter(
-                deleted_at__isnull=True,
                 user_roles__role__slug=Role.USER,
             )
             .distinct()
@@ -57,6 +65,14 @@ class PatientViewSet(viewsets.ModelViewSet):
             .prefetch_related("user_roles__role")
             .order_by("-created_at")
         )
+        include_deactivated = self.action in (
+            "retrieve",
+            "update",
+            "partial_update",
+            "destroy",
+        ) or _query_flag(self.request.query_params, "include_deactivated")
+        if not include_deactivated:
+            qs = qs.filter(deleted_at__isnull=True)
         search = self.request.query_params.get("search", "").strip()
         if search:
             qs = qs.filter(

@@ -16,7 +16,7 @@ import Avatar from '../../components/common/Avatar';
 import PageHeader from '../../components/common/PageHeader';
 import AlertBanner from '../../components/common/AlertBanner';
 import QueryState from '../../components/common/QueryState';
-import { usePatient, useUpdatePatient } from '../../hooks/usePatients';
+import { useDeletePatient, usePatient, useUpdatePatient } from '../../hooks/usePatients';
 import { useStaffAppointments, useStaffBracesPlans } from '../../hooks/useStaffAppointments';
 import BracesSchedulePanel from '../../components/appointments/BracesSchedulePanel';
 import { useStaffBilling } from '../../hooks/useStaffBilling';
@@ -120,6 +120,7 @@ export default function AdminPatientDetailPage() {
 
   const patient = usePatient(id);
   const updateMutation = useUpdatePatient();
+  const deleteMutation = useDeletePatient();
 
 
   const appointments = useStaffAppointments(
@@ -219,6 +220,19 @@ export default function AdminPatientDetailPage() {
     }
   };
 
+  const handleDeactivate = async () => {
+    if (!p) return;
+    if (!window.confirm('Deactivate this patient account?')) return;
+    setError('');
+    try {
+      await deleteMutation.mutateAsync(id);
+      setMessage('Patient deactivated.');
+      await patient.refetch();
+    } catch (err) {
+      setError(parseApiError(err));
+    }
+  };
+
   const appointmentColumns = [
     { key: 'date', label: 'Date', render: (r) => formatDate(r.appointment_date) },
     {
@@ -292,15 +306,29 @@ export default function AdminPatientDetailPage() {
         title={p ? p.full_name || `${p.first_name} ${p.last_name}`.trim() || p.email : 'Patient record'}
         subtitle={p ? formatPatientEmail(p) : ''}
         actions={
-          <Link
-            to={path('/patients')}
-            className="btn-outline btn-sm"
-            onClick={(event) => {
-              if (!confirmLeaveChart()) event.preventDefault();
-            }}
-          >
-            ← Back to patients
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            {can('patients.delete') && p?.is_active ? (
+              <button
+                type="button"
+                className="btn-danger btn-sm"
+                onClick={handleDeactivate}
+                disabled={deleteMutation.isPending}
+              >
+                <ButtonPending pending={deleteMutation.isPending} pendingLabel="Deactivating…" tone="danger">
+                  Deactivate
+                </ButtonPending>
+              </button>
+            ) : null}
+            <Link
+              to={path('/patients')}
+              className="btn-outline btn-sm"
+              onClick={(event) => {
+                if (!confirmLeaveChart()) event.preventDefault();
+              }}
+            >
+              ← Back to patients
+            </Link>
+          </div>
         }
       />
 

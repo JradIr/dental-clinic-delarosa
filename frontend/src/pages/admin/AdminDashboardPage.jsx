@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
 import AdminStatsGrid from '../../components/admin/AdminStatsGrid';
@@ -12,6 +13,7 @@ export default function AdminDashboardPage() {
   const { can } = usePermission();
   const { path } = useStaffPaths();
   const statsQuery = useDashboardStats(can('reports.view'));
+  const [patientsViewReset, setPatientsViewReset] = useState(0);
 
   const stats = {
     isLoading: statsQuery.isLoading,
@@ -22,6 +24,7 @@ export default function AdminDashboardPage() {
     outstandingRecordCount: statsQuery.data?.outstanding_records,
     revenueToday: Number(statsQuery.data?.revenue_today || 0),
     revenueMonth: Number(statsQuery.data?.revenue_month || 0),
+    totalPatients: statsQuery.data?.total_patients,
     activePatients: statsQuery.data?.active_patients,
     newPatientsMonth: statsQuery.data?.new_patients_month,
   };
@@ -35,7 +38,14 @@ export default function AdminDashboardPage() {
         title="Admin Dashboard"
         subtitle={`Welcome, ${user?.first_name || user?.email} · Live stats refresh every 60s`}
         actions={
-          <button type="button" className="btn-outline btn-sm" onClick={() => statsQuery.refetch()}>
+          <button
+            type="button"
+            className="btn-outline btn-sm"
+            onClick={() => {
+              setPatientsViewReset((n) => n + 1);
+              statsQuery.refetch();
+            }}
+          >
             Refresh now
           </button>
         }
@@ -43,7 +53,7 @@ export default function AdminDashboardPage() {
 
       {can('reports.view') && (
         <>
-          <AdminStatsGrid stats={stats} path={path} />
+          <AdminStatsGrid stats={stats} path={path} patientsViewReset={patientsViewReset} />
           <AdminDashboardCharts />
         </>
       )}
