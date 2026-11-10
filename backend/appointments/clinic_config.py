@@ -1,4 +1,7 @@
+from datetime import datetime, time, timedelta
 from decimal import Decimal
+
+from django.utils import timezone
 
 DEFAULTS = {
     "pencil_booking_hours": "4",
@@ -48,9 +51,6 @@ def get_no_show_fee():
     return Decimal(get_setting("no_show_fee", DEFAULTS["no_show_fee"]))
 
 
-from datetime import time
-
-
 def _parse_time_string(value):
     parts = value.strip().split(":")
     return time(int(parts[0]), int(parts[1]))
@@ -70,6 +70,55 @@ def get_lunch_start_time():
 
 def get_lunch_end_time():
     return _parse_time_string(get_setting("lunch_end", DEFAULTS["lunch_end"]))
+
+
+def is_clinic_open_day(day):
+    return day.weekday() < 6
+
+
+def _aware_on(day, clock):
+    return timezone.make_aware(datetime.combine(day, clock))
+
+
+def next_clinic_open_datetime(when=None):
+    """First instant the clinic is open at or after `when` (Mon–Sat open–close)."""
+    local = timezone.localtime(when or timezone.now())
+    for _ in range(16):
+        if is_clinic_open_day(local.date()):
+            open_dt = _aware_on(local.date(), get_clinic_open_time())
+            close_dt = _aware_on(local.date(), get_clinic_close_time())
+            if local < open_dt:
+                return open_dt
+            if local < close_dt:
+                return local
+        local = _aware_on(local.date() + timedelta(days=1), get_clinic_open_time())
+    return local
+
+
+def add_clinic_open_hours(start, hours):
+    """Add `hours` that count only while the clinic is open (not after close or Sunday)."""
+    remaining = timedelta(hours=float(hours))
+    cursor = next_clinic_open_datetime(start)
+    for _ in range(16):
+        if remaining <= timedelta(0):
+            return cursor
+        close_dt = _aware_on(cursor.date(), get_clinic_close_time())
+        if not is_clinic_open_day(cursor.date()) or cursor >= close_dt:
+            cursor = next_clinic_open_datetime(close_dt + timedelta(seconds=1))
+            continue
+        chunk = close_dt - cursor
+        if remaining <= chunk:
+            return cursor + remaining
+        remaining -= chunk
+        cursor = next_clinic_open_datetime(close_dt + timedelta(seconds=1))
+    return cursor
+
+
+def unpaid_hold_expires_at(booked_at=None, hours=None):
+    return add_clinic_open_hours(
+        booked_at or timezone.now(),
+        get_pencil_booking_hours() if hours is None else hours,
+    )
 
 
 def get_clinic_info():

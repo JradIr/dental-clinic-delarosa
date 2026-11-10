@@ -134,6 +134,17 @@ class OrdinaryBookingWindowTests(APITestCase):
             series_role="braces_monthly",
             appointment_date__gt=self.last_day,
         )
+        self.assertFalse(monthly.exists())
+
+        from appointments.braces_schedule import activate_braces_monthly_schedule
+
+        first = Appointment.objects.get(pk=response.data["id"])
+        activate_braces_monthly_schedule(first)
+        monthly = Appointment.objects.filter(
+            patient=self.patient,
+            series_role="braces_monthly",
+            appointment_date__gt=self.last_day,
+        )
         self.assertTrue(monthly.exists())
         self.assertGreaterEqual(monthly.count(), BRACES_PLAN_MONTHS - 3)
         later = monthly.order_by("appointment_date").first()

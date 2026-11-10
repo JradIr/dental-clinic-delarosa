@@ -37,7 +37,7 @@ const emptyForm = {
 export default function PatientListPage() {
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get('q') || '');
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(() => searchParams.get('register') === '1');
   const [showWalkInForm, setShowWalkInForm] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [message, setMessage] = useState('');
@@ -54,6 +54,12 @@ export default function PatientListPage() {
   useEffect(() => {
     const next = searchParams.get('q') || '';
     setSearch((current) => (current === next ? current : next));
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (searchParams.get('register') !== '1') return;
+    setShowForm(true);
+    setShowWalkInForm(false);
   }, [searchParams]);
 
   const patients = usePatients({

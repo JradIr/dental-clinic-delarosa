@@ -6,7 +6,7 @@ export default function ClinicPolicyBanner({ clinicInfo }) {
   const noShowFee = clinicInfo.no_show_fee || '300';
 
   const notes = [
-    `You can book more than one future visit. Each new booking is a ${pencilHours}-hour hold until GCash payment is verified, and only one unpaid hold is allowed at a time.`,
+    `You can book more than one future visit. Each unpaid online booking (cash or GCash) is a ${pencilHours}-hour hold counted only while the clinic is open — nights and Sundays do not count — and only one unpaid hold is allowed at a time.`,
     'Staff verify your receipt before the visit is confirmed',
     `Late cancellations (within ${cancelHours} hours) may incur a ₱${noShowFee} fee`,
   ];

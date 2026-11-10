@@ -44,14 +44,23 @@ export default function UserListPage() {
         title="Users"
         subtitle="Create, view, and deactivate dentist and receptionist accounts"
         actions={
-          can('users.create') ? (
+          can('users.create') || can('patients.create') ? (
             <div className="flex flex-wrap gap-2">
-              <Link to={path('/users/create-staff?role=dentist')} className="btn-outline">
-                + Create Dentist
-              </Link>
-              <Link to={path('/users/create-staff?role=receptionist')} className="btn-primary">
-                + Create Receptionist
-              </Link>
+              {can('patients.create') ? (
+                <Link to={path('/patients?register=1')} className="btn-outline">
+                  + Register patient
+                </Link>
+              ) : null}
+              {can('users.create') ? (
+                <>
+                  <Link to={path('/users/create-staff?role=dentist')} className="btn-outline">
+                    + Create Dentist
+                  </Link>
+                  <Link to={path('/users/create-staff?role=receptionist')} className="btn-primary">
+                    + Create Receptionist
+                  </Link>
+                </>
+              ) : null}
             </div>
           ) : null
         }

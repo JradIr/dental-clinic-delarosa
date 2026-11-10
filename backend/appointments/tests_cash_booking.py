@@ -147,6 +147,9 @@ class CashPencilBookingTests(APITestCase):
         billing = BillingRecord.objects.get(appointment_id=response.data["id"])
         self.assertEqual(billing.payment_method, BillingRecord.PaymentMethod.CASH)
         self.assertEqual(billing.amount_paid, Decimal("0"))
+        self.assertIsNone(
+            Appointment.objects.get(pk=response.data["id"]).pencil_expires_at
+        )
 
     def test_receptionist_and_dentist_can_confirm_cash(self):
         created = self._book()
@@ -156,7 +159,7 @@ class CashPencilBookingTests(APITestCase):
         committed = self.client.post(f"/api/billing/{billing.id}/pay-at-clinic/")
         self.assertEqual(committed.status_code, status.HTTP_200_OK, committed.data)
         appointment = Appointment.objects.get(pk=appointment_id)
-        self.assertIsNone(appointment.pencil_expires_at)
+        self.assertIsNotNone(appointment.pencil_expires_at)
         self.assertEqual(
             BillingRecord.objects.get(pk=billing.id).payment_method,
             BillingRecord.PaymentMethod.CASH,

@@ -213,10 +213,17 @@ def notify_appointment_confirmed(appointment):
 
 def notify_braces_booked(appointment, visit_count):
     when = _visit_when(appointment)
-    patient_message = (
-        f"Your braces visits are booked starting {when}. "
-        f"{visit_count} visits are reserved, including the same day each month."
-    )
+    if visit_count <= 1:
+        patient_message = (
+            f"Your first braces visit is reserved for {when}. "
+            "Monthly visits are booked after this visit is confirmed "
+            "or the initial payment is approved."
+        )
+    else:
+        patient_message = (
+            f"Your braces visits are booked starting {when}. "
+            f"{visit_count} visits are reserved, including the same day each month."
+        )
     create_notification(
         user=appointment.patient,
         notification_type=Notification.Type.APPOINTMENT_CONFIRMED,
@@ -232,7 +239,7 @@ def notify_braces_booked(appointment, visit_count):
         title="Braces visits booked",
         message=(
             f"{patient_name} booked braces starting {when}. "
-            f"{visit_count} visits are reserved."
+            f"{visit_count} visit(s) are reserved."
         ),
         appointment=appointment,
     )

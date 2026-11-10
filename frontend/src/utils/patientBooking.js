@@ -52,5 +52,5 @@ export function shouldShowWelcomeTip(user, activeAppointments = []) {
 }
 
 export function formatBookingSuccessMessage(pencilHours = 4) {
-  return `Slot reserved. Pay via GCash within ${pencilHours} hours to confirm your visit.`;
+  return `Slot reserved. Confirm within ${pencilHours} clinic hours (nights and Sundays do not count).`;
 }

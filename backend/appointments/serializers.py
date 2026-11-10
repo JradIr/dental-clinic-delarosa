@@ -28,6 +28,7 @@ from .services import (
     assert_slot_available,
     calculate_cancellation_fee,
     check_patient_can_book_online,
+    check_phone_has_unpaid_online_hold,
     generate_time_slots,
     get_slots_meta,
     is_clinic_day,
@@ -329,6 +330,9 @@ class AppointmentCreateSerializer(serializers.Serializer):
             block_message = check_patient_can_book_online(user)
             if block_message:
                 raise serializers.ValidationError(block_message)
+            phone_block = check_phone_has_unpaid_online_hold(user.phone)
+            if phone_block:
+                raise serializers.ValidationError(phone_block)
 
         package_id = attrs.get("package_id")
         procedure_ids = attrs.get("procedure_ids") or []
@@ -412,6 +416,7 @@ class AppointmentCreateSerializer(serializers.Serializer):
         validated_data.pop("payment_method", None)
         pay_cash = validated_data.pop("_pay_cash", False)
         enforce_booking_cap = validated_data.pop("_enforce_online_booking_cap", False)
+        staff_created = validated_data.pop("_staff_created", False)
         appt_date = validated_data["appointment_date"]
         start_time = validated_data["start_time"]
 
@@ -428,6 +433,9 @@ class AppointmentCreateSerializer(serializers.Serializer):
             block_message = check_patient_can_book_online(user, lock=True)
             if block_message:
                 raise serializers.ValidationError(block_message)
+            phone_block = check_phone_has_unpaid_online_hold(user.phone)
+            if phone_block:
+                raise serializers.ValidationError(phone_block)
 
         appointment = Appointment.objects.create(
             patient=user,
@@ -442,10 +450,13 @@ class AppointmentCreateSerializer(serializers.Serializer):
         )
         appointment.procedures.set(procedures)
 
-        if pay_cash:
+        if staff_created:
             appointment.pencil_expires_at = None
             appointment.save(update_fields=["pencil_expires_at"])
-            notify_cash_pencil_booking(appointment)
+            if pay_cash:
+                notify_cash_pencil_booking(appointment)
+            else:
+                notify_gcash_pencil_booking(appointment)
         else:
             appointment.set_pencil_expiry()
             appointment.save(update_fields=["pencil_expires_at"])

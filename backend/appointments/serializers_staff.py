@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from notifications.services import notify_appointment_confirmed
+from notifications.services import notify_appointment_confirmed, notify_braces_booked
 
 from users.models import User
 
@@ -83,6 +83,11 @@ class StaffAppointmentCreateSerializer(AppointmentCreateSerializer):
         original_user = request.user
         try:
             request.user = patient
+            validated_data["_staff_created"] = True
+            source = self.initial_data.get("booking_source") or Appointment.BookingSource.WALK_IN
+            if source == Appointment.BookingSource.ONLINE:
+                source = Appointment.BookingSource.WALK_IN
+            validated_data["booking_source"] = source
             return super().create(validated_data)
         finally:
             request.user = original_user
@@ -138,6 +143,11 @@ class StaffAppointmentUpdateSerializer(serializers.ModelSerializer):
                 confirm_cash_hold(instance)
             else:
                 notify_appointment_confirmed(instance)
+            from .braces_schedule import activate_braces_monthly_schedule
+
+            plan = activate_braces_monthly_schedule(instance)
+            if plan is not None:
+                notify_braces_booked(instance, plan.visits.count())
         if (
             old_status != instance.status
             and instance.status == Appointment.Status.NO_SHOW

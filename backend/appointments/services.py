@@ -15,6 +15,7 @@ from .clinic_config import (
     get_lunch_start_time,
     get_max_daily_patients,
     get_no_show_fee,
+    unpaid_hold_expires_at,
 )
 from .durations import SLOT_GRID_MINUTES, scheduled_duration_minutes
 from .models import Appointment, Procedure
@@ -38,6 +39,7 @@ ACTIVE_PENCIL_CAP_MESSAGE = (
     "You can book again once this appointment is confirmed, "
     "or cancel it to book a different appointment."
 )
+PHONE_HOLD_CAP_MESSAGE = "This number already has a visit on hold."
 
 
 def expire_stale_pencils_for_patient(patient) -> int:
@@ -73,6 +75,36 @@ def check_patient_can_book_online(patient, *, lock: bool = False) -> str | None:
         return None
     if qs.exists():
         return ACTIVE_PENCIL_CAP_MESSAGE
+    return None
+
+
+def check_phone_has_unpaid_online_hold(phone) -> str | None:
+    """Block a second unpaid online hold for this mobile, including other accounts."""
+    from users.phone_utils import normalize_ph_mobile
+
+    try:
+        target = normalize_ph_mobile(phone)
+    except ValueError:
+        return None
+    if not target:
+        return None
+
+    holds = Appointment.objects.filter(
+        booking_source=Appointment.BookingSource.ONLINE,
+        status__in=(
+            Appointment.Status.PENDING,
+            Appointment.Status.PENCIL_BOOKED,
+        ),
+    ).select_related("patient")
+    for hold in holds.iterator():
+        if _unpaid_hold_amount_paid(hold) > 0:
+            continue
+        try:
+            other = normalize_ph_mobile(hold.patient.phone)
+        except ValueError:
+            continue
+        if other == target:
+            return PHONE_HOLD_CAP_MESSAGE
     return None
 
 
@@ -204,12 +236,23 @@ def _void_unpaid_hold_bill(appointment):
     billing.save()
 
 
+def _is_online_unpaid_hold(appointment) -> bool:
+    return appointment.booking_source == Appointment.BookingSource.ONLINE
+
+
+def _online_hold_window_elapsed(appointment, now) -> bool:
+    expires = appointment.pencil_expires_at
+    if expires is None:
+        expires = unpaid_hold_expires_at(appointment.created_at)
+    return now >= expires
+
+
 def cancel_unpaid_hold_if_due(appointment) -> bool:
     """
     Cancel an unpaid pending or pencil row when it is due.
-    GCash holds expire when the 4-hour window ends or the start time passes.
-    Cash clinic commitments skip the 4-hour window and cancel only after start
-    time if cash was never confirmed. Confirmed visits and paid bills are left.
+    Online cash and GCash holds last 4 clinic-open hours (nights and Sunday
+    do not count). They are not cancelled at visit start while that clock
+    is still running. Staff clinic bookings wait until the visit start.
     """
     from notifications.services import (
         notify_cash_not_confirmed,
@@ -236,23 +279,18 @@ def cancel_unpaid_hold_if_due(appointment) -> bool:
         now = timezone.now()
         slot_passed = unpaid_hold_slot_has_passed(locked, now)
         cash_hold = _has_cash_clinic_commitment(locked)
-        if cash_hold:
-            if not slot_passed:
-                return False
-            cancel_reason = Appointment.CancellationReason.CASH_NOT_CONFIRMED
-        else:
-            pencil_window_over = (
-                locked.status == Appointment.Status.PENCIL_BOOKED
-                and locked.pencil_expires_at is not None
-                and now >= locked.pencil_expires_at
-            )
-            if locked.status == Appointment.Status.PENDING and not slot_passed:
-                return False
-            if locked.status == Appointment.Status.PENCIL_BOOKED and not (
-                pencil_window_over or slot_passed
-            ):
+        if _is_online_unpaid_hold(locked):
+            if not _online_hold_window_elapsed(locked, now):
                 return False
             cancel_reason = Appointment.CancellationReason.HOLD_EXPIRED
+        else:
+            if not slot_passed:
+                return False
+            cancel_reason = (
+                Appointment.CancellationReason.CASH_NOT_CONFIRMED
+                if cash_hold
+                else Appointment.CancellationReason.HOLD_EXPIRED
+            )
 
         _void_unpaid_hold_bill(locked)
         locked.status = Appointment.Status.CANCELLED

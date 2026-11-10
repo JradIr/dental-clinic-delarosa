@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { auditActorLabel, formatDate, formatDateTime, formatPrice, formatTime } from '../../utils/formatters';
 import { formatPatientEmail, isWalkInAccount } from '../../utils/patientAccount';
 import Avatar from '../common/Avatar';
@@ -160,14 +159,26 @@ export function BracesDownPaymentMobileCard({ record, canApprove, onApprove, onR
   );
 }
 
-export function UserListMobileCard({ user, profilePath, canDeactivate, deactivating, onDeactivate }) {
+export function UserListMobileCard({ user, onOpen, canDeactivate, deactivating, onDeactivate }) {
+  const open = () => onOpen?.(user);
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <article
+      role="link"
+      tabIndex={0}
+      className="cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+      onClick={open}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open();
+        }
+      }}
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <Link to={profilePath} className="font-semibold text-clinic-500 hover:text-clinic-700">
+          <p className="font-semibold text-clinic-heading">
             {user.full_name || `${user.first_name} ${user.last_name}`}
-          </Link>
+          </p>
           <p className="mt-0.5 truncate text-sm text-clinic-subtle">{user.email}</p>
           <p className="mt-1 text-sm capitalize text-clinic-body">
             {user.role_slugs?.join(', ') || '—'}
@@ -183,7 +194,10 @@ export function UserListMobileCard({ user, profilePath, canDeactivate, deactivat
         <button
           type="button"
           className="btn-danger btn-sm mt-3"
-          onClick={onDeactivate}
+          onClick={(event) => {
+            event.stopPropagation();
+            onDeactivate?.();
+          }}
           disabled={deactivating}
         >
           {deactivating ? 'Deactivating…' : 'Deactivate'}

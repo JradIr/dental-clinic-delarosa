@@ -10,9 +10,10 @@ from appointments.braces_schedule import (
     BRACES_INITIAL_PAYMENT,
     BRACES_PLAN_MONTHS,
     TAKEN_REASON,
+    activate_braces_monthly_schedule,
     iter_monthly_visits,
 )
-from appointments.models import Appointment, Procedure
+from appointments.models import Appointment, BracesPlanVisit, Procedure
 from appointments.services import generate_time_slots
 from billing.models import BillingRecord
 from users.models import PatientProfile, Role, User, UserRole
@@ -123,14 +124,8 @@ class BracesMonthlyScheduleTests(APITestCase):
         schedule = response.data["braces_schedule"]
         booked_dates = [row["date"] for row in schedule["booked"]]
         skipped_dates = [row["date"] for row in schedule["skipped"]]
-        self.assertEqual(booked_dates[0], appt_date.isoformat())
-        self.assertEqual(
-            booked_dates[-1],
-            iter_monthly_visits(appt_date)[-1]["date"].isoformat(),
-        )
-        self.assertEqual(len(booked_dates), BRACES_PLAN_MONTHS)
-        self.assertEqual(skipped_dates, [taken_day.isoformat()])
-        self.assertEqual(schedule["skipped"][0]["reason"], TAKEN_REASON)
+        self.assertEqual(booked_dates, [appt_date.isoformat()])
+        self.assertEqual(skipped_dates, [])
         self.assertEqual(schedule["initial_payment"], "5000.00")
         self.assertEqual(schedule["orthodontics_price"], "50000.00")
         self.assertEqual(response.data["total_amount"], "5000.00")
@@ -143,6 +138,42 @@ class BracesMonthlyScheduleTests(APITestCase):
             BillingRecord.objects.filter(patient=self.patient).count(),
             1,
         )
+        self.assertEqual(
+            Appointment.objects.filter(
+                patient=self.patient,
+                series_role="braces_monthly",
+            ).count(),
+            0,
+        )
+
+        first = Appointment.objects.get(pk=response.data["id"])
+        plan = activate_braces_monthly_schedule(first)
+        self.assertIsNotNone(plan)
+        schedule = {
+            "booked": [
+                {"date": visit.visit_date.isoformat()}
+                for visit in plan.visits.filter(
+                    status=BracesPlanVisit.Status.BOOKED
+                ).order_by("month_offset")
+                if visit.visit_date
+            ],
+            "skipped": [
+                {"date": visit.visit_date.isoformat(), "reason": visit.skip_reason}
+                for visit in plan.visits.filter(
+                    status=BracesPlanVisit.Status.SKIPPED
+                ).order_by("month_offset")
+            ],
+        }
+        booked_dates = [row["date"] for row in schedule["booked"]]
+        skipped_dates = [row["date"] for row in schedule["skipped"]]
+        self.assertEqual(booked_dates[0], appt_date.isoformat())
+        self.assertEqual(
+            booked_dates[-1],
+            iter_monthly_visits(appt_date)[-1]["date"].isoformat(),
+        )
+        self.assertEqual(len(booked_dates), BRACES_PLAN_MONTHS)
+        self.assertEqual(skipped_dates, [taken_day.isoformat()])
+        self.assertEqual(schedule["skipped"][0]["reason"], TAKEN_REASON)
         self.assertEqual(
             Appointment.objects.filter(
                 patient=self.patient,

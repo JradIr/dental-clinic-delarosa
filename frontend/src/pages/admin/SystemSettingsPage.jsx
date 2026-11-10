@@ -82,7 +82,7 @@ const SETTING_HELP = {
   max_daily_patients:
     'Clinic policy: about 8–10 patients per day (system default is 10).',
   pencil_booking_hours:
-    'Pencil (temporary) hold length before the slot is released if unpaid (PDF: typically 4 hours).',
+    'Unpaid online hold length, counted only while the clinic is open (nights and Sunday do not count). Default 4 hours.',
   cancellation_window_hours:
     'Hours before the visit when a late-cancellation fee may apply (PDF: typically 24 hours).',
   no_show_fee: 'Fee in Philippine Peso (₱) applied for no-shows / late cancellations per clinic policy.',

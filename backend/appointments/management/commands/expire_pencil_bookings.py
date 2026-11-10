@@ -5,8 +5,8 @@ from appointments.services import release_expired_unpaid_holds
 
 class Command(BaseCommand):
     help = (
-        "Cancel unpaid pending and pencil holds when the 4-hour window "
-        "or the appointment time has passed."
+        "Cancel unpaid online holds after 4 clinic-open hours, and unpaid "
+        "staff clinic bookings after the visit start if still unconfirmed."
     )
 
     def handle(self, *args, **options):

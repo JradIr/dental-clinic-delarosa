@@ -35,7 +35,14 @@ export default function DataTable({
             <tr
               key={row[keyField]}
               className={`hover:bg-clinic-50/60${onRowClick ? ' cursor-pointer' : ''}`}
-              onClick={onRowClick ? () => onRowClick(row) : undefined}
+              onClick={
+                onRowClick
+                  ? (event) => {
+                      if (event.target.closest('button, a, input, textarea, select, label')) return;
+                      onRowClick(row);
+                    }
+                  : undefined
+              }
               onKeyDown={
                 onRowClick
                   ? (event) => {

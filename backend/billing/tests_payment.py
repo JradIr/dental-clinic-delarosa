@@ -584,7 +584,8 @@ class PaymentFlowTestCase(APITestCase):
 
     def test_patient_can_commit_cash_clinic_payment(self):
         appt, billing = self._pencil_appointment_with_billing()
-        appt.pencil_expires_at = timezone.now() + timedelta(hours=4)
+        expires = timezone.now() + timedelta(hours=4)
+        appt.pencil_expires_at = expires
         appt.save(update_fields=["pencil_expires_at"])
         self._auth(self.patient)
         response = self.client.post(f"/api/billing/{billing.id}/pay-at-clinic/")
@@ -595,7 +596,7 @@ class PaymentFlowTestCase(APITestCase):
         self.assertEqual(billing.amount_paid, Decimal("0"))
         self.assertEqual(billing.payment_status, BillingRecord.PaymentStatus.UNPAID)
         self.assertEqual(appt.status, Appointment.Status.PENCIL_BOOKED)
-        self.assertIsNone(appt.pencil_expires_at)
+        self.assertEqual(appt.pencil_expires_at, expires)
 
     def test_staff_cash_payment_confirms_pencil_booking(self):
         appt, billing = self._pencil_appointment_with_billing()

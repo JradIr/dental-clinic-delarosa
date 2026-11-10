@@ -36,7 +36,7 @@ export default function AppointmentCard({
     paymentMethod: billingRecord?.payment_method,
   });
   const showHoldTimer = Boolean(
-    appointment.pencil_expires_at && PENCIL_STATUSES.has(appointment.status) && !cashCommitted
+    appointment.pencil_expires_at && PENCIL_STATUSES.has(appointment.status)
   );
   const showNextStepHint = showNextStep && nextStep && !showHoldTimer;
   const startLabel = formatTime(appointment.start_time);

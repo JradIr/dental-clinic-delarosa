@@ -10,6 +10,7 @@ from audit.services import log_audit
 from notifications.services import (
     notify_appointment_cancelled,
     notify_appointment_confirmed,
+    notify_braces_booked,
     notify_cash_confirmed,
     notify_payment_approved,
     notify_payment_rejected,
@@ -31,6 +32,11 @@ def confirm_pencil_appointment_if_paid(billing: BillingRecord):
         appointment.status = Appointment.Status.CONFIRMED
         appointment.pencil_expires_at = None
         appointment.save(update_fields=["status", "pencil_expires_at", "updated_at"])
+        from appointments.braces_schedule import activate_braces_monthly_schedule
+
+        plan = activate_braces_monthly_schedule(appointment)
+        if plan is not None:
+            notify_braces_booked(appointment, plan.visits.count())
         if billing.payment_method == BillingRecord.PaymentMethod.CASH:
             notify_cash_confirmed(appointment)
         else:
@@ -89,11 +95,6 @@ def commit_cash_clinic_payment(billing: BillingRecord) -> BillingRecord:
             raise ValueError("This bill is already paid.")
         locked.payment_method = BillingRecord.PaymentMethod.CASH
         locked.save(update_fields=["payment_method", "updated_at"])
-        if locked.appointment_id:
-            appt = Appointment.objects.select_for_update().get(pk=locked.appointment_id)
-            if appt.pencil_expires_at is not None:
-                appt.pencil_expires_at = None
-                appt.save(update_fields=["pencil_expires_at", "updated_at"])
         locked.refresh_from_db()
     return locked
 

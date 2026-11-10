@@ -103,7 +103,7 @@ def slot_is_taken(day, start, end) -> bool:
 
 
 def attach_braces_schedule(appointment, procedures):
-    """Reserve each following month. Skip a month only when that chair time is taken."""
+    """Hold only the first unpaid visit. Monthly chairs wait for confirmation or payment."""
     braces = braces_procedure_in(procedures)
     if braces is None:
         return None
@@ -120,71 +120,76 @@ def attach_braces_schedule(appointment, procedures):
         appointment.series_role = SERIES_FIRST
         appointment.save(update_fields=["series_role"])
 
-    rows = []
-    for visit in iter_monthly_visits(appointment.appointment_date):
-        if visit["offset"] == 0:
-            rows.append(
-                BracesPlanVisit(
-                    plan=plan,
-                    month_offset=0,
-                    visit_date=visit["date"],
-                    status=BracesPlanVisit.Status.BOOKED,
-                    appointment=appointment,
-                )
-            )
-            continue
+    BracesPlanVisit.objects.create(
+        plan=plan,
+        month_offset=0,
+        visit_date=appointment.appointment_date,
+        status=BracesPlanVisit.Status.BOOKED,
+        appointment=appointment,
+    )
+    return plan
 
-        if visit["date"] is None:
-            rows.append(
-                BracesPlanVisit(
-                    plan=plan,
-                    month_offset=visit["offset"],
-                    visit_date=None,
-                    status=BracesPlanVisit.Status.SKIPPED,
-                    skip_reason=(
-                        f"{_month_name(visit['year'], visit['month'])} has no "
-                        f"day {appointment.appointment_date.day}."
-                    ),
-                )
-            )
-            continue
 
-        if slot_is_taken(visit["date"], appointment.start_time, appointment.end_time):
-            rows.append(
-                BracesPlanVisit(
-                    plan=plan,
-                    month_offset=visit["offset"],
-                    visit_date=visit["date"],
-                    status=BracesPlanVisit.Status.SKIPPED,
-                    skip_reason=TAKEN_REASON,
-                )
-            )
-            continue
-
-        follow = Appointment.objects.create(
-            patient=appointment.patient,
-            dentist=appointment.dentist,
-            appointment_date=visit["date"],
-            start_time=appointment.start_time,
-            end_time=appointment.end_time,
-            status=Appointment.Status.CONFIRMED,
-            booking_type=appointment.booking_type,
-            booking_source=appointment.booking_source,
-            total_duration_minutes=appointment.total_duration_minutes,
-            total_amount=Decimal("0"),
-            notes=MONTHLY_NOTE,
-            series_role=SERIES_MONTHLY,
-        )
-        follow.procedures.set([braces])
-        rows.append(
-            BracesPlanVisit(
-                plan=plan,
-                month_offset=visit["offset"],
-                visit_date=visit["date"],
-                status=BracesPlanVisit.Status.BOOKED,
-                appointment=follow,
-            )
+def _monthly_visit_row(plan, appointment, braces, visit):
+    if visit["date"] is None:
+        return BracesPlanVisit(
+            plan=plan,
+            month_offset=visit["offset"],
+            visit_date=None,
+            status=BracesPlanVisit.Status.SKIPPED,
+            skip_reason=(
+                f"{_month_name(visit['year'], visit['month'])} has no "
+                f"day {appointment.appointment_date.day}."
+            ),
         )
 
+    if slot_is_taken(visit["date"], appointment.start_time, appointment.end_time):
+        return BracesPlanVisit(
+            plan=plan,
+            month_offset=visit["offset"],
+            visit_date=visit["date"],
+            status=BracesPlanVisit.Status.SKIPPED,
+            skip_reason=TAKEN_REASON,
+        )
+
+    follow = Appointment.objects.create(
+        patient=appointment.patient,
+        dentist=appointment.dentist,
+        appointment_date=visit["date"],
+        start_time=appointment.start_time,
+        end_time=appointment.end_time,
+        status=Appointment.Status.CONFIRMED,
+        booking_type=appointment.booking_type,
+        booking_source=appointment.booking_source,
+        total_duration_minutes=appointment.total_duration_minutes,
+        total_amount=Decimal("0"),
+        notes=MONTHLY_NOTE,
+        series_role=SERIES_MONTHLY,
+    )
+    follow.procedures.set([braces])
+    return BracesPlanVisit(
+        plan=plan,
+        month_offset=visit["offset"],
+        visit_date=visit["date"],
+        status=BracesPlanVisit.Status.BOOKED,
+        appointment=follow,
+    )
+
+
+def activate_braces_monthly_schedule(appointment):
+    """Book remaining monthly visits after the first visit is confirmed or paid."""
+    plan = BracesPlan.objects.filter(first_appointment=appointment).first()
+    if plan is None:
+        return None
+    if plan.visits.filter(month_offset__gt=0).exists():
+        return None
+
+    release_expired_unpaid_holds()
+    braces = plan.procedure
+    rows = [
+        _monthly_visit_row(plan, appointment, braces, visit)
+        for visit in iter_monthly_visits(appointment.appointment_date)
+        if visit["offset"] > 0
+    ]
     BracesPlanVisit.objects.bulk_create(rows)
     return plan

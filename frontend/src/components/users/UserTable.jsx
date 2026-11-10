@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import DataTable from '../common/DataTable';
 import Pagination from '../common/Pagination';
 import { UserListMobileCard } from '../staff/ListMobileCards';
@@ -14,15 +14,17 @@ export default function UserTable({
   deactivatingId,
 }) {
   const { path } = useStaffPaths();
+  const navigate = useNavigate();
+  const openUser = (row) => navigate(path(`/users/${row.id}`));
 
   const columns = [
     {
       key: 'name',
       label: 'Name',
       render: (row) => (
-        <Link to={path(`/users/${row.id}`)} className="font-medium text-clinic-500 hover:text-clinic-700">
+        <span className="font-medium text-clinic-heading">
           {row.full_name || `${row.first_name} ${row.last_name}`}
-        </Link>
+        </span>
       ),
     },
     { key: 'email', label: 'Email' },
@@ -48,7 +50,10 @@ export default function UserTable({
           <button
             type="button"
             className="btn-danger btn-sm"
-            onClick={() => onDeactivate(row)}
+            onClick={(event) => {
+              event.stopPropagation();
+              onDeactivate(row);
+            }}
             disabled={deactivatingId === row.id}
           >
             {deactivatingId === row.id ? 'Deactivating…' : 'Deactivate'}
@@ -64,10 +69,11 @@ export default function UserTable({
         columns={columns}
         rows={users}
         emptyMessage="No users found."
+        onRowClick={openUser}
         renderMobileCard={(row) => (
           <UserListMobileCard
             user={row}
-            profilePath={path(`/users/${row.id}`)}
+            onOpen={openUser}
             canDeactivate={canDeactivate?.(row)}
             deactivating={deactivatingId === row.id}
             onDeactivate={() => onDeactivate(row)}

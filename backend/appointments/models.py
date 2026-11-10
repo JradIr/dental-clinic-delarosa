@@ -1,4 +1,3 @@
-from datetime import timedelta
 from decimal import Decimal
 
 from django.conf import settings
@@ -184,11 +183,9 @@ class Appointment(models.Model):
         return self.status in self.ACTIVE_STATUSES
 
     def set_pencil_expiry(self):
-        from .clinic_config import get_pencil_booking_hours
+        from .clinic_config import unpaid_hold_expires_at
 
-        self.pencil_expires_at = timezone.now() + timedelta(
-            hours=get_pencil_booking_hours()
-        )
+        self.pencil_expires_at = unpaid_hold_expires_at()
 
     def expire_pencil_if_needed(self):
         """Cancel this unpaid hold if the 4-hour window or the slot time has passed."""
