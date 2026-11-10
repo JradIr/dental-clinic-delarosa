@@ -664,37 +664,6 @@
   cursor: not-allowed;
 }
 
-.portal-notice-confirm {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  padding: 0.2rem 0.15rem 0.1rem;
-}
-
-.portal-notice-confirm-text {
-  margin: 0;
-  padding: 0 0.2rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--color-text-heading);
-  text-align: center;
-}
-
-.portal-notice-action--ghost {
-  color: var(--color-text-body);
-  background: var(--color-surface-subtle, var(--portal-accent-muted));
-}
-
-.portal-notice-action--yes {
-  color: var(--portal-on-accent, #fff);
-  background: var(--portal-accent-solid, var(--portal-accent));
-}
-
-.portal-notice-action--yes:hover:not(:disabled) {
-  background: var(--portal-accent-solid-hover, var(--portal-accent-hover));
-  color: var(--portal-on-accent, #fff);
-}
-
 @media (max-width: 480px) {
   .portal-notice-menu {
     position: fixed;

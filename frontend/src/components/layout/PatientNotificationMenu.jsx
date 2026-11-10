@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useState } from 'react';
+import { forwardRef } from 'react';
 import { Link } from 'react-router-dom';
 import { FiBell } from 'react-icons/fi';
 import {
@@ -32,20 +32,9 @@ const PatientNotificationMenu = forwardRef(function PatientNotificationMenu(
   const markAllRead = useMarkAllNotificationsRead();
   const marking = markRead.isPending || markAllRead.isPending;
   const preview = notifications.slice(0, PREVIEW_COUNT);
-  const [confirmMarkAll, setConfirmMarkAll] = useState(false);
-
-  useEffect(() => {
-    if (!open) setConfirmMarkAll(false);
-  }, [open]);
 
   const handleItemClick = (notice) => {
     if (!notice.is_read) markRead.mutate(notice.id);
-  };
-
-  const handleConfirmMarkAll = () => {
-    markAllRead.mutate(undefined, {
-      onSettled: () => setConfirmMarkAll(false),
-    });
   };
 
   return (
@@ -96,52 +85,26 @@ const PatientNotificationMenu = forwardRef(function PatientNotificationMenu(
             </ul>
           )}
           <div className="portal-notice-footer">
-            {confirmMarkAll ? (
-              <div className="portal-notice-confirm" role="alertdialog" aria-labelledby={`${menuId}-confirm`}>
-                <p id={`${menuId}-confirm`} className="portal-notice-confirm-text">
-                  Are you sure?
-                </p>
-                <div className="portal-notice-actions">
-                  <button
-                    type="button"
-                    className="portal-notice-action portal-notice-action--ghost"
-                    disabled={marking}
-                    onClick={() => setConfirmMarkAll(false)}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    className="portal-notice-action portal-notice-action--yes"
-                    disabled={marking}
-                    onClick={handleConfirmMarkAll}
-                  >
-                    Yes
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="portal-notice-actions">
-                {unreadCount > 0 && (
-                  <button
-                    type="button"
-                    className="portal-notice-action"
-                    disabled={marking}
-                    onClick={() => setConfirmMarkAll(true)}
-                  >
-                    Mark all as read
-                  </button>
-                )}
-                <Link
-                  to={viewAllTo}
-                  role="menuitem"
+            <div className="portal-notice-actions">
+              {unreadCount > 0 && (
+                <button
+                  type="button"
                   className="portal-notice-action"
-                  onClick={onClose}
+                  disabled={marking}
+                  onClick={() => markAllRead.mutate()}
                 >
-                  View all notifications
-                </Link>
-              </div>
-            )}
+                  Mark all as read
+                </button>
+              )}
+              <Link
+                to={viewAllTo}
+                role="menuitem"
+                className="portal-notice-action"
+                onClick={onClose}
+              >
+                View all notifications
+              </Link>
+            </div>
           </div>
         </div>
       )}
