@@ -129,6 +129,26 @@ export const DENTAL_SERVICES = [
   'Pediatric dentistry',
 ];
 
+export const SERVICE_DESCRIPTIONS = {
+  'Dental cleaning':
+    'A gentle clean that removes plaque and leaves the mouth feeling fresh.',
+  'Oral prophylaxis':
+    'A preventive cleaning that helps keep teeth and gums healthy.',
+  'Dental consultation':
+    'A visit to talk through what you feel and decide the next step.',
+  'Pediatric dentistry': 'Checkups and gentle care planned for children.',
+  'Tooth extraction':
+    'Removal of a tooth that cannot be saved, with the steps explained first.',
+  'Dental filling':
+    'Repair for a cavity or a small chip so the tooth can keep working.',
+  'Root canal treatment': 'Care for an infected tooth so it can stay in place.',
+  Dentures: 'A removable set made to replace missing teeth.',
+  'Braces / orthodontics':
+    'A plan that guides teeth into a healthier position over time.',
+  'Teeth whitening':
+    'A whitening option chosen after the dentist looks at the teeth.',
+};
+
 /** Homepage pillars — title + one short line only */
 export const SERVICE_PILLARS = [
   {

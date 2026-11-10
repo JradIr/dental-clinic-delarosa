@@ -4169,20 +4169,88 @@ a.public-visit-value:hover {
 }
 
 .home-help__card {
-  display: flex;
-  gap: 0.85rem;
-  align-items: flex-start;
+  display: block;
   text-align: left;
-}
-
-.home-help__icon {
-  margin-bottom: 0;
-  flex-shrink: 0;
 }
 
 .home-help__card .public-service-list {
   grid-template-columns: 1fr;
   margin-top: 0.7rem;
+}
+
+.home-help__card .home-service-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.home-service-item__name {
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  color: var(--public-heading);
+  cursor: pointer;
+}
+
+.home-service-item__name:focus {
+  outline: none;
+}
+
+.home-service-item__name:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--public-primary);
+}
+
+.home-service-item__reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.2s ease;
+}
+
+.home-service-item__clip {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.home-help__card .home-service-item__copy {
+  margin: 0;
+  padding: 0 0.85rem 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 450;
+  line-height: 1.5;
+  color: var(--public-body);
+}
+
+.home-service-item.is-open .home-service-item__reveal {
+  grid-template-rows: 1fr;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-service-item:hover .home-service-item__reveal,
+  .home-service-item:has(:focus-visible) .home-service-item__reveal {
+    grid-template-rows: 1fr;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .home-service-item:has(:focus-visible) .home-service-item__reveal {
+    grid-template-rows: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-service-item__reveal {
+    transition: none;
+  }
 }
 
 .home-visit__stack {

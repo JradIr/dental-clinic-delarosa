@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   FaArrowUp,
-  FaCheck,
   FaChevronLeft,
   FaChevronRight,
   FaClipboardCheck,
@@ -10,12 +9,9 @@ import {
   FaEnvelope,
   FaExternalLinkAlt,
   FaFlask,
-  FaHeart,
   FaMapPin,
   FaPaperPlane,
   FaPhoneAlt,
-  FaSmile,
-  FaTooth,
 } from 'react-icons/fa';
 import {
   BETA_FEEDBACK_CONFIG,
@@ -26,6 +22,7 @@ import {
   CLINIC_VISION,
   HOME_COPY,
   HOME_FAQS,
+  SERVICE_DESCRIPTIONS,
   SERVICE_GROUPS,
 } from '../../config/publicContent';
 import { useAuth } from '../../hooks/useAuth';
@@ -34,11 +31,42 @@ import Toast from '../../components/common/Toast';
 import { buildFeedbackMailLinks, openFeedbackMail } from '../../utils/feedbackMail';
 import { getPublicScrollRoot, scrollPublicTo } from '../../utils/publicScroll';
 
-const GROUP_ICONS = {
-  preventive: FaTooth,
-  restorative: FaHeart,
-  cosmetic: FaSmile,
-};
+function usesFineHover() {
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+
+function HomeServiceItem({ name, description }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+
+  const toggleFromTouch = (event) => {
+    if (usesFineHover()) return;
+    event.preventDefault();
+    setOpen((current) => {
+      if (current) event.currentTarget.blur();
+      return !current;
+    });
+  };
+
+  return (
+    <li className={`home-service-item${open ? ' is-open' : ''}`}>
+      <button
+        type="button"
+        className="home-service-item__name"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={toggleFromTouch}
+      >
+        {name}
+      </button>
+      <div className="home-service-item__reveal" id={panelId}>
+        <div className="home-service-item__clip">
+          <p className="home-service-item__copy">{description}</p>
+        </div>
+      </div>
+    </li>
+  );
+}
 
 const HOME_PHOTOS = {
   about: '/pictureone.jpg',
@@ -421,28 +449,21 @@ export default function HomePage() {
             <h2 className="home-section__title" data-scroll-reveal>{HOME_COPY.servicesTitle}</h2>
             <div className="home-split__copy">
               <div className="home-help__list">
-                {SERVICE_GROUPS.map((group) => {
-                  const Icon = GROUP_ICONS[group.id] || FaTooth;
-                  return (
-                    <article key={group.id} className="home-help__card" data-scroll-reveal>
-                      <span className="home-help__icon" aria-hidden>
-                        <Icon />
-                      </span>
-                      <div>
-                        <h3>{group.title}</h3>
-                        <p>{group.description}</p>
-                        <ul className="public-service-list">
-                          {group.items.map((item) => (
-                            <li key={item} className="public-service-item">
-                              <FaCheck aria-hidden />
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </article>
-                  );
-                })}
+                {SERVICE_GROUPS.map((group) => (
+                  <article key={group.id} className="home-help__card" data-scroll-reveal>
+                    <h3>{group.title}</h3>
+                    <p>{group.description}</p>
+                    <ul className="public-service-list">
+                      {group.items.map((item) => (
+                        <HomeServiceItem
+                          key={item}
+                          name={item}
+                          description={SERVICE_DESCRIPTIONS[item]}
+                        />
+                      ))}
+                    </ul>
+                  </article>
+                ))}
               </div>
             </div>
             <div
