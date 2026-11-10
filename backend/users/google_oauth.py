@@ -18,7 +18,7 @@ from .walk_in import is_walk_in_placeholder_email
 STAFF_NOT_PATIENT = "This account is not a patient account. Please use the correct portal."
 GOOGLE_FAILED = "Google sign-in failed. Please try again."
 GOOGLE_EMAIL_UNVERIFIED = "Google did not verify this email address."
-GOOGLE_NO_ACCOUNT = "No account found for this Google email. Create an account first."
+GOOGLE_ACCOUNT_UNAVAILABLE = "This account cannot sign in with Google."
 GOOGLE_USERINFO_URL = "https://www.googleapis.com/oauth2/v3/userinfo"
 
 
@@ -155,6 +155,17 @@ def _prepare_existing_patient(user, idinfo=None):
     return user
 
 
+def _google_login_block(user):
+    """Staff, deactivated, and deleted accounts cannot use patient Google login."""
+    if user is None:
+        return None
+    if user.deleted_at is not None or not user.is_active:
+        return GOOGLE_ACCOUNT_UNAVAILABLE
+    if account_uses_single_session(user):
+        return STAFF_NOT_PATIENT
+    return None
+
+
 def complete_google_login(token: str, request=None):
     idinfo = fetch_google_userinfo(token)
     email = idinfo["email"].strip()
@@ -166,19 +177,17 @@ def complete_google_login(token: str, request=None):
                 user = _create_google_patient(idinfo)
         except IntegrityError:
             user = User.objects.filter(email__iexact=email).first()
-            if user is None or user.deleted_at is not None or not user.is_active:
-                raise GoogleAuthError(GOOGLE_FAILED)
-            if account_uses_single_session(user):
-                raise GoogleAuthError(STAFF_NOT_PATIENT)
+            block = _google_login_block(user)
+            if user is None or block:
+                raise GoogleAuthError(block or GOOGLE_FAILED)
             with transaction.atomic():
                 user = User.objects.select_for_update().get(pk=user.pk)
                 user = _prepare_existing_patient(user, idinfo)
         return build_auth_payload(user, request)
 
-    if user.deleted_at is not None or not user.is_active:
-        raise GoogleAuthError(GOOGLE_NO_ACCOUNT)
-    if account_uses_single_session(user):
-        raise GoogleAuthError(STAFF_NOT_PATIENT)
+    block = _google_login_block(user)
+    if block:
+        raise GoogleAuthError(block)
     if is_login_locked(user):
         raise_account_locked(user)
     with transaction.atomic():

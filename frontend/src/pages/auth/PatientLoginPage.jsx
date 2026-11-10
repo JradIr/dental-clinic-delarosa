@@ -156,15 +156,15 @@ export default function PatientLoginPage() {
         <PatientAuthButton loading={loading}>
           {loading ? 'Signing in...' : 'Sign in'}
         </PatientAuthButton>
-
-        {showGoogle && (
-          <GoogleContinueButton
-            onSuccess={handleGoogleSuccess}
-            onError={handleGoogleError}
-            disabled={loading}
-          />
-        )}
       </form>
+
+      {showGoogle && (
+        <GoogleContinueButton
+          onSuccess={handleGoogleSuccess}
+          onError={handleGoogleError}
+          disabled={loading}
+        />
+      )}
 
       <PatientAuthDivider />
       <p className="patient-auth-switch">

@@ -11,9 +11,9 @@ from appointments.models import Procedure
 from users.login_lockout import LOCK_DETAIL
 from users.models import PatientProfile, Role, User, UserRole
 from users.google_oauth import (
+    GOOGLE_ACCOUNT_UNAVAILABLE,
     GOOGLE_EMAIL_UNVERIFIED,
     GOOGLE_FAILED,
-    GOOGLE_NO_ACCOUNT,
     STAFF_NOT_PATIENT,
 )
 
@@ -55,6 +55,7 @@ class GoogleLoginTests(APITestCase):
                 format="json",
             )
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertNotIn("create an account first", str(response.data).lower())
         self.assertIn("access", response.data)
         self.assertIn("refresh", response.data)
         user = User.objects.get(email__iexact="google.patient@gmail.com")
@@ -146,7 +147,7 @@ class GoogleLoginTests(APITestCase):
         self.assertEqual(response.data, {"detail": GOOGLE_EMAIL_UNVERIFIED})
         self.assertFalse(User.objects.filter(email__iexact="google.patient@gmail.com").exists())
 
-    def test_inactive_user_is_treated_as_no_account(self):
+    def test_inactive_user_cannot_sign_in_or_create_another_account(self):
         user = User.objects.create_user(
             email="google.patient@gmail.com",
             password="TestPass123!",
@@ -162,11 +163,12 @@ class GoogleLoginTests(APITestCase):
                 format="json",
             )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response.data, {"detail": GOOGLE_NO_ACCOUNT})
+        self.assertEqual(response.data, {"detail": GOOGLE_ACCOUNT_UNAVAILABLE})
+        self.assertNotIn("create an account first", str(response.data).lower())
         self.assertNotIn("access", response.data)
         self.assertEqual(User.objects.filter(email__iexact="google.patient@gmail.com").count(), 1)
 
-    def test_deleted_user_is_treated_as_no_account(self):
+    def test_deleted_user_cannot_sign_in_or_create_another_account(self):
         user = User.objects.create_user(
             email="google.patient@gmail.com",
             password="TestPass123!",
@@ -183,8 +185,10 @@ class GoogleLoginTests(APITestCase):
                 format="json",
             )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response.data, {"detail": GOOGLE_NO_ACCOUNT})
+        self.assertEqual(response.data, {"detail": GOOGLE_ACCOUNT_UNAVAILABLE})
+        self.assertNotIn("create an account first", str(response.data).lower())
         self.assertNotIn("access", response.data)
+        self.assertEqual(User.objects.filter(email__iexact="google.patient@gmail.com").count(), 1)
 
     def test_google_signup_without_names_cannot_book_until_profile_complete(self):
         nameless = {
