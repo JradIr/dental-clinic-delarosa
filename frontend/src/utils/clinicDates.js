@@ -11,6 +11,33 @@ export function toApiDate(date) {
   return `${y}-${m}-${d}`;
 }
 
+export function addMonthsClamped(from, months) {
+  const base = new Date(from);
+  base.setHours(0, 0, 0, 0);
+  const probe = new Date(base.getFullYear(), base.getMonth() + months, 1);
+  const lastDay = new Date(probe.getFullYear(), probe.getMonth() + 1, 0).getDate();
+  probe.setDate(Math.min(base.getDate(), lastDay));
+  return probe;
+}
+
+export function lastOrdinaryBookableDate(from = new Date()) {
+  const today = new Date(from);
+  today.setHours(0, 0, 0, 0);
+  return addMonthsClamped(today, 3);
+}
+
+function startOfDay(value) {
+  const d = new Date(value);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+export function isAfterOrdinaryBookingWindow(year, month, day, maxDate) {
+  if (!maxDate) return false;
+  const candidate = startOfDay(new Date(year, month, day));
+  return candidate > startOfDay(maxDate);
+}
+
 export function getNextClinicDay(from = new Date()) {
   const d = new Date(from);
   d.setHours(0, 0, 0, 0);

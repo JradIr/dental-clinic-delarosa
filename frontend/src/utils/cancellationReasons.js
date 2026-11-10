@@ -11,6 +11,7 @@ export const CANCELLATION_REASON_OTHER = 'other';
 
 const SYSTEM_CANCELLATION_LABELS = {
   hold_expired: 'Expired — not paid in time',
+  cash_not_confirmed: 'Cash was not confirmed before the visit',
 };
 
 export function getCancellationReasonLabel(value) {

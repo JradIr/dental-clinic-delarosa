@@ -164,6 +164,87 @@ class UnpaidHoldExpiryTests(TestCase):
         bill.refresh_from_db()
         self.assertEqual(bill.payment_status, BillingRecord.PaymentStatus.PAID)
 
+    def test_unconfirmed_cash_visit_cancels_after_start_and_stays_before(self):
+        receptionist = User.objects.create_user(
+            email="cash-hold-recep@test.com",
+            password="TestPass123!",
+            first_name="Cash",
+            last_name="Recep",
+        )
+        UserRole.objects.create(
+            user=receptionist,
+            role=Role.objects.get(slug=Role.RECEPTIONIST),
+        )
+        future = _visit(
+            self.patient,
+            on_date=self.tomorrow,
+            status=Appointment.Status.PENCIL_BOOKED,
+            expires_at=None,
+        )
+        BillingRecord.objects.create(
+            patient=self.patient,
+            appointment=future,
+            description="Cleaning",
+            total_amount=Decimal("500.00"),
+            amount_paid=Decimal("0"),
+            payment_method=BillingRecord.PaymentMethod.CASH,
+        )
+        past = _visit(
+            self.patient,
+            on_date=self.yesterday,
+            status=Appointment.Status.PENDING,
+            expires_at=None,
+        )
+        BillingRecord.objects.create(
+            patient=self.patient,
+            appointment=past,
+            description="Cleaning",
+            total_amount=Decimal("500.00"),
+            amount_paid=Decimal("0"),
+            payment_method=BillingRecord.PaymentMethod.CASH,
+        )
+
+        released = release_expired_unpaid_holds(patient=self.patient)
+        future.refresh_from_db()
+        past.refresh_from_db()
+
+        self.assertEqual(future.status, Appointment.Status.PENCIL_BOOKED)
+        self.assertEqual(len(released), 1)
+        self.assertEqual(past.status, Appointment.Status.CANCELLED)
+        self.assertEqual(past.cancellation_fee, Decimal("0"))
+        self.assertEqual(
+            past.cancellation_reason,
+            Appointment.CancellationReason.CASH_NOT_CONFIRMED,
+        )
+        self.assertEqual(
+            past.get_cancellation_reason_display(),
+            "Cash was not confirmed before the visit",
+        )
+        self.assertNotEqual(past.status, Appointment.Status.COMPLETED)
+        self.assertFalse(past.is_active)
+        bill = past.billing
+        bill.refresh_from_db()
+        self.assertEqual(bill.amount_paid, Decimal("0"))
+        self.assertNotEqual(bill.payment_status, BillingRecord.PaymentStatus.PAID)
+        future.delete()
+        self.assertIsNone(check_patient_can_book_online(self.patient))
+        self.assertEqual(
+            Notification.objects.filter(
+                user=self.patient,
+                appointment=past,
+                notification_type=Notification.Type.APPOINTMENT_CANCELLED,
+            ).count(),
+            1,
+        )
+        self.assertEqual(
+            Notification.objects.filter(
+                user=receptionist,
+                appointment=past,
+                notification_type=Notification.Type.APPOINTMENT_CANCELLED,
+            ).count(),
+            1,
+        )
+
     def test_cash_clinic_commitment_does_not_expire_with_pencil_window(self):
         appointment = _visit(
             self.patient,

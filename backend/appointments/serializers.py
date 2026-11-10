@@ -32,7 +32,9 @@ from .services import (
     get_slots_meta,
     is_clinic_day,
     is_daily_capacity_full,
+    ordinary_booking_window_message,
     resolve_booking_selection,
+    user_must_stay_in_ordinary_booking_window,
 )
 
 
@@ -238,7 +240,11 @@ class AppointmentCancelSerializer(serializers.Serializer):
         choices=[
             choice
             for choice in Appointment.CancellationReason.choices
-            if choice[0] != Appointment.CancellationReason.HOLD_EXPIRED
+            if choice[0]
+            not in (
+                Appointment.CancellationReason.HOLD_EXPIRED,
+                Appointment.CancellationReason.CASH_NOT_CONFIRMED,
+            )
         ],
     )
     cancellation_details = serializers.CharField(
@@ -351,6 +357,12 @@ class AppointmentCreateSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 {"appointment_date": "Cannot book a date in the past."}
             )
+        if user_must_stay_in_ordinary_booking_window(user):
+            window_error = ordinary_booking_window_message(appt_date)
+            if window_error:
+                raise serializers.ValidationError(
+                    {"appointment_date": window_error}
+                )
         if not is_clinic_day(appt_date):
             raise serializers.ValidationError(
                 {"appointment_date": "Clinic is open Mon–Sat only."}
@@ -471,6 +483,16 @@ class AppointmentRescheduleSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 {"appointment_date": "Cannot reschedule to a past date."}
             )
+        request = self.context.get("request")
+        user = getattr(request, "user", None) if request else None
+        if self.context.get("enforce_ordinary_booking_window") or (
+            user_must_stay_in_ordinary_booking_window(user)
+        ):
+            window_error = ordinary_booking_window_message(appt_date)
+            if window_error:
+                raise serializers.ValidationError(
+                    {"appointment_date": window_error}
+                )
         if not is_clinic_day(appt_date):
             raise serializers.ValidationError(
                 {"appointment_date": "Clinic is open Mon–Sat only."}
@@ -560,6 +582,10 @@ class WaitingListSerializer(serializers.ModelSerializer):
             errors["preferred_date"] = "Choose a preferred date."
         if not preferred_start:
             errors["preferred_start_time"] = "Choose a preferred start time."
+        if preferred_date:
+            window_error = ordinary_booking_window_message(preferred_date)
+            if window_error:
+                errors["preferred_date"] = window_error
         if errors:
             raise serializers.ValidationError(errors)
 

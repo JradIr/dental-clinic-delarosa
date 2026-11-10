@@ -313,6 +313,32 @@ def notify_staff_visit_cancelled(appointment, fee=0):
     )
 
 
+def notify_cash_not_confirmed(appointment):
+    """In-app bells when cash was not confirmed before the visit. No email or SMS."""
+    when = _visit_when(appointment)
+    patient_name = appointment.patient.full_name or appointment.patient.email
+    create_notification(
+        user=appointment.patient,
+        notification_type=Notification.Type.APPOINTMENT_CANCELLED,
+        title="Cash was not confirmed",
+        message=(
+            f"Your cash visit on {when} was cancelled because cash was not "
+            "confirmed before the appointment start time."
+        ),
+        appointment=appointment,
+    )
+    _notify_users(
+        _staff_recipients(appointment),
+        notification_type=Notification.Type.APPOINTMENT_CANCELLED,
+        title="Cash was not confirmed",
+        message=(
+            f"{patient_name}'s cash visit on {when} was cancelled. "
+            "Cash was not confirmed before the visit."
+        ),
+        appointment=appointment,
+    )
+
+
 def notify_unpaid_hold_expired(appointment):
     """In-app bells when a GCash unpaid hold expires. Does not send email or SMS."""
     when = _visit_when(appointment)

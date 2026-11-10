@@ -1,3 +1,4 @@
+import calendar
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
@@ -77,6 +78,41 @@ def check_patient_can_book_online(patient, *, lock: bool = False) -> str | None:
 
 def is_clinic_day(d: date) -> bool:
     return d.weekday() < 6
+
+
+ORDINARY_BOOKING_MONTHS = 3
+
+
+def add_calendar_months_clamped(start: date, months: int) -> date:
+    """Same calendar day N months later, or the last day of that month if needed."""
+    month_index = start.month - 1 + months
+    year = start.year + month_index // 12
+    month = month_index % 12 + 1
+    day = min(start.day, calendar.monthrange(year, month)[1])
+    return date(year, month, day)
+
+
+def last_ordinary_bookable_date(today=None) -> date:
+    today = today or timezone.localdate()
+    return add_calendar_months_clamped(today, ORDINARY_BOOKING_MONTHS)
+
+
+def ordinary_booking_window_message(value, today=None):
+    last = last_ordinary_bookable_date(today)
+    if value > last:
+        return (
+            "Choose a date within 3 months from today. "
+            f"The last bookable day is {last.isoformat()}."
+        )
+    return None
+
+
+def user_must_stay_in_ordinary_booking_window(user) -> bool:
+    if user is None:
+        return False
+    if getattr(user, "is_superuser", False) or getattr(user, "is_clinic_staff", False):
+        return False
+    return True
 
 
 def _to_datetime(d: date, t: time) -> datetime:
@@ -170,12 +206,13 @@ def _void_unpaid_hold_bill(appointment):
 
 def cancel_unpaid_hold_if_due(appointment) -> bool:
     """
-    Cancel an unpaid pending or pencil row when the 4-hour hold is over
-    or the appointment start time has passed, whichever comes first.
-    The row stays on the account as cancelled. Confirmed visits are left alone.
-    A bill with any amount paid is left for staff.
+    Cancel an unpaid pending or pencil row when it is due.
+    GCash holds expire when the 4-hour window ends or the start time passes.
+    Cash clinic commitments skip the 4-hour window and cancel only after start
+    time if cash was never confirmed. Confirmed visits and paid bills are left.
     """
     from notifications.services import (
+        notify_cash_not_confirmed,
         notify_unpaid_hold_expired,
         notify_waiting_list_for_freed_slot,
     )
@@ -195,27 +232,32 @@ def cancel_unpaid_hold_if_due(appointment) -> bool:
             return False
         if _unpaid_hold_amount_paid(locked) > 0:
             return False
-        if _has_cash_clinic_commitment(locked):
-            return False
 
         now = timezone.now()
-        pencil_window_over = (
-            locked.status == Appointment.Status.PENCIL_BOOKED
-            and locked.pencil_expires_at is not None
-            and now >= locked.pencil_expires_at
-        )
         slot_passed = unpaid_hold_slot_has_passed(locked, now)
-        if locked.status == Appointment.Status.PENDING and not slot_passed:
-            return False
-        if locked.status == Appointment.Status.PENCIL_BOOKED and not (
-            pencil_window_over or slot_passed
-        ):
-            return False
+        cash_hold = _has_cash_clinic_commitment(locked)
+        if cash_hold:
+            if not slot_passed:
+                return False
+            cancel_reason = Appointment.CancellationReason.CASH_NOT_CONFIRMED
+        else:
+            pencil_window_over = (
+                locked.status == Appointment.Status.PENCIL_BOOKED
+                and locked.pencil_expires_at is not None
+                and now >= locked.pencil_expires_at
+            )
+            if locked.status == Appointment.Status.PENDING and not slot_passed:
+                return False
+            if locked.status == Appointment.Status.PENCIL_BOOKED and not (
+                pencil_window_over or slot_passed
+            ):
+                return False
+            cancel_reason = Appointment.CancellationReason.HOLD_EXPIRED
 
         _void_unpaid_hold_bill(locked)
         locked.status = Appointment.Status.CANCELLED
         locked.cancellation_fee = Decimal("0")
-        locked.cancellation_reason = Appointment.CancellationReason.HOLD_EXPIRED
+        locked.cancellation_reason = cancel_reason
         locked.cancellation_details = ""
         locked.save(
             update_fields=[
@@ -230,15 +272,18 @@ def cancel_unpaid_hold_if_due(appointment) -> bool:
         appointment_date = locked.appointment_date
         start_time = locked.start_time
 
-    notify_unpaid_hold_expired(locked)
-    notify_waiting_list_for_freed_slot(
-        appointment_date,
-        procedure_ids,
-        start_time=start_time,
-        exclude_patient=locked.patient,
-    )
+    if cash_hold:
+        notify_cash_not_confirmed(locked)
+    else:
+        notify_unpaid_hold_expired(locked)
+        notify_waiting_list_for_freed_slot(
+            appointment_date,
+            procedure_ids,
+            start_time=start_time,
+            exclude_patient=locked.patient,
+        )
     appointment.status = Appointment.Status.CANCELLED
-    appointment.cancellation_reason = Appointment.CancellationReason.HOLD_EXPIRED
+    appointment.cancellation_reason = cancel_reason
     appointment.cancellation_details = ""
     return True
 

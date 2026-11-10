@@ -3,7 +3,7 @@ import AppointmentCalendar from './AppointmentCalendar';
 import ProcedureSelector from './ProcedureSelector';
 import { ButtonPending } from '../common/LoadingSpinner';
 import { useCompatibleSlots, useSlots } from '../../hooks/useAppointments';
-import { toApiDate } from '../../utils/clinicDates';
+import { lastOrdinaryBookableDate, toApiDate } from '../../utils/clinicDates';
 import { formatTime } from '../../utils/formatters';
 
 export default function WaitingListForm({ procedures = [], onSubmit, onCancel, loading }) {
@@ -68,7 +68,11 @@ export default function WaitingListForm({ procedures = [], onSubmit, onCancel, l
 
       <div>
         <p className="label mb-2">Preferred date</p>
-        <AppointmentCalendar selectedDate={selectedDate} onSelectDate={setSelectedDate} />
+        <AppointmentCalendar
+          selectedDate={selectedDate}
+          onSelectDate={setSelectedDate}
+          maxDate={lastOrdinaryBookableDate()}
+        />
       </div>
 
       {selectedDate && (

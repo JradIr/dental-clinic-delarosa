@@ -1,3 +1,4 @@
+import { lastOrdinaryBookableDate } from '../../utils/clinicDates';
 import AppointmentCalendar from './AppointmentCalendar';
 import ProcedureSelector from './ProcedureSelector';
 import PackageSelector from './PackageSelector';
@@ -26,6 +27,7 @@ export default function BookingForm({
   onBook,
   onRefreshSlots,
   showPaidOption = false,
+  limitToBookingWindow = false,
 }) {
   const selectedProcedureList = procedures.filter((p) =>
     selectedProcedures.includes(Number(p.id))
@@ -78,7 +80,11 @@ export default function BookingForm({
         <div className="grid gap-6 lg:grid-cols-2">
           <div>
             <p className="mb-2 text-sm font-medium text-clinic-body">Change date (optional)</p>
-            <AppointmentCalendar selectedDate={selectedDate} onSelectDate={onSelectDate} />
+            <AppointmentCalendar
+              selectedDate={selectedDate}
+              onSelectDate={onSelectDate}
+              maxDate={limitToBookingWindow ? lastOrdinaryBookableDate() : null}
+            />
           </div>
           <div className="space-y-4">
             <label className="label">

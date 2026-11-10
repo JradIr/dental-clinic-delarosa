@@ -23,7 +23,7 @@ import {
 import { useBilling, usePayAtClinic } from '../../hooks/useBilling';
 import { parseApiError, formatDuration } from '../../utils/formatters';
 import { buildCancelSuccessMessage } from '../../utils/cancellationBilling';
-import { toApiDate } from '../../utils/clinicDates';
+import { lastOrdinaryBookableDate, toApiDate } from '../../utils/clinicDates';
 
 function buildCancelSuccessMessageFromResponse(data, cancelTarget, billingByAppointment) {
   return buildCancelSuccessMessage(
@@ -227,7 +227,11 @@ export default function PatientAppointmentsPage() {
                       Duration stays {formatDuration(appt.total_duration_minutes)}. Pick a new date
                       and time.
                     </p>
-                    <AppointmentCalendar selectedDate={selectedDate} onSelectDate={setSelectedDate} />
+                    <AppointmentCalendar
+                      selectedDate={selectedDate}
+                      onSelectDate={setSelectedDate}
+                      maxDate={lastOrdinaryBookableDate()}
+                    />
                     <TimeSlotPicker
                       totalDurationMinutes={appt.total_duration_minutes}
                       selectedDate={selectedDate}

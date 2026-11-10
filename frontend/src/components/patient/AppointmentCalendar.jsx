@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { isAfterOrdinaryBookingWindow } from '../../utils/clinicDates';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -13,7 +14,7 @@ function isSunday(year, month, day) {
   return new Date(year, month, day).getDay() === 0;
 }
 
-export default function AppointmentCalendar({ selectedDate, onSelectDate }) {
+export default function AppointmentCalendar({ selectedDate, onSelectDate, maxDate = null }) {
   const today = new Date();
   const [viewYear, setViewYear] = useState(
     selectedDate ? selectedDate.getFullYear() : today.getFullYear()
@@ -36,7 +37,12 @@ export default function AppointmentCalendar({ selectedDate, onSelectDate }) {
     year: 'numeric',
   });
 
+  const canGoNext = !maxDate || viewYear < maxDate.getFullYear() || (
+    viewYear === maxDate.getFullYear() && viewMonth < maxDate.getMonth()
+  );
+
   const goNext = () => {
+    if (!canGoNext) return;
     if (viewMonth === 11) {
       setViewMonth(0);
       setViewYear((y) => y + 1);
@@ -56,7 +62,13 @@ export default function AppointmentCalendar({ selectedDate, onSelectDate }) {
 
   const handleSelect = (day) => {
     if (!day) return;
-    if (isPastDate(viewYear, viewMonth, day) || isSunday(viewYear, viewMonth, day)) return;
+    if (
+      isPastDate(viewYear, viewMonth, day) ||
+      isSunday(viewYear, viewMonth, day) ||
+      isAfterOrdinaryBookingWindow(viewYear, viewMonth, day, maxDate)
+    ) {
+      return;
+    }
     onSelectDate(new Date(viewYear, viewMonth, day));
   };
 
@@ -80,7 +92,11 @@ export default function AppointmentCalendar({ selectedDate, onSelectDate }) {
 
   const isDisabled = (day) => {
     if (!day) return true;
-    return isPastDate(viewYear, viewMonth, day) || isSunday(viewYear, viewMonth, day);
+    return (
+      isPastDate(viewYear, viewMonth, day) ||
+      isSunday(viewYear, viewMonth, day) ||
+      isAfterOrdinaryBookingWindow(viewYear, viewMonth, day, maxDate)
+    );
   };
 
   return (
@@ -90,7 +106,13 @@ export default function AppointmentCalendar({ selectedDate, onSelectDate }) {
           ‹
         </button>
         <span className="font-medium text-clinic-heading">{monthLabel}</span>
-        <button type="button" className="btn-ghost btn-sm" onClick={goNext} aria-label="Next month">
+        <button
+          type="button"
+          className="btn-ghost btn-sm"
+          onClick={goNext}
+          aria-label="Next month"
+          disabled={!canGoNext}
+        >
           ›
         </button>
       </div>

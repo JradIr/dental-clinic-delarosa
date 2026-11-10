@@ -103,6 +103,10 @@ class Appointment(models.Model):
         HEALTH_EMERGENCY = "health_emergency", "Health / emergency"
         OTHER = "other", "Other"
         HOLD_EXPIRED = "hold_expired", "Expired — not paid in time"
+        CASH_NOT_CONFIRMED = (
+            "cash_not_confirmed",
+            "Cash was not confirmed before the visit",
+        )
 
     ACTIVE_STATUSES = (
         Status.PENDING,

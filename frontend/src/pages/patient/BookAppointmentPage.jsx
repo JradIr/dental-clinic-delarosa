@@ -219,6 +219,7 @@ export default function BookAppointmentPage() {
               booking={createMutation.isPending}
               onBook={handleBook}
               onRefreshSlots={() => slots.refetch()}
+              limitToBookingWindow
             />
 
             {slots.data?.daily_full && (

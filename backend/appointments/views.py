@@ -2,6 +2,7 @@ from datetime import date
 
 from django.db import transaction
 from rest_framework import generics, status
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -34,7 +35,9 @@ from .services import (
     find_compatible_slots,
     patient_can_cancel_appointment,
     get_slots_meta,
+    ordinary_booking_window_message,
     release_expired_unpaid_holds,
+    user_must_stay_in_ordinary_booking_window,
 )
 
 
@@ -71,8 +74,13 @@ class AvailableSlotsView(APIView):
     def get(self, request):
         serializer = AvailableSlotsSerializer(data=request.query_params)
         serializer.is_valid(raise_exception=True)
+        slot_date = serializer.validated_data["date"]
+        if user_must_stay_in_ordinary_booking_window(request.user):
+            window_error = ordinary_booking_window_message(slot_date)
+            if window_error:
+                raise ValidationError({"date": window_error})
         meta = get_slots_meta(
-            serializer.validated_data["date"],
+            slot_date,
             serializer.validated_data["duration_minutes"],
         )
         return Response(meta)
@@ -114,6 +122,13 @@ class CompatibleSlotsView(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
+        if (
+            preferred_date is not None
+            and user_must_stay_in_ordinary_booking_window(request.user)
+        ):
+            window_error = ordinary_booking_window_message(preferred_date)
+            if window_error:
+                raise ValidationError({"date": window_error})
         result = find_compatible_slots(
             procedure_ids,
             preferred_date=preferred_date,
@@ -282,7 +297,11 @@ class AppointmentRescheduleView(APIView):
 
         serializer = AppointmentRescheduleSerializer(
             data=request.data,
-            context={"appointment": appointment},
+            context={
+                "appointment": appointment,
+                "request": request,
+                "enforce_ordinary_booking_window": True,
+            },
         )
         serializer.is_valid(raise_exception=True)
         appointment = serializer.save_reschedule(appointment)
