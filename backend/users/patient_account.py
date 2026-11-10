@@ -3,6 +3,8 @@ from .phone_utils import normalize_ph_mobile
 from .walk_in import is_walk_in_placeholder_email
 
 BOOKING_PROFILE_FIELD_LABELS = {
+    "first_name": "first name",
+    "last_name": "last name",
     "phone": "phone number",
     "date_of_birth": "date of birth",
 }
@@ -43,6 +45,10 @@ def _has_valid_booking_phone(user) -> bool:
 def get_missing_booking_profile_fields(user) -> list[str]:
     """Fields required before an online patient can self-book."""
     missing = []
+    if not (getattr(user, "first_name", None) or "").strip():
+        missing.append("first_name")
+    if not (getattr(user, "last_name", None) or "").strip():
+        missing.append("last_name")
     if not _has_valid_booking_phone(user):
         missing.append("phone")
     profile = get_patient_profile(user)

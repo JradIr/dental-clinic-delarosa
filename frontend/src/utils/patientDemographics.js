@@ -5,9 +5,11 @@ export function needsEmailVerification(_user) {
   return false;
 }
 
-export const PROFILE_BOOKING_FIELDS = ['phone', 'date_of_birth'];
+export const PROFILE_BOOKING_FIELDS = ['first_name', 'last_name', 'phone', 'date_of_birth'];
 
 const PROFILE_FIELD_LABELS = {
+  first_name: 'first name',
+  last_name: 'last name',
   phone: 'phone number',
   date_of_birth: 'date of birth',
 };

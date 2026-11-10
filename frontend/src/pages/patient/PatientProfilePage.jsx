@@ -97,7 +97,13 @@ function ProfileDetailsForm({ user, refreshUser }) {
   };
 
   const missingFields = new Set(
-    getMissingProfileFields({ ...user, phone: form.phone, date_of_birth: form.date_of_birth })
+    getMissingProfileFields({
+      ...user,
+      first_name: form.first_name,
+      last_name: form.last_name,
+      phone: form.phone,
+      date_of_birth: form.date_of_birth,
+    })
   );
 
   return (
@@ -105,15 +111,19 @@ function ProfileDetailsForm({ user, refreshUser }) {
       <h3 className="font-semibold text-clinic-heading">Personal information</h3>
       <p className="text-sm text-clinic-subtle">
         Phone and date of birth are required before you can book appointments.
+        Add your first and last name too if they are missing.
       </p>
       <SectionFeedback message={message} error={error} onDismissMessage={() => setMessage('')} />
       {['first_name', 'last_name'].map((field) => {
         const nameErr = personNameError(form[field]);
         return (
           <label key={field} className="label">
-            {field.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+            <span className="flex items-center gap-2">
+              {field.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+              {missingFields.has(field) && <RequiredBadge />}
+            </span>
             <input
-              className="input"
+              className={`input ${missingFields.has(field) ? MISSING_FIELD_CLASS : ''}`}
               value={form[field]}
               onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
               maxLength={50}

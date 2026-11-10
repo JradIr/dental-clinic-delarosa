@@ -2,7 +2,7 @@ import json
 import urllib.error
 import urllib.request
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import serializers, status
 from rest_framework.exceptions import APIException
@@ -10,6 +10,7 @@ from rest_framework.exceptions import APIException
 from .activity import account_uses_single_session, limit_staff_access_token
 from .login_lockout import clear_login_failures, is_login_locked, raise_account_locked
 from .models import PatientProfile, Role, User, UserRole
+from .name_password import validate_person_name
 from .patient_account import get_patient_profile
 from .signup_otp import clear_signup_otp
 from .walk_in import is_walk_in_placeholder_email
@@ -61,6 +62,50 @@ def fetch_google_userinfo(access_token: str) -> dict:
     return idinfo
 
 
+def _google_person_name(value) -> str:
+    raw = (value or "").strip()
+    if not raw:
+        return ""
+    try:
+        return validate_person_name(raw) or ""
+    except serializers.ValidationError:
+        return ""
+
+
+def names_from_google(idinfo) -> tuple[str, str]:
+    first = _google_person_name(idinfo.get("given_name"))
+    last = _google_person_name(idinfo.get("family_name"))
+    if first or last:
+        return first, last
+    full = (idinfo.get("name") or "").strip()
+    if not full:
+        return "", ""
+    parts = full.split(None, 1)
+    first = _google_person_name(parts[0])
+    last = _google_person_name(parts[1]) if len(parts) > 1 else ""
+    return first, last
+
+
+def _create_google_patient(idinfo):
+    email = User.objects.normalize_email(idinfo["email"].strip())
+    first, last = names_from_google(idinfo)
+    user = User(
+        email=email,
+        username=email,
+        first_name=first,
+        last_name=last,
+        is_active=True,
+        is_staff=False,
+        email_verified_at=timezone.now(),
+    )
+    user.set_unusable_password()
+    user.save()
+    UserRole.objects.get_or_create(user=user, role=Role.objects.get(slug=Role.USER))
+    PatientProfile.objects.get_or_create(user=user)
+    clear_signup_otp(user)
+    return user
+
+
 def build_auth_payload(user, request=None):
     from .serializers import CustomTokenObtainPairSerializer, UserSerializer
 
@@ -76,12 +121,20 @@ def build_auth_payload(user, request=None):
     }
 
 
-def _prepare_existing_patient(user):
+def _prepare_existing_patient(user, idinfo=None):
     now = timezone.now()
     update_fields = ["updated_at"]
     if not user.email_verified_at:
         user.email_verified_at = now
         update_fields.append("email_verified_at")
+    if idinfo:
+        first, last = names_from_google(idinfo)
+        if first and not (user.first_name or "").strip():
+            user.first_name = first
+            update_fields.append("first_name")
+        if last and not (user.last_name or "").strip():
+            user.last_name = last
+            update_fields.append("last_name")
     user.save(update_fields=update_fields)
     clear_signup_otp(user)
     clear_login_failures(user)
@@ -107,7 +160,22 @@ def complete_google_login(token: str, request=None):
     email = idinfo["email"].strip()
     user = User.objects.filter(email__iexact=email).first()
 
-    if user is None or user.deleted_at is not None or not user.is_active:
+    if user is None:
+        try:
+            with transaction.atomic():
+                user = _create_google_patient(idinfo)
+        except IntegrityError:
+            user = User.objects.filter(email__iexact=email).first()
+            if user is None or user.deleted_at is not None or not user.is_active:
+                raise GoogleAuthError(GOOGLE_FAILED)
+            if account_uses_single_session(user):
+                raise GoogleAuthError(STAFF_NOT_PATIENT)
+            with transaction.atomic():
+                user = User.objects.select_for_update().get(pk=user.pk)
+                user = _prepare_existing_patient(user, idinfo)
+        return build_auth_payload(user, request)
+
+    if user.deleted_at is not None or not user.is_active:
         raise GoogleAuthError(GOOGLE_NO_ACCOUNT)
     if account_uses_single_session(user):
         raise GoogleAuthError(STAFF_NOT_PATIENT)
@@ -115,7 +183,7 @@ def complete_google_login(token: str, request=None):
         raise_account_locked(user)
     with transaction.atomic():
         user = User.objects.select_for_update().get(pk=user.pk)
-        user = _prepare_existing_patient(user)
+        user = _prepare_existing_patient(user, idinfo)
     return build_auth_payload(user, request)
 
 
