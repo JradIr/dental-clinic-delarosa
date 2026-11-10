@@ -80,41 +80,23 @@ class CashPencilBookingTests(APITestCase):
             )
         return response
 
-    def test_cash_choice_stays_a_pencil_until_staff_confirms(self):
+    def test_patient_cash_at_booking_is_still_an_unpaid_hold(self):
         response = self._book(payment_method="cash")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
         self.assertEqual(response.data["status"], Appointment.Status.PENCIL_BOOKED)
-        self.assertTrue(response.data["cash_awaiting_confirmation"])
-        self.assertIsNone(response.data["pencil_expires_at"])
+        self.assertFalse(response.data["cash_awaiting_confirmation"])
+        self.assertIsNotNone(response.data["pencil_expires_at"])
 
         appointment = Appointment.objects.get(pk=response.data["id"])
         billing = BillingRecord.objects.get(appointment=appointment)
         self.assertEqual(appointment.status, Appointment.Status.PENCIL_BOOKED)
-        self.assertEqual(billing.payment_method, BillingRecord.PaymentMethod.CASH)
+        self.assertEqual(billing.payment_method, "")
         self.assertEqual(billing.amount_paid, Decimal("0"))
-        self.assertEqual(
+        self.assertFalse(
             Notification.objects.filter(
-                user=self.patient,
                 notification_type=Notification.Type.CASH_BOOKING,
                 appointment=appointment,
-            ).count(),
-            1,
-        )
-        self.assertEqual(
-            Notification.objects.filter(
-                user=self.receptionist,
-                notification_type=Notification.Type.CASH_BOOKING,
-                appointment=appointment,
-            ).count(),
-            1,
-        )
-        self.assertEqual(
-            Notification.objects.filter(
-                user=self.dentist,
-                notification_type=Notification.Type.CASH_BOOKING,
-                appointment=appointment,
-            ).count(),
-            1,
+            ).exists()
         )
 
     def test_gcash_booking_still_waits_for_verification(self):
@@ -132,6 +114,16 @@ class CashPencilBookingTests(APITestCase):
                 appointment=appointment,
             ).exists()
         )
+        for user in (self.patient, self.receptionist, self.dentist):
+            self.assertEqual(
+                Notification.objects.filter(
+                    user=user,
+                    notification_type=Notification.Type.GCASH_BOOKING,
+                    appointment=appointment,
+                ).count(),
+                1,
+                msg=user.email,
+            )
 
     def test_staff_paid_booking_is_not_confirmed_immediately(self):
         self.client.force_authenticate(user=self.receptionist)
@@ -157,10 +149,19 @@ class CashPencilBookingTests(APITestCase):
         self.assertEqual(billing.amount_paid, Decimal("0"))
 
     def test_receptionist_and_dentist_can_confirm_cash(self):
-        created = self._book(payment_method="cash")
+        created = self._book()
         appointment_id = created.data["id"]
-
+        billing = BillingRecord.objects.get(appointment_id=appointment_id)
         self.client.force_authenticate(user=self.patient)
+        committed = self.client.post(f"/api/billing/{billing.id}/pay-at-clinic/")
+        self.assertEqual(committed.status_code, status.HTTP_200_OK, committed.data)
+        appointment = Appointment.objects.get(pk=appointment_id)
+        self.assertIsNone(appointment.pencil_expires_at)
+        self.assertEqual(
+            BillingRecord.objects.get(pk=billing.id).payment_method,
+            BillingRecord.PaymentMethod.CASH,
+        )
+
         denied = self.client.post(f"/api/appointments/staff/{appointment_id}/confirm-cash/")
         self.assertEqual(denied.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(
@@ -181,14 +182,21 @@ class CashPencilBookingTests(APITestCase):
         self.assertEqual(billing.amount_paid, billing.total_amount)
         self.assertFalse(confirmed.data["cash_awaiting_confirmation"])
         for user in (self.patient, self.receptionist, self.dentist):
-            self.assertTrue(
+            self.assertEqual(
                 Notification.objects.filter(
                     user=user,
                     notification_type=Notification.Type.CASH_CONFIRMED,
                     appointment=appointment,
-                ).exists(),
+                ).count(),
+                1,
                 msg=user.email,
             )
+        self.assertFalse(
+            Notification.objects.filter(
+                appointment=appointment,
+                notification_type=Notification.Type.APPOINTMENT_CONFIRMED,
+            ).exists()
+        )
 
     def test_patient_cancel_inside_24_hours_is_rejected_and_notified(self):
         soon = timezone.localtime() + timedelta(hours=20)
@@ -248,5 +256,40 @@ class CashPencilBookingTests(APITestCase):
             Notification.objects.filter(
                 notification_type=Notification.Type.CANCELLATION_REJECTED,
                 appointment=appointment,
+            ).exists()
+        )
+
+    def test_reminder_writes_patient_bell_when_email_fails(self):
+        from notifications.services import notify_appointment_reminder
+
+        later = timezone.localtime() + timedelta(days=1)
+        appointment = Appointment.objects.create(
+            patient=self.patient,
+            dentist=self.dentist,
+            appointment_date=later.date(),
+            start_time=later.time().replace(second=0, microsecond=0),
+            end_time=(later + timedelta(hours=1)).time().replace(second=0, microsecond=0),
+            status=Appointment.Status.CONFIRMED,
+            total_duration_minutes=60,
+            total_amount=Decimal("500.00"),
+        )
+        with patch(
+            "notifications.services.send_clinic_email",
+            return_value=(False, "resend down"),
+        ), patch("notifications.services._try_send_sms"):
+            self.assertTrue(notify_appointment_reminder(appointment))
+        self.assertEqual(
+            Notification.objects.filter(
+                user=self.patient,
+                appointment=appointment,
+                notification_type=Notification.Type.APPOINTMENT_REMINDER,
+            ).count(),
+            1,
+        )
+        self.assertFalse(
+            Notification.objects.filter(
+                user=self.receptionist,
+                appointment=appointment,
+                notification_type=Notification.Type.APPOINTMENT_REMINDER,
             ).exists()
         )

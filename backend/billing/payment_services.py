@@ -10,7 +10,6 @@ from audit.services import log_audit
 from notifications.services import (
     notify_appointment_cancelled,
     notify_appointment_confirmed,
-    notify_cash_payment_recorded,
     notify_cash_confirmed,
     notify_payment_approved,
     notify_payment_rejected,
@@ -30,10 +29,6 @@ def confirm_pencil_appointment_if_paid(billing: BillingRecord):
         Appointment.Status.PENDING,
     ):
         appointment.status = Appointment.Status.CONFIRMED
-        appointment.save(update_fields=["status", "updated_at"])
-        if billing.payment_method == BillingRecord.PaymentMethod.CASH:
-            notify_cash_payment_recorded(billing)
-        notify_appointment_confirmed(appointment)
         appointment.pencil_expires_at = None
         appointment.save(update_fields=["status", "pencil_expires_at", "updated_at"])
         if billing.payment_method == BillingRecord.PaymentMethod.CASH:
@@ -270,6 +265,7 @@ def cancel_unpaid_appointment_for_rejected_proof(submission, reason=""):
         appointment.appointment_date,
         procedure_ids,
         start_time=appointment.start_time,
+        exclude_patient=appointment.patient,
     )
     return appointment
 

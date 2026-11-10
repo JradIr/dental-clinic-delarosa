@@ -243,6 +243,7 @@ class AppointmentCancelView(APIView):
                 appointment.appointment_date,
                 procedure_ids,
                 start_time=appointment.start_time,
+                exclude_patient=appointment.patient,
             )
 
         data = AppointmentSerializer(appointment, context={"request": request}).data

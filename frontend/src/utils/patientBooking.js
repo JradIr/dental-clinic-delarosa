@@ -1,10 +1,13 @@
 import { formatPrice } from './formatters';
 import { needsProfileCompletion } from './patientDemographics';
 
-const PENCIL_STATUSES = new Set(['pencil_booked', 'pencil']);
+const UNPAID_HOLD_STATUSES = new Set(['pending', 'pencil_booked', 'pencil']);
 
-function appointmentsBlockingNewBooking(activeAppointments = []) {
-  return activeAppointments.filter((appt) => appt.series_role !== 'braces_monthly');
+function unpaidHoldsBlockingBooking(activeAppointments = []) {
+  return activeAppointments.filter(
+    (appt) =>
+      appt.series_role !== 'braces_monthly' && UNPAID_HOLD_STATUSES.has(appt.status)
+  );
 }
 
 export function formatBracesBookingMessage(schedule) {
@@ -22,24 +25,14 @@ export function formatBracesBookingMessage(schedule) {
   );
 }
 
-export function getUpcomingBookingBlock(activeAppointments = [], pencilHours = 4) {
-  const blocking = appointmentsBlockingNewBooking(activeAppointments);
-  if (!blocking.length) return null;
-
-  const hasPencil = blocking.some((a) => PENCIL_STATUSES.has(a.status));
-  if (hasPencil) {
-    return {
-      type: 'pencil',
-      title: 'Slot on hold',
-      message: `Pay via GCash within ${pencilHours} hours, or cancel this appointment to book a different time.`,
-      action: { to: '/patient/appointments', label: 'View appointment' },
-    };
-  }
+export function getUpcomingBookingBlock(activeAppointments = [], _pencilHours = 4) {
+  if (!unpaidHoldsBlockingBooking(activeAppointments).length) return null;
 
   return {
-    type: 'upcoming',
-    title: 'Upcoming visit scheduled',
-    message: 'You can only have one appointment at a time. Cancel or complete this visit before booking again.',
+    type: 'pencil',
+    title: 'Slot on hold',
+    message:
+      'You can book again once this appointment is confirmed, or cancel it to book a different appointment.',
     action: { to: '/patient/appointments', label: 'View appointment' },
   };
 }
@@ -48,8 +41,7 @@ export function getPatientPrimaryAction({ user, activeAppointments = [], pencilH
   if (needsProfileCompletion(user)) {
     return { to: '/patient/profile', label: 'Complete profile' };
   }
-  const blocking = appointmentsBlockingNewBooking(activeAppointments);
-  if (blocking.length > 0 || getUpcomingBookingBlock(activeAppointments, pencilHours)) {
+  if (getUpcomingBookingBlock(activeAppointments, pencilHours)) {
     return { to: '/patient/appointments', label: 'My appointments' };
   }
   return { to: '/patient/book', label: 'Book appointment' };

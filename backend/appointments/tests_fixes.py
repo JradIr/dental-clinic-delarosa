@@ -500,6 +500,7 @@ class AuditFixesTestCase(APITestCase):
     def test_staff_cancel_saves_reason(self):
         appt = Appointment.objects.create(
             patient=self.patient,
+            dentist=self.dentist,
             appointment_date=self.booking_date,
             start_time=time(15, 30),
             end_time=time(16, 0),
@@ -523,6 +524,16 @@ class AuditFixesTestCase(APITestCase):
         appt.refresh_from_db()
         self.assertEqual(appt.cancellation_reason, "schedule_conflict")
         self.assertEqual(appt.cancellation_details, "Clinic rescheduled day")
+        for user in (self.patient, self.receptionist, self.admin, self.dentist):
+            self.assertEqual(
+                Notification.objects.filter(
+                    user=user,
+                    notification_type=Notification.Type.APPOINTMENT_CANCELLED,
+                    appointment=appt,
+                ).count(),
+                1,
+                msg=user.email,
+            )
 
     def test_patient_cancel_notifies_front_desk_staff(self):
         appt = Appointment.objects.create(

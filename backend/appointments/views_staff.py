@@ -7,7 +7,11 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from notifications.services import notify_appointment_cancelled, notify_waiting_list_for_freed_slot
+from notifications.services import (
+    notify_appointment_cancelled,
+    notify_staff_visit_cancelled,
+    notify_waiting_list_for_freed_slot,
+)
 
 from .braces_schedule import braces_plan_queryset
 from .mixins import StaffPermissionMixin
@@ -225,11 +229,13 @@ class StaffAppointmentCancelView(StaffPermissionMixin, APIView):
                 )
 
             notify_appointment_cancelled(appointment, fee)
+            notify_staff_visit_cancelled(appointment, fee)
             procedure_ids = list(appointment.procedures.values_list("id", flat=True))
             notify_waiting_list_for_freed_slot(
                 appointment.appointment_date,
                 procedure_ids,
                 start_time=appointment.start_time,
+                exclude_patient=appointment.patient,
             )
 
         data = StaffAppointmentSerializer(appointment, context={"request": request}).data

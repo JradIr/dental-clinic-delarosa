@@ -339,11 +339,21 @@ class PaymentFlowTestCase(APITestCase):
         self.assertEqual(billing.payment_status, BillingRecord.PaymentStatus.PAID)
         self.assertEqual(appt.status, Appointment.Status.CONFIRMED)
         self.assertEqual(submission.status, PaymentSubmission.Status.APPROVED)
-        self.assertTrue(
+        self.assertEqual(
             Notification.objects.filter(
                 user=self.patient,
                 notification_type="payment_approved",
-            ).exists()
+                appointment=appt,
+            ).count(),
+            1,
+        )
+        self.assertEqual(
+            Notification.objects.filter(
+                user=self.patient,
+                notification_type="appointment_confirmed",
+                appointment=appt,
+            ).count(),
+            1,
         )
         self.assertTrue(
             AuditLog.objects.filter(
@@ -403,6 +413,18 @@ class PaymentFlowTestCase(APITestCase):
         self.assertTrue(
             Notification.objects.filter(
                 user=self.patient,
+                notification_type="appointment_cancelled",
+            ).exists()
+        )
+        self.assertFalse(
+            Notification.objects.filter(
+                user=self.receptionist,
+                notification_type="payment_rejected",
+            ).exists()
+        )
+        self.assertFalse(
+            Notification.objects.filter(
+                user=self.receptionist,
                 notification_type="appointment_cancelled",
             ).exists()
         )

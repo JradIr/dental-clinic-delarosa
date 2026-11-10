@@ -9,7 +9,7 @@ from notifications.services import (
     notify_appointment_confirmed,
     notify_braces_booked,
 )
-from notifications.services import notify_cash_pencil_booking
+from notifications.services import notify_cash_pencil_booking, notify_gcash_pencil_booking
 
 from users.models import Role, User
 from users.patient_account import patient_booking_profile_incomplete_message
@@ -24,6 +24,7 @@ from .durations import scheduled_duration_minutes
 from .models import Appointment, Procedure, ProcedurePackage, WaitingListEntry
 from .services import (
     SlotUnavailableError,
+    _as_clock,
     assert_slot_available,
     calculate_cancellation_fee,
     check_patient_can_book_online,
@@ -297,16 +298,17 @@ class AppointmentCreateSerializer(serializers.Serializer):
         booking_type = attrs.get("booking_type", Appointment.BookingType.PENCIL)
         payment_method = attrs.get("payment_method", "gcash")
         is_staff = user.is_superuser or user.is_clinic_staff
-        if booking_type == Appointment.BookingType.PAID and not is_staff:
-            # Online patients must pencil-book, then pay via GCash proof verification.
-            booking_type = Appointment.BookingType.PENCIL
-            attrs["booking_type"] = booking_type
-
-        # Cash is chosen at booking, but the visit stays a pencil hold until staff confirm it.
-        pay_cash = payment_method == "cash" or booking_type == Appointment.BookingType.PAID
-        attrs["_pay_cash"] = pay_cash
-        if pay_cash:
+        if not is_staff:
+            # Patients book an unpaid pencil hold, then choose GCash or cash on the visit.
             attrs["booking_type"] = Appointment.BookingType.PENCIL
+            attrs["_pay_cash"] = False
+        else:
+            pay_cash = (
+                payment_method == "cash" or booking_type == Appointment.BookingType.PAID
+            )
+            attrs["_pay_cash"] = pay_cash
+            if pay_cash:
+                attrs["booking_type"] = Appointment.BookingType.PENCIL
 
         # Online patients only: require phone + DOB (staff bookings exempt).
         if not (user.is_superuser or user.is_clinic_staff):
@@ -435,6 +437,7 @@ class AppointmentCreateSerializer(serializers.Serializer):
         else:
             appointment.set_pencil_expiry()
             appointment.save(update_fields=["pencil_expires_at"])
+            notify_gcash_pencil_booking(appointment)
 
         from billing.models import BillingRecord
 
@@ -559,6 +562,43 @@ class WaitingListSerializer(serializers.ModelSerializer):
             errors["preferred_start_time"] = "Choose a preferred start time."
         if errors:
             raise serializers.ValidationError(errors)
+
+        request = self.context.get("request")
+        patient = getattr(request, "user", None) if request else None
+        if patient is None or not getattr(patient, "is_authenticated", False):
+            return attrs
+
+        active = WaitingListEntry.objects.filter(patient=patient, is_active=True)
+        if self.instance is not None:
+            active = active.exclude(pk=self.instance.pk)
+        if active.exists():
+            raise serializers.ValidationError(
+                "You already have an active waiting-list request. "
+                "Leave it before joining again."
+            )
+
+        wanted = _as_clock(preferred_start)
+        requested_ids = {procedure.pk for procedure in attrs.get("procedures", [])}
+        if not requested_ids and self.instance is not None:
+            requested_ids = set(self.instance.procedures.values_list("id", flat=True))
+        held = Appointment.objects.filter(
+            patient=patient,
+            appointment_date=preferred_date,
+            status__in=Appointment.ACTIVE_STATUSES,
+        ).prefetch_related("procedures")
+        for visit in held:
+            if _as_clock(visit.start_time) != wanted:
+                continue
+            held_ids = set(visit.procedures.values_list("id", flat=True))
+            if requested_ids and held_ids and requested_ids.intersection(held_ids):
+                raise serializers.ValidationError(
+                    {
+                        "preferred_start_time": (
+                            "You already have a visit for this procedure "
+                            "at this date and start time."
+                        )
+                    }
+                )
         return attrs
 
     def get_is_suggested(self, obj):

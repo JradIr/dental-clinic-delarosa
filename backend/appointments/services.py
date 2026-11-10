@@ -34,7 +34,8 @@ COMPLETABLE_STATUSES = (
 
 ACTIVE_PENCIL_CAP_MESSAGE = (
     "You already have a pending pencil booking. "
-    "Pay via GCash, cancel it, or wait for it to expire before booking again."
+    "You can book again once this appointment is confirmed, "
+    "or cancel it to book a different appointment."
 )
 
 
@@ -174,7 +175,10 @@ def cancel_unpaid_hold_if_due(appointment) -> bool:
     The row stays on the account as cancelled. Confirmed visits are left alone.
     A bill with any amount paid is left for staff.
     """
-    from notifications.services import notify_waiting_list_for_freed_slot
+    from notifications.services import (
+        notify_unpaid_hold_expired,
+        notify_waiting_list_for_freed_slot,
+    )
 
     with transaction.atomic():
         locked = (
@@ -226,8 +230,12 @@ def cancel_unpaid_hold_if_due(appointment) -> bool:
         appointment_date = locked.appointment_date
         start_time = locked.start_time
 
+    notify_unpaid_hold_expired(locked)
     notify_waiting_list_for_freed_slot(
-        appointment_date, procedure_ids, start_time=start_time
+        appointment_date,
+        procedure_ids,
+        start_time=start_time,
+        exclude_patient=locked.patient,
     )
     appointment.status = Appointment.Status.CANCELLED
     appointment.cancellation_reason = Appointment.CancellationReason.HOLD_EXPIRED

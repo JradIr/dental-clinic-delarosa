@@ -13,6 +13,7 @@ from appointments.services import (
     release_expired_unpaid_holds,
 )
 from billing.models import BillingRecord
+from notifications.models import Notification
 from users.models import Role, User, UserRole
 
 
@@ -83,6 +84,14 @@ class UnpaidHoldExpiryTests(TestCase):
         self.assertNotEqual(bill.payment_status, BillingRecord.PaymentStatus.PAID)
         self.assertEqual(get_daily_appointment_count(self.yesterday), 0)
         self.assertIsNone(check_patient_can_book_online(self.patient))
+        self.assertEqual(
+            Notification.objects.filter(
+                user=self.patient,
+                appointment=appointment,
+                notification_type=Notification.Type.APPOINTMENT_CANCELLED,
+            ).count(),
+            1,
+        )
 
     def test_past_unpaid_pending_is_cancelled(self):
         appointment = _visit(

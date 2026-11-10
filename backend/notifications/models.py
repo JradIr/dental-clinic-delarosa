@@ -13,6 +13,7 @@ class Notification(models.Model):
         PAYMENT_REJECTED = "payment_rejected", "Payment rejected"
         PATIENT_CANCELLED = "patient_cancelled_appointment", "Patient cancelled appointment"
         CASH_BOOKING = "cash_booking", "Cash booking created"
+        GCASH_BOOKING = "gcash_booking", "GCash booking created"
         CASH_CONFIRMED = "cash_confirmed", "Cash confirmed"
         CANCELLATION_REJECTED = "cancellation_rejected", "Cancellation rejected"
 

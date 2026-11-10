@@ -58,7 +58,10 @@ def _sms_time(value):
 
 
 def _visit_when(appointment):
-    return f"{_sms_date(appointment.appointment_date)}, {_sms_time(appointment.start_time)}"
+    return (
+        f"{appointment.appointment_date} at "
+        f"{appointment.start_time.strftime('%I:%M %p')}"
+    )
 
 
 def _as_clock(value):
@@ -78,11 +81,14 @@ def _as_clock(value):
     return value
 
 
-def _matching_waiting_list_entries(appointment_date, procedure_ids=None, start_time=None):
+def _matching_waiting_list_entries(
+    appointment_date, procedure_ids=None, start_time=None, *, exclude_patient=None
+):
     from appointments.models import WaitingListEntry
 
-    procedure_ids = set(procedure_ids or [])
+    freed_ids = set(procedure_ids or [])
     freed_start = _as_clock(start_time)
+    exclude_id = getattr(exclude_patient, "pk", exclude_patient)
     entries = []
 
     for entry in WaitingListEntry.objects.filter(is_active=True).prefetch_related(
@@ -94,10 +100,13 @@ def _matching_waiting_list_entries(appointment_date, procedure_ids=None, start_t
         if preferred_start is not None and freed_start is not None:
             if preferred_start != freed_start:
                 continue
-        if procedure_ids:
-            entry_ids = set(entry.procedures.values_list("id", flat=True))
-            if entry_ids and not entry_ids.intersection(procedure_ids):
-                continue
+        entry_ids = set(entry.procedures.values_list("id", flat=True))
+        if (
+            exclude_id is not None
+            and entry.patient_id == exclude_id
+            and entry_ids.intersection(freed_ids)
+        ):
+            continue
         entries.append(entry)
 
     return sorted(
@@ -114,13 +123,16 @@ def _matching_waiting_list_entries(appointment_date, procedure_ids=None, start_t
 
 
 def notify_waiting_list_for_freed_slot(
-    appointment_date, procedure_ids=None, start_time=None
+    appointment_date, procedure_ids=None, start_time=None, *, exclude_patient=None
 ):
     """Recommend and notify the top-ranked waiting-list patient when a slot opens."""
     from appointments.models import WaitingListEntry
 
     matches = _matching_waiting_list_entries(
-        appointment_date, procedure_ids, start_time=start_time
+        appointment_date,
+        procedure_ids,
+        start_time=start_time,
+        exclude_patient=exclude_patient,
     )
     WaitingListEntry.objects.filter(is_active=True).update(suggested_for_date=None)
 
@@ -150,19 +162,21 @@ def _notify_users(users, *, notification_type, title, message, appointment=None)
         )
 
 
-def _visit_when(appointment):
-    return (
-        f"{appointment.appointment_date} at "
-        f"{appointment.start_time.strftime('%I:%M %p')}"
-    )
+def _staff_recipients(appointment):
+    return _patient_and_staff(appointment)[1:]
 
 
 def _patient_and_staff(appointment):
-    recipients = [appointment.patient]
-    recipients.extend(_front_desk_staff_users())
-    if appointment.dentist_id and appointment.dentist_id != appointment.patient_id:
-        recipients.append(appointment.dentist)
-    return recipients
+    from users.models import User
+
+    users = [appointment.patient]
+    staff_ids = set(_front_desk_staff_users().values_list("id", flat=True))
+    if appointment.dentist_id:
+        staff_ids.add(appointment.dentist_id)
+    users.extend(
+        User.objects.filter(pk__in=staff_ids, deleted_at__isnull=True, is_active=True)
+    )
+    return users
 
 
 def notify_appointment_confirmed(appointment):
@@ -189,7 +203,7 @@ def notify_appointment_confirmed(appointment):
     )
     patient_name = appointment.patient.full_name or appointment.patient.email
     _notify_users(
-        _patient_and_staff(appointment)[1:],
+        _staff_recipients(appointment),
         notification_type=Notification.Type.APPOINTMENT_CONFIRMED,
         title="Appointment confirmed",
         message=f"{patient_name} is confirmed for {_visit_when(appointment)}.",
@@ -213,7 +227,7 @@ def notify_braces_booked(appointment, visit_count):
     _try_send_email(appointment.patient.email, "Barnabas Dental — braces visits booked", patient_message)
     patient_name = appointment.patient.full_name or appointment.patient.email
     _notify_users(
-        _patient_and_staff(appointment)[1:],
+        _staff_recipients(appointment),
         notification_type=Notification.Type.APPOINTMENT_CONFIRMED,
         title="Braces visits booked",
         message=(
@@ -241,7 +255,7 @@ def notify_cash_payment_recorded(billing):
         return
     patient_name = patient.full_name or patient.email
     _notify_users(
-        _patient_and_staff(appointment)[1:],
+        _staff_recipients(appointment),
         notification_type=Notification.Type.PAYMENT_APPROVED,
         title="Cash payment recorded",
         message=f"Cash payment of ₱{amount} for {patient_name} was recorded.",
@@ -277,6 +291,47 @@ def notify_appointment_cancelled(appointment, fee=0):
             f"at {_sms_time(appointment.start_time)} has been cancelled. "
             "Please book again if you still need a visit. Thank you."
         ),
+    )
+
+
+def notify_staff_visit_cancelled(appointment, fee=0):
+    """In-app bell for reception, admin, and the assigned dentist after staff cancel."""
+    patient_name = appointment.patient.full_name or appointment.patient.email
+    reason_msg = format_cancellation_summary(appointment)
+    reason_line = f" Reason: {reason_msg}." if reason_msg else ""
+    fee_line = f" Cancellation fee: ₱{fee}." if fee else ""
+    message = (
+        f"{patient_name}'s appointment on {_visit_when(appointment)} "
+        f"was cancelled.{reason_line}{fee_line}"
+    )
+    _notify_users(
+        _staff_recipients(appointment),
+        notification_type=Notification.Type.APPOINTMENT_CANCELLED,
+        title="Appointment cancelled",
+        message=message,
+        appointment=appointment,
+    )
+
+
+def notify_unpaid_hold_expired(appointment):
+    """In-app bells when a GCash unpaid hold expires. Does not send email or SMS."""
+    when = _visit_when(appointment)
+    patient_name = appointment.patient.full_name or appointment.patient.email
+    create_notification(
+        user=appointment.patient,
+        notification_type=Notification.Type.APPOINTMENT_CANCELLED,
+        title="Unpaid hold expired",
+        message=(
+            f"Your unpaid booking on {when} expired and was cancelled."
+        ),
+        appointment=appointment,
+    )
+    _notify_users(
+        _staff_recipients(appointment),
+        notification_type=Notification.Type.APPOINTMENT_CANCELLED,
+        title="Unpaid hold expired",
+        message=f"{patient_name}'s unpaid booking on {when} expired.",
+        appointment=appointment,
     )
 
 
@@ -353,12 +408,7 @@ def notify_waiting_list_slot(entry, appointment_date, start_time=None):
 
 
 def notify_appointment_reminder(appointment):
-    """Send the 24-hour reminder email, then record it.
-
-    Returns True only after Resend accepts the message (or the patient has no
-    email, in which case the in-app notice is still stored). A failed send does
-    not create the notification, so the next cron run retries.
-    """
+    """Write the 24-hour patient bell even if the reminder email fails."""
     message = (
         f"Reminder: you have an appointment tomorrow "
         f"({appointment.appointment_date}) at "
@@ -366,6 +416,7 @@ def notify_appointment_reminder(appointment):
     )
     subject, text_body = build_appointment_reminder_email(appointment)
     recipient = (getattr(appointment.patient, "email", "") or "").strip()
+    email_ok = True
     if recipient:
         sent, error = send_clinic_email(
             subject=subject,
@@ -373,13 +424,13 @@ def notify_appointment_reminder(appointment):
             recipient=recipient,
         )
         if not sent:
+            email_ok = False
             logger.warning(
                 "Appointment reminder email not sent for appointment %s to %s: %s",
                 appointment.pk,
                 recipient,
                 error,
             )
-            return False
 
     create_notification(
         user=appointment.patient,
@@ -388,14 +439,15 @@ def notify_appointment_reminder(appointment):
         message=message,
         appointment=appointment,
     )
-    _try_send_sms(
-        appointment.patient.phone,
-        (
-            f"Barnabas Dental: Reminder — you have an appointment tomorrow, "
-            f"{_sms_date(appointment.appointment_date)} at {_sms_time(appointment.start_time)}. "
-            "Please arrive 15 minutes early. Thank you."
-        ),
-    )
+    if email_ok:
+        _try_send_sms(
+            appointment.patient.phone,
+            (
+                f"Barnabas Dental: Reminder — you have an appointment tomorrow, "
+                f"{_sms_date(appointment.appointment_date)} at {_sms_time(appointment.start_time)}. "
+                "Please arrive 15 minutes early. Thank you."
+            ),
+        )
     return True
 
 
@@ -437,7 +489,7 @@ def notify_payment_approved(submission, billing):
     if appointment is not None:
         patient_name = submission.patient.full_name or submission.patient.email
         _notify_users(
-            _patient_and_staff(appointment)[1:],
+            _staff_recipients(appointment),
             notification_type=Notification.Type.PAYMENT_APPROVED,
             title="Payment approved",
             message=(
@@ -445,43 +497,6 @@ def notify_payment_approved(submission, billing):
             ),
             appointment=appointment,
         )
-
-
-def _notify_users(users, *, notification_type, title, message, appointment):
-    seen = set()
-    for user in users:
-        if user is None or user.pk in seen:
-            continue
-        if getattr(user, "deleted_at", None) or not getattr(user, "is_active", True):
-            continue
-        seen.add(user.pk)
-        create_notification(
-            user=user,
-            notification_type=notification_type,
-            title=title,
-            message=message,
-            appointment=appointment,
-        )
-
-
-def _visit_when(appointment):
-    return (
-        f"{appointment.appointment_date} at "
-        f"{appointment.start_time.strftime('%I:%M %p')}"
-    )
-
-
-def _patient_and_staff(appointment):
-    from users.models import User
-
-    users = [appointment.patient]
-    staff_ids = set(_front_desk_staff_users().values_list("id", flat=True))
-    if appointment.dentist_id:
-        staff_ids.add(appointment.dentist_id)
-    users.extend(
-        User.objects.filter(pk__in=staff_ids, deleted_at__isnull=True, is_active=True)
-    )
-    return users
 
 
 def notify_cash_pencil_booking(appointment):
@@ -505,10 +520,36 @@ def notify_cash_pencil_booking(appointment):
     )
     _try_send_email(appointment.patient.email, "Barnabas Dental — cash booking on hold", patient_message)
     _notify_users(
-        _patient_and_staff(appointment)[1:],
+        _staff_recipients(appointment),
         notification_type=Notification.Type.CASH_BOOKING,
         title="Cash booking on hold",
         message=staff_message,
+        appointment=appointment,
+    )
+
+
+def notify_gcash_pencil_booking(appointment):
+    """In-app bells for a GCash pencil hold. Does not send email or SMS."""
+    when = _visit_when(appointment)
+    patient_name = appointment.patient.full_name or appointment.patient.email
+    create_notification(
+        user=appointment.patient,
+        notification_type=Notification.Type.GCASH_BOOKING,
+        title="GCash booking on hold",
+        message=(
+            f"Your GCash booking on {when} is a pencil hold. "
+            "Complete GCash payment to keep this slot."
+        ),
+        appointment=appointment,
+    )
+    _notify_users(
+        _staff_recipients(appointment),
+        notification_type=Notification.Type.GCASH_BOOKING,
+        title="GCash booking on hold",
+        message=(
+            f"{patient_name} booked a GCash visit on {when}. "
+            "It expires if payment is not verified."
+        ),
         appointment=appointment,
     )
 
@@ -528,7 +569,7 @@ def notify_cash_confirmed(appointment):
     )
     _try_send_email(appointment.patient.email, "Barnabas Dental — cash confirmed", patient_message)
     _notify_users(
-        _patient_and_staff(appointment)[1:],
+        _staff_recipients(appointment),
         notification_type=Notification.Type.CASH_CONFIRMED,
         title="Cash confirmed",
         message=staff_message,
@@ -564,7 +605,7 @@ def notify_cancellation_rejected(appointment):
         patient_message,
     )
     _notify_users(
-        _patient_and_staff(appointment)[1:],
+        _staff_recipients(appointment),
         notification_type=Notification.Type.CANCELLATION_REJECTED,
         title="Cancellation not accepted",
         message=staff_message,
