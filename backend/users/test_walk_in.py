@@ -197,3 +197,78 @@ class WalkInPatientAPITestCase(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
         self.assertIn("password email", response.data["detail"].lower())
         self.assertFalse(User.objects.filter(email="no.mail@test.com").exists())
+
+    @patch("users.patient_views.can_deliver_email", return_value=False)
+    @patch("users.patient_views.send_patient_password_invite")
+    def test_demo_account_skips_invite_and_can_log_in(self, mock_send, _ready):
+        self._auth(self.receptionist)
+        response = self.client.post(
+            "/api/patients/",
+            {
+                "first_name": "Demo",
+                "last_name": "Tester",
+                "email": "demo.tester@example.com",
+                "demo_account": True,
+                "password": "TestPass123!",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        mock_send.assert_not_called()
+        user = User.objects.get(email="demo.tester@example.com")
+        self.assertTrue(user.check_password("TestPass123!"))
+        self.assertIsNotNone(user.email_verified_at)
+        self.client.force_authenticate(user=None)
+        login = self.client.post(
+            "/api/users/token/",
+            {"email": "demo.tester@example.com", "password": "TestPass123!"},
+            format="json",
+        )
+        self.assertEqual(login.status_code, status.HTTP_200_OK, login.data)
+
+    @patch("users.patient_views.send_patient_password_invite")
+    def test_demo_account_rejects_duplicate_and_weak_password(self, mock_send):
+        self._auth(self.receptionist)
+        weak = self.client.post(
+            "/api/patients/",
+            {
+                "first_name": "Demo",
+                "last_name": "Weak",
+                "email": "demo.weak@example.com",
+                "demo_account": True,
+                "password": "short",
+            },
+            format="json",
+        )
+        self.assertEqual(weak.status_code, status.HTTP_400_BAD_REQUEST)
+        mock_send.assert_not_called()
+        self.assertFalse(User.objects.filter(email="demo.weak@example.com").exists())
+
+        created = self.client.post(
+            "/api/patients/",
+            {
+                "first_name": "Demo",
+                "last_name": "One",
+                "email": "demo.unique@example.com",
+                "demo_account": True,
+                "password": "TestPass123!",
+            },
+            format="json",
+        )
+        self.assertEqual(created.status_code, status.HTTP_201_CREATED, created.data)
+        duplicate = self.client.post(
+            "/api/patients/",
+            {
+                "first_name": "Demo",
+                "last_name": "Two",
+                "email": "Demo.Unique@example.com",
+                "demo_account": True,
+                "password": "TestPass123!",
+            },
+            format="json",
+        )
+        self.assertEqual(duplicate.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            User.objects.filter(email__iexact="demo.unique@example.com").count(),
+            1,
+        )

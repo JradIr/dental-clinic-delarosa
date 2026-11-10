@@ -15,8 +15,14 @@ function readReloadFlag() {
   }
 }
 
+let pageSwapNavigationType = '';
+
 function navigationType() {
-  return window.navigation?.transition?.navigationType || '';
+  return (
+    pageSwapNavigationType ||
+    window.navigation?.transition?.navigationType ||
+    ''
+  );
 }
 
 /** Remember a reload until this document actually unloads. Do not clear it on a timer. */
@@ -33,7 +39,7 @@ export function noteReloadNavigation({ persist = true } = {}) {
 export function shouldKeepSessionOnHide(event) {
   return shouldSkipLogoutForHide({
     persisted: Boolean(event?.persisted),
-    navigationType: navigationType(),
+    navigationType: event?.activation?.navigationType || navigationType(),
     reloadFlag: readReloadFlag(),
     memoryFlag: skipHideLogout,
   });
@@ -55,12 +61,18 @@ function installReloadGuard() {
     if (event.navigationType === 'reload') noteReloadNavigation();
   });
 
-  window.addEventListener('beforeunload', () => {
-    if (navigationType() === 'reload') noteReloadNavigation();
+  // pageswap runs after beforeunload and before pagehide. Reload has
+  // activation.navigationType === 'reload'. A real tab close does not.
+  window.addEventListener('pageswap', (event) => {
+    pageSwapNavigationType = event.activation?.navigationType || '';
+    if (pageSwapNavigationType === 'reload') noteReloadNavigation();
   }, true);
 
-  window.addEventListener('pagehide', () => {
-    if (navigationType() === 'reload') noteReloadNavigation();
+  window.addEventListener('keydown', (event) => {
+    const key = event.key?.toLowerCase();
+    if (key === 'f5' || (key === 'r' && (event.ctrlKey || event.metaKey))) {
+      noteReloadNavigation();
+    }
   }, true);
 }
 
@@ -87,8 +99,8 @@ function isDentistOrReceptionistSession() {
  * Admin tab close only. JSON beacon plus keepalive fetch, because the admin
  * page often drops a form-encoded sendBeacon before it finishes.
  */
-export function endAdminSessionOnTabClose() {
-  if (shouldKeepSessionOnHide()) return;
+export function endAdminSessionOnTabClose(event) {
+  if (shouldKeepSessionOnHide(event)) return;
   if (!isAdminSession()) return;
   const refresh = getRefreshToken();
   if (!refresh) return;
@@ -119,10 +131,10 @@ export function endAdminSessionOnTabClose() {
 }
 
 /** Dentist and receptionist tab close. Unchanged form-encoded beacon. */
-export function beaconStaffLogout() {
-  if (shouldKeepSessionOnHide()) return;
+export function beaconStaffLogout(event) {
+  if (shouldKeepSessionOnHide(event)) return;
   if (isAdminSession()) {
-    endAdminSessionOnTabClose();
+    endAdminSessionOnTabClose(event);
     return;
   }
   if (!isDentistOrReceptionistSession()) return;

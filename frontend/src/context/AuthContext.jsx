@@ -17,10 +17,8 @@ import { shouldRestoreSession } from '../utils/sessionRestore';
 import { refreshAccessToken } from '../utils/sessionRefresh';
 import { onAuthSessionRefresh } from '../utils/authEvents';
 import { ensureApiAwake, isTimeoutOrNetworkError, markApiAwake, pingApiWake, shouldWakeDeployedApi } from '../utils/apiWake';
-import { ROLES } from '../utils/constants';
 import {
   beaconStaffLogout,
-  endAdminSessionOnTabClose,
   noteReloadNavigation,
   shouldKeepSessionOnHide,
 } from '../utils/staffSessionEnd';
@@ -112,43 +110,21 @@ export function AuthProvider({ children }) {
     const onNavigate = (event) => {
       if (event.navigationType === 'reload') noteReloadNavigation();
     };
-    const onKeyDown = (event) => {
-      const key = event.key?.toLowerCase();
-      if (key === 'f5' || (key === 'r' && (event.ctrlKey || event.metaKey))) {
-        noteReloadNavigation({ persist: false });
-      }
-    };
     window.navigation?.addEventListener('navigate', onNavigate);
-    window.addEventListener('keydown', onKeyDown);
     return () => {
       window.navigation?.removeEventListener('navigate', onNavigate);
-      window.removeEventListener('keydown', onKeyDown);
     };
   }, []);
 
-  // Staff only. pagehide covers tab close. Do not use visibilitychange — that fires when switching apps.
-  // Admin also uses beforeunload. Dentist and receptionist stay on pagehide only.
+  // Staff only. Decide on pagehide, after pageswap has marked a reload.
+  // beforeunload fires too early and would log out a refresh. Do not use visibilitychange.
   useEffect(() => {
     const onPageHide = (event) => {
       if (shouldKeepSessionOnHide(event)) return;
-      beaconStaffLogout();
+      beaconStaffLogout(event);
     };
     window.addEventListener('pagehide', onPageHide);
-
-    const stored = getStoredUser();
-    const isAdmin = Boolean(
-      stored?.is_superuser || stored?.role_slugs?.includes(ROLES.ADMIN),
-    );
-    const onBeforeUnload = () => {
-      if (shouldKeepSessionOnHide()) return;
-      endAdminSessionOnTabClose();
-    };
-    if (isAdmin) window.addEventListener('beforeunload', onBeforeUnload);
-
-    return () => {
-      window.removeEventListener('pagehide', onPageHide);
-      if (isAdmin) window.removeEventListener('beforeunload', onBeforeUnload);
-    };
+    return () => window.removeEventListener('pagehide', onPageHide);
   }, [user]);
 
   // Safety: never leave auth in loading state forever

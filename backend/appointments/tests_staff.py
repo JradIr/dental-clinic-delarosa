@@ -43,6 +43,14 @@ class StaffAPITestCase(APITestCase):
         dentist_role = Role.objects.get(slug=Role.DENTIST)
         UserRole.objects.create(user=cls.dentist, role=dentist_role)
 
+        cls.admin = User.objects.create_user(
+            email="admin-staff@test.com",
+            password="TestPass123!",
+            first_name="Ada",
+            last_name="Min",
+        )
+        UserRole.objects.create(user=cls.admin, role=Role.objects.get(slug=Role.ADMIN))
+
         cls.procedure = Procedure.objects.filter(is_active=True).first()
         if cls.procedure is None:
             cls.procedure = Procedure.objects.create(
@@ -241,6 +249,51 @@ class StaffAPITestCase(APITestCase):
             )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("complete", str(response.data).lower())
+
+    def test_admin_cannot_complete_or_no_show_before_start_time(self):
+        today = timezone.localdate()
+        while today.weekday() == 6:
+            today += timedelta(days=1)
+        appt = self._create_confirmed_appointment(today, time(14, 0), time(15, 0))
+        mock_now = timezone.make_aware(datetime.combine(today, time(10, 0)))
+
+        self._auth(self.admin)
+        with patch("appointments.services.timezone.localtime", return_value=mock_now):
+            get_resp = self.client.get(f"/api/appointments/staff/{appt.id}/")
+            self.assertFalse(get_resp.data.get("can_complete"))
+            self.assertFalse(get_resp.data.get("can_mark_no_show"))
+            completed = self.client.patch(
+                f"/api/appointments/staff/{appt.id}/",
+                {"status": "completed"},
+                format="json",
+            )
+            no_show = self.client.patch(
+                f"/api/appointments/staff/{appt.id}/",
+                {"status": "no_show"},
+                format="json",
+            )
+        self.assertEqual(completed.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(no_show.status_code, status.HTTP_400_BAD_REQUEST)
+        appt.refresh_from_db()
+        self.assertEqual(appt.status, Appointment.Status.CONFIRMED)
+
+    def test_admin_can_complete_after_start_time(self):
+        today = timezone.localdate()
+        while today.weekday() == 6:
+            today += timedelta(days=1)
+        appt = self._create_confirmed_appointment(today, time(10, 0), time(11, 0))
+        mock_now = timezone.make_aware(datetime.combine(today, time(10, 30)))
+
+        self._auth(self.admin)
+        with patch("appointments.services.timezone.localtime", return_value=mock_now):
+            response = self.client.patch(
+                f"/api/appointments/staff/{appt.id}/",
+                {"status": "completed"},
+                format="json",
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        appt.refresh_from_db()
+        self.assertEqual(appt.status, Appointment.Status.COMPLETED)
 
     def test_receptionist_cannot_complete_during_slot(self):
         today = timezone.localdate()

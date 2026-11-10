@@ -7,6 +7,7 @@ import {
   STAFF_STATUS_OPTIONS,
   canActOnAppointment,
   canRescheduleAppointment,
+  canShowVisitOutcomes,
 } from '../../utils/staffAppointments';
 import CancellationReasonDisplay from '../appointments/CancellationReasonDisplay';
 
@@ -73,14 +74,28 @@ export default function StaffAppointmentCard({
               Confirm cash
             </button>
           )}
-          {(allowComplete && appointment.can_complete) || appointment.can_mark_no_show ? (
+          {allowComplete && canShowVisitOutcomes(appointment) ? (
+            <VisitOutcomeButtons
+              onComplete={() => onComplete(appointment.id)}
+              onNoShow={() => onNoShow(appointment.id)}
+              noShowFee={noShowFee}
+              disabled={completing || updating || !appointment.can_complete}
+              showComplete
+              showNoShow
+              lockedHint={
+                appointment.can_complete
+                  ? ''
+                  : `Available from ${formatDate(appointment.appointment_date)} at ${formatTime(appointment.start_time)}`
+              }
+            />
+          ) : appointment.can_mark_no_show ? (
             <VisitOutcomeButtons
               onComplete={() => onComplete(appointment.id)}
               onNoShow={() => onNoShow(appointment.id)}
               noShowFee={noShowFee}
               disabled={completing || updating}
-              showComplete={allowComplete && Boolean(appointment.can_complete)}
-              showNoShow={Boolean(appointment.can_mark_no_show)}
+              showComplete={false}
+              showNoShow
             />
           ) : (
             <label className="label">

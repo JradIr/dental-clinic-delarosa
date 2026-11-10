@@ -688,41 +688,38 @@ def find_compatible_slots(procedure_ids, preferred_date=None, scan_days=21, pack
     }
 
 
+def _visit_start_reached(appointment, now) -> bool:
+    start_dt = _to_datetime(appointment.appointment_date, appointment.start_time)
+    return now >= start_dt
+
+
 def can_complete_appointment(appointment, *, user=None, now=None):
     """True when this user may mark the appointment completed.
 
-    - Admin / superuser: anytime (while status is completable)
-    - Dentist: once the slot has started (same day or later days)
+    - Admin / dentist: once the slot has started (clinic timezone)
     - Receptionist: never (Complete is clinical sign-off)
     """
     if appointment.status not in COMPLETABLE_STATUSES:
         return False
     now = now or timezone.localtime()
     role = _visit_close_role(user)
-    if role == "admin":
-        return True
-    if role != "dentist":
-        return False
-    start_dt = _to_datetime(appointment.appointment_date, appointment.start_time)
-    return now >= start_dt
+    if role in ("admin", "dentist"):
+        return _visit_start_reached(appointment, now)
+    return False
 
 
 def can_mark_no_show_appointment(appointment, *, user=None, now=None):
     """True when this user may mark the appointment as no-show.
 
-    - Admin: anytime (completable status)
-    - Dentist: once the slot has started
+    - Admin / dentist: once the slot has started (clinic timezone)
     - Receptionist: during today's slot + grace window only
     """
     if appointment.status not in COMPLETABLE_STATUSES:
         return False
     now = now or timezone.localtime()
     role = _visit_close_role(user)
-    if role == "admin":
-        return True
-    if role == "dentist":
-        start_dt = _to_datetime(appointment.appointment_date, appointment.start_time)
-        return now >= start_dt
+    if role in ("admin", "dentist"):
+        return _visit_start_reached(appointment, now)
     if role == "receptionist":
         return _within_receptionist_close_window(appointment, now=now)
     return False

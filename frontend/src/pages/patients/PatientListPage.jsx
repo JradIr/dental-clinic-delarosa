@@ -15,7 +15,8 @@ import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks
 import { usePermission } from '../../hooks/usePermission';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { parseApiError } from '../../utils/formatters';
-import { personNameError } from '../../utils/namePassword';
+import { passwordRequirementsError, personNameError } from '../../utils/namePassword';
+import PasswordRules from '../../components/common/PasswordRules';
 import Avatar from '../../components/common/Avatar';
 import { ROLES } from '../../utils/constants';
 import WalkInPatientForm from '../../components/staff/WalkInPatientForm';
@@ -30,6 +31,8 @@ const emptyForm = {
   first_name: '',
   last_name: '',
   phone: '',
+  password: '',
+  demo_account: false,
 };
 
 export default function PatientListPage() {
@@ -70,12 +73,30 @@ export default function PatientListPage() {
       setError(phoneErr);
       return;
     }
+    if (form.demo_account) {
+      const passwordErr = passwordRequirementsError(form.password);
+      if (passwordErr) {
+        setError(passwordErr);
+        return;
+      }
+    }
     try {
-      await createMutation.mutateAsync({
-        ...form,
+      const payload = {
+        email: form.email,
+        first_name: form.first_name,
+        last_name: form.last_name,
         phone: form.phone.trim() ? normalizePhMobile(form.phone) : '',
-      });
-      setMessage(`Patient registered. A link to set their password was sent to ${form.email.trim()}.`);
+      };
+      if (form.demo_account) {
+        payload.demo_account = true;
+        payload.password = form.password;
+      }
+      await createMutation.mutateAsync(payload);
+      setMessage(
+        form.demo_account
+          ? `Demo patient registered. They can log in now with ${form.email.trim()}.`
+          : `Patient registered. A link to set their password was sent to ${form.email.trim()}.`,
+      );
       setShowForm(false);
       setForm(emptyForm);
     } catch (err) {
@@ -200,11 +221,28 @@ export default function PatientListPage() {
 
       {showForm && can('patients.create') && (
         <form onSubmit={handleCreate} className="card grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2 space-y-1">
-            <h2 className="text-lg font-semibold text-clinic-heading">Register new patient</h2>
-            <p className="text-sm text-clinic-subtle">
-              No password needed. The patient gets an email and sets their own password from that link.
-            </p>
+          <div className="sm:col-span-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="space-y-1">
+              <h2 className="text-lg font-semibold text-clinic-heading">Register new patient</h2>
+              <p className="text-sm text-clinic-subtle">
+                {form.demo_account
+                  ? 'Demo account: no invite email. The tester can log in with the password you set.'
+                  : 'No password needed. The patient gets an email and sets their own password from that link.'}
+              </p>
+            </div>
+            <label className="flex max-w-xs cursor-pointer items-start gap-2 text-sm text-clinic-body">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={form.demo_account}
+                onChange={(e) => setForm((f) => ({
+                  ...f,
+                  demo_account: e.target.checked,
+                  password: e.target.checked ? f.password : '',
+                }))}
+              />
+              <span>Demo account only — for testers. Skip the invite email and set a password now.</span>
+            </label>
           </div>
           {['first_name', 'last_name', 'email', 'phone'].map((field) => (
             <label key={field} className="label capitalize">
@@ -232,6 +270,20 @@ export default function PatientListPage() {
               )}
             </label>
           ))}
+          {form.demo_account ? (
+            <label className="label sm:col-span-2">
+              Password
+              <input
+                className="input"
+                type="password"
+                autoComplete="new-password"
+                value={form.password}
+                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                required
+              />
+              <PasswordRules password={form.password} />
+            </label>
+          ) : null}
           <div className="sm:col-span-2">
             <button type="submit" className="btn-primary" disabled={createMutation.isPending}>
               <ButtonPending pending={createMutation.isPending} pendingLabel="Registering…">

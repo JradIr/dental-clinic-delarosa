@@ -21,6 +21,17 @@ class PasswordInviteFailed(Exception):
     pass
 
 
+def _wants_demo_account(data) -> bool:
+    value = data.get("demo_account") if hasattr(data, "get") else None
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value == 1
+    if value is None:
+        return False
+    return str(value).strip().lower() in {"1", "true", "yes", "on"}
+
+
 class PatientViewSet(viewsets.ModelViewSet):
     """Patient registry — users with the ``user`` role."""
 
@@ -69,7 +80,8 @@ class PatientViewSet(viewsets.ModelViewSet):
         instance.soft_delete()
 
     def create(self, request, *args, **kwargs):
-        if not can_deliver_email():
+        demo_account = _wants_demo_account(request.data)
+        if not demo_account and not can_deliver_email():
             return Response(
                 {
                     "detail": (
@@ -83,6 +95,15 @@ class PatientViewSet(viewsets.ModelViewSet):
 
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+
+        if serializer.validated_data.get("demo_account"):
+            user = serializer.save()
+            user = self.get_queryset().get(pk=user.pk)
+            return Response(
+                UserSerializer(user, context={"request": request}).data,
+                status=status.HTTP_201_CREATED,
+            )
+
         try:
             with transaction.atomic():
                 user = serializer.save()

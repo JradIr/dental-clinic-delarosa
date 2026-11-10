@@ -1,5 +1,6 @@
 from datetime import date
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 
 from django.contrib.auth.password_validation import validate_password
@@ -390,11 +391,25 @@ class WalkInPatientCreateSerializer(PersonNameFieldsMixin, serializers.Serialize
 
 
 class StaffPatientCreateSerializer(PersonNameFieldsMixin, serializers.ModelSerializer):
-    """Staff registers a portal patient. The clinic does not choose the password."""
+    """Staff registers a portal patient. The clinic does not choose the password
+    unless this is a demo / beta account."""
+
+    demo_account = serializers.BooleanField(required=False, default=False, write_only=True)
+    password = serializers.CharField(
+        write_only=True, required=False, allow_blank=True, trim_whitespace=False
+    )
 
     class Meta:
         model = User
-        fields = ["email", "username", "first_name", "last_name", "phone"]
+        fields = [
+            "email",
+            "username",
+            "first_name",
+            "last_name",
+            "phone",
+            "demo_account",
+            "password",
+        ]
         extra_kwargs = {
             "username": {"required": False, "allow_blank": True},
             "last_name": {"required": False, "allow_blank": True},
@@ -408,9 +423,33 @@ class StaffPatientCreateSerializer(PersonNameFieldsMixin, serializers.ModelSeria
         value = (value or "").strip()
         if is_walk_in_placeholder_email(value):
             raise serializers.ValidationError("Enter the patient's real email address.")
+        if User.objects.filter(email__iexact=value, deleted_at__isnull=True).exists():
+            raise serializers.ValidationError("A user with this email already exists.")
         return value
 
+    def validate(self, attrs):
+        demo = attrs.get("demo_account")
+        password = attrs.get("password")
+        if demo:
+            if not password:
+                raise serializers.ValidationError(
+                    {"password": "Enter a password for the demo account."}
+                )
+            password = validate_password_no_whitespace(password)
+            try:
+                validate_password(password)
+            except DjangoValidationError as exc:
+                raise serializers.ValidationError({"password": list(exc.messages)})
+            attrs["password"] = password
+        else:
+            attrs.pop("password", None)
+        return attrs
+
     def create(self, validated_data):
+        demo = validated_data.pop("demo_account", False)
+        password = validated_data.pop("password", None)
+        if not demo:
+            password = get_random_string(48)
         email = validated_data["email"]
         username = (validated_data.get("username") or "").strip() or email
         role = Role.objects.get(slug=Role.USER)
@@ -420,7 +459,7 @@ class StaffPatientCreateSerializer(PersonNameFieldsMixin, serializers.ModelSeria
             first_name=(validated_data.get("first_name") or "").strip(),
             last_name=(validated_data.get("last_name") or "").strip(),
             phone=validated_data.get("phone") or "",
-            password=get_random_string(48),
+            password=password,
             is_staff=False,
             email_verified_at=timezone.now(),
         )

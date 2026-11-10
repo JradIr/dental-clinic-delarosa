@@ -6,6 +6,7 @@ export default function VisitOutcomeButtons({
   compact = false,
   showComplete = true,
   showNoShow = true,
+  lockedHint = '',
 }) {
   const btnClass = compact ? 'btn-sm' : '';
 
@@ -43,6 +44,9 @@ export default function VisitOutcomeButtons({
           </button>
         )}
       </div>
+      {lockedHint ? (
+        <p className="text-xs text-clinic-subtle">{lockedHint}</p>
+      ) : null}
     </div>
   );
 }

@@ -43,7 +43,9 @@ test('chrome reload skips logout and a real close does not', () => {
   assert.equal(shouldSkipLogoutForHide({ navigationType: 'reload' }), true);
   assert.equal(shouldSkipLogoutForHide({ reloadFlag: true }), true);
   assert.equal(shouldSkipLogoutForHide({ persisted: true }), true);
+  assert.equal(shouldSkipLogoutForHide({ memoryFlag: true }), true);
   assert.equal(shouldSkipLogoutForHide({}), false);
+  assert.equal(shouldSkipLogoutForHide({ navigationType: 'push' }), false);
 });
 
 test('invalid refresh really signs out', () => {

@@ -27,6 +27,7 @@ import {
   STAFF_STATUS_OPTIONS,
   canActOnAppointment,
   canRescheduleAppointment,
+  canShowVisitOutcomes,
 } from '../../utils/staffAppointments';
 import VisitOutcomeButtons from '../../components/staff/VisitOutcomeButtons';
 import CancelAppointmentModal from '../../components/patient/CancelAppointmentModal';
@@ -245,21 +246,27 @@ export default function AppointmentsPage() {
       render: (row) => {
         if (!canActOnAppointment(row)) return '—';
 
-        const showComplete = mayCompleteVisit && Boolean(row.can_complete);
-        const showNoShow = Boolean(row.can_mark_no_show);
+        const showClinicalOutcomes = mayCompleteVisit && canShowVisitOutcomes(row);
+        const showReceptionistNoShow = !mayCompleteVisit && Boolean(row.can_mark_no_show);
+        const lockedUntilStart = showClinicalOutcomes && !row.can_complete;
 
         return (
           <div className="flex flex-wrap items-end gap-2">
-            {showComplete || showNoShow ? (
+            {showClinicalOutcomes || showReceptionistNoShow ? (
               <div className="min-w-[12rem]">
                 <VisitOutcomeButtons
                   compact
                   noShowFee={noShowFee}
-                  disabled={updateMutation.isPending}
+                  disabled={updateMutation.isPending || lockedUntilStart}
                   onComplete={() => handleComplete(row.id)}
                   onNoShow={() => handleNoShow(row.id)}
-                  showComplete={showComplete}
-                  showNoShow={showNoShow}
+                  showComplete={showClinicalOutcomes}
+                  showNoShow={showClinicalOutcomes || showReceptionistNoShow}
+                  lockedHint={
+                    lockedUntilStart
+                      ? `Available from ${formatDate(row.appointment_date)} at ${formatTime(row.start_time)}`
+                      : ''
+                  }
                 />
               </div>
             ) : (

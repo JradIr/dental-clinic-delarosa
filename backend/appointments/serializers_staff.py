@@ -113,7 +113,8 @@ class StaffAppointmentUpdateSerializer(serializers.ModelSerializer):
         if value == Appointment.Status.NO_SHOW:
             if not can_mark_no_show_appointment(self.instance, user=user):
                 raise serializers.ValidationError(
-                    "Appointment can only be marked no-show during the allowed window."
+                    "A visit can be marked no-show only after the appointment "
+                    "start time, or during the receptionist close window."
                 )
         return value
 
