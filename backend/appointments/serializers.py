@@ -450,13 +450,9 @@ class AppointmentCreateSerializer(serializers.Serializer):
                 BillingRecord.PaymentMethod.CASH if pay_cash else ""
             ),
         )
-        attach_braces_schedule(appointment, procedures)
-
-        from .braces_schedule import attach_braces_schedule
-
-        booked_visits = attach_braces_schedule(appointment, procedures)
-        if booked_visits:
-            notify_braces_booked(appointment, booked_visits)
+        plan = attach_braces_schedule(appointment, procedures)
+        if plan is not None:
+            notify_braces_booked(appointment, plan.visits.count())
 
         return appointment
 

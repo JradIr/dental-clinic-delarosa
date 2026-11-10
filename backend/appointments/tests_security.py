@@ -202,7 +202,6 @@ class SecurityHardeningTestCase(APITestCase):
         self.assertEqual(second.status_code, status.HTTP_201_CREATED)
 
     @patch("appointments.serializers.assert_slot_available")
-    @patch("appointments.serializers.assert_slot_available")
     def test_patient_cannot_reschedule_confirmed_appointment(self, mock_assert):
         from appointments.models import Appointment
 
@@ -213,6 +212,7 @@ class SecurityHardeningTestCase(APITestCase):
             format="json",
         )
         self.assertEqual(first.status_code, status.HTTP_201_CREATED)
+        mock_assert.reset_mock()
         Appointment.objects.filter(pk=first.data["id"]).update(
             status=Appointment.Status.CONFIRMED
         )
