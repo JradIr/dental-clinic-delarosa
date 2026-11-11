@@ -4,6 +4,9 @@ export const authService = {
   login: (email, password) =>
     httpClient.post('/users/token/', { email, password }, { timeout: 40000 }),
 
+  googleLogin: (accessToken) =>
+    httpClient.post('/users/google/', { access_token: accessToken }, { timeout: 40000 }),
+
   register: (data) => httpClient.post('/users/register/', data),
 
   confirmSignupCode: (data) => httpClient.post('/users/register/confirm-code/', data),
