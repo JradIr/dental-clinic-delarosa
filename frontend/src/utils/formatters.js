@@ -148,21 +148,6 @@ export function getUnreachableApiMessage(error) {
   return 'Cannot reach the API. Check your internet connection and try again.';
 }
 
-function errorDetailSentence(detail) {
-  if (detail == null || detail === '') return '';
-  if (Array.isArray(detail)) {
-    if (detail.length === 0) return '';
-    if (detail.length === 1) return errorDetailSentence(detail[0]);
-    return detail.map((item) => errorDetailSentence(item)).filter(Boolean).join(' ');
-  }
-  if (typeof detail === 'object') {
-    if (detail.detail != null) return errorDetailSentence(detail.detail);
-    const values = Object.values(detail);
-    if (values.length === 1) return errorDetailSentence(values[0]);
-  }
-  return String(detail);
-}
-
 export function parseApiError(error) {
   if (!error?.response) {
     return getUnreachableApiMessage(error);
@@ -191,10 +176,6 @@ export function parseApiError(error) {
     return error?.message || `Request failed (HTTP ${status}).`;
   }
 
-  if (Array.isArray(data)) {
-    return errorDetailSentence(data);
-  }
-
   if (typeof data === 'string') {
     if (looksLikeDatabaseFailure(data) || isHtmlErrorResponse(data)) {
       if (looksLikeDatabaseFailure(data)) {
@@ -205,8 +186,8 @@ export function parseApiError(error) {
     return data;
   }
 
-  if (data.detail != null && data.detail !== '') {
-    const detail = errorDetailSentence(data.detail);
+  if (data.detail) {
+    const detail = String(data.detail);
     if (looksLikeDatabaseFailure(detail) || isHtmlErrorResponse(detail)) {
       if (looksLikeDatabaseFailure(detail)) {
         return 'The clinic database (Aiven) is not connected or returned an error. Please try again after the database is restored.';
@@ -219,12 +200,8 @@ export function parseApiError(error) {
     return detail;
   }
 
-  if (data.non_field_errors) return errorDetailSentence(data.non_field_errors);
-  const entries = Object.entries(data);
-  if (entries.length === 1 && (/^\d+$/.test(entries[0][0]) || entries[0][0] === '0')) {
-    return errorDetailSentence(entries[0][1]);
-  }
-  return entries
+  if (data.non_field_errors) return data.non_field_errors.join(' ');
+  return Object.entries(data)
     .map(([key, val]) => `${key}: ${Array.isArray(val) ? val.join(', ') : val}`)
     .join('; ');
 }
@@ -241,17 +218,12 @@ export async function parseLoginError(error) {
     if (healthMsg) return healthMsg;
   }
 
-  if (status === 429) {
-    return parseApiError(error) || 'Too many attempts. Try again in 15 minutes.';
-  }
-
   if (status === 400 || status === 401) {
-    const fromDetail = errorDetailSentence(data?.detail ?? data);
-    const parsed = parseApiError(error) || fromDetail || '';
+    const parsed = parseApiError(error) || '';
     if (/currently in use/i.test(parsed)) {
       return 'This account is currently in use. You cannot log in right now.';
     }
-    return parsed.replace(/^\d+:\s*/, '') || 'Login failed. Check your email and password.';
+    return parsed || 'Login failed. Check your email and password.';
   }
 
   if (status === 403) {

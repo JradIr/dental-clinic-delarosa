@@ -9,8 +9,6 @@ import { ROLES } from '../../utils/constants';
 import { parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
-import PasswordRules from '../../components/common/PasswordRules';
-import { passwordRequirementsError, passwordWhitespaceError, personNameError } from '../../utils/namePassword';
 import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
@@ -25,11 +23,6 @@ function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
     e.preventDefault();
     onError('');
     onMessage('');
-    const nameErr = personNameError(form.first_name) || personNameError(form.last_name);
-    if (nameErr) {
-      onError(nameErr);
-      return;
-    }
     const phoneErr = phMobileError(form.phone, { allowBlank: true });
     if (phoneErr) {
       onError(phoneErr);
@@ -53,23 +46,18 @@ function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
   return (
     <form className="card space-y-4" onSubmit={handleSubmit}>
       <h3 className="font-semibold text-clinic-heading">Personal info</h3>
-      {['first_name', 'last_name'].map((field) => {
-        const nameErr = personNameError(form[field]);
-        return (
-          <label key={field} className="label">
-            {field.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
-            <input
-              className="input"
-              value={form[field]}
-              onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
-              maxLength={50}
-              required
-              disabled={saving}
-            />
-            {nameErr ? <span className="mt-1 block text-xs text-red-600">{nameErr}</span> : null}
-          </label>
-        );
-      })}
+      {['first_name', 'last_name'].map((field) => (
+        <label key={field} className="label">
+          {field.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+          <input
+            className="input"
+            value={form[field]}
+            onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
+            required
+            disabled={saving}
+          />
+        </label>
+      ))}
       <label className="label">
         Phone
         <input
@@ -108,13 +96,6 @@ export default function ProfilePage() {
     e.preventDefault();
     setError('');
     setMessage('');
-    const ruleError =
-      passwordRequirementsError(passwordForm.new_password) ||
-      passwordWhitespaceError(passwordForm.new_password_confirm);
-    if (ruleError) {
-      setError(ruleError);
-      return;
-    }
     try {
       await authService.changePassword(passwordForm);
       setMessage('Password changed. Please log in again.');
@@ -155,26 +136,18 @@ export default function ProfilePage() {
 
       <form className="card space-y-4" onSubmit={handlePasswordSubmit}>
         <h3 className="font-semibold text-clinic-heading">Change password</h3>
-        {['current_password', 'new_password', 'new_password_confirm'].map((field) => {
-          const spaceError =
-            field === 'current_password' ? '' : passwordWhitespaceError(passwordForm[field]);
-          return (
-            <label key={field} className="label">
-              {field.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
-              <input
-                className="input"
-                type="password"
-                value={passwordForm[field]}
-                onChange={(e) => setPasswordForm((p) => ({ ...p, [field]: e.target.value }))}
-                required
-              />
-              {field === 'new_password' ? <PasswordRules password={passwordForm.new_password} /> : null}
-              {spaceError && field !== 'new_password' ? (
-                <span className="mt-1 block text-xs text-red-600">{spaceError}</span>
-              ) : null}
-            </label>
-          );
-        })}
+        {['current_password', 'new_password', 'new_password_confirm'].map((field) => (
+          <label key={field} className="label">
+            {field.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+            <input
+              className="input"
+              type="password"
+              value={passwordForm[field]}
+              onChange={(e) => setPasswordForm((p) => ({ ...p, [field]: e.target.value }))}
+              required
+            />
+          </label>
+        ))}
         <button type="submit" className="btn-secondary">Change password</button>
       </form>
 

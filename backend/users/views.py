@@ -160,54 +160,10 @@ class ResendSignupCodeView(APIView):
         )
 
 
-class GoogleLoginView(APIView):
-    permission_classes = [AllowAny]
-    throttle_classes = [AuthAnonRateThrottle]
-
-    def handle_exception(self, exc):
-        from .login_lockout import LOCK_DETAIL, AccountLocked
-
-        if isinstance(exc, AccountLocked):
-            retry = exc.retry_after
-            response = Response(
-                {"detail": LOCK_DETAIL, "retry_after": retry},
-                status=status.HTTP_429_TOO_MANY_REQUESTS,
-            )
-            response["Retry-After"] = str(retry)
-            return response
-        return super().handle_exception(exc)
-
-    def post(self, request):
-        from .google_oauth import GoogleLoginSerializer, complete_google_login
-
-        if not (getattr(settings, "GOOGLE_OAUTH_CLIENT_ID", None) or "").strip():
-            return Response(
-                {"detail": "Google sign-in is not configured."},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
-        serializer = GoogleLoginSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        payload = complete_google_login(serializer.validated_data["token"], request)
-        return Response(payload, status=status.HTTP_200_OK)
-
-
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
     permission_classes = [AllowAny]
     throttle_classes = [AuthAnonRateThrottle]
-
-    def handle_exception(self, exc):
-        from .login_lockout import LOCK_DETAIL, AccountLocked
-
-        if isinstance(exc, AccountLocked):
-            retry = exc.retry_after
-            response = Response(
-                {"detail": LOCK_DETAIL, "retry_after": retry},
-                status=status.HTTP_429_TOO_MANY_REQUESTS,
-            )
-            response["Retry-After"] = str(retry)
-            return response
-        return super().handle_exception(exc)
 
 
 class SingleSessionTokenRefreshSerializer(TokenRefreshSerializer):

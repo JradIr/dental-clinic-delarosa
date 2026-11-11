@@ -1,18 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { FaEnvelope, FaLock, FaUser } from 'react-icons/fa';
+import { FaEnvelope, FaLock, FaUser, FaUserPlus } from 'react-icons/fa';
 import PatientAuthButton from '../../components/auth/patient/PatientAuthButton';
 import PatientAuthDivider from '../../components/auth/patient/PatientAuthDivider';
 import PatientAuthField from '../../components/auth/patient/PatientAuthField';
 import PatientAuthShell from '../../components/auth/patient/PatientAuthShell';
-import SignupOtpBoxes from '../../components/auth/patient/SignupOtpBoxes';
 import PasswordInput from '../../components/common/PasswordInput';
 import Toast from '../../components/common/Toast';
 import { useAuth } from '../../hooks/useAuth';
 import { authService } from '../../services';
 import { parseApiError } from '../../utils/formatters';
-import PasswordRules from '../../components/common/PasswordRules';
-import { NAME_MAX_LENGTH, passwordRequirementsError, passwordWhitespaceError, personNameError } from '../../utils/namePassword';
 
 const OTP_SECONDS = 10 * 60;
 const RESEND_SECONDS = 60;
@@ -56,21 +53,12 @@ export default function RegisterPage() {
   if (isAuthenticated) return <Navigate to="/patient/dashboard" replace />;
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    let next = value;
-    if (name === 'first_name' || name === 'last_name') {
-      next = String(next).replace(/\d/g, '').slice(0, NAME_MAX_LENGTH);
-    }
-    setForm((prev) => ({ ...prev, [name]: next }));
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const bothFilled = form.password.length > 0 && form.password_confirm.length > 0;
   const passwordsMatch = bothFilled && form.password === form.password_confirm;
   const passwordsMismatch = bothFilled && form.password !== form.password_confirm;
-  const firstNameError = personNameError(form.first_name);
-  const lastNameError = personNameError(form.last_name);
-  const passwordSpaceError = passwordWhitespaceError(form.password);
-  const confirmSpaceError = passwordWhitespaceError(form.password_confirm);
   const remaining = Math.max(0, Math.ceil((otpExpiresAt - now) / 1000));
   const resendWait = Math.max(0, Math.ceil((resendAt - now) / 1000));
   const codeExpired = step === 'otp' && remaining <= 0;
@@ -87,15 +75,6 @@ export default function RegisterPage() {
     setErrorToast(null);
 
     if (form.password !== form.password_confirm) {
-      return;
-    }
-    if (
-      firstNameError ||
-      lastNameError ||
-      passwordSpaceError ||
-      confirmSpaceError ||
-      passwordRequirementsError(form.password)
-    ) {
       return;
     }
 
@@ -187,11 +166,17 @@ export default function RegisterPage() {
             <p className="patient-auth-privacy">
               We sent a code to <strong>{form.email}</strong>. This code expires in 10 minutes.
             </p>
-            <SignupOtpBoxes
+            <PatientAuthField
+              icon={FaEnvelope}
+              label="6-digit code"
+              name="code"
+              type="text"
               value={code}
-              onChange={setCode}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              maxLength={6}
               disabled={loading}
-              invalid={Boolean(otpError)}
             />
             <p className="patient-auth-privacy" role="status">
               {codeExpired
@@ -211,7 +196,7 @@ export default function RegisterPage() {
             </button>
             <PatientAuthDivider />
             <p className="patient-auth-switch">
-              Already have an account? <Link to="/login">Sign In</Link>
+              Already have an account? <Link to="/login">Patient login</Link>
             </p>
           </form>
         ) : (
@@ -224,9 +209,7 @@ export default function RegisterPage() {
                 value={form.first_name}
                 onChange={handleChange}
                 autoComplete="given-name"
-                maxLength={50}
                 disabled={loading}
-                error={firstNameError}
               />
 
               <PatientAuthField
@@ -236,9 +219,7 @@ export default function RegisterPage() {
                 value={form.last_name}
                 onChange={handleChange}
                 autoComplete="family-name"
-                maxLength={50}
                 disabled={loading}
-                error={lastNameError}
               />
 
               <PatientAuthField
@@ -249,7 +230,6 @@ export default function RegisterPage() {
                 value={form.email}
                 onChange={handleChange}
                 autoComplete="email"
-                placeholder="name@gmail.com"
                 disabled={loading}
               />
 
@@ -267,16 +247,8 @@ export default function RegisterPage() {
                     autoComplete="new-password"
                     disabled={loading}
                     variant="patient"
-                    invalid={Boolean(passwordSpaceError)}
-                    describedBy={passwordSpaceError ? 'password-space-error' : undefined}
                   />
                 </div>
-                {passwordSpaceError ? (
-                  <p id="password-space-error" className="patient-auth-field-error" role="alert">
-                    {passwordSpaceError}
-                  </p>
-                ) : null}
-                <PasswordRules password={form.password} />
               </div>
 
               <div className="patient-auth-field">
@@ -297,12 +269,10 @@ export default function RegisterPage() {
                     disabled={loading}
                     variant="patient"
                     matched={passwordsMatch}
-                    invalid={Boolean(confirmSpaceError) || passwordsMismatch}
-                    describedBy={
-                      confirmSpaceError || passwordsMismatch ? 'password_confirm-error' : undefined
-                    }
+                    invalid={passwordsMismatch}
+                    describedBy={passwordsMismatch ? 'password_confirm-error' : undefined}
                     className={
-                      confirmSpaceError || passwordsMismatch
+                      passwordsMismatch
                         ? 'patient-auth-input--invalid'
                         : passwordsMatch
                           ? 'patient-auth-input--valid'
@@ -310,18 +280,14 @@ export default function RegisterPage() {
                     }
                   />
                 </div>
-                {confirmSpaceError ? (
-                  <p id="password_confirm-error" className="patient-auth-field-error" role="alert">
-                    {confirmSpaceError}
-                  </p>
-                ) : passwordsMismatch ? (
+                {passwordsMismatch && (
                   <p id="password_confirm-error" className="patient-auth-field-error" role="alert">
                     It looks like the passwords do not match. Please try again.
                   </p>
-                ) : null}
+                )}
               </div>
 
-              <PatientAuthButton loading={loading} disabled={loading}>
+              <PatientAuthButton loading={loading} icon={FaUserPlus} disabled={loading}>
                 {loading ? 'Creating Account...' : 'Create Account'}
               </PatientAuthButton>
 
@@ -335,7 +301,7 @@ export default function RegisterPage() {
 
             <PatientAuthDivider />
             <p className="patient-auth-switch">
-              Already have an account? <Link to="/login">Sign In</Link>
+              Already have an account? <Link to="/login">Patient login</Link>
             </p>
             <Link to="/" className="patient-auth-back">
               ← Back to home

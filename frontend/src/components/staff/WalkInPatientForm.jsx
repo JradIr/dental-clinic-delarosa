@@ -5,7 +5,6 @@ import { parseApiError } from '../../utils/formatters';
 import { birthDateError, minBirthIso, todayIso } from '../../utils/patientDemographics';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
-import { personNameError } from '../../utils/namePassword';
 import { ButtonPending } from '../common/LoadingSpinner';
 
 const emptyWalkInForm = {
@@ -28,11 +27,6 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    const nameErr = personNameError(form.first_name) || personNameError(form.last_name);
-    if (nameErr) {
-      setError(nameErr);
-      return;
-    }
     const phoneErr = phMobileError(form.phone, { required: true });
     if (phoneErr) {
       setError(phoneErr);
@@ -88,12 +82,8 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
           className="input"
           value={form.first_name}
           onChange={(e) => setForm((f) => ({ ...f, first_name: e.target.value }))}
-          maxLength={50}
           required
         />
-        {personNameError(form.first_name) ? (
-          <span className="mt-1 block text-xs text-red-600">{personNameError(form.first_name)}</span>
-        ) : null}
       </label>
       <label className="label">
         Last name
@@ -101,12 +91,8 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
           className="input"
           value={form.last_name}
           onChange={(e) => setForm((f) => ({ ...f, last_name: e.target.value }))}
-          maxLength={50}
           required
         />
-        {personNameError(form.last_name) ? (
-          <span className="mt-1 block text-xs text-red-600">{personNameError(form.last_name)}</span>
-        ) : null}
       </label>
       <label className="label">
         Phone
