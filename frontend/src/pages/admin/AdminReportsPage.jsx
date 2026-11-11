@@ -53,12 +53,12 @@ export default function AdminReportsPage() {
         onRetry={() => report.refetch()}
       >
         {data && (
-          <>
+          <div className="space-y-8">
             <p className="text-sm text-clinic-subtle">
               {formatDate(data.from)} — {formatDate(data.to)}
             </p>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               <div className="card">
                 <p className="text-sm text-clinic-subtle">Appointments</p>
                 <p className="text-2xl font-bold text-clinic-700">{data.appointments_total}</p>
@@ -80,7 +80,7 @@ export default function AdminReportsPage() {
             {data.revenue_by_method && (
               <div className="card space-y-4">
                 <h2 className="font-semibold text-clinic-heading">Income by payment source</h2>
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid gap-6 sm:grid-cols-3">
                   {DISPLAY_PAYMENT_METHODS.map((method) => (
                     <div key={method} className="clinical-muted-surface rounded-lg px-4 py-3">
                       <p className="text-sm text-clinic-subtle">
@@ -133,7 +133,7 @@ export default function AdminReportsPage() {
                 ))}
               </dl>
             </div>
-          </>
+          </div>
         )}
       </QueryState>
 

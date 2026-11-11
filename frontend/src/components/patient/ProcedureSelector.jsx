@@ -17,28 +17,29 @@ export default function ProcedureSelector({ procedures, selected, onToggle }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-3">
         {procedures.map((proc) => {
           const isSelected = selected.includes(Number(proc.id));
           return (
             <button
               key={proc.id}
               type="button"
-              className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
+              className={`flex w-full items-center justify-between gap-4 rounded-lg border px-3 py-2 text-sm transition-colors ${
                 isSelected
                   ? 'border-clinic-500 bg-clinic-50 text-clinic-heading'
                   : 'border-slate-200 bg-white text-clinic-body hover:border-clinic-300'
               }`}
               onClick={() => onToggle(proc.id)}
             >
-              {isSelected ? '✓' : '+'} {proc.name}{' '}
-              <span className="text-clinic-subtle">
-                ({CATEGORY_LABELS[proc.category] || proc.category} ·{' '}
+              <span className="min-w-0 text-left">
+                {isSelected ? '✓' : '+'} {proc.name}
+              </span>
+              <span className="shrink-0 text-right text-clinic-subtle">
+                {CATEGORY_LABELS[proc.category] || proc.category} ·{' '}
                 {formatDuration(proc.duration_minutes)} · {formatPrice(proc.price)}
                 {proc.initial_payment != null && proc.initial_payment !== ''
                   ? ` · initial ${formatPrice(proc.initial_payment)}`
                   : ''}
-                )
               </span>
             </button>
           );
