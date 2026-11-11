@@ -8,7 +8,7 @@ from rest_framework import serializers, status
 from rest_framework.exceptions import APIException
 
 from .activity import account_uses_single_session, limit_staff_access_token
-from .login_lockout import clear_login_failures, is_login_locked, raise_account_locked
+from .login_lockout import clear_login_failures
 from .models import PatientProfile, Role, User, UserRole
 from .name_password import validate_person_name
 from .patient_account import get_patient_profile
@@ -188,8 +188,6 @@ def complete_google_login(token: str, request=None):
     block = _google_login_block(user)
     if block:
         raise GoogleAuthError(block)
-    if is_login_locked(user):
-        raise_account_locked(user)
     with transaction.atomic():
         user = User.objects.select_for_update().get(pk=user.pk)
         user = _prepare_existing_patient(user, idinfo)

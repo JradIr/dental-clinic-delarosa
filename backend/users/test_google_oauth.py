@@ -8,7 +8,6 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from appointments.models import Procedure
-from users.login_lockout import LOCK_DETAIL
 from users.models import PatientProfile, Role, User, UserRole
 from users.google_oauth import (
     GOOGLE_ACCOUNT_UNAVAILABLE,
@@ -115,12 +114,14 @@ class GoogleLoginTests(APITestCase):
         self.assertNotIn("access", response.data)
         self.assertEqual(User.objects.filter(email__iexact="google.patient@gmail.com").count(), 1)
 
-    def test_locked_patient_gets_429(self):
+    def test_locked_patient_google_sign_in_clears_lock(self):
         user = User.objects.create_user(
             email="google.patient@gmail.com",
             password="TestPass123!",
             first_name="Lock",
             last_name="Patient",
+            failed_login_count=5,
+            last_failed_login_at=timezone.now(),
             locked_until=timezone.now() + timedelta(minutes=10),
         )
         UserRole.objects.create(user=user, role=Role.objects.get(slug=Role.USER))
@@ -130,10 +131,13 @@ class GoogleLoginTests(APITestCase):
                 GOOGLE_ACCESS_TOKEN,
                 format="json",
             )
-        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
-        self.assertEqual(response.data["detail"], LOCK_DETAIL)
-        self.assertIn("retry_after", response.data)
-        self.assertNotIn("access", response.data)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("access", response.data)
+        self.assertEqual(response.data["user"]["id"], user.id)
+        user.refresh_from_db()
+        self.assertEqual(user.failed_login_count, 0)
+        self.assertIsNone(user.last_failed_login_at)
+        self.assertIsNone(user.locked_until)
 
     def test_unverified_google_email_is_rejected(self):
         unverified = {**GOOGLE_USERINFO, "email_verified": False}
