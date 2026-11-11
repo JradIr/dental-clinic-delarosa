@@ -291,13 +291,52 @@ class WalkInPatientAPITestCase(APITestCase):
         self.assertIn("patient@test.com", emails)
         self.assertEqual(hidden.data["count"], len(emails))
 
-        shown = self.client.get("/api/patients/?include_deactivated=1")
+        shown = self.client.get("/api/patients/?status=all")
         self.assertEqual(shown.status_code, status.HTTP_200_OK)
         included = [row["email"] for row in shown.data["results"]]
         self.assertIn("gone.patient@test.com", included)
         self.assertIn("patient@test.com", included)
         self.assertGreater(shown.data["count"], hidden.data["count"])
 
+        inactive = self.client.get("/api/patients/?status=inactive")
+        self.assertEqual(inactive.status_code, status.HTTP_200_OK)
+        inactive_emails = [row["email"] for row in inactive.data["results"]]
+        self.assertIn("gone.patient@test.com", inactive_emails)
+        self.assertNotIn("patient@test.com", inactive_emails)
+
         detail = self.client.get(f"/api/patients/{gone.id}/")
         self.assertEqual(detail.status_code, status.HTTP_200_OK)
         self.assertFalse(detail.data["is_active"])
+
+    def test_patient_list_sorts_on_the_server(self):
+        self._auth(self.receptionist)
+        role = Role.objects.get(slug=Role.USER)
+        zeta = User.objects.create_user(
+            email="zeta.sort@test.com",
+            password="TestPass123!",
+            first_name="Zeta",
+            last_name="Last",
+            phone="09179999999",
+        )
+        UserRole.objects.create(user=zeta, role=role)
+        alpha = User.objects.create_user(
+            email="alpha.sort@test.com",
+            password="TestPass123!",
+            first_name="Alpha",
+            last_name="First",
+            phone="",
+        )
+        UserRole.objects.create(user=alpha, role=role)
+
+        newest = self.client.get("/api/patients/?sort=newest")
+        newest_emails = [row["email"] for row in newest.data["results"]]
+        self.assertLess(newest_emails.index("alpha.sort@test.com"), newest_emails.index("zeta.sort@test.com"))
+
+        names = self.client.get("/api/patients/?sort=name_asc")
+        name_emails = [row["email"] for row in names.data["results"]]
+        self.assertLess(name_emails.index("alpha.sort@test.com"), name_emails.index("zeta.sort@test.com"))
+
+        phones = self.client.get("/api/patients/?sort=phone")
+        phone_emails = [row["email"] for row in phones.data["results"]]
+        self.assertLess(phone_emails.index("zeta.sort@test.com"), phone_emails.index("alpha.sort@test.com"))
+        self.assertEqual(phones.data["count"], len(phone_emails))

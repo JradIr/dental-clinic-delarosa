@@ -25,6 +25,20 @@ import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 import { ButtonPending } from '../../components/common/LoadingSpinner';
 
+const PATIENT_SORTS = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'name_asc', label: 'Name A–Z' },
+  { value: 'name_desc', label: 'Name Z–A' },
+  { value: 'email_asc', label: 'Email A–Z' },
+  { value: 'phone', label: 'Phone number' },
+];
+
+const PATIENT_STATUSES = [
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+  { value: 'all', label: 'All' },
+];
+
 const emptyForm = {
   email: '',
   first_name: '',
@@ -45,11 +59,12 @@ export default function PatientListPage() {
   const { can } = usePermission();
   const { path } = useStaffPaths();
   const navigate = useNavigate();
-  const [includeDeactivated, setIncludeDeactivated] = useState(false);
+  const [sort, setSort] = useState('newest');
+  const [statusFilter, setStatusFilter] = useState('active');
 
   const { page, setPage } = useListPage();
   const searchTerm = search.trim() || undefined;
-  useResetPageOnChange(page, setPage, searchTerm, includeDeactivated);
+  useResetPageOnChange(page, setPage, searchTerm, sort, statusFilter);
 
   useEffect(() => {
     const next = searchParams.get('q') || '';
@@ -65,7 +80,8 @@ export default function PatientListPage() {
   const patients = usePatients({
     search: searchTerm,
     page,
-    include_deactivated: includeDeactivated ? '1' : undefined,
+    sort,
+    status: statusFilter,
   });
   const { results: rows, totalPages, count } = usePaginatedData(patients.data);
   const createMutation = useCreatePatient();
@@ -287,13 +303,29 @@ export default function PatientListPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
-        <label className="flex items-center gap-2 pb-1 text-sm text-clinic-body">
-          <input
-            type="checkbox"
-            checked={includeDeactivated}
-            onChange={(e) => setIncludeDeactivated(e.target.checked)}
-          />
-          Include deactivated
+        <label className="label w-44">
+          Sort
+          <select className="input" value={sort} onChange={(e) => setSort(e.target.value)}>
+            {PATIENT_SORTS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="label w-36">
+          Status
+          <select
+            className="input"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            {PATIENT_STATUSES.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
         </label>
         <p className="ml-auto pb-1 text-sm text-clinic-body">
           <span className="text-clinic-subtle">Total patients</span>{' '}

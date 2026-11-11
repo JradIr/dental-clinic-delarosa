@@ -1,5 +1,6 @@
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Case, IntegerField, Q, Value, When
+from django.db.models.functions import Lower
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -19,15 +20,6 @@ from .serializers import (
 
 class PasswordInviteFailed(Exception):
     pass
-
-
-def _query_flag(params, name) -> bool:
-    value = params.get(name) if hasattr(params, "get") else None
-    if isinstance(value, bool):
-        return value
-    if value is None:
-        return False
-    return str(value).strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _wants_demo_account(data) -> bool:
@@ -63,16 +55,20 @@ class PatientViewSet(viewsets.ModelViewSet):
             .distinct()
             .select_related("patient_profile")
             .prefetch_related("user_roles__role")
-            .order_by("-created_at")
         )
-        include_deactivated = self.action in (
-            "retrieve",
-            "update",
-            "partial_update",
-            "destroy",
-        ) or _query_flag(self.request.query_params, "include_deactivated")
-        if not include_deactivated:
+        if self.action == "list":
+            return self._apply_list_filters(qs)
+        return qs.order_by("-created_at")
+
+    def _apply_list_filters(self, qs):
+        status_filter = (self.request.query_params.get("status") or "active").strip().lower()
+        if status_filter not in {"active", "inactive", "all"}:
+            status_filter = "active"
+        if status_filter == "active":
             qs = qs.filter(deleted_at__isnull=True)
+        elif status_filter == "inactive":
+            qs = qs.filter(deleted_at__isnull=False)
+
         search = self.request.query_params.get("search", "").strip()
         if search:
             qs = qs.filter(
@@ -81,7 +77,31 @@ class PatientViewSet(viewsets.ModelViewSet):
                 | Q(last_name__icontains=search)
                 | Q(phone__icontains=search)
             )
-        return qs
+        return self._apply_list_sort(qs)
+
+    def _apply_list_sort(self, qs):
+        sort = (self.request.query_params.get("sort") or "newest").strip().lower()
+        if sort == "name_asc":
+            return qs.order_by(Lower("first_name"), Lower("last_name"), Lower("email"), "id")
+        if sort == "name_desc":
+            return qs.order_by(
+                Lower("first_name").desc(),
+                Lower("last_name").desc(),
+                Lower("email").desc(),
+                "id",
+            )
+        if sort == "email_asc":
+            return qs.order_by(Lower("email"), "id")
+        if sort == "phone":
+            return qs.annotate(
+                _phone_blank=Case(
+                    When(phone=""),
+                    then=Value(1),
+                    default=Value(0),
+                    output_field=IntegerField(),
+                )
+            ).order_by("_phone_blank", "phone", "id")
+        return qs.order_by("-created_at", "-id")
 
     def get_serializer_class(self):
         if self.action == "create":
