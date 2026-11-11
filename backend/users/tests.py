@@ -107,6 +107,48 @@ class AuthAPITestCase(APITestCase):
         response = self.client.get("/api/users/me/")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
+    def test_logout_during_token_refresh_allows_immediate_staff_login(self):
+        first = self._login("admin@test.com")
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        old_refresh = first.data["refresh"]
+
+        rotated = self.client.post(
+            "/api/users/token/refresh/",
+            {"refresh": old_refresh},
+            format="json",
+        )
+        self.assertEqual(rotated.status_code, status.HTTP_200_OK)
+        self.assertIn("refresh", rotated.data)
+
+        logout = self.client.post(
+            "/api/users/token/logout/",
+            {"refresh": old_refresh},
+            format="json",
+        )
+        self.assertEqual(logout.status_code, status.HTTP_204_NO_CONTENT)
+        admin = User.objects.get(email="admin@test.com")
+        self.assertIsNone(admin.last_active_at)
+
+        again = self._login("admin@test.com")
+        self.assertEqual(again.status_code, status.HTTP_200_OK)
+        self.assertIn("access", again.data)
+
+    def test_second_login_refused_while_first_refresh_token_is_still_active(self):
+        first = self._login("admin@test.com")
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+
+        second = self._login("admin@test.com")
+        self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("currently in use", str(second.data).lower())
+
+        still_active = self.client.post(
+            "/api/users/token/refresh/",
+            {"refresh": first.data["refresh"]},
+            format="json",
+        )
+        self.assertEqual(still_active.status_code, status.HTTP_200_OK)
+        self.assertIn("access", still_active.data)
+
     def test_staff_second_login_blocked_while_session_active(self):
         first = self.client.post(
             "/api/users/token/",

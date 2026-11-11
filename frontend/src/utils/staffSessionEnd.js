@@ -82,26 +82,23 @@ function storedUser() {
   return getStoredUser();
 }
 
-function isAdminSession() {
+function isStaffSession() {
   const user = storedUser();
   if (!user) return false;
   if (user.is_superuser) return true;
-  return (user.role_slugs || []).includes(ROLES.ADMIN);
-}
-
-function isDentistOrReceptionistSession() {
-  if (isAdminSession()) return false;
-  const slugs = storedUser()?.role_slugs || [];
-  return slugs.some((slug) => slug === ROLES.DENTIST || slug === ROLES.RECEPTIONIST);
+  const slugs = user.role_slugs || [];
+  return slugs.some(
+    (slug) => slug === ROLES.ADMIN || slug === ROLES.DENTIST || slug === ROLES.RECEPTIONIST,
+  );
 }
 
 /**
- * Admin tab close only. JSON beacon plus keepalive fetch, because the admin
- * page often drops a form-encoded sendBeacon before it finishes.
+ * Staff tab close: JSON sendBeacon plus keepalive fetch so admin, dentist,
+ * and receptionist all release the account. A reload must still skip logout.
  */
 export function endAdminSessionOnTabClose(event) {
   if (shouldKeepSessionOnHide(event)) return;
-  if (!isAdminSession()) return;
+  if (!isStaffSession()) return;
   const refresh = getRefreshToken();
   if (!refresh) return;
 
@@ -130,18 +127,6 @@ export function endAdminSessionOnTabClose(event) {
   }
 }
 
-/** Dentist and receptionist tab close. Unchanged form-encoded beacon. */
 export function beaconStaffLogout(event) {
-  if (shouldKeepSessionOnHide(event)) return;
-  if (isAdminSession()) {
-    endAdminSessionOnTabClose(event);
-    return;
-  }
-  if (!isDentistOrReceptionistSession()) return;
-  const refresh = getRefreshToken();
-  if (!refresh || typeof navigator === 'undefined' || !navigator.sendBeacon) return;
-
-  const url = `${API_BASE_URL}/users/token/logout/`;
-  const body = new URLSearchParams({ refresh });
-  navigator.sendBeacon(url, body);
+  endAdminSessionOnTabClose(event);
 }

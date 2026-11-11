@@ -13,7 +13,6 @@ from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
@@ -53,6 +52,7 @@ from .signup_otp import (
 from .throttles import AuthAnonRateThrottle
 from .google_oauth import GoogleLoginSerializer, complete_google_login
 from .email_utils import can_deliver_email, is_smtp_ready, send_password_reset_email, smtp_setup_hint
+from .activity import account_uses_single_session
 from .utils import blacklist_user_tokens
 from .avatar import delete_stored_avatar, validate_avatar_file
 
@@ -223,6 +223,18 @@ def _logout_refresh_token(request):
     return None
 
 
+def _user_from_refresh_token(refresh_token):
+    """Resolve the user even when this refresh token is already blacklisted."""
+    try:
+        token = RefreshToken(refresh_token, verify=False)
+    except Exception:
+        return None
+    user_id = token.payload.get("user_id")
+    if not user_id:
+        return None
+    return User.objects.filter(pk=user_id).first()
+
+
 class LogoutView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [AuthAnonRateThrottle]
@@ -235,13 +247,17 @@ class LogoutView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        try:
-            RefreshToken(refresh_token).blacklist()
-        except TokenError:
+        user = _user_from_refresh_token(refresh_token)
+        if user is None:
             return Response(
                 {"detail": "Invalid or expired refresh token."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        blacklist_user_tokens(user)
+        if account_uses_single_session(user):
+            user.last_active_at = None
+            user.save(update_fields=["last_active_at", "updated_at"])
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 
