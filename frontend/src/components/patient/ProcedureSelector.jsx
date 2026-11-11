@@ -1,11 +1,5 @@
 import { formatDuration, formatPrice } from '../../utils/formatters';
 
-const CATEGORY_LABELS = {
-  minor: 'Minor',
-  orthodontic: 'Orthodontic',
-  major: 'Major',
-};
-
 export default function ProcedureSelector({ procedures, selected, onToggle }) {
   const selectedList = procedures.filter((p) => selected.includes(Number(p.id)));
   const chargedPrice = (proc) =>
@@ -24,18 +18,17 @@ export default function ProcedureSelector({ procedures, selected, onToggle }) {
             <button
               key={proc.id}
               type="button"
-              className={`flex w-full items-center justify-between gap-4 rounded-lg border px-3 py-2 text-sm transition-colors ${
+              className={`flex w-full items-start justify-between gap-4 rounded-lg border px-3 py-2 text-sm transition-colors ${
                 isSelected
                   ? 'border-clinic-500 bg-clinic-50 text-clinic-heading'
                   : 'border-slate-200 bg-white text-clinic-body hover:border-clinic-300'
               }`}
               onClick={() => onToggle(proc.id)}
             >
-              <span className="min-w-0 text-left">
+              <span className="min-w-0 flex-1 whitespace-normal break-words text-left">
                 {isSelected ? '✓' : '+'} {proc.name}
               </span>
               <span className="shrink-0 text-right text-clinic-subtle">
-                {CATEGORY_LABELS[proc.category] || proc.category} ·{' '}
                 {formatDuration(proc.duration_minutes)} · {formatPrice(proc.price)}
                 {proc.initial_payment != null && proc.initial_payment !== ''
                   ? ` · initial ${formatPrice(proc.initial_payment)}`
