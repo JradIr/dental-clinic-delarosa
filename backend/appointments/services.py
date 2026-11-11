@@ -757,7 +757,21 @@ def _visit_start_reached(appointment, now) -> bool:
     return now >= start_dt
 
 
-def can_complete_appointment(appointment, *, user=None, now=None):
+_UNSET = object()
+
+
+def staff_visit_role(request):
+    """Signed-in staff close-visit role, computed once per request."""
+    if request is None:
+        return None
+    if getattr(request, "_staff_visit_close_role_cached", False):
+        return request._staff_visit_close_role
+    request._staff_visit_close_role = _visit_close_role(getattr(request, "user", None))
+    request._staff_visit_close_role_cached = True
+    return request._staff_visit_close_role
+
+
+def can_complete_appointment(appointment, *, user=None, now=None, role=_UNSET):
     """True when this user may mark the appointment completed.
 
     - Admin / dentist: once the slot has started (clinic timezone)
@@ -766,13 +780,14 @@ def can_complete_appointment(appointment, *, user=None, now=None):
     if appointment.status not in COMPLETABLE_STATUSES:
         return False
     now = now or timezone.localtime()
-    role = _visit_close_role(user)
+    if role is _UNSET:
+        role = _visit_close_role(user)
     if role in ("admin", "dentist"):
         return _visit_start_reached(appointment, now)
     return False
 
 
-def can_mark_no_show_appointment(appointment, *, user=None, now=None):
+def can_mark_no_show_appointment(appointment, *, user=None, now=None, role=_UNSET):
     """True when this user may mark the appointment as no-show.
 
     - Admin / dentist: once the slot has started (clinic timezone)
@@ -781,7 +796,8 @@ def can_mark_no_show_appointment(appointment, *, user=None, now=None):
     if appointment.status not in COMPLETABLE_STATUSES:
         return False
     now = now or timezone.localtime()
-    role = _visit_close_role(user)
+    if role is _UNSET:
+        role = _visit_close_role(user)
     if role in ("admin", "dentist"):
         return _visit_start_reached(appointment, now)
     if role == "receptionist":

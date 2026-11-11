@@ -1,7 +1,7 @@
 from datetime import date
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
@@ -17,6 +17,8 @@ from .braces_schedule import braces_plan_queryset
 from .mixins import StaffPermissionMixin
 from config.pagination import PatientScopedListMixin
 from .clinic_config import get_manual_closure, weekday_clinic_day
+from users.models import UserRole
+
 from .models import Appointment, ClinicClosure, WaitingListEntry
 from .serializers import (
     AppointmentCancelSerializer,
@@ -35,14 +37,21 @@ from .services import (
     calculate_cancellation_fee,
     get_next_available_slot,
     get_slots_meta,
-    release_expired_unpaid_holds,
     user_can_manage_clinic_closures,
 )
 
 
 def _staff_appointment_queryset():
     return Appointment.objects.select_related("patient", "dentist", "billing").prefetch_related(
-        "procedures"
+        "procedures",
+        Prefetch(
+            "patient__user_roles",
+            queryset=UserRole.objects.select_related("role"),
+        ),
+        Prefetch(
+            "dentist__user_roles",
+            queryset=UserRole.objects.select_related("role"),
+        ),
     )
 
 
@@ -88,7 +97,6 @@ class StaffAppointmentListCreateView(PatientScopedListMixin, StaffPermissionMixi
         return StaffAppointmentSerializer
 
     def get_queryset(self):
-        release_expired_unpaid_holds()
         return _filter_appointments(_staff_appointment_queryset(), self.request)
 
     def create(self, request, *args, **kwargs):

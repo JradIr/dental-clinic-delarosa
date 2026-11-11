@@ -337,6 +337,7 @@ export default function PatientListPage() {
 
       <QueryState
         isLoading={patients.isLoading}
+        isFetching={patients.isFetching}
         isError={patients.isError}
         error={patients.error}
         onRetry={() => patients.refetch()}

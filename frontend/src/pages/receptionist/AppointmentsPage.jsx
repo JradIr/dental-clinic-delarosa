@@ -378,6 +378,7 @@ export default function AppointmentsPage() {
 
       <QueryState
         isLoading={appointments.isLoading}
+        isFetching={appointments.isFetching}
         isError={appointments.isError}
         error={appointments.error}
         onRetry={() => appointments.refetch()}

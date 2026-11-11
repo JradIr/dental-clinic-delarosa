@@ -13,7 +13,7 @@ from .serializers import (
     WaitingListSerializer,
     _validate_dentist_user,
 )
-from .services import can_complete_appointment, can_mark_no_show_appointment
+from .services import can_complete_appointment, can_mark_no_show_appointment, staff_visit_role
 
 
 class PatientSummarySerializer(AppointmentUserSummarySerializer):
@@ -52,12 +52,16 @@ class StaffAppointmentSerializer(AppointmentSerializer):
     def get_can_complete(self, obj):
         request = self.context.get("request")
         user = getattr(request, "user", None)
-        return can_complete_appointment(obj, user=user)
+        return can_complete_appointment(
+            obj, user=user, role=staff_visit_role(request)
+        )
 
     def get_can_mark_no_show(self, obj):
         request = self.context.get("request")
         user = getattr(request, "user", None)
-        return can_mark_no_show_appointment(obj, user=user)
+        return can_mark_no_show_appointment(
+            obj, user=user, role=staff_visit_role(request)
+        )
 
 
 class StaffAppointmentCreateSerializer(AppointmentCreateSerializer):

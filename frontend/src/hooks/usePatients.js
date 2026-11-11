@@ -1,7 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { patientsService } from '../services';
 import { QUERY_KEYS } from '../utils/constants';
 import { unwrapList } from '../utils/formatters';
+
+const cachedStaffListOptions = {
+  staleTime: 60_000,
+  placeholderData: keepPreviousData,
+  refetchOnMount: true,
+  refetchOnWindowFocus: true,
+};
 
 export function usePatients(params = {}, { enabled = true } = {}) {
   return useQuery({
@@ -11,6 +18,7 @@ export function usePatients(params = {}, { enabled = true } = {}) {
       return data;
     },
     enabled,
+    ...cachedStaffListOptions,
   });
 }
 

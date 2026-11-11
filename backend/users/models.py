@@ -69,6 +69,13 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     @property
     def role_slugs(self):
+        cache = getattr(self, "_prefetched_objects_cache", None)
+        if cache is not None and "user_roles" in cache:
+            return [
+                link.role.slug
+                for link in self.user_roles.all()
+                if getattr(link, "role", None) is not None
+            ]
         return list(self.user_roles.values_list("role__slug", flat=True))
 
     @property

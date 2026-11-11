@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { staffAppointmentsService } from '../services';
 import { QUERY_KEYS } from '../utils/constants';
 import { patchListRecord, refetchClinicRecords } from '../utils/queryRefresh';
@@ -6,6 +6,13 @@ import { patchListRecord, refetchClinicRecords } from '../utils/queryRefresh';
 const liveListOptions = {
   staleTime: 0,
   refetchOnMount: 'always',
+  refetchOnWindowFocus: true,
+};
+
+const cachedStaffListOptions = {
+  staleTime: 60_000,
+  placeholderData: keepPreviousData,
+  refetchOnMount: true,
   refetchOnWindowFocus: true,
 };
 
@@ -17,7 +24,7 @@ export function useStaffAppointments(params = {}, { enabled = true } = {}) {
       return data;
     },
     enabled,
-    ...liveListOptions,
+    ...cachedStaffListOptions,
   });
 }
 

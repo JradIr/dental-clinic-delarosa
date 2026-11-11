@@ -51,6 +51,7 @@ from .signup_otp import (
     signup_otp_blocks_login,
 )
 from .throttles import AuthAnonRateThrottle
+from .google_oauth import GoogleLoginSerializer, complete_google_login
 from .email_utils import can_deliver_email, is_smtp_ready, send_password_reset_email, smtp_setup_hint
 from .utils import blacklist_user_tokens
 from .avatar import delete_stored_avatar, validate_avatar_file
@@ -158,6 +159,20 @@ class ResendSignupCodeView(APIView):
                 "retry_after": OTP_RESEND_SECONDS,
             }
         )
+
+
+class GoogleLoginView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = [AuthAnonRateThrottle]
+
+    def post(self, request):
+        serializer = GoogleLoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        payload = complete_google_login(
+            serializer.validated_data["token"],
+            request=request,
+        )
+        return Response(payload)
 
 
 class CustomTokenObtainPairView(TokenObtainPairView):
