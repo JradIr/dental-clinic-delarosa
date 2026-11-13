@@ -306,6 +306,25 @@
   border: 1px solid #fecaca;
 }
 
+.admin-auth-alert--success {
+  color: #14532d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.admin-auth-back {
+  display: block;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-text-link);
+  text-decoration: none;
+}
+
+.admin-auth-back:hover {
+  text-decoration: underline;
+}
+
 @keyframes staffAuthSpin {
   to {
     transform: rotate(360deg);

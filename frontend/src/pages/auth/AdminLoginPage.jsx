@@ -90,7 +90,7 @@ export default function AdminLoginPage() {
         />
 
         <div className="admin-auth-forgot">
-          <Link to="/forgot-password">Reset credentials</Link>
+          <Link to="/admin/forgot-password">Reset credentials</Link>
         </div>
 
         <AdminAuthButton loading={loading} icon={FaSignInAlt}>

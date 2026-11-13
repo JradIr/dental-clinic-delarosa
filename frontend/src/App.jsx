@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import PatientLayout from './layouts/PatientLayout';
 import PublicLayout from './layouts/PublicLayout';
+import AdminForgotPasswordPage from './pages/auth/AdminForgotPasswordPage';
 import AdminLoginPage from './pages/auth/AdminLoginPage';
 import DentistLoginPage from './pages/auth/DentistLoginPage';
 import PatientLoginPage from './pages/auth/PatientLoginPage';
@@ -49,6 +50,7 @@ export default function App() {
 
       <Route path="/demo" element={<PortalHomePage />} />
       <Route path="/admin" element={<AdminLoginPage />} />
+      <Route path="/admin/forgot-password" element={<AdminForgotPasswordPage />} />
       <Route path="/dentist" element={<DentistLoginPage />} />
       <Route path="/receptionist" element={<ReceptionistLoginPage />} />
 
