@@ -345,14 +345,14 @@
   }
 }
 
-/* Same animated scene as the public homepage, tinted #724e93 */
+/* Same animated scene as the public homepage, tinted #1B4F72 */
 .dentist-auth-page,
 .dentist-portal {
-  --public-primary: #724e93;
-  --public-primary-mid: #8b65ad;
-  --public-secondary: #5d3e78;
-  --public-bg-start: #e8e4ec;
-  --public-bg-end: #ebe7ef;
+  --public-primary: #1B4F72;
+  --public-primary-mid: #2A6A96;
+  --public-secondary: #163E5C;
+  --public-bg-start: #E7EEF3;
+  --public-bg-end: #E7EEF3;
   background: var(--public-bg-start);
 }
 
@@ -480,13 +480,13 @@
   border-radius: 0.625rem;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 18px 40px rgba(74, 50, 96, 0.12);
+    0 18px 40px rgba(22, 62, 92, 0.12);
   backdrop-filter: blur(18px) saturate(1.35);
   -webkit-backdrop-filter: blur(18px) saturate(1.35);
 }
 
 .dentist-auth-page[data-theme='dark'] .dentist-auth-card {
-  background: rgba(22, 18, 28, 0.48);
+  background: rgba(12, 20, 28, 0.48);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
@@ -495,33 +495,33 @@
 
 .dentist-auth-page .public-bg-glow--1,
 .dentist-portal .public-bg-glow--1 {
-  background: radial-gradient(circle, rgba(114, 78, 147, 0.22), transparent 68%);
+  background: radial-gradient(circle, rgba(27, 79, 114, 0.22), transparent 68%);
 }
 
 .dentist-auth-page .public-bg-glow--2,
 .dentist-portal .public-bg-glow--2 {
-  background: radial-gradient(circle, rgba(167, 139, 196, 0.2), transparent 70%);
+  background: radial-gradient(circle, rgba(42, 106, 150, 0.2), transparent 70%);
 }
 
 .dentist-auth-page .public-bg-glow--3,
 .dentist-portal .public-bg-glow--3 {
-  background: radial-gradient(circle, rgba(93, 62, 120, 0.12), transparent 70%);
+  background: radial-gradient(circle, rgba(22, 62, 92, 0.12), transparent 70%);
 }
 
 .dentist-auth-page .public-bg-grid,
 .dentist-portal .public-bg-grid {
   background-image:
-    linear-gradient(rgba(114, 78, 147, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(114, 78, 147, 0.07) 1px, transparent 1px);
+    linear-gradient(rgba(27, 79, 114, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27, 79, 114, 0.07) 1px, transparent 1px);
 }
 
 .dentist-auth-page[data-theme='dark'],
 .dentist-portal[data-theme='dark'] {
-  --public-primary: #b794d1;
-  --public-primary-mid: #c9a8dc;
-  --public-secondary: #9b72b8;
-  --public-bg-start: #100c14;
-  --public-bg-end: #16121a;
+  --public-primary: #8EC4E8;
+  --public-primary-mid: #D3E6F4;
+  --public-secondary: #1B4F72;
+  --public-bg-start: #0C141C;
+  --public-bg-end: #12202C;
   background: var(--public-bg-start);
 }
 
@@ -532,17 +532,17 @@
 
 .dentist-auth-page[data-theme='dark'] .public-bg-glow--1,
 .dentist-portal[data-theme='dark'] .public-bg-glow--1 {
-  background: radial-gradient(circle, rgba(183, 148, 209, 0.2), transparent 68%);
+  background: radial-gradient(circle, rgba(142, 196, 232, 0.2), transparent 68%);
 }
 
 .dentist-auth-page[data-theme='dark'] .public-bg-glow--2,
 .dentist-portal[data-theme='dark'] .public-bg-glow--2 {
-  background: radial-gradient(circle, rgba(201, 168, 220, 0.16), transparent 70%);
+  background: radial-gradient(circle, rgba(211, 230, 244, 0.16), transparent 70%);
 }
 
 .dentist-auth-page[data-theme='dark'] .public-bg-glow--3,
 .dentist-portal[data-theme='dark'] .public-bg-glow--3 {
-  background: radial-gradient(circle, rgba(114, 78, 147, 0.14), transparent 70%);
+  background: radial-gradient(circle, rgba(27, 79, 114, 0.14), transparent 70%);
 }
 
 .dentist-auth-page[data-theme='dark'] .public-bg-grid,
@@ -554,14 +554,14 @@ html:has(.dentist-auth-page),
 html:has(.dentist-auth-page) body,
 html:has(.dentist-portal),
 html:has(.dentist-portal) body {
-  background: #e8e4ec;
+  background: #E7EEF3;
 }
 
 html:has(.dentist-auth-page[data-theme='dark']),
 html:has(.dentist-auth-page[data-theme='dark']) body,
 html:has(.dentist-portal[data-theme='dark']),
 html:has(.dentist-portal[data-theme='dark']) body {
-  background: #100c14;
+  background: #0C141C;
 }
 
 /* Receptionist login + logged-in portal — sky blue (#0ea5e9) */
@@ -607,7 +607,7 @@ html:has(.dentist-portal[data-theme='dark']) body {
 }
 
 [data-portal='dentist'].staff-portal {
-  --staff-glass-shadow: 0 18px 40px rgba(74, 50, 96, 0.12);
+  --staff-glass-shadow: 0 18px 40px rgba(22, 62, 92, 0.12);
 }
 
 [data-portal='admin'].staff-portal {
@@ -626,7 +626,7 @@ html:has(.dentist-portal[data-theme='dark']) body {
 }
 
 [data-portal='dentist'].staff-portal[data-theme='dark'] {
-  --staff-glass-fill: rgba(22, 18, 28, 0.48);
+  --staff-glass-fill: rgba(12, 20, 28, 0.48);
 }
 
 .staff-sidebar,
@@ -706,7 +706,7 @@ html:has(.dentist-portal[data-theme='dark']) body {
   }
 
   [data-portal='dentist'].staff-portal[data-theme='dark'] .staff-sidebar {
-    background: rgba(22, 18, 28, 0.94);
+    background: rgba(12, 20, 28, 0.94);
   }
 
   .staff-sidebar-backdrop {

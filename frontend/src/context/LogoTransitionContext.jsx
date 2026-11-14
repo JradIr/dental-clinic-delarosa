@@ -24,7 +24,7 @@ function prefersReducedMotion() {
 }
 
 export function canvasColorForPath(pathname, isDark) {
-  if (pathname.startsWith('/dentist')) return isDark ? '#100c14' : '#e8e4ec';
+  if (pathname.startsWith('/dentist')) return isDark ? '#0C141C' : '#E7EEF3';
   if (pathname.startsWith('/receptionist')) return isDark ? '#071018' : '#e4eef4';
   if (pathname.startsWith('/admin')) return isDark ? '#0c1016' : '#e6e8eb';
   return isDark ? '#0c1414' : '#e4e8e8';

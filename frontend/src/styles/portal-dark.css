@@ -193,12 +193,12 @@
 }
 
 [data-portal='dentist'].staff-portal[data-theme='dark'] {
-  --color-text-heading: #f2ebf6;
-  --color-text-body: #d8cfe0;
-  --color-clinic-heading: #f2ebf6;
-  --color-clinic-body: #d8cfe0;
-  --color-clinic-subtle: #b8a8c4;
-  --color-clinic-muted: #a494b0;
+  --color-text-heading: #D3E6F4;
+  --color-text-body: #D3E6F4;
+  --color-clinic-heading: #D3E6F4;
+  --color-clinic-body: #D3E6F4;
+  --color-clinic-subtle: #8EC4E8;
+  --color-clinic-muted: #8EC4E8;
 }
 
 [data-portal='admin'].staff-portal[data-theme='dark'] {

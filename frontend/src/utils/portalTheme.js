@@ -17,9 +17,9 @@ export const PORTAL_THEMES = {
     cardHover: 'hover:border-sky-400',
   },
   [PORTAL_IDS.dentist]: {
-    accent: '#724e93',
-    cardBorder: 'border-purple-200',
-    cardHover: 'hover:border-purple-400',
+    accent: '#1B4F72',
+    cardBorder: 'border-[#C5D5E4]',
+    cardHover: 'hover:border-[#2A6A96]',
   },
   [PORTAL_IDS.admin]: {
     accent: '#d97706',

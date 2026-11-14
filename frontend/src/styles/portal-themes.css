@@ -33,18 +33,20 @@
 }
 
 [data-portal='dentist'] {
-  --portal-accent: #724e93;
-  --portal-accent-hover: #5d3e78;
-  --portal-accent-muted: #f4eef8;
-  --portal-accent-border: #d9c8e6;
-  --portal-accent-text: #4a3260;
+  --portal-accent: #1B4F72;
+  --portal-accent-hover: #163E5C;
+  --portal-accent-muted: #E7EEF3;
+  --portal-accent-border: #C5D5E4;
+  --portal-accent-text: #163E5C;
   --portal-accent-solid: var(--portal-accent);
   --portal-accent-solid-hover: var(--portal-accent-hover);
   --portal-on-accent: #ffffff;
-  --portal-gradient: linear-gradient(135deg, #5d3e78, #724e93);
-  --color-text-link: #724e93;
-  --color-text-link-hover: #5d3e78;
-  --gradient-page: linear-gradient(145deg, #f6f1f9 0%, #ffffff 100%);
+  --portal-gradient: linear-gradient(135deg, #163E5C, #1B4F72);
+  --color-primary-mid: #2A6A96;
+  --color-text-heading: #163E5C;
+  --color-text-link: #163E5C;
+  --color-text-link-hover: #163E5C;
+  --gradient-page: linear-gradient(145deg, #E7EEF3 0%, #ffffff 100%);
   --font-dentist-body: 'Inter', system-ui, sans-serif;
   --font-dentist-display: 'Geist', 'Inter', system-ui, sans-serif;
   --font-dentist-accent: 'Geist Mono', ui-monospace, monospace;
@@ -70,6 +72,10 @@
   --color-secondary: var(--portal-accent-hover);
   --color-border: var(--portal-accent-border);
   --gradient-brand: var(--portal-gradient);
+}
+
+.portal-shell[data-portal='dentist'] {
+  --color-primary-mid: #2A6A96;
 }
 
 .portal-accent-bar {
@@ -121,18 +127,19 @@
 }
 
 [data-theme='dark'][data-portal='dentist'] {
-  --portal-accent: #b794d1;
-  --portal-accent-hover: #c9a8dc;
-  --portal-accent-muted: #24182c;
-  --portal-accent-border: #3d2d4a;
-  --portal-accent-text: #dcc6eb;
-  --portal-accent-solid: #5d3e78;
-  --portal-accent-solid-hover: #4a3260;
+  --portal-accent: #8EC4E8;
+  --portal-accent-hover: #D3E6F4;
+  --portal-accent-muted: #12202C;
+  --portal-accent-border: #1E3A52;
+  --portal-accent-text: #D3E6F4;
+  --portal-accent-solid: #1B4F72;
+  --portal-accent-solid-hover: #163E5C;
   --portal-on-accent: #ffffff;
-  --portal-gradient: linear-gradient(135deg, #5d3e78, #9b72b8);
-  --color-text-link: #b794d1;
-  --color-text-link-hover: #dcc6eb;
-  --gradient-page: linear-gradient(145deg, #16121a 0%, #1c1824 100%);
+  --portal-gradient: linear-gradient(135deg, #1B4F72, #8EC4E8);
+  --color-text-heading: #D3E6F4;
+  --color-text-link: #8EC4E8;
+  --color-text-link-hover: #D3E6F4;
+  --gradient-page: linear-gradient(145deg, #0C141C 0%, #12202C 100%);
 }
 
 [data-theme='dark'][data-portal='admin'] {
@@ -186,7 +193,7 @@
   }
 }
 
-/* Public mark + wordmark — teal on patient, lavender on dentist */
+/* Public mark + wordmark — teal on patient, clinical blue on dentist */
 .portal-shell[data-portal='patient'] .portal-brand,
 .portal-shell[data-portal='dentist'] .portal-brand,
 .portal-shell[data-portal='receptionist'] .portal-brand,
@@ -224,7 +231,7 @@
 }
 
 .portal-shell[data-portal='dentist'] .portal-brand-icon {
-  background: #724e93;
+  background: #1B4F72;
 }
 
 .portal-shell[data-portal='receptionist'] .portal-brand-icon {
@@ -272,8 +279,8 @@
 
 .portal-shell[data-portal='dentist'] .portal-brand-text {
   background: none;
-  color: #724e93;
-  -webkit-text-fill-color: #724e93;
+  color: #163E5C;
+  -webkit-text-fill-color: #163E5C;
 }
 
 .portal-shell[data-portal='receptionist'] .portal-brand-text {
@@ -294,13 +301,13 @@
 }
 
 .portal-shell[data-portal='dentist'][data-theme='dark'] .portal-brand-icon {
-  background: #b794d1;
+  background: #8EC4E8;
 }
 
 .portal-shell[data-portal='dentist'][data-theme='dark'] .portal-brand-text {
   background: none;
-  color: #b794d1;
-  -webkit-text-fill-color: #b794d1;
+  color: #8EC4E8;
+  -webkit-text-fill-color: #8EC4E8;
 }
 
 .portal-shell[data-portal='receptionist'][data-theme='dark'] .portal-brand-icon {
