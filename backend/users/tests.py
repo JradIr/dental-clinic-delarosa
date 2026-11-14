@@ -438,6 +438,23 @@ class ReceptionistStaffManagementTestCase(APITestCase):
             )
             self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
 
+    def test_receptionist_cannot_create_admin(self):
+        self._auth("recep-staff-mgmt@test.com")
+        response = self.client.post(
+            "/api/users/users/",
+            {
+                "email": "recep-made-admin@test.com",
+                "first_name": "No",
+                "last_name": "Admin",
+                "password": "TestPass123!",
+                "password_confirm": "TestPass123!",
+                "role_slug": "admin",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(User.objects.filter(email="recep-made-admin@test.com").exists())
+
     def test_receptionist_can_deactivate_dentist(self):
         dentist = User.objects.create_user(
             email="dentist-to-remove@test.com",
@@ -652,8 +669,72 @@ class UserCRUDAPITestCase(APITestCase):
         user = User.objects.get(email="dentist@test.com")
         self.assertIn("dentist", user.role_slugs)
 
-    def test_admin_cannot_create_admin_via_api(self):
+    def test_superuser_can_create_admin_without_superuser_flag(self):
         self._auth_as_admin()
+        response = self.client.post(
+            "/api/users/users/",
+            {
+                "email": "clinic-admin@test.com",
+                "first_name": "Clinic",
+                "last_name": "Admin",
+                "password": "TestPass123!",
+                "password_confirm": "TestPass123!",
+                "role_slug": "admin",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        created = User.objects.get(email="clinic-admin@test.com")
+        self.assertFalse(created.is_superuser)
+        self.assertTrue(created.is_staff)
+        self.assertIn("admin", created.role_slugs)
+
+        self.client.credentials()
+        first = self.client.post(
+            "/api/users/token/",
+            {"email": "clinic-admin@test.com", "password": "TestPass123!"},
+            format="json",
+        )
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        second = self.client.post(
+            "/api/users/token/",
+            {"email": "clinic-admin@test.com", "password": "TestPass123!"},
+            format="json",
+        )
+        self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("currently in use", str(second.data).lower())
+
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {first.data['access']}")
+        blocked = self.client.post(
+            "/api/users/users/",
+            {
+                "email": "second-admin@test.com",
+                "first_name": "Second",
+                "last_name": "Admin",
+                "password": "TestPass123!",
+                "password_confirm": "TestPass123!",
+                "role_slug": "admin",
+            },
+            format="json",
+        )
+        self.assertEqual(blocked.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(User.objects.filter(email="second-admin@test.com").exists())
+
+    def test_clinic_admin_cannot_create_admin_via_api(self):
+        clinic_admin = User.objects.create_user(
+            email="plain-admin@test.com",
+            password="TestPass123!",
+            first_name="Plain",
+            last_name="Admin",
+            is_staff=True,
+        )
+        UserRole.objects.create(user=clinic_admin, role=Role.objects.get(slug=Role.ADMIN))
+        login = self.client.post(
+            "/api/users/token/",
+            {"email": "plain-admin@test.com", "password": "TestPass123!"},
+            format="json",
+        )
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {login.data['access']}")
         response = self.client.post(
             "/api/users/users/",
             {

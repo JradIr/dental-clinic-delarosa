@@ -570,8 +570,14 @@ class UserCreateSerializer(PersonNameFieldsMixin, serializers.ModelSerializer):
         return _ph_mobile_or_error(value, required=False)
 
     def validate_role_slug(self, value):
-        allowed = {Role.DENTIST, Role.RECEPTIONIST}
-        if value not in allowed:
+        request = self.context.get("request")
+        actor = getattr(request, "user", None)
+        if value == Role.ADMIN:
+            if not actor or not getattr(actor, "is_superuser", False):
+                raise serializers.ValidationError(
+                    "Only a superuser can create an admin account."
+                )
+        elif value not in {Role.DENTIST, Role.RECEPTIONIST}:
             raise serializers.ValidationError(
                 "Only dentist or receptionist accounts can be created through this endpoint."
             )
@@ -598,6 +604,7 @@ class UserCreateSerializer(PersonNameFieldsMixin, serializers.ModelSerializer):
         user = User.objects.create_user(
             password=password,
             is_staff=is_staff,
+            is_superuser=False,
             **validated_data,
         )
         UserRole.objects.create(user=user, role=role)

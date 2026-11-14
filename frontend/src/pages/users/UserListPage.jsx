@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import AlertBanner from '../../components/common/AlertBanner';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import PageHeader from '../../components/common/PageHeader';
 import QueryState from '../../components/common/QueryState';
+import CreateAccountMenu from '../../components/users/CreateAccountMenu';
 import UserTable from '../../components/users/UserTable';
 import { useAuth } from '../../hooks/useAuth';
 import { usePermission } from '../../hooks/usePermission';
@@ -24,6 +25,20 @@ export default function UserListPage() {
   const users = useUsers({ page });
   const deleteMutation = useDeleteUser();
   const { results, totalPages } = parsePaginated(users.data);
+  const createItems = [
+    can('patients.create')
+      ? { to: path('/patients?register=1'), label: 'Register patient' }
+      : null,
+    can('users.create')
+      ? { to: path('/users/create-staff?role=dentist'), label: 'Create Dentist' }
+      : null,
+    can('users.create')
+      ? { to: path('/users/create-staff?role=receptionist'), label: 'Create Receptionist' }
+      : null,
+    actor?.is_superuser
+      ? { to: path('/users/create-staff?role=admin'), label: 'Create Admin' }
+      : null,
+  ].filter(Boolean);
 
   const handleDeactivate = async (user) => {
     const label = user.full_name || user.email;
@@ -43,27 +58,7 @@ export default function UserListPage() {
       <PageHeader
         title="Users"
         subtitle="Create, view, and deactivate dentist and receptionist accounts"
-        actions={
-          can('users.create') || can('patients.create') ? (
-            <div className="flex flex-wrap gap-2">
-              {can('patients.create') ? (
-                <Link to={path('/patients?register=1')} className="btn-outline">
-                  + Register patient
-                </Link>
-              ) : null}
-              {can('users.create') ? (
-                <>
-                  <Link to={path('/users/create-staff?role=dentist')} className="btn-outline">
-                    + Create Dentist
-                  </Link>
-                  <Link to={path('/users/create-staff?role=receptionist')} className="btn-primary">
-                    + Create Receptionist
-                  </Link>
-                </>
-              ) : null}
-            </div>
-          ) : null
-        }
+        actions={<CreateAccountMenu items={createItems} />}
       />
       <AlertBanner message={message} onDismiss={() => setMessage('')} />
       <ErrorMessage message={error} />
