@@ -5,6 +5,7 @@ import PatientAuthButton from '../../components/auth/patient/PatientAuthButton';
 import PatientAuthDivider from '../../components/auth/patient/PatientAuthDivider';
 import PatientAuthField from '../../components/auth/patient/PatientAuthField';
 import PatientAuthShell from '../../components/auth/patient/PatientAuthShell';
+import SignupOtpBoxes from '../../components/auth/patient/SignupOtpBoxes';
 import PasswordInput from '../../components/common/PasswordInput';
 import Toast from '../../components/common/Toast';
 import { useAuth } from '../../hooks/useAuth';
@@ -181,18 +182,17 @@ export default function RegisterPage() {
             <p className="patient-auth-privacy">
               We sent a code to <strong>{form.email}</strong>. This code expires in 10 minutes.
             </p>
-            <PatientAuthField
-              icon={FaEnvelope}
-              label="6-digit code"
-              name="code"
-              type="text"
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              autoComplete="one-time-code"
-              inputMode="numeric"
-              maxLength={6}
-              disabled={loading}
-            />
+            <div className="patient-auth-field">
+              <p className="patient-auth-label" id="signup-otp-label">
+                6-digit code
+              </p>
+              <SignupOtpBoxes
+                value={code}
+                onChange={setCode}
+                disabled={loading}
+                invalid={Boolean(otpError)}
+              />
+            </div>
             <p className="patient-auth-privacy" role="status">
               {codeExpired
                 ? 'This code has expired. Request a new code.'
