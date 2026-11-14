@@ -19,6 +19,7 @@ SERIES_FIRST = "braces_first"
 SERIES_MONTHLY = "braces_monthly"
 TAKEN_REASON = "That time is already booked."
 MONTHLY_NOTE = "Monthly braces visit reserved with the first booking."
+SUNDAY_SKIP_REASON = "Clinic is closed on Sundays."
 
 
 def is_braces_procedure(procedure) -> bool:
@@ -150,7 +151,7 @@ def _monthly_visit_row(plan, appointment, braces, visit):
             month_offset=visit["offset"],
             visit_date=visit["date"],
             status=BracesPlanVisit.Status.SKIPPED,
-            skip_reason="Clinic is closed on Sundays.",
+            skip_reason=SUNDAY_SKIP_REASON,
         )
     closure = get_manual_closure(visit["date"])
     if closure:
@@ -192,6 +193,46 @@ def _monthly_visit_row(plan, appointment, braces, visit):
         visit_date=visit["date"],
         status=BracesPlanVisit.Status.BOOKED,
         appointment=follow,
+    )
+
+
+def skip_saved_sunday_braces_visits():
+    """Cancel Sunday braces visits already stored. Do not move them to another day."""
+    sunday_visits = BracesPlanVisit.objects.filter(visit_date__week_day=1).select_related(
+        "appointment"
+    )
+    for visit in sunday_visits:
+        appt = visit.appointment
+        if appt is not None and appt.status in Appointment.ACTIVE_STATUSES:
+            appt.status = Appointment.Status.CANCELLED
+            appt.cancellation_reason = Appointment.CancellationReason.OTHER
+            appt.cancellation_details = SUNDAY_SKIP_REASON
+            appt.cancellation_fee = Decimal("0")
+            appt.save(
+                update_fields=[
+                    "status",
+                    "cancellation_reason",
+                    "cancellation_details",
+                    "cancellation_fee",
+                    "updated_at",
+                ]
+            )
+        if visit.status != BracesPlanVisit.Status.SKIPPED or visit.skip_reason != SUNDAY_SKIP_REASON:
+            visit.status = BracesPlanVisit.Status.SKIPPED
+            visit.skip_reason = SUNDAY_SKIP_REASON
+            visit.appointment = None
+            visit.save(update_fields=["status", "skip_reason", "appointment"])
+
+    extras = Appointment.objects.filter(
+        appointment_date__week_day=1,
+        series_role=SERIES_MONTHLY,
+        status__in=Appointment.ACTIVE_STATUSES,
+    )
+    extras.update(
+        status=Appointment.Status.CANCELLED,
+        cancellation_reason=Appointment.CancellationReason.OTHER,
+        cancellation_details=SUNDAY_SKIP_REASON,
+        cancellation_fee=Decimal("0"),
     )
 
 

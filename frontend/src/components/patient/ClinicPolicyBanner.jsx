@@ -2,13 +2,11 @@ export default function ClinicPolicyBanner({ clinicInfo }) {
   if (!clinicInfo) return null;
 
   const pencilHours = clinicInfo.pencil_booking_hours || 4;
-  const cancelHours = clinicInfo.cancellation_window_hours || 24;
-  const noShowFee = clinicInfo.no_show_fee || '300';
 
   const notes = [
     `You can book more than one future visit. Each unpaid online booking (cash or GCash) is a ${pencilHours}-hour hold counted only while the clinic is open — nights and Sundays do not count — and only one unpaid hold is allowed at a time.`,
     'Staff verify your receipt before the visit is confirmed',
-    `Late cancellations (within ${cancelHours} hours) may incur a ₱${noShowFee} fee`,
+    'You can cancel a visit at any time. Cancelling does not add a late-cancellation fee.',
   ];
 
   return (

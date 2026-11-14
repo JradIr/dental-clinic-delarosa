@@ -123,7 +123,11 @@ export default function PatientAppointmentsPage() {
   };
 
   const currentData = tab === 'active' ? active : history;
-  const visibleActive = (active.data || []).filter((appt) => appt.series_role !== 'braces_monthly');
+  const holdStatuses = new Set(['pending', 'pencil_booked', 'pencil']);
+  const visibleActive = (active.data || [])
+    .filter((appt) => appt.series_role !== 'braces_monthly')
+    .slice()
+    .sort((a, b) => Number(holdStatuses.has(b.status)) - Number(holdStatuses.has(a.status)));
   const visibleRows = tab === 'active' ? visibleActive : history.data || [];
   const isLoading = active.isLoading || history.isLoading;
   const isError = active.isError || history.isError;
@@ -149,8 +153,6 @@ export default function PatientAppointmentsPage() {
           <ErrorMessage message={error} />
         </div>
       )}
-
-      <BracesSchedulePanel plans={bracesPlans.data} />
 
       <section>
         <div className="patient-tabs" role="tablist" aria-label="Appointment lists">
@@ -269,6 +271,8 @@ export default function PatientAppointmentsPage() {
           </QueryState>
         </div>
       </section>
+
+      {tab === 'active' ? <BracesSchedulePanel plans={bracesPlans.data} /> : null}
 
       <GcashPayModal
         open={Boolean(payRecord)}

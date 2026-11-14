@@ -262,21 +262,16 @@ class AuditFixesTestCase(APITestCase):
 
         self._auth(self.patient)
         with patch("notifications.services._try_send_email"):
-            with patch(
-                "appointments.views.calculate_cancellation_fee",
-                return_value=Decimal("300.00"),
-            ):
-                response = self.client.post(
-                    f"/api/appointments/{appt.id}/cancel/",
-                    PATIENT_CANCEL_PAYLOAD,
-                    format="json",
-                )
+            response = self.client.post(
+                f"/api/appointments/{appt.id}/cancel/",
+                PATIENT_CANCEL_PAYLOAD,
+                format="json",
+            )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        bill = BillingRecord.objects.get(appointment=appt)
-        self.assertEqual(bill.total_amount, Decimal("300.00"))
-        self.assertEqual(bill.balance, Decimal("300.00"))
-        self.assertIn("penalty", bill.description.lower())
+        appt.refresh_from_db()
+        self.assertEqual(appt.cancellation_fee, Decimal("0"))
+        self.assertFalse(BillingRecord.objects.filter(appointment=appt).exists())
 
     def test_cancellation_adds_fee_to_existing_billing(self):
         appt = Appointment.objects.create(
@@ -296,23 +291,20 @@ class AuditFixesTestCase(APITestCase):
 
         self._auth(self.patient)
         with patch("notifications.services._try_send_email"):
-            with patch(
-                "appointments.views.calculate_cancellation_fee",
-                return_value=Decimal("300.00"),
-            ):
-                response = self.client.post(
-                    f"/api/appointments/{appt.id}/cancel/",
-                    PATIENT_CANCEL_PAYLOAD,
-                    format="json",
-                )
+            response = self.client.post(
+                f"/api/appointments/{appt.id}/cancel/",
+                PATIENT_CANCEL_PAYLOAD,
+                format="json",
+            )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         appt.refresh_from_db()
         self.assertEqual(appt.status, Appointment.Status.CANCELLED)
+        self.assertEqual(appt.cancellation_fee, Decimal("0"))
         bill = BillingRecord.objects.get(appointment=appt)
-        self.assertEqual(bill.total_amount, Decimal("300.00"))
-        self.assertEqual(bill.balance, Decimal("300.00"))
-        self.assertIn("penalty", bill.description.lower())
+        self.assertEqual(bill.total_amount, Decimal("0"))
+        self.assertEqual(bill.balance, Decimal("0"))
+        self.assertNotIn("penalty", (bill.description or "").lower())
 
     def test_pencil_unpaid_cancel_voids_billing(self):
         appt = Appointment.objects.create(
@@ -397,20 +389,19 @@ class AuditFixesTestCase(APITestCase):
 
         self._auth(self.patient)
         with patch("notifications.services._try_send_email"):
-            with patch(
-                "appointments.views.calculate_cancellation_fee",
-                return_value=Decimal("300.00"),
-            ):
-                response = self.client.post(
-                    f"/api/appointments/{appt.id}/cancel/",
-                    PATIENT_CANCEL_PAYLOAD,
-                    format="json",
-                )
+            response = self.client.post(
+                f"/api/appointments/{appt.id}/cancel/",
+                PATIENT_CANCEL_PAYLOAD,
+                format="json",
+            )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        appt.refresh_from_db()
+        self.assertEqual(appt.cancellation_fee, Decimal("0"))
         bill = BillingRecord.objects.get(appointment=appt)
         self.assertEqual(bill.total_amount, Decimal("500.00"))
         self.assertEqual(bill.balance, Decimal("0"))
+        self.assertNotIn("penalty", (bill.description or "").lower())
 
     def test_patient_cancel_requires_reason(self):
         appt = Appointment.objects.create(

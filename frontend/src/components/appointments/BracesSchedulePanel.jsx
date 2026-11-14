@@ -1,17 +1,34 @@
+import { useState } from 'react';
 import { formatDate, formatPrice, formatTime } from '../../utils/formatters';
 
 export default function BracesSchedulePanel({ plans }) {
+  const [open, setOpen] = useState(false);
   if (!plans?.length) return null;
 
   return (
-    <section className="card mb-6 space-y-5">
-      <div>
-        <h2 className="text-section-title">Braces history</h2>
-        <p className="text-body text-clinic-subtle">
-          Monthly visits reserved from the first booking through three years.
-        </p>
+    <section className="card mt-6 space-y-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-section-title">Braces history</h2>
+          <p className="text-body text-clinic-subtle">
+            Monthly visits reserved from the first booking through three years.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn-ghost btn-sm shrink-0"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+        >
+          {open ? 'Hide' : 'Show'}
+        </button>
       </div>
-      {plans.map((plan) => (
+      {!open ? (
+        <p className="text-sm text-clinic-subtle">
+          Monthly braces visits stay here. Open this list when you need the full schedule.
+        </p>
+      ) : null}
+      {open && plans.map((plan) => (
         <div key={plan.id} className="space-y-3">
           <p className="text-sm text-clinic-body">
             Orthodontics price <strong>{formatPrice(plan.orthodontics_price)}</strong>

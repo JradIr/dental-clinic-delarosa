@@ -575,8 +575,8 @@ def hours_until_appointment(appointment) -> float:
 
 
 def patient_can_cancel_appointment(appointment) -> bool:
-    """Patients may cancel only when the visit is at least the clinic window away."""
-    return hours_until_appointment(appointment) >= get_cancellation_window_hours()
+    """Patients may cancel an active visit at any time. Staff fees stay separate."""
+    return appointment.status in Appointment.ACTIVE_STATUSES
 
 
 def calculate_cancellation_fee(appointment: Appointment):

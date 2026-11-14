@@ -10,6 +10,7 @@ import Toast from '../../components/common/Toast';
 import { useAuth } from '../../hooks/useAuth';
 import { authService } from '../../services';
 import { parseApiError } from '../../utils/formatters';
+import { NAME_LENGTH_ERROR, NAME_MAX_LENGTH, personNameError } from '../../utils/namePassword';
 
 const OTP_SECONDS = 10 * 60;
 const RESEND_SECONDS = 60;
@@ -43,6 +44,10 @@ export default function RegisterPage() {
   const [now, setNow] = useState(() => Date.now());
   const [loading, setLoading] = useState(false);
   const [errorToast, setErrorToast] = useState(null);
+  const [nameLengthNotice, setNameLengthNotice] = useState({
+    first_name: false,
+    last_name: false,
+  });
 
   useEffect(() => {
     if (step !== 'otp') return undefined;
@@ -53,7 +58,14 @@ export default function RegisterPage() {
   if (isAuthenticated) return <Navigate to="/patient/dashboard" replace />;
 
   const handleChange = (e) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    if (name === 'first_name' || name === 'last_name') {
+      const overLimit = value.length > NAME_MAX_LENGTH;
+      setNameLengthNotice((prev) => ({ ...prev, [name]: overLimit }));
+      setForm((prev) => ({ ...prev, [name]: value.slice(0, NAME_MAX_LENGTH) }));
+      return;
+    }
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
   const bothFilled = form.password.length > 0 && form.password_confirm.length > 0;
@@ -75,6 +87,9 @@ export default function RegisterPage() {
     setErrorToast(null);
 
     if (form.password !== form.password_confirm) {
+      return;
+    }
+    if (personNameError(form.first_name) || personNameError(form.last_name)) {
       return;
     }
 
@@ -210,6 +225,12 @@ export default function RegisterPage() {
                 onChange={handleChange}
                 autoComplete="given-name"
                 disabled={loading}
+                maxLength={NAME_MAX_LENGTH + 1}
+                error={
+                  nameLengthNotice.first_name
+                    ? NAME_LENGTH_ERROR
+                    : personNameError(form.first_name)
+                }
               />
 
               <PatientAuthField
@@ -220,6 +241,12 @@ export default function RegisterPage() {
                 onChange={handleChange}
                 autoComplete="family-name"
                 disabled={loading}
+                maxLength={NAME_MAX_LENGTH + 1}
+                error={
+                  nameLengthNotice.last_name
+                    ? NAME_LENGTH_ERROR
+                    : personNameError(form.last_name)
+                }
               />
 
               <PatientAuthField

@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
 from django.test import override_settings
@@ -9,9 +9,12 @@ from rest_framework.test import APITestCase
 from appointments.braces_schedule import (
     BRACES_INITIAL_PAYMENT,
     BRACES_PLAN_MONTHS,
+    SUNDAY_SKIP_REASON,
     TAKEN_REASON,
     activate_braces_monthly_schedule,
+    attach_braces_schedule,
     iter_monthly_visits,
+    skip_saved_sunday_braces_visits,
 )
 from appointments.models import Appointment, BracesPlanVisit, Procedure
 from appointments.services import generate_time_slots
@@ -166,21 +169,30 @@ class BracesMonthlyScheduleTests(APITestCase):
         }
         booked_dates = [row["date"] for row in schedule["booked"]]
         skipped_dates = [row["date"] for row in schedule["skipped"]]
-        self.assertEqual(booked_dates[0], appt_date.isoformat())
-        self.assertEqual(
-            booked_dates[-1],
-            iter_monthly_visits(appt_date)[-1]["date"].isoformat(),
-        )
-        self.assertEqual(len(booked_dates), BRACES_PLAN_MONTHS)
-        self.assertEqual(skipped_dates, [taken_day.isoformat()])
-        self.assertEqual(schedule["skipped"][0]["reason"], TAKEN_REASON)
+        expected_booked = []
+        expected_skipped = []
+        for visit in iter_monthly_visits(appt_date):
+            day = visit["date"]
+            if day is None:
+                continue
+            if day.weekday() == 6 or day == taken_day:
+                expected_skipped.append(day)
+            else:
+                expected_booked.append(day)
+        self.assertEqual(booked_dates, [day.isoformat() for day in expected_booked])
+        self.assertEqual(skipped_dates, [day.isoformat() for day in expected_skipped])
+        skipped_by_date = {row["date"]: row["reason"] for row in schedule["skipped"]}
+        if taken_day.weekday() == 6:
+            self.assertEqual(skipped_by_date[taken_day.isoformat()], SUNDAY_SKIP_REASON)
+        else:
+            self.assertEqual(skipped_by_date[taken_day.isoformat()], TAKEN_REASON)
         self.assertEqual(
             Appointment.objects.filter(
                 patient=self.patient,
                 series_role="braces_monthly",
                 total_amount=Decimal("0"),
             ).count(),
-            BRACES_PLAN_MONTHS - 1,
+            len(expected_booked) - 1,
         )
 
         history = self.client.get("/api/appointments/braces-plans/")
@@ -203,3 +215,80 @@ class BracesMonthlyScheduleTests(APITestCase):
         self.assertEqual(staff_history.data[0]["booked"], history.data[0]["booked"])
         self.assertEqual(staff_history.data[0]["skipped"], history.data[0]["skipped"])
         self.assertEqual(staff_history.data[0]["initial_payment"], "5000.00")
+
+    def test_sunday_month_is_skipped_not_moved(self):
+        first_day = date(2026, 1, 1)
+        self.assertNotEqual(first_day.weekday(), 6)
+        sunday = date(2026, 2, 1)
+        self.assertEqual(sunday.weekday(), 6)
+
+        first = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=first_day,
+            start_time=time(10, 0),
+            end_time=time(11, 0),
+            status=Appointment.Status.CONFIRMED,
+            total_duration_minutes=60,
+            total_amount=Decimal("5000.00"),
+        )
+        first.procedures.add(self.braces)
+        attach_braces_schedule(first, [self.braces])
+        plan = activate_braces_monthly_schedule(first)
+        sunday_row = plan.visits.get(month_offset=1)
+        self.assertEqual(sunday_row.status, BracesPlanVisit.Status.SKIPPED)
+        self.assertEqual(sunday_row.skip_reason, SUNDAY_SKIP_REASON)
+        self.assertIsNone(sunday_row.appointment)
+        self.assertFalse(
+            Appointment.objects.filter(
+                patient=self.patient,
+                appointment_date=sunday,
+                status__in=Appointment.ACTIVE_STATUSES,
+            ).exists()
+        )
+
+    def test_saved_sunday_visits_are_cancelled_not_moved(self):
+        sunday = date(2026, 2, 1)
+        self.assertEqual(sunday.weekday(), 6)
+        first = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=date(2026, 1, 1),
+            start_time=time(10, 0),
+            end_time=time(11, 0),
+            status=Appointment.Status.CONFIRMED,
+            total_duration_minutes=60,
+            total_amount=Decimal("5000.00"),
+            series_role="braces_first",
+        )
+        first.procedures.add(self.braces)
+        plan = attach_braces_schedule(first, [self.braces])
+        sunday_appt = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=sunday,
+            start_time=time(10, 0),
+            end_time=time(11, 0),
+            status=Appointment.Status.CONFIRMED,
+            total_duration_minutes=60,
+            total_amount=Decimal("0"),
+            series_role="braces_monthly",
+        )
+        row = BracesPlanVisit.objects.create(
+            plan=plan,
+            month_offset=1,
+            visit_date=sunday,
+            status=BracesPlanVisit.Status.BOOKED,
+            appointment=sunday_appt,
+        )
+
+        skip_saved_sunday_braces_visits()
+        sunday_appt.refresh_from_db()
+        row.refresh_from_db()
+        self.assertEqual(sunday_appt.status, Appointment.Status.CANCELLED)
+        self.assertEqual(row.status, BracesPlanVisit.Status.SKIPPED)
+        self.assertEqual(row.skip_reason, SUNDAY_SKIP_REASON)
+        self.assertIsNone(row.appointment)
+        self.assertFalse(
+            Appointment.objects.filter(
+                patient=self.patient,
+                appointment_date=sunday + timedelta(days=1),
+            ).exists()
+        )

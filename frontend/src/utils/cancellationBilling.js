@@ -13,11 +13,16 @@ export function getCancellationFeeNotice({
   billingRecord,
   cancelHours,
   noShowFee,
+  forStaff = false,
 }) {
   if (!appointment) return '';
 
   if (isUncommittedBooking(appointment, billingRecord)) {
     return 'You have not paid yet — cancelling this reservation is free and no penalty will apply.';
+  }
+
+  if (!forStaff) {
+    return 'Cancelling this visit does not add a late-cancellation fee.';
   }
 
   if (appointment.status === 'confirmed') {

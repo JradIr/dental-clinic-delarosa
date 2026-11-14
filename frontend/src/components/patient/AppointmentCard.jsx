@@ -43,10 +43,12 @@ export default function AppointmentCard({
   const endLabel = appointment.end_time ? formatTime(appointment.end_time) : null;
   const timeLabel = endLabel ? `${startLabel} – ${endLabel}` : startLabel;
 
+  const showActionRow = showActions && (canManage || showPay);
+
   return (
-    <article className="card min-w-0 overflow-hidden !p-3.5 sm:!p-5 md:!p-6">
-      <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0 flex-1">
+    <article className="card min-w-0 !p-3.5 sm:!p-5 md:!p-6">
+      <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+        <div className="min-w-0">
           <span className={`badge ${getStatusBadgeClass(appointment.status)}`}>
             {getPatientStatusLabel(appointment.status)}
           </span>
@@ -57,9 +59,55 @@ export default function AppointmentCard({
               {timeLabel}
             </span>
           </h3>
-          <div className="mt-2.5 sm:mt-3">
-            <AppointmentParticipants dentist={appointment.dentist} showPatient={false} />
+        </div>
+        {showActionRow ? (
+          <div className="sticky bottom-0 z-20 -mx-3.5 flex w-[calc(100%+1.75rem)] flex-col gap-2 border-t border-slate-100 bg-[var(--color-surface,#fff)] px-3.5 py-3 lg:static lg:row-span-2 lg:mx-0 lg:w-auto lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
+            {showPay && !cashCommitted && onPay && (
+              <button
+                type="button"
+                className={
+                  paymentPending
+                    ? 'btn-outline btn-sm min-h-10 w-full touch-manipulation border-amber-300 text-amber-900'
+                    : 'btn-primary btn-sm min-h-10 w-full touch-manipulation'
+                }
+                onClick={onPay}
+              >
+                {paymentPending ? 'View payment status' : 'Pay with GCash'}
+              </button>
+            )}
+            {showPay && !cashCommitted && !paymentPending && onPayCash && (
+              <button
+                type="button"
+                className="btn-outline btn-sm min-h-10 w-full touch-manipulation"
+                onClick={onPayCash}
+              >
+                Pay at the clinic (cash)
+              </button>
+            )}
+            {canManage && appointment.status === 'confirmed' && (
+              <p className="text-sm text-clinic-body lg:max-w-xs">
+                This visit is confirmed. Contact the clinic to change the date or time. A receptionist or dentist will reschedule it.
+              </p>
+            )}
+            {canSelfReschedule && (
+              <button type="button" className="btn-outline btn-sm min-h-10 w-full touch-manipulation" onClick={onReschedule}>
+                Reschedule
+              </button>
+            )}
+            {canManage && (
+              <button
+                type="button"
+                className="btn-cancel btn-sm min-h-10 w-full touch-manipulation"
+                onClick={onCancel}
+                disabled={cancelling}
+              >
+                {cancelling ? 'Cancelling…' : 'Cancel'}
+              </button>
+            )}
           </div>
+        ) : null}
+        <div className="min-w-0">
+          <AppointmentParticipants dentist={appointment.dentist} showPatient={false} />
           <p className="text-body mt-2.5 break-words sm:mt-3">
             {appointment.procedures?.map((p) => p.name).join(', ')}
           </p>
@@ -77,52 +125,6 @@ export default function AppointmentCard({
             <p className="mt-2 text-sm text-clinic-body">{nextStep}</p>
           )}
         </div>
-        {(showActions && (canManage || showPay)) && (
-          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row lg:flex-col lg:items-stretch xl:flex-row">
-            {showPay && !cashCommitted && onPay && (
-              <button
-                type="button"
-                className={
-                  paymentPending
-                    ? 'btn-outline btn-sm min-h-10 w-full touch-manipulation border-amber-300 text-amber-900 sm:w-auto'
-                    : 'btn-primary btn-sm min-h-10 w-full touch-manipulation sm:w-auto'
-                }
-                onClick={onPay}
-              >
-                {paymentPending ? 'View payment status' : 'Pay with GCash'}
-              </button>
-            )}
-            {showPay && !cashCommitted && !paymentPending && onPayCash && (
-              <button
-                type="button"
-                className="btn-outline btn-sm min-h-10 w-full touch-manipulation sm:w-auto"
-                onClick={onPayCash}
-              >
-                Pay at the clinic (cash)
-              </button>
-            )}
-            {canManage && appointment.status === 'confirmed' && (
-              <p className="text-sm text-clinic-body sm:max-w-xs">
-                This visit is confirmed. Contact the clinic to change the date or time. A receptionist or dentist will reschedule it.
-              </p>
-            )}
-            {canSelfReschedule && (
-              <button type="button" className="btn-outline btn-sm min-h-10 w-full touch-manipulation sm:w-auto" onClick={onReschedule}>
-                Reschedule
-              </button>
-            )}
-            {canManage && (
-              <button
-                type="button"
-                className="btn-cancel btn-sm min-h-10 w-full touch-manipulation sm:w-auto"
-                onClick={onCancel}
-                disabled={cancelling}
-              >
-                {cancelling ? 'Cancelling…' : 'Cancel'}
-              </button>
-            )}
-          </div>
-        )}
       </div>
     </article>
   );

@@ -52,6 +52,7 @@ export default function CancelAppointmentModal({
     billingRecord,
     cancelHours,
     noShowFee,
+    forStaff: variant === 'staff',
   });
 
   const handleSubmit = (e) => {
@@ -72,9 +73,7 @@ export default function CancelAppointmentModal({
   };
 
   const isStaff = variant === 'staff';
-  const patientWindowNotice = isStaff
-    ? ''
-    : `You can cancel only when the visit is at least ${cancelHours} hours away.`;
+  const patientWindowNotice = '';
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center">

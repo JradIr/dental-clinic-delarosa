@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from decimal import Decimal
 
 from django.db import transaction
 from django.utils import timezone
@@ -10,15 +11,13 @@ from rest_framework.views import APIView
 
 from notifications.services import (
     notify_appointment_cancelled,
-    notify_cancellation_rejected,
     notify_staff_patient_cancelled,
     notify_waiting_list_for_freed_slot,
 )
 from users.permissions import IsPatientUser, IsPatientUserOrClinicStaff
 
-from .clinic_config import get_clinic_info
 from .braces_schedule import braces_plan_queryset
-from .clinic_config import get_cancellation_window_hours, get_clinic_info
+from .clinic_config import get_clinic_info
 from .models import Appointment, ClinicClosure, Procedure, ProcedurePackage, WaitingListEntry
 from .serializers import (
     AppointmentCancelSerializer,
@@ -32,9 +31,7 @@ from .serializers import (
     WaitingListSerializer,
 )
 from .services import (
-    calculate_cancellation_fee,
     find_compatible_slots,
-    patient_can_cancel_appointment,
     get_slots_meta,
     ordinary_booking_window_message,
     release_expired_unpaid_holds,
@@ -239,25 +236,12 @@ class AppointmentCancelView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        if not patient_can_cancel_appointment(appointment):
-            notify_cancellation_rejected(appointment)
-            hours = get_cancellation_window_hours()
-            return Response(
-                {
-                    "detail": (
-                        "You can cancel only when the appointment is at least "
-                        f"{hours} hours away."
-                    )
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
         cancel_serializer = AppointmentCancelSerializer(data=request.data)
         cancel_serializer.is_valid(raise_exception=True)
         cancel_data = cancel_serializer.validated_data
 
         with transaction.atomic():
-            fee = calculate_cancellation_fee(appointment)
+            fee = Decimal("0")
             appointment.status = Appointment.Status.CANCELLED
             appointment.cancellation_fee = fee
             appointment.cancellation_reason = cancel_data["cancellation_reason"]

@@ -201,7 +201,7 @@ class CashPencilBookingTests(APITestCase):
             ).exists()
         )
 
-    def test_patient_cancel_inside_24_hours_is_rejected_and_notified(self):
+    def test_patient_can_cancel_inside_24_hours_without_late_fee(self):
         soon = timezone.localtime() + timedelta(hours=20)
         appointment = Appointment.objects.create(
             patient=self.patient,
@@ -220,19 +220,16 @@ class CashPencilBookingTests(APITestCase):
                 {"cancellation_reason": "schedule_conflict"},
                 format="json",
             )
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("24 hours", response.data["detail"])
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         appointment.refresh_from_db()
-        self.assertEqual(appointment.status, Appointment.Status.PENCIL_BOOKED)
-        for user in (self.patient, self.receptionist, self.dentist):
-            self.assertTrue(
-                Notification.objects.filter(
-                    user=user,
-                    notification_type=Notification.Type.CANCELLATION_REJECTED,
-                    appointment=appointment,
-                ).exists(),
-                msg=user.email,
-            )
+        self.assertEqual(appointment.status, Appointment.Status.CANCELLED)
+        self.assertEqual(appointment.cancellation_fee, Decimal("0"))
+        self.assertFalse(
+            Notification.objects.filter(
+                notification_type=Notification.Type.CANCELLATION_REJECTED,
+                appointment=appointment,
+            ).exists()
+        )
 
     def test_patient_can_cancel_when_visit_is_at_least_24_hours_away(self):
         later = timezone.localtime() + timedelta(hours=30)
