@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { formatDuration, formatPrice } from '../../utils/formatters';
+import { procedureSelectionError } from '../../utils/procedureLimits';
 
 export default function ProcedureSelector({ procedures, selected, onToggle }) {
+  const [selectionError, setSelectionError] = useState('');
   const selectedList = procedures.filter((p) => selected.includes(Number(p.id)));
   const chargedPrice = (proc) =>
     proc.initial_payment != null && proc.initial_payment !== ''
@@ -23,7 +26,21 @@ export default function ProcedureSelector({ procedures, selected, onToggle }) {
                   ? 'border-clinic-500 bg-clinic-50 text-clinic-heading'
                   : 'border-slate-200 bg-white text-clinic-body hover:border-clinic-300'
               }`}
-              onClick={() => onToggle(proc.id)}
+              onClick={() => {
+                if (isSelected) {
+                  setSelectionError('');
+                  onToggle(proc.id);
+                  return;
+                }
+                const nextList = [...selectedList, proc];
+                const error = procedureSelectionError(nextList);
+                if (error) {
+                  setSelectionError(error);
+                  return;
+                }
+                setSelectionError('');
+                onToggle(proc.id);
+              }}
             >
               <span className="min-w-0 flex-1 whitespace-normal break-words text-left">
                 {isSelected ? '✓' : '+'} {proc.name}
@@ -38,6 +55,11 @@ export default function ProcedureSelector({ procedures, selected, onToggle }) {
           );
         })}
       </div>
+      {selectionError ? (
+        <p className="text-sm text-red-700" role="alert">
+          {selectionError}
+        </p>
+      ) : null}
 
       <div className="proc-summary rounded-lg bg-slate-50 p-4">
         {selectedList.length === 0 ? (

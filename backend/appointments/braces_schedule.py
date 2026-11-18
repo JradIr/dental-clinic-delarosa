@@ -20,6 +20,13 @@ SERIES_MONTHLY = "braces_monthly"
 TAKEN_REASON = "That time is already booked."
 MONTHLY_NOTE = "Monthly braces visit reserved with the first booking."
 SUNDAY_SKIP_REASON = "Clinic is closed on Sundays."
+MAX_ORDINARY_PROCEDURES = 3
+ORDINARY_PROCEDURE_LIMIT_MESSAGE = (
+    "You can book at most three procedures in one visit."
+)
+BRACES_ALONE_MESSAGE = (
+    "Braces must be booked by itself. Do not add other procedures."
+)
 
 
 def is_braces_procedure(procedure) -> bool:
@@ -33,6 +40,18 @@ def braces_procedure_in(procedures):
         if is_braces_procedure(procedure):
             return procedure
     return None
+
+
+def booking_procedure_selection_error(procedures):
+    procedures = list(procedures or [])
+    if not procedures:
+        return ""
+    braces_count = sum(1 for procedure in procedures if is_braces_procedure(procedure))
+    if braces_count and len(procedures) > 1:
+        return BRACES_ALONE_MESSAGE
+    if braces_count == 0 and len(procedures) > MAX_ORDINARY_PROCEDURES:
+        return ORDINARY_PROCEDURE_LIMIT_MESSAGE
+    return ""
 
 
 def stored_initial_payment(procedure):

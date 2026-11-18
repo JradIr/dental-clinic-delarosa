@@ -16,6 +16,7 @@ from users.patient_account import patient_booking_profile_incomplete_message
 
 from .braces_schedule import (
     attach_braces_schedule,
+    booking_procedure_selection_error,
     braces_booking_total,
     braces_procedure_in,
 )
@@ -355,6 +356,11 @@ class AppointmentCreateSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 {field: "One or more items are invalid or inactive."}
             )
+
+        mix_error = booking_procedure_selection_error(resolved["procedures"])
+        if mix_error:
+            field = "package_id" if package_id else "procedure_ids"
+            raise serializers.ValidationError({field: mix_error})
 
         appt_date = attrs["appointment_date"]
         if appt_date < timezone.localdate():

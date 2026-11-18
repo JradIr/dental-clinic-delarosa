@@ -21,6 +21,7 @@ import DentistDirectoryPanel from '../../components/dentists/DentistDirectoryPan
 import { useAuth } from '../../hooks/useAuth';
 import { parseApiDate, toApiDate } from '../../utils/clinicDates';
 import { parseApiError } from '../../utils/formatters';
+import { procedureSelectionError } from '../../utils/procedureLimits';
 import { isBookingBlocked, needsProfileCompletion } from '../../utils/patientDemographics';
 import {
   formatBookingSuccessMessage,
@@ -95,6 +96,14 @@ export default function BookAppointmentPage() {
     setError('');
     if (!displayDate || !startTime || (!selectedPackageId && selectedProcedures.length === 0)) {
       setError('Please select a service, date, and time.');
+      return;
+    }
+    const selectedProcRows = selectedPackage
+      ? selectedPackage.procedures || []
+      : procList.filter((p) => selectedProcedures.includes(Number(p.id)));
+    const mixError = procedureSelectionError(selectedProcRows);
+    if (mixError) {
+      setError(mixError);
       return;
     }
     try {

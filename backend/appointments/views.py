@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from django.db import transaction
+from django.db.models import Case, IntegerField, Value, When
 from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
@@ -16,7 +17,7 @@ from notifications.services import (
 )
 from users.permissions import IsPatientUser, IsPatientUserOrClinicStaff
 
-from .braces_schedule import braces_plan_queryset
+from .braces_schedule import SERIES_MONTHLY, braces_plan_queryset
 from .clinic_config import get_clinic_info
 from .models import Appointment, ClinicClosure, Procedure, ProcedurePackage, WaitingListEntry
 from .serializers import (
@@ -179,7 +180,20 @@ class AppointmentListCreateView(generics.ListCreateAPIView):
         qs = _appointment_queryset().filter(patient=self.request.user)
         status_filter = self.request.query_params.get("status")
         if status_filter == "active":
-            qs = qs.filter(status__in=Appointment.ACTIVE_STATUSES)
+            qs = qs.filter(status__in=Appointment.ACTIVE_STATUSES).exclude(
+                series_role=SERIES_MONTHLY
+            )
+            hold_statuses = (
+                Appointment.Status.PENDING,
+                Appointment.Status.PENCIL_BOOKED,
+            )
+            qs = qs.annotate(
+                hold_rank=Case(
+                    When(status__in=hold_statuses, then=Value(0)),
+                    default=Value(1),
+                    output_field=IntegerField(),
+                )
+            ).order_by("hold_rank", "appointment_date", "start_time")
         elif status_filter == "history":
             qs = qs.filter(
                 status__in=[
@@ -189,6 +203,11 @@ class AppointmentListCreateView(generics.ListCreateAPIView):
                 ]
             )
         return qs
+
+    def paginate_queryset(self, queryset):
+        if self.request.query_params.get("status") == "active":
+            return None
+        return super().paginate_queryset(queryset)
 
     def create(self, request, *args, **kwargs):
         serializer = AppointmentCreateSerializer(

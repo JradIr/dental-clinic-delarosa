@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FiCalendar } from 'react-icons/fi';
 import QueryState from '../../components/common/QueryState';
 import DashAttentionInbox from '../../components/patient/DashAttentionInbox';
@@ -15,6 +15,7 @@ import { getPatientPrimaryAction, shouldShowWelcomeTip } from '../../utils/patie
 import { formatPrice, formatVisitCountdown } from '../../utils/formatters';
 
 export default function PatientDashboardPage() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const appointments = useAppointments('active');
   const billing = useBilling();
@@ -25,8 +26,16 @@ export default function PatientDashboardPage() {
   const isError = appointments.isError || billing.isError;
   const error = appointments.error || billing.error;
 
-  const activeList = appointments.data || [];
+  const holdStatuses = new Set(['pending', 'pencil_booked', 'pencil']);
+  const activeList = (appointments.data || [])
+    .filter((appt) => appt.series_role !== 'braces_monthly')
+    .slice()
+    .sort((a, b) => Number(holdStatuses.has(b.status)) - Number(holdStatuses.has(a.status)));
   const activeAppt = activeList[0] || null;
+  const billingByAppointment = (billing.data || []).reduce((acc, record) => {
+    if (record.appointment) acc[record.appointment] = record;
+    return acc;
+  }, {});
   const pencilHours = clinic.data?.pencil_booking_hours || 4;
   const totalBalance = (billing.data || []).reduce((sum, b) => sum + Number(b.balance), 0);
   const hasBalance = totalBalance > 0;
@@ -128,11 +137,12 @@ export default function PatientDashboardPage() {
               <>
                 <AppointmentCard
                   appointment={activeAppt}
-                  showActions={false}
-                  showNextStep={false}
+                  billingRecord={billingByAppointment[activeAppt.id]}
                   compactTime
-                  onCancel={() => {}}
-                  onReschedule={() => {}}
+                  onCancel={() => navigate('/patient/appointments')}
+                  onReschedule={() => navigate('/patient/appointments')}
+                  onPay={() => navigate('/patient/appointments')}
+                  onPayCash={() => navigate('/patient/appointments')}
                 />
                 <VisitPrepChecklist />
               </>

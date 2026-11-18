@@ -21,6 +21,7 @@ import { useStaffPaths } from '../../hooks/useStaffPaths';
 import PatientSearchResults from '../../components/staff/PatientSearchResults';
 import { parseApiDate, toApiDate } from '../../utils/clinicDates';
 import { parseApiError, formatTime } from '../../utils/formatters';
+import { procedureSelectionError } from '../../utils/procedureLimits';
 import { getBookingSourceLabel } from '../../utils/appointmentStatus';
 import WalkInPatientForm from '../../components/staff/WalkInPatientForm';
 
@@ -122,6 +123,13 @@ export default function BookAppointmentPage() {
     }
     if (!displayDate || !startTime || selectedProcedures.length === 0) {
       setError('Please select procedures, date, and time.');
+      return;
+    }
+    const mixError = procedureSelectionError(
+      procList.filter((p) => selectedProcedures.includes(Number(p.id))),
+    );
+    if (mixError) {
+      setError(mixError);
       return;
     }
     try {
