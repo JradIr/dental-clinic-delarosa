@@ -308,6 +308,7 @@ export default function BookAppointmentPage() {
           onBook={handleBook}
           onRefreshSlots={() => slots.refetch()}
           showPaidOption
+          dentistName={preferredDentist?.display_name || ''}
         />
       </QueryState>
     </div>

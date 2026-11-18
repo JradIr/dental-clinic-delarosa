@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { formatDurationShort, formatPrice, formatTime } from '../../utils/formatters';
+import BookAppointmentConfirmModal from './BookAppointmentConfirmModal';
 
 export default function TimeSlotPicker({
   totalDurationMinutes,
@@ -17,9 +19,32 @@ export default function TimeSlotPicker({
   onSelectSlot,
   autoMatchLabel,
   showPaidOption = false,
+  dentistName = '',
+  notes = '',
+  serviceName = '',
 }) {
+  const [pendingBook, setPendingBook] = useState(null);
   const procedureLabel = selectedProcedures.map((p) => p.name).join(', ');
   const durationLabel = autoMatchLabel || formatDurationShort(totalDurationMinutes);
+  const resolvedServiceName = serviceName || procedureLabel;
+
+  const requestBook = (bookingType, slot) => {
+    if (booking) return;
+    setPendingBook({
+      bookingType,
+      startTime: slot.start_time,
+      endTime: slot.end_time,
+    });
+  };
+
+  const closeConfirm = () => setPendingBook(null);
+
+  const confirmBook = () => {
+    if (!pendingBook) return;
+    const { bookingType, startTime } = pendingBook;
+    setPendingBook(null);
+    onBook(bookingType, startTime);
+  };
 
   if (!totalDurationMinutes) {
     return (
@@ -89,7 +114,7 @@ export default function TimeSlotPicker({
                       type="button"
                       className="btn-primary min-h-12 w-full px-4 py-3 text-base"
                       disabled={booking}
-                      onClick={() => onBook('paid', slot.start_time)}
+                      onClick={() => requestBook('paid', slot)}
                     >
                       Pay with Cash
                     </button>
@@ -97,7 +122,7 @@ export default function TimeSlotPicker({
                       type="button"
                       className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-amber-700 bg-amber-400 px-4 py-3 text-base font-semibold text-amber-950 transition-colors hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                       disabled={booking}
-                      onClick={() => onBook('pencil', slot.start_time)}
+                      onClick={() => requestBook('pencil', slot)}
                     >
                       Pencil temporary ({pencilHours}hrs)
                     </button>
@@ -107,7 +132,7 @@ export default function TimeSlotPicker({
                     type="button"
                     className="btn-primary min-h-12 w-full px-4 py-3 text-base"
                     disabled={booking}
-                    onClick={() => onBook('pencil', slot.start_time)}
+                    onClick={() => requestBook('pencil', slot)}
                   >
                     Book
                   </button>
@@ -117,6 +142,21 @@ export default function TimeSlotPicker({
           ))}
         </div>
       )}
+
+      <BookAppointmentConfirmModal
+        open={Boolean(pendingBook)}
+        onClose={closeConfirm}
+        onConfirm={confirmBook}
+        serviceName={resolvedServiceName}
+        dentistName={dentistName}
+        date={selectedDate}
+        startTime={pendingBook?.startTime}
+        endTime={pendingBook?.endTime}
+        durationMinutes={totalDurationMinutes}
+        price={totalAmount}
+        notes={notes}
+        patientHoldNotice={!showPaidOption}
+      />
 
       {slots.length === 0 && !slotsMessage && selectedDate && (
         <p className="text-sm text-clinic-subtle">No compatible times on this date. Try another day.</p>

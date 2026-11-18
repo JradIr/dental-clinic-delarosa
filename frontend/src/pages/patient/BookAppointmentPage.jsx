@@ -220,6 +220,7 @@ export default function BookAppointmentPage() {
               onBook={handleBook}
               onRefreshSlots={() => slots.refetch()}
               limitToBookingWindow
+              dentistName={preferredDentist?.display_name || ''}
             />
 
             {slots.data?.daily_full && (

@@ -28,6 +28,7 @@ export default function BookingForm({
   onRefreshSlots,
   showPaidOption = false,
   limitToBookingWindow = false,
+  dentistName = '',
 }) {
   const selectedProcedureList = procedures.filter((p) =>
     selectedProcedures.includes(Number(p.id))
@@ -116,6 +117,11 @@ export default function BookingForm({
               onRefresh={onRefreshSlots}
               autoMatchLabel={autoMatchLabel}
               showPaidOption={showPaidOption}
+              dentistName={dentistName}
+              notes={notes}
+              serviceName={
+                selectedPackage?.name || selectedProcedureList.map((p) => p.name).join(', ')
+              }
             />
           </div>
         </div>
