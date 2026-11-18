@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatDate, formatPrice, formatTime } from '../../utils/formatters';
+import { visibleBracesSkippedRows } from '../../utils/patientBooking';
 
 export default function BracesSchedulePanel({ plans }) {
   const [open, setOpen] = useState(false);
@@ -28,7 +29,9 @@ export default function BracesSchedulePanel({ plans }) {
           Monthly braces visits stay here. Open this list when you need the full schedule.
         </p>
       ) : null}
-      {open && plans.map((plan) => (
+      {open && plans.map((plan) => {
+        const skipped = visibleBracesSkippedRows(plan.skipped);
+        return (
         <div key={plan.id} className="space-y-3">
           <p className="text-sm text-clinic-body">
             Orthodontics price <strong>{formatPrice(plan.orthodontics_price)}</strong>
@@ -50,11 +53,11 @@ export default function BracesSchedulePanel({ plans }) {
           </div>
           <div>
             <h3 className="text-sm font-semibold text-clinic-heading">
-              Skipped ({plan.skipped?.length || 0})
+              Skipped ({skipped.length})
             </h3>
-            {plan.skipped?.length ? (
+            {skipped.length ? (
               <ul className="mt-1 space-y-1 text-sm text-clinic-body">
-                {plan.skipped.map((row) => (
+                {skipped.map((row) => (
                   <li key={`${plan.id}-skipped-${row.date || row.reason}`}>
                     {row.date ? `${formatDate(row.date)} — ` : ''}
                     {row.reason}
@@ -66,7 +69,8 @@ export default function BracesSchedulePanel({ plans }) {
             )}
           </div>
         </div>
-      ))}
+        );
+      })}
     </section>
   );
 }

@@ -2,6 +2,27 @@ import { formatPrice } from './formatters';
 import { needsProfileCompletion } from './patientDemographics';
 
 const UNPAID_HOLD_STATUSES = new Set(['pending', 'pencil_booked', 'pencil']);
+const SUNDAY_BRACES_SKIP_REASON = 'Clinic is closed on Sundays.';
+
+function calendarWeekday(dateValue) {
+  const match = String(dateValue || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) {
+    return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).getDay();
+  }
+  const parsed = new Date(dateValue);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.getDay();
+}
+
+export function isSundayBracesSkip(row) {
+  if (!row) return false;
+  if (String(row.reason || '').trim() === SUNDAY_BRACES_SKIP_REASON) return true;
+  return calendarWeekday(row.date) === 0;
+}
+
+export function visibleBracesSkippedRows(skipped = []) {
+  return skipped.filter((row) => !isSundayBracesSkip(row));
+}
 
 function unpaidHoldsBlockingBooking(activeAppointments = []) {
   return activeAppointments.filter(
@@ -13,10 +34,9 @@ function unpaidHoldsBlockingBooking(activeAppointments = []) {
 export function formatBracesBookingMessage(schedule) {
   if (!schedule) return '';
   const booked = (schedule.booked || []).map((row) => row.date).join(', ');
-  const skipped = (schedule.skipped || []).length
-    ? schedule.skipped
-        .map((row) => `${row.date || 'That month'} — ${row.reason}`)
-        .join('; ')
+  const skippedRows = visibleBracesSkippedRows(schedule.skipped || []);
+  const skipped = skippedRows.length
+    ? skippedRows.map((row) => `${row.date || 'That month'} — ${row.reason}`).join('; ')
     : 'none';
   return (
     `Braces months booked: ${booked}. Skipped: ${skipped}. ` +
