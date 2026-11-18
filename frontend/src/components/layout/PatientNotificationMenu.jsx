@@ -1,10 +1,11 @@
 import { forwardRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FiBell } from 'react-icons/fi';
 import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
 } from '../../hooks/useNotifications';
+import { notificationLocation } from '../../utils/notificationNavigation';
 
 const PREVIEW_COUNT = 6;
 
@@ -25,9 +26,19 @@ function formatNoticeTime(isoStr) {
 }
 
 const PatientNotificationMenu = forwardRef(function PatientNotificationMenu(
-  { open, onToggle, onClose, menuId, notifications, unreadCount, viewAllTo = '/patient/notifications' },
+  {
+    open,
+    onToggle,
+    onClose,
+    menuId,
+    notifications,
+    unreadCount,
+    viewAllTo = '/patient/notifications',
+    portalPrefix = null,
+  },
   ref,
 ) {
+  const navigate = useNavigate();
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
   const marking = markRead.isPending || markAllRead.isPending;
@@ -35,6 +46,9 @@ const PatientNotificationMenu = forwardRef(function PatientNotificationMenu(
 
   const handleItemClick = (notice) => {
     if (!notice.is_read) markRead.mutate(notice.id);
+    onClose?.();
+    const target = notificationLocation(notice, { portalPrefix });
+    navigate(target.pathname, { state: target.state });
   };
 
   return (

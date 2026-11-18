@@ -8,6 +8,7 @@ export default function DataTable({
   emptyMessage = 'No records found.',
   renderMobileCard,
   onRowClick,
+  dataIdAttribute,
 }) {
   if (loading) return <LoadingSpinner />;
 
@@ -34,6 +35,7 @@ export default function DataTable({
           {rows.map((row) => (
             <tr
               key={row[keyField]}
+              {...(dataIdAttribute ? { [`data-${dataIdAttribute}`]: row[keyField] } : {})}
               className={`hover:bg-clinic-50/60${onRowClick ? ' cursor-pointer' : ''}`}
               onClick={
                 onRowClick
@@ -76,7 +78,12 @@ export default function DataTable({
       <div className="hidden md:block">{table}</div>
       <div className="space-y-3 md:hidden">
         {rows.map((row) => (
-          <div key={row[keyField]}>{renderMobileCard(row)}</div>
+          <div
+            key={row[keyField]}
+            {...(dataIdAttribute ? { [`data-${dataIdAttribute}`]: row[keyField] } : {})}
+          >
+            {renderMobileCard(row)}
+          </div>
         ))}
       </div>
     </>

@@ -32,7 +32,10 @@ export default function StaffAppointmentCard({
   const showReschedule = canRescheduleAppointment(appointment);
 
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <article
+      className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+      data-appointment-id={appointment.id}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <AppointmentParticipants

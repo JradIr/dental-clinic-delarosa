@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useScrollToAppointment } from '../../hooks/useScrollToAppointment';
 import DataTable from '../../components/common/DataTable';
 import StaffAppointmentCard from '../../components/staff/StaffAppointmentCard';
 import StaffReschedulePanel from '../../components/staff/StaffReschedulePanel';
@@ -67,6 +68,10 @@ export default function AppointmentsPage() {
   const confirmCashMutation = useConfirmCashAppointment();
   const updateMutation = useUpdateStaffAppointment();
   const rescheduleAppt = rows.find((row) => row.id === rescheduleId);
+
+  useScrollToAppointment({
+    ready: !appointments.isLoading,
+  });
 
   const handleCancelRequest = (id) => {
     const appt = rows.find((row) => row.id === id);
@@ -386,6 +391,7 @@ export default function AppointmentsPage() {
         <DataTable
           columns={columns}
           rows={rows}
+          dataIdAttribute="appointment-id"
           emptyMessage="No appointments match your filters."
           renderMobileCard={(row) => (
             <StaffAppointmentCard

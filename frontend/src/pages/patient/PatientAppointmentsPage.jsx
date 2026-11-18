@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AppointmentCalendar from '../../components/patient/AppointmentCalendar';
 import AppointmentCard, { AppointmentHistoryItem } from '../../components/patient/AppointmentCard';
@@ -24,6 +24,7 @@ import { useBilling, usePayAtClinic } from '../../hooks/useBilling';
 import { parseApiError, formatDuration } from '../../utils/formatters';
 import { buildCancelSuccessMessage } from '../../utils/cancellationBilling';
 import { lastOrdinaryBookableDate, toApiDate } from '../../utils/clinicDates';
+import { useScrollToAppointment } from '../../hooks/useScrollToAppointment';
 
 function buildCancelSuccessMessageFromResponse(data, cancelTarget, billingByAppointment) {
   return buildCancelSuccessMessage(
@@ -131,6 +132,24 @@ export default function PatientAppointmentsPage() {
   const visibleRows = tab === 'active' ? visibleActive : history.data || [];
   const isLoading = active.isLoading || history.isLoading;
   const isError = active.isError || history.isError;
+
+  const locateFromNotice = useCallback(
+    (appointmentId) => {
+      const matchId = (appt) => String(appt.id) === String(appointmentId);
+      const inHistory = (history.data || []).some(matchId);
+      const inActive = (active.data || [])
+        .filter((appt) => appt.series_role !== 'braces_monthly')
+        .some(matchId);
+      if (inHistory && !inActive) setTab('history');
+      else if (inActive) setTab('active');
+    },
+    [active.data, history.data],
+  );
+
+  useScrollToAppointment({
+    ready: !isLoading,
+    onLocate: locateFromNotice,
+  });
 
   return (
     <div className="patient-page">

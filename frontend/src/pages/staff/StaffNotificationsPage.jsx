@@ -7,8 +7,10 @@ import {
   useMarkNotificationRead,
   useNotifications,
 } from '../../hooks/useNotifications';
+import { useStaffPaths } from '../../hooks/useStaffPaths';
 
 export default function StaffNotificationsPage() {
+  const { basePath } = useStaffPaths();
   const notifications = useNotifications();
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
@@ -52,6 +54,7 @@ export default function StaffNotificationsPage() {
           onMarkRead={handleMarkRead}
           onMarkAllRead={handleMarkAllRead}
           marking={marking}
+          portalPrefix={basePath}
         />
       </QueryState>
     </div>

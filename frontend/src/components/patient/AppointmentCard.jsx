@@ -46,7 +46,10 @@ export default function AppointmentCard({
   const showActionRow = showActions && (canManage || showPay);
 
   return (
-    <article className="card min-w-0 !p-3.5 sm:!p-5 md:!p-6">
+    <article
+      className="card min-w-0 !p-3.5 sm:!p-5 md:!p-6"
+      data-appointment-id={appointment.id}
+    >
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
         <div className="min-w-0">
           <span className={`badge ${getStatusBadgeClass(appointment.status)}`}>
@@ -132,7 +135,10 @@ export default function AppointmentCard({
 
 export function AppointmentHistoryItem({ appointment }) {
   return (
-    <li className="flex flex-col gap-2 py-1 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+    <li
+      className="flex flex-col gap-2 py-1 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-3"
+      data-appointment-id={appointment.id}
+    >
       <span className="font-medium text-clinic-heading">{formatDate(appointment.appointment_date)}</span>
       <span className={`badge w-fit ${getStatusBadgeClass(appointment.status)}`}>
         {getPatientStatusLabel(appointment.status)}

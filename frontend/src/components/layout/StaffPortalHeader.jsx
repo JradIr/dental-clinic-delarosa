@@ -125,6 +125,7 @@ export default function StaffPortalHeader({
             notifications={notifications}
             unreadCount={unreadCount}
             viewAllTo={`${basePath}/notifications`}
+            portalPrefix={basePath}
           />
           <div className="portal-account" ref={accountRef}>
             <button
