@@ -54,6 +54,31 @@ class DentalChartAndConsentTests(APITestCase):
         chart = DentalChart.objects.get(patient=self.patient)
         self.assertEqual(chart.tooth_markings["11"], "D")
 
+    def test_paper_chart_symbols_are_accepted(self):
+        self._login("chart-dentist@test.com")
+        response = self.client.patch(
+            f"/api/patients/{self.patient.id}/dental-chart/",
+            {
+                "tooth_markings": {
+                    "11": "Sp",
+                    "12": "Co",
+                    "13": "JC",
+                    "14": "Att",
+                    "15": "In",
+                    "16": "S",
+                    "17": "Pon",
+                    "18": "Rm",
+                    "21": "P",
+                    "22": "Am",
+                }
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        chart = DentalChart.objects.get(patient=self.patient)
+        self.assertEqual(chart.tooth_markings["17"], "Pon")
+        self.assertEqual(chart.tooth_markings["21"], "P")
+
     def test_unknown_tooth_symbol_is_rejected(self):
         self._login("chart-dentist@test.com")
         response = self.client.patch(

@@ -1,25 +1,54 @@
-export const TOOTH_LEGEND = {
-  C: 'Present tooth',
-  D: 'Decayed / caries',
-  M: 'Missing due to caries',
-  MO: 'Missing due to other',
-  MI: 'Missing congenitally',
-  I: 'Impacted',
-  R: 'Root fragment',
-  U: 'Unerupted',
-  Am: 'Amalgam filling',
-  Cr: 'Crown',
-  PFM: 'Porcelain fused to metal',
-  AB: 'Abutment',
-  Br: 'Bridge',
-  De: 'Denture',
-  Imp: 'Implant',
-  P: 'Temporary filling',
-  X: 'Extraction (caries)',
-  XO: 'Extraction (other)',
-};
+export const TOOTH_LEGEND_GROUPS = [
+  {
+    label: 'Condition',
+    symbols: [
+      ['C', 'Present tooth'],
+      ['D', 'Decayed / caries'],
+      ['M', 'Missing due to caries'],
+      ['MO', 'Missing due to other'],
+      ['MI', 'Missing congenitally'],
+      ['I', 'Impacted'],
+      ['Sp', 'Supernumerary tooth'],
+      ['R', 'Root fragment'],
+      ['U', 'Unerupted'],
+    ],
+  },
+  {
+    label: 'Restorations and prosthetics',
+    symbols: [
+      ['Am', 'Amalgam filling'],
+      ['Co', 'Composite'],
+      ['Cr', 'Crown'],
+      ['JC', 'Jacket crown'],
+      ['PFM', 'Porcelain fused to metal'],
+      ['AB', 'Abutment'],
+      ['Att', 'Attachment'],
+      ['Pon', 'Pontic'],
+      ['Br', 'Bridge'],
+      ['In', 'Inlay'],
+      ['Imp', 'Implant'],
+      ['S', 'Sealants'],
+      ['P', 'Temporary filling'],
+      ['De', 'Denture'],
+      ['Rm', 'Removable denture'],
+    ],
+  },
+  {
+    label: 'Surgery',
+    symbols: [
+      ['X', 'Extraction (caries)'],
+      ['XO', 'Extraction (other)'],
+    ],
+  },
+];
 
-export const LEGEND_CODES = Object.keys(TOOTH_LEGEND);
+export const TOOTH_LEGEND = Object.fromEntries(
+  TOOTH_LEGEND_GROUPS.flatMap((group) => group.symbols),
+);
+
+export const LEGEND_CODES = TOOTH_LEGEND_GROUPS.flatMap((group) =>
+  group.symbols.map(([code]) => code),
+);
 
 export const PERMANENT_TEETH = {
   upper_right: ['18', '17', '16', '15', '14', '13', '12', '11'],

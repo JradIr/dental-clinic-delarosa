@@ -1,24 +1,51 @@
 """Tooth chart legend and numbering (FDI-style keys)."""
 
+TOOTH_LEGEND_GROUPS = [
+    (
+        "Condition",
+        [
+            ("C", "Present tooth"),
+            ("D", "Decayed / caries"),
+            ("M", "Missing due to caries"),
+            ("MO", "Missing due to other"),
+            ("MI", "Missing congenitally"),
+            ("I", "Impacted"),
+            ("Sp", "Supernumerary tooth"),
+            ("R", "Root fragment"),
+            ("U", "Unerupted"),
+        ],
+    ),
+    (
+        "Restorations and prosthetics",
+        [
+            ("Am", "Amalgam filling"),
+            ("Co", "Composite"),
+            ("Cr", "Crown"),
+            ("JC", "Jacket crown"),
+            ("PFM", "Porcelain fused to metal"),
+            ("AB", "Abutment"),
+            ("Att", "Attachment"),
+            ("Pon", "Pontic"),
+            ("Br", "Bridge"),
+            ("In", "Inlay"),
+            ("Imp", "Implant"),
+            ("S", "Sealants"),
+            ("P", "Temporary filling"),
+            ("De", "Denture"),
+            ("Rm", "Removable denture"),
+        ],
+    ),
+    (
+        "Surgery",
+        [
+            ("X", "Extraction (caries)"),
+            ("XO", "Extraction (other)"),
+        ],
+    ),
+]
+
 TOOTH_LEGEND = {
-    "C": "Present tooth",
-    "D": "Decayed / caries",
-    "M": "Missing due to caries",
-    "MO": "Missing due to other",
-    "MI": "Missing congenitally",
-    "I": "Impacted",
-    "R": "Root fragment",
-    "U": "Unerupted",
-    "Am": "Amalgam filling",
-    "Cr": "Crown",
-    "PFM": "Porcelain fused to metal crown",
-    "AB": "Abutment",
-    "Br": "Bridge",
-    "De": "Denture",
-    "Imp": "Implant",
-    "P": "Temporary filling",
-    "X": "Extraction due to caries",
-    "XO": "Extraction due to other",
+    code: name for _label, symbols in TOOTH_LEGEND_GROUPS for code, name in symbols
 }
 
 PERMANENT_TEETH = {

@@ -8,6 +8,7 @@ import {
   PRIMARY_TEETH,
   TMD_OPTIONS,
   TOOTH_LEGEND,
+  TOOTH_LEGEND_GROUPS,
 } from '../../config/patientIntake';
 import QueryState from '../common/QueryState';
 import { useDentalChart, useUpdateDentalChart } from '../../hooks/useDentalChart';
@@ -27,17 +28,28 @@ function ToothRow({ label, teeth, markings, onChange, readOnly }) {
               </span>
             ) : (
               <select
-                className="input h-8 w-14 px-1 py-0 text-xs"
+                className="input h-8 min-w-[8.5rem] max-w-[11rem] px-1 py-0 text-xs"
                 aria-label={`Symbol for tooth ${tooth}`}
-                title={TOOTH_LEGEND[markings[tooth]] || 'No symbol'}
-                value={LEGEND_CODES.includes(markings[tooth]) ? markings[tooth] : ''}
+                title={
+                  markings[tooth]
+                    ? `${markings[tooth]} ${TOOTH_LEGEND[markings[tooth]] || ''}`.trim()
+                    : 'No symbol'
+                }
+                value={markings[tooth] || ''}
                 onChange={(e) => onChange(tooth, e.target.value)}
               >
                 <option value="">—</option>
-                {LEGEND_CODES.map((code) => (
-                  <option key={code} value={code}>
-                    {code}
-                  </option>
+                {markings[tooth] && !LEGEND_CODES.includes(markings[tooth]) && (
+                  <option value={markings[tooth]}>{markings[tooth]}</option>
+                )}
+                {TOOTH_LEGEND_GROUPS.map((group) => (
+                  <optgroup key={group.label} label={group.label}>
+                    {group.symbols.map(([code, name]) => (
+                      <option key={code} value={code}>
+                        {code} {name}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             )}
@@ -175,14 +187,21 @@ export default function DentalChartPanel({ patientId, canEdit, onMessage, onErro
 
               <aside className="clinical-muted-surface rounded-lg border p-3" aria-label="Chart symbol legend">
                 <p className="text-sm font-semibold text-clinic-heading">Legend</p>
-                <dl className="mt-3 space-y-1 text-xs">
-                  {Object.entries(TOOTH_LEGEND).map(([code, label]) => (
-                    <div key={code} className="flex gap-2">
-                      <dt className="w-8 shrink-0 font-bold text-clinic-heading">{code}</dt>
-                      <dd className="text-clinic-body">{label}</dd>
+                <div className="mt-3 space-y-3 text-xs">
+                  {TOOTH_LEGEND_GROUPS.map((group) => (
+                    <div key={group.label}>
+                      <p className="mb-1 font-semibold text-clinic-heading">{group.label}</p>
+                      <dl className="space-y-1">
+                        {group.symbols.map(([code, label]) => (
+                          <div key={code} className="flex gap-2">
+                            <dt className="w-9 shrink-0 font-bold text-clinic-heading">{code}</dt>
+                            <dd className="text-clinic-body">{label}</dd>
+                          </div>
+                        ))}
+                      </dl>
                     </div>
                   ))}
-                </dl>
+                </div>
               </aside>
             </div>
 
