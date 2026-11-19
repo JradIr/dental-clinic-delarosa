@@ -1,7 +1,9 @@
 from datetime import date
 
 from django.db import transaction
-from django.db.models import Case, Exists, IntegerField, OuterRef, Prefetch, Q, Value, When
+from django.db.models import Case, Exists, ExpressionWrapper, IntegerField, OuterRef, Prefetch, Q, Value, When
+from django.db.models.functions import ExtractDay, ExtractHour, ExtractMinute, ExtractMonth, ExtractYear
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
@@ -66,14 +68,47 @@ def _pending_change_request_exists():
     )
 
 
-def _with_change_request_order(queryset):
+def _with_staff_list_order(queryset):
+    today = timezone.localdate()
+    upcoming = Q(appointment_date__gte=today)
+    date_num = ExpressionWrapper(
+        ExtractYear("appointment_date") * Value(10000)
+        + ExtractMonth("appointment_date") * Value(100)
+        + ExtractDay("appointment_date"),
+        output_field=IntegerField(),
+    )
+    time_num = ExpressionWrapper(
+        ExtractHour("start_time") * Value(60) + ExtractMinute("start_time"),
+        output_field=IntegerField(),
+    )
     return queryset.annotate(
         change_request_rank=Case(
             When(_pending_change_request_exists(), then=Value(0)),
             default=Value(1),
             output_field=IntegerField(),
-        )
-    ).order_by("change_request_rank", "-appointment_date", "-start_time", "-id")
+        ),
+        visit_timeframe=Case(
+            When(upcoming, then=Value(0)),
+            default=Value(1),
+            output_field=IntegerField(),
+        ),
+        date_sort=Case(
+            When(upcoming, then=date_num),
+            default=ExpressionWrapper(date_num * Value(-1), output_field=IntegerField()),
+            output_field=IntegerField(),
+        ),
+        time_sort=Case(
+            When(upcoming, then=time_num),
+            default=ExpressionWrapper(time_num * Value(-1), output_field=IntegerField()),
+            output_field=IntegerField(),
+        ),
+    ).order_by(
+        "change_request_rank",
+        "visit_timeframe",
+        "date_sort",
+        "time_sort",
+        "id",
+    )
 
 
 def _filter_appointments(queryset, request):
@@ -120,7 +155,7 @@ class StaffAppointmentListCreateView(PatientScopedListMixin, StaffPermissionMixi
         return StaffAppointmentSerializer
 
     def get_queryset(self):
-        return _with_change_request_order(
+        return _with_staff_list_order(
             _filter_appointments(_staff_appointment_queryset(), self.request)
         )
 

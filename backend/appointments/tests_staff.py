@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from appointments.models import Appointment, Procedure, WaitingListEntry
+from appointments.models import Appointment, AppointmentChangeRequest, Procedure, WaitingListEntry
 from billing.models import BillingRecord
 from users.models import Role, User, UserRole
 
@@ -403,3 +403,95 @@ class StaffAPITestCase(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data.get("can_complete"))
         self.assertTrue(response.data.get("can_mark_no_show"))
+
+    def test_staff_list_puts_soonest_upcoming_before_recent_past(self):
+        patient = User.objects.create_user(
+            email="staff-order-patient@test.com",
+            password="TestPass123!",
+            first_name="Ord",
+            last_name="Er",
+        )
+        UserRole.objects.create(user=patient, role=Role.objects.get(slug=Role.USER))
+        today = timezone.localdate()
+        yesterday = today - timedelta(days=1)
+        while yesterday.weekday() == 6:
+            yesterday -= timedelta(days=1)
+        soon = today + timedelta(days=3)
+        while soon.weekday() == 6:
+            soon += timedelta(days=1)
+        far = today + timedelta(days=21)
+        while far.weekday() == 6:
+            far += timedelta(days=1)
+
+        def _visit(day, start, *, status=Appointment.Status.CONFIRMED):
+            visit = Appointment.objects.create(
+                patient=patient,
+                appointment_date=day,
+                start_time=start,
+                end_time=time(start.hour + 1, start.minute),
+                status=status,
+                total_duration_minutes=60,
+                total_amount=Decimal("500.00"),
+            )
+            visit.procedures.add(self.procedure)
+            return visit
+
+        past = _visit(yesterday, time(10, 0))
+        later_today = _visit(today, time(15, 0))
+        earlier_today = _visit(today, time(9, 0))
+        future_soon = _visit(soon, time(11, 0))
+        future_far = _visit(far, time(9, 0))
+        cancelled_future = _visit(soon, time(14, 0), status=Appointment.Status.CANCELLED)
+
+        self._auth(self.receptionist)
+        listing = self.client.get(
+            "/api/appointments/staff/",
+            {"patient_id": patient.id},
+        )
+        self.assertEqual(listing.status_code, status.HTTP_200_OK, listing.data)
+        rows = listing.data if isinstance(listing.data, list) else listing.data["results"]
+        self.assertEqual(
+            [row["id"] for row in rows],
+            [
+                earlier_today.id,
+                later_today.id,
+                future_soon.id,
+                cancelled_future.id,
+                future_far.id,
+                past.id,
+            ],
+        )
+
+        confirmed = self.client.get(
+            "/api/appointments/staff/",
+            {"patient_id": patient.id, "status": "confirmed"},
+        )
+        self.assertEqual(confirmed.status_code, status.HTTP_200_OK, confirmed.data)
+        confirmed_rows = (
+            confirmed.data if isinstance(confirmed.data, list) else confirmed.data["results"]
+        )
+        self.assertEqual(
+            [row["id"] for row in confirmed_rows],
+            [earlier_today.id, later_today.id, future_soon.id, future_far.id, past.id],
+        )
+
+        AppointmentChangeRequest.objects.create(
+            appointment=future_far,
+            requested_by=patient,
+            request_type=AppointmentChangeRequest.RequestType.CANCEL,
+            reason="Family event",
+        )
+        with_request = self.client.get(
+            "/api/appointments/staff/",
+            {"patient_id": patient.id, "status": "confirmed"},
+        )
+        request_rows = (
+            with_request.data
+            if isinstance(with_request.data, list)
+            else with_request.data["results"]
+        )
+        self.assertEqual(request_rows[0]["id"], future_far.id)
+        self.assertEqual(
+            [row["id"] for row in request_rows[1:]],
+            [earlier_today.id, later_today.id, future_soon.id, past.id],
+        )
