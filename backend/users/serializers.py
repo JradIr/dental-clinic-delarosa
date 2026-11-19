@@ -192,7 +192,7 @@ class UserRoleSerializer(serializers.ModelSerializer):
         return value
 
 
-class UserSerializer(serializers.ModelSerializer):
+class UserSerializer(PersonNameFieldsMixin, serializers.ModelSerializer):
     full_name = serializers.CharField(read_only=True)
     role_slugs = serializers.ListField(child=serializers.CharField(), read_only=True)
     permission_codenames = serializers.ListField(

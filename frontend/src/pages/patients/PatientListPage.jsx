@@ -14,7 +14,13 @@ import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks
 import { usePermission } from '../../hooks/usePermission';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { parseApiError } from '../../utils/formatters';
-import { passwordRequirementsError, personNameError } from '../../utils/namePassword';
+import {
+  isPersonNameField,
+  passwordRequirementsError,
+  personNameError,
+  personNameInputProps,
+  sanitizePersonNameInput,
+} from '../../utils/namePassword';
 import PasswordRules from '../../components/common/PasswordRules';
 import Avatar from '../../components/common/Avatar';
 import { ROLES } from '../../utils/constants';
@@ -249,15 +255,21 @@ export default function PatientListPage() {
                 className="input"
                 type={field === 'email' ? 'email' : field === 'phone' ? undefined : 'text'}
                 {...(field === 'phone' ? phoneInputProps() : {})}
+                {...(isPersonNameField(field) ? personNameInputProps() : {})}
                 placeholder={field === 'phone' ? PH_MOBILE_PLACEHOLDER : undefined}
                 value={form[field]}
                 onChange={(e) => setForm((f) => ({
                   ...f,
                   [field]: field === 'phone'
                     ? sanitizePhoneInput(e.target.value)
-                    : e.target.value,
+                    : isPersonNameField(field)
+                      ? sanitizePersonNameInput(e.target.value)
+                      : e.target.value,
                 }))}
-                maxLength={field === 'first_name' || field === 'last_name' ? 50 : undefined}
+                onInput={isPersonNameField(field) ? (e) => setForm((f) => ({
+                  ...f,
+                  [field]: sanitizePersonNameInput(e.target.value),
+                })) : undefined}
                 required={field === 'email' || field === 'first_name'}
               />
               {(field === 'first_name' || field === 'last_name') && personNameError(form[field]) ? (

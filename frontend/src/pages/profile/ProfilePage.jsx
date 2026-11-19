@@ -9,6 +9,7 @@ import { ROLES } from '../../utils/constants';
 import { parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
+import { personNameInputProps, sanitizePersonNameInput } from '../../utils/namePassword';
 import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
@@ -52,7 +53,13 @@ function ProfileDetailsForm({ user, refreshUser, onMessage, onError }) {
           <input
             className="input"
             value={form[field]}
-            onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
+            {...personNameInputProps()}
+            onChange={(e) =>
+              setForm((p) => ({ ...p, [field]: sanitizePersonNameInput(e.target.value) }))
+            }
+            onInput={(e) =>
+              setForm((p) => ({ ...p, [field]: sanitizePersonNameInput(e.target.value) }))
+            }
             required
             disabled={saving}
           />

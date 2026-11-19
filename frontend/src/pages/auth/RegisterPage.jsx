@@ -11,7 +11,13 @@ import Toast from '../../components/common/Toast';
 import { useAuth } from '../../hooks/useAuth';
 import { authService } from '../../services';
 import { parseApiError } from '../../utils/formatters';
-import { NAME_LENGTH_ERROR, NAME_MAX_LENGTH, personNameError } from '../../utils/namePassword';
+import {
+  NAME_LENGTH_ERROR,
+  NAME_MAX_LENGTH,
+  personNameError,
+  personNameInputProps,
+  sanitizePersonNameInput,
+} from '../../utils/namePassword';
 
 const OTP_SECONDS = 10 * 60;
 const RESEND_SECONDS = 60;
@@ -61,9 +67,10 @@ export default function RegisterPage() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     if (name === 'first_name' || name === 'last_name') {
-      const overLimit = value.length > NAME_MAX_LENGTH;
+      const stripped = sanitizePersonNameInput(value);
+      const overLimit = stripped.length > NAME_MAX_LENGTH;
       setNameLengthNotice((prev) => ({ ...prev, [name]: overLimit }));
-      setForm((prev) => ({ ...prev, [name]: value.slice(0, NAME_MAX_LENGTH) }));
+      setForm((prev) => ({ ...prev, [name]: stripped.slice(0, NAME_MAX_LENGTH) }));
       return;
     }
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -223,9 +230,10 @@ export default function RegisterPage() {
                 name="first_name"
                 value={form.first_name}
                 onChange={handleChange}
+                onInput={handleChange}
                 autoComplete="given-name"
                 disabled={loading}
-                maxLength={NAME_MAX_LENGTH + 1}
+                {...personNameInputProps({ maxLength: NAME_MAX_LENGTH + 1 })}
                 error={
                   nameLengthNotice.first_name
                     ? NAME_LENGTH_ERROR
@@ -239,9 +247,10 @@ export default function RegisterPage() {
                 name="last_name"
                 value={form.last_name}
                 onChange={handleChange}
+                onInput={handleChange}
                 autoComplete="family-name"
                 disabled={loading}
-                maxLength={NAME_MAX_LENGTH + 1}
+                {...personNameInputProps({ maxLength: NAME_MAX_LENGTH + 1 })}
                 error={
                   nameLengthNotice.last_name
                     ? NAME_LENGTH_ERROR

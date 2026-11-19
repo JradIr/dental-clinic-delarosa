@@ -6,7 +6,14 @@ const CATEGORY_LABELS = {
   major: 'Major',
 };
 
-export default function ProcedureCard({ procedure, canManage, onEdit, onDeactivate }) {
+export default function ProcedureCard({
+  procedure,
+  canManage,
+  onEdit,
+  onDeactivate,
+  onReactivate,
+  onRemove,
+}) {
   return (
     <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="flex items-start justify-between gap-3">
@@ -44,11 +51,18 @@ export default function ProcedureCard({ procedure, canManage, onEdit, onDeactiva
           <button type="button" className="btn-outline btn-sm" onClick={() => onEdit(procedure)}>
             Edit
           </button>
-          {procedure.is_active && (
-            <button type="button" className="btn-danger btn-sm" onClick={() => onDeactivate(procedure)}>
+          {procedure.is_active ? (
+            <button type="button" className="btn-outline btn-sm" onClick={() => onDeactivate(procedure)}>
               Deactivate
             </button>
+          ) : (
+            <button type="button" className="btn-outline btn-sm" onClick={() => onReactivate(procedure)}>
+              Reactivate
+            </button>
           )}
+          <button type="button" className="btn-cancel btn-sm" onClick={() => onRemove(procedure)}>
+            Remove
+          </button>
         </div>
       )}
     </article>

@@ -2,6 +2,11 @@ import ErrorMessage from '../common/ErrorMessage';
 import { ButtonPending } from '../common/LoadingSpinner';
 import { PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
+import {
+  isPersonNameField,
+  personNameInputProps,
+  sanitizePersonNameInput,
+} from '../../utils/namePassword';
 
 export default function UserForm({ form, onChange, onSubmit, submitLabel, loading, error }) {
   const fields = [
@@ -17,6 +22,9 @@ export default function UserForm({ form, onChange, onSubmit, submitLabel, loadin
     if (e.target.name === 'phone') {
       e.target.value = sanitizePhoneInput(e.target.value);
     }
+    if (isPersonNameField(e.target.name)) {
+      e.target.value = sanitizePersonNameInput(e.target.value);
+    }
     onChange(e);
   };
 
@@ -31,9 +39,11 @@ export default function UserForm({ form, onChange, onSubmit, submitLabel, loadin
             name={field.name}
             type={field.type}
             {...(field.name === 'phone' ? phoneInputProps() : {})}
+            {...(isPersonNameField(field.name) ? personNameInputProps() : {})}
             placeholder={field.name === 'phone' ? PH_MOBILE_PLACEHOLDER : undefined}
             value={form[field.name] || ''}
             onChange={handleChange}
+            onInput={handleChange}
             required={field.required !== false}
           />
           {field.name === 'phone' && (

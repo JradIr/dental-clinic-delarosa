@@ -64,7 +64,12 @@ import {
   minBirthIso,
   todayIso,
 } from '../../utils/patientDemographics';
-import { personNameError } from '../../utils/namePassword';
+import {
+  isPersonNameField,
+  personNameError,
+  personNameInputProps,
+  sanitizePersonNameInput,
+} from '../../utils/namePassword';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import {
   phoneInputProps,
@@ -502,15 +507,21 @@ export default function AdminPatientDetailPage() {
                     <input
                       className="input"
                       {...(field === 'phone' ? phoneInputProps() : { type: 'text' })}
+                      {...(isPersonNameField(field) ? personNameInputProps() : {})}
                       placeholder={field === 'phone' ? PH_MOBILE_PLACEHOLDER : undefined}
                       value={editForm[field]}
                       onChange={(e) => setEditForm((f) => ({
                         ...f,
                         [field]: field === 'phone'
                           ? sanitizePhoneInput(e.target.value)
-                          : e.target.value,
+                          : isPersonNameField(field)
+                            ? sanitizePersonNameInput(e.target.value)
+                            : e.target.value,
                       }))}
-                      maxLength={field === 'first_name' || field === 'last_name' ? 50 : undefined}
+                      onInput={isPersonNameField(field) ? (e) => setEditForm((f) => ({
+                        ...f,
+                        [field]: sanitizePersonNameInput(e.target.value),
+                      })) : undefined}
                       required={field === 'phone'}
                     />
                     {(field === 'first_name' || field === 'last_name') && personNameError(editForm[field]) ? (

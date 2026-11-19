@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import PageHeader from '../../components/common/PageHeader';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import AlertBanner from '../../components/common/AlertBanner';
@@ -14,6 +14,7 @@ import {
   useTestEmailSettings,
   useStaffProcedures,
   useCreateStaffProcedure,
+  useDeleteStaffProcedure,
   useUpdateStaffProcedure,
   useStaffProcedurePackages,
   useCreateStaffProcedurePackage,
@@ -115,6 +116,8 @@ export default function SystemSettingsPage() {
   const [error, setError] = useState('');
   const [settingsDraft, setSettingsDraft] = useState({});
   const [procForm, setProcForm] = useState(null);
+  const [procFormTick, setProcFormTick] = useState(0);
+  const procFormRef = useRef(null);
   const [pkgForm, setPkgForm] = useState(null);
   const [emailForm, setEmailForm] = useState({ test_email: '' });
   const { can } = usePermission();
@@ -127,6 +130,7 @@ export default function SystemSettingsPage() {
   const testEmailSettings = useTestEmailSettings();
   const createProc = useCreateStaffProcedure();
   const updateProc = useUpdateStaffProcedure();
+  const deleteProc = useDeleteStaffProcedure();
   const createPkg = useCreateStaffProcedurePackage();
   const updatePkg = useUpdateStaffProcedurePackage();
 
@@ -178,14 +182,28 @@ export default function SystemSettingsPage() {
     }
   };
 
+  const openProcedureForm = (form) => {
+    setProcForm(form);
+    setProcFormTick((n) => n + 1);
+  };
+
+  useLayoutEffect(() => {
+    if (!procFormTick || !procFormRef.current) return undefined;
+    procFormRef.current.scrollIntoView({ behavior: 'auto', block: 'start' });
+    const nameField = procFormRef.current.querySelector('input');
+    nameField?.focus({ preventScroll: true });
+    return undefined;
+  }, [procFormTick]);
+
   const handleSaveProcedure = async (e) => {
     e.preventDefault();
     setError('');
+    const { slug: _slug, ...payload } = procForm;
     try {
       if (procForm.id) {
-        await updateProc.mutateAsync({ id: procForm.id, data: procForm });
+        await updateProc.mutateAsync({ id: procForm.id, data: payload });
       } else {
-        await createProc.mutateAsync(procForm);
+        await createProc.mutateAsync(payload);
       }
       setMessage('Procedure saved.');
       setProcForm(null);
@@ -200,6 +218,27 @@ export default function SystemSettingsPage() {
     try {
       await updateProc.mutateAsync({ id: procedure.id, data: { is_active: false } });
       setMessage('Procedure deactivated.');
+    } catch (err) {
+      setError(parseApiError(err));
+    }
+  };
+
+  const handleReactivateProcedure = async (procedure) => {
+    setError('');
+    try {
+      await updateProc.mutateAsync({ id: procedure.id, data: { is_active: true } });
+      setMessage('Procedure reactivated.');
+    } catch (err) {
+      setError(parseApiError(err));
+    }
+  };
+
+  const handleRemoveProcedure = async (procedure) => {
+    if (!window.confirm(`Remove procedure "${procedure.name}"? This cannot be undone.`)) return;
+    setError('');
+    try {
+      await deleteProc.mutateAsync(procedure.id);
+      setMessage('Procedure removed.');
     } catch (err) {
       setError(parseApiError(err));
     }
@@ -272,18 +311,33 @@ export default function SystemSettingsPage() {
             label: '',
             render: (r) => (
               <div className="flex flex-wrap gap-2">
-                <button type="button" className="btn-outline btn-sm" onClick={() => setProcForm({ ...r })}>
+                <button type="button" className="btn-outline btn-sm" onClick={() => openProcedureForm({ ...r })}>
                   Edit
                 </button>
-                {r.is_active && (
+                {r.is_active ? (
                   <button
                     type="button"
-                    className="btn-danger btn-sm"
+                    className="btn-outline btn-sm"
                     onClick={() => handleDeactivateProcedure(r)}
                   >
                     Deactivate
                   </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn-outline btn-sm"
+                    onClick={() => handleReactivateProcedure(r)}
+                  >
+                    Reactivate
+                  </button>
                 )}
+                <button
+                  type="button"
+                  className="btn-cancel btn-sm"
+                  onClick={() => handleRemoveProcedure(r)}
+                >
+                  Remove
+                </button>
               </div>
             ),
           },
@@ -476,9 +530,8 @@ export default function SystemSettingsPage() {
               type="button"
               className="btn-primary btn-sm"
               onClick={() =>
-                setProcForm({
+                openProcedureForm({
                   name: '',
-                  slug: '',
                   category: 'minor',
                   duration_minutes: 30,
                   price: '0',
@@ -490,8 +543,13 @@ export default function SystemSettingsPage() {
             </button>
           )}
           {procForm && (
-            <form onSubmit={handleSaveProcedure} className="card grid gap-4 sm:grid-cols-2">
-              {['name', 'slug', 'category', 'duration_minutes', 'price'].map((f) => (
+            <form
+              id="procedure-form"
+              ref={procFormRef}
+              onSubmit={handleSaveProcedure}
+              className="card grid scroll-mt-24 gap-4 sm:grid-cols-2"
+            >
+              {['name', 'category', 'duration_minutes', 'price'].map((f) => (
                 <label key={f} className="label capitalize">
                   {f.replace('_', ' ')}
                   <input
@@ -508,7 +566,7 @@ export default function SystemSettingsPage() {
                       if (f === 'price') next = sanitizeDecimalInput(next);
                       setProcForm((p) => ({ ...p, [f]: next }));
                     }}
-                    required={f !== 'slug'}
+                    required
                   />
                 </label>
               ))}
@@ -526,8 +584,10 @@ export default function SystemSettingsPage() {
                 <ProcedureCard
                   procedure={r}
                   canManage={canManage}
-                  onEdit={setProcForm}
+                  onEdit={(row) => openProcedureForm({ ...row })}
                   onDeactivate={handleDeactivateProcedure}
+                  onReactivate={handleReactivateProcedure}
+                  onRemove={handleRemoveProcedure}
                 />
               )}
             />

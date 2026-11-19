@@ -11,6 +11,11 @@ import { canManageStaffAccount } from '../../utils/staffAccounts';
 import { formatDateTime, parseApiError } from '../../utils/formatters';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
+import {
+  isPersonNameField,
+  personNameInputProps,
+  sanitizePersonNameInput,
+} from '../../utils/namePassword';
 import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 export default function UserDetailPage() {
@@ -160,14 +165,21 @@ export default function UserDetailPage() {
                     <input
                       className="input"
                       {...(field === 'phone' ? phoneInputProps() : { type: 'text' })}
+                      {...(isPersonNameField(field) ? personNameInputProps() : {})}
                       placeholder={field === 'phone' ? PH_MOBILE_PLACEHOLDER : undefined}
                       value={current[field]}
                       onChange={(e) => setForm({
                         ...current,
                         [field]: field === 'phone'
                           ? sanitizePhoneInput(e.target.value)
-                          : e.target.value,
+                          : isPersonNameField(field)
+                            ? sanitizePersonNameInput(e.target.value)
+                            : e.target.value,
                       })}
+                      onInput={isPersonNameField(field) ? (e) => setForm({
+                        ...current,
+                        [field]: sanitizePersonNameInput(e.target.value),
+                      }) : undefined}
                     />
                     {field === 'phone' && (
                       <span className="mt-1 block text-xs text-clinic-subtle">{PH_MOBILE_HINT}</span>

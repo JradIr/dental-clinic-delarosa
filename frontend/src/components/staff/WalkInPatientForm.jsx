@@ -5,6 +5,7 @@ import { parseApiError } from '../../utils/formatters';
 import { birthDateError, minBirthIso, todayIso } from '../../utils/patientDemographics';
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
+import { personNameInputProps, sanitizePersonNameInput } from '../../utils/namePassword';
 import { ButtonPending } from '../common/LoadingSpinner';
 
 const emptyWalkInForm = {
@@ -81,7 +82,13 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
         <input
           className="input"
           value={form.first_name}
-          onChange={(e) => setForm((f) => ({ ...f, first_name: e.target.value }))}
+          {...personNameInputProps()}
+          onChange={(e) =>
+            setForm((f) => ({ ...f, first_name: sanitizePersonNameInput(e.target.value) }))
+          }
+          onInput={(e) =>
+            setForm((f) => ({ ...f, first_name: sanitizePersonNameInput(e.target.value) }))
+          }
           required
         />
       </label>
@@ -90,7 +97,13 @@ export default function WalkInPatientForm({ onSuccess, onCancel, compact = false
         <input
           className="input"
           value={form.last_name}
-          onChange={(e) => setForm((f) => ({ ...f, last_name: e.target.value }))}
+          {...personNameInputProps()}
+          onChange={(e) =>
+            setForm((f) => ({ ...f, last_name: sanitizePersonNameInput(e.target.value) }))
+          }
+          onInput={(e) =>
+            setForm((f) => ({ ...f, last_name: sanitizePersonNameInput(e.target.value) }))
+          }
           required
         />
       </label>

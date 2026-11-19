@@ -23,7 +23,13 @@ import {
 import { normalizePhMobile, PH_MOBILE_HINT, PH_MOBILE_PLACEHOLDER, phMobileError } from '../../utils/phone';
 import { phoneInputProps, sanitizePhoneInput } from '../../utils/numericInput';
 import PasswordRules from '../../components/common/PasswordRules';
-import { passwordRequirementsError, passwordWhitespaceError, personNameError } from '../../utils/namePassword';
+import {
+  passwordRequirementsError,
+  passwordWhitespaceError,
+  personNameError,
+  personNameInputProps,
+  sanitizePersonNameInput,
+} from '../../utils/namePassword';
 import { ButtonPending } from '../../components/common/LoadingSpinner';
 
 const TABS = [
@@ -125,8 +131,13 @@ function ProfileDetailsForm({ user, refreshUser }) {
             <input
               className={`input ${missingFields.has(field) ? MISSING_FIELD_CLASS : ''}`}
               value={form[field]}
-              onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
-              maxLength={50}
+              {...personNameInputProps()}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, [field]: sanitizePersonNameInput(e.target.value) }))
+              }
+              onInput={(e) =>
+                setForm((p) => ({ ...p, [field]: sanitizePersonNameInput(e.target.value) }))
+              }
               required
               disabled={saving}
             />

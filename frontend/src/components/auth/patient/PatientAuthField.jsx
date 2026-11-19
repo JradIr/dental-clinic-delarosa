@@ -15,6 +15,8 @@ export default function PatientAuthField({
   maxLength,
   error = '',
   describedBy,
+  onBeforeInput,
+  onInput,
 }) {
   const isPassword = type === 'password' || showToggle;
   const errorId = error ? `${name}-error` : undefined;
@@ -44,6 +46,8 @@ export default function PatientAuthField({
             type={type}
             value={value}
             onChange={onChange}
+            onBeforeInput={onBeforeInput}
+            onInput={onInput}
             required={required}
             autoComplete={autoComplete}
             disabled={disabled}

@@ -5,6 +5,28 @@ export const PASSWORD_SPACE_ERROR = 'Password cannot contain spaces.';
 
 const NAME_PATTERN = /^[\p{L} '\u2018\u2019.\-]+$/u;
 
+export function isPersonNameField(name) {
+  return name === 'first_name' || name === 'last_name';
+}
+
+/** Remove digits so they never appear in a name field. Keep letters, spaces, apostrophes, periods, hyphens. */
+export function sanitizePersonNameInput(value) {
+  return String(value ?? '').replace(/\d/g, '');
+}
+
+export function blockNameDigitBeforeInput(event) {
+  if (event.data && /\d/.test(event.data)) event.preventDefault();
+}
+
+export function personNameInputProps({ maxLength = NAME_MAX_LENGTH } = {}) {
+  return {
+    type: 'text',
+    inputMode: 'text',
+    maxLength,
+    onBeforeInput: blockNameDigitBeforeInput,
+  };
+}
+
 export function personNameError(value) {
   const trimmed = String(value ?? '').trim();
   if (!trimmed) return '';

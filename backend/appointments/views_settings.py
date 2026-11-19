@@ -17,8 +17,10 @@ from .mixins import StaffPermissionMixin
 from .models import ClinicSetting, Procedure, ProcedurePackage
 from .serializers_settings import (
     ClinicSettingSerializer,
+    PROCEDURE_IN_USE_MESSAGE,
     StaffProcedurePackageSerializer,
     StaffProcedureSerializer,
+    procedure_is_in_use,
 )
 
 SMTP_SETTING_KEYS = SENSITIVE_SETTING_KEYS
@@ -105,9 +107,15 @@ class StaffProcedureDetailView(StaffPermissionMixin, generics.RetrieveUpdateDest
     serializer_class = StaffProcedureSerializer
     queryset = Procedure.objects.all()
 
-    def perform_destroy(self, instance):
-        instance.is_active = False
-        instance.save(update_fields=["is_active"])
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        if procedure_is_in_use(instance):
+            return Response(
+                {"detail": PROCEDURE_IN_USE_MESSAGE},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        instance.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class StaffProcedurePackageListCreateView(StaffPermissionMixin, generics.ListCreateAPIView):

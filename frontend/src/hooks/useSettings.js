@@ -82,6 +82,17 @@ export function useUpdateStaffProcedure() {
   });
 }
 
+export function useDeleteStaffProcedure() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => settingsService.deleteProcedure(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.staffProcedures });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.procedures });
+    },
+  });
+}
+
 export function useStaffProcedurePackages() {
   return useQuery({
     queryKey: QUERY_KEYS.staffProcedurePackages,
