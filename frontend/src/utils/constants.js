@@ -140,6 +140,7 @@ export function getPortalLabel(basePath) {
 
 export const APPOINTMENT_STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
+  { value: 'change_request', label: 'Change request' },
   { value: 'pending', label: 'Pending' },
   { value: 'pencil_booked', label: 'Pencil (temporary)' },
   { value: 'confirmed', label: 'Confirmed' },

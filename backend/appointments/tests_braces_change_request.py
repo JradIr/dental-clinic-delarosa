@@ -272,6 +272,37 @@ class BracesChangeRequestTests(APITestCase):
             ).exists()
         )
 
+    def test_staff_list_puts_open_change_request_first(self):
+        _, monthly, _ = self._activate_plan()
+        later_count = Appointment.objects.filter(
+            patient=self.patient,
+            series_role="braces_monthly",
+            status=Appointment.Status.CONFIRMED,
+            appointment_date__gt=monthly.appointment_date,
+        ).count()
+        self.assertGreater(later_count, 0)
+        self.client.post(
+            f"/api/appointments/{monthly.id}/change-request/",
+            {"request_type": "cancel", "reason": "Family event"},
+            format="json",
+        )
+        self.client.force_authenticate(user=self.receptionist)
+        listing = self.client.get("/api/appointments/staff/")
+        self.assertEqual(listing.status_code, status.HTTP_200_OK, listing.data)
+        rows = listing.data.get("results", listing.data)
+        self.assertEqual(rows[0]["id"], monthly.id)
+        self.assertEqual(rows[0]["pending_change_request"]["request_type"], "cancel")
+        self.assertEqual(rows[0]["pending_change_request"]["reason"], "Family event")
+
+        filtered = self.client.get(
+            "/api/appointments/staff/",
+            {"status": "change_request"},
+        )
+        self.assertEqual(filtered.status_code, status.HTTP_200_OK, filtered.data)
+        filtered_rows = filtered.data.get("results", filtered.data)
+        self.assertEqual([row["id"] for row in filtered_rows], [monthly.id])
+        self.assertTrue(all(row.get("pending_change_request") for row in filtered_rows))
+
     def test_unpaid_booking_still_cancels_immediately(self):
         day = _next_clinic_day()
         slots = generate_time_slots(day, self.cleaning.duration_minutes)

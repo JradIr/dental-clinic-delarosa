@@ -1,7 +1,7 @@
 from datetime import date
 
 from django.db import transaction
-from django.db.models import Prefetch, Q
+from django.db.models import Case, Exists, IntegerField, OuterRef, Prefetch, Q, Value, When
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
@@ -20,7 +20,7 @@ from .clinic_config import get_manual_closure, weekday_clinic_day
 from users.models import UserRole
 
 from .change_requests import confirm_change_request, decline_change_request
-from .models import Appointment, ClinicClosure, WaitingListEntry
+from .models import Appointment, AppointmentChangeRequest, ClinicClosure, WaitingListEntry
 from .serializers import (
     AppointmentCancelSerializer,
     AppointmentRescheduleSerializer,
@@ -57,6 +57,25 @@ def _staff_appointment_queryset():
     )
 
 
+def _pending_change_request_exists():
+    return Exists(
+        AppointmentChangeRequest.objects.filter(
+            appointment_id=OuterRef("pk"),
+            status=AppointmentChangeRequest.Status.PENDING,
+        )
+    )
+
+
+def _with_change_request_order(queryset):
+    return queryset.annotate(
+        change_request_rank=Case(
+            When(_pending_change_request_exists(), then=Value(0)),
+            default=Value(1),
+            output_field=IntegerField(),
+        )
+    ).order_by("change_request_rank", "-appointment_date", "-start_time", "-id")
+
+
 def _filter_appointments(queryset, request):
     qs = queryset
     date_str = request.query_params.get("date")
@@ -67,7 +86,9 @@ def _filter_appointments(queryset, request):
             pass
 
     status_filter = request.query_params.get("status")
-    if status_filter:
+    if status_filter == "change_request":
+        qs = qs.filter(_pending_change_request_exists())
+    elif status_filter:
         qs = qs.filter(status=status_filter)
 
     search = request.query_params.get("search", "").strip()
@@ -99,7 +120,9 @@ class StaffAppointmentListCreateView(PatientScopedListMixin, StaffPermissionMixi
         return StaffAppointmentSerializer
 
     def get_queryset(self):
-        return _filter_appointments(_staff_appointment_queryset(), self.request)
+        return _with_change_request_order(
+            _filter_appointments(_staff_appointment_queryset(), self.request)
+        )
 
     def create(self, request, *args, **kwargs):
         serializer = StaffAppointmentCreateSerializer(
