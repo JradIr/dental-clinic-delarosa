@@ -156,8 +156,10 @@ class CashPencilBookingTests(APITestCase):
         appointment_id = created.data["id"]
         billing = BillingRecord.objects.get(appointment_id=appointment_id)
         self.client.force_authenticate(user=self.patient)
-        committed = self.client.post(f"/api/billing/{billing.id}/pay-at-clinic/")
+        with patch("notifications.services._try_send_sms") as pay_sms:
+            committed = self.client.post(f"/api/billing/{billing.id}/pay-at-clinic/")
         self.assertEqual(committed.status_code, status.HTTP_200_OK, committed.data)
+        pay_sms.assert_not_called()
         appointment = Appointment.objects.get(pk=appointment_id)
         self.assertIsNotNone(appointment.pencil_expires_at)
         self.assertEqual(
@@ -173,7 +175,9 @@ class CashPencilBookingTests(APITestCase):
         )
 
         self.client.force_authenticate(user=self.dentist)
-        with patch("notifications.services._try_send_email"):
+        with patch("notifications.services._try_send_email"), patch(
+            "notifications.services._try_send_sms"
+        ) as confirm_sms:
             confirmed = self.client.post(
                 f"/api/appointments/staff/{appointment_id}/confirm-cash/"
             )
@@ -199,6 +203,12 @@ class CashPencilBookingTests(APITestCase):
                 appointment=appointment,
                 notification_type=Notification.Type.APPOINTMENT_CONFIRMED,
             ).exists()
+        )
+        from notifications.services import _appointment_confirmed_sms
+
+        confirm_sms.assert_called_once_with(
+            self.patient.phone,
+            _appointment_confirmed_sms(appointment),
         )
 
     def test_patient_can_cancel_inside_24_hours_without_late_fee(self):

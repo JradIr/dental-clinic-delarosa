@@ -57,6 +57,14 @@ def _sms_time(value):
     return str(value)
 
 
+def _appointment_confirmed_sms(appointment):
+    return (
+        f"Barnabas Dental: Your appointment on {_sms_date(appointment.appointment_date)} "
+        f"at {_sms_time(appointment.start_time)} is confirmed. "
+        "Please arrive 15 minutes early. Thank you."
+    )
+
+
 def _visit_when(appointment):
     return (
         f"{appointment.appointment_date} at "
@@ -193,14 +201,7 @@ def notify_appointment_confirmed(appointment):
     )
     subject, text_body = build_appointment_confirmed_email(appointment)
     _try_send_email(appointment.patient.email, subject, text_body)
-    _try_send_sms(
-        appointment.patient.phone,
-        (
-            f"Barnabas Dental: Your appointment on {_sms_date(appointment.appointment_date)} "
-            f"at {_sms_time(appointment.start_time)} is confirmed. "
-            "Please arrive 15 minutes early. Thank you."
-        ),
-    )
+    _try_send_sms(appointment.patient.phone, _appointment_confirmed_sms(appointment))
     patient_name = appointment.patient.full_name or appointment.patient.email
     _notify_users(
         _staff_recipients(appointment),
@@ -601,6 +602,7 @@ def notify_cash_confirmed(appointment):
         appointment=appointment,
     )
     _try_send_email(appointment.patient.email, "Barnabas Dental — cash confirmed", patient_message)
+    _try_send_sms(appointment.patient.phone, _appointment_confirmed_sms(appointment))
     _notify_users(
         _staff_recipients(appointment),
         notification_type=Notification.Type.CASH_CONFIRMED,
