@@ -392,7 +392,6 @@ class ReceptionistStaffManagementTestCase(APITestCase):
         )
         recep_role = Role.objects.get(slug=Role.RECEPTIONIST)
         UserRole.objects.create(user=cls.receptionist, role=recep_role)
-        cls._grant_receptionist_staff_permissions()
 
     @classmethod
     def _grant_receptionist_staff_permissions(cls):
@@ -404,8 +403,7 @@ class ReceptionistStaffManagementTestCase(APITestCase):
             "users.create",
             "users.update",
             "users.delete",
-            "dentists.view",
-            "dentists.manage",
+            "roles.view",
         ]:
             permission = ClinicPermission.objects.get(codename=codename)
             RolePermission.objects.get_or_create(role=role, permission=permission)
@@ -418,8 +416,12 @@ class ReceptionistStaffManagementTestCase(APITestCase):
         )
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {login.data['access']}")
 
-    def test_receptionist_can_create_dentist_and_receptionist(self):
+    def test_receptionist_cannot_create_or_list_staff_accounts(self):
         self._auth("recep-staff-mgmt@test.com")
+        listing = self.client.get("/api/users/users/")
+        self.assertEqual(listing.status_code, status.HTTP_403_FORBIDDEN)
+        roles = self.client.get("/api/users/roles/")
+        self.assertEqual(roles.status_code, status.HTTP_403_FORBIDDEN)
         for email, role_slug in [
             ("new-dentist-recep@test.com", "dentist"),
             ("new-recep-recep@test.com", "receptionist"),
@@ -436,7 +438,41 @@ class ReceptionistStaffManagementTestCase(APITestCase):
                 },
                 format="json",
             )
-            self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+            self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN, response.data)
+            self.assertFalse(User.objects.filter(email=email).exists())
+
+    def test_receptionist_cannot_create_staff_even_with_leftover_permissions(self):
+        from users.models import RolePermission
+
+        role = Role.objects.get(slug=Role.RECEPTIONIST)
+        self._grant_receptionist_staff_permissions()
+        try:
+            self._auth("recep-staff-mgmt@test.com")
+            response = self.client.post(
+                "/api/users/users/",
+                {
+                    "email": "leftover-dentist@test.com",
+                    "first_name": "Left",
+                    "last_name": "Over",
+                    "password": "TestPass123!",
+                    "password_confirm": "TestPass123!",
+                    "role_slug": "dentist",
+                },
+                format="json",
+            )
+            self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+            self.assertFalse(User.objects.filter(email="leftover-dentist@test.com").exists())
+        finally:
+            RolePermission.objects.filter(
+                role=role,
+                permission__codename__in=[
+                    "users.view",
+                    "users.create",
+                    "users.update",
+                    "users.delete",
+                    "roles.view",
+                ],
+            ).delete()
 
     def test_receptionist_cannot_create_admin(self):
         self._auth("recep-staff-mgmt@test.com")
@@ -452,10 +488,10 @@ class ReceptionistStaffManagementTestCase(APITestCase):
             },
             format="json",
         )
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn(response.status_code, (status.HTTP_400_BAD_REQUEST, status.HTTP_403_FORBIDDEN))
         self.assertFalse(User.objects.filter(email="recep-made-admin@test.com").exists())
 
-    def test_receptionist_can_deactivate_dentist(self):
+    def test_receptionist_cannot_deactivate_dentist(self):
         dentist = User.objects.create_user(
             email="dentist-to-remove@test.com",
             password="TestPass123!",
@@ -467,9 +503,9 @@ class ReceptionistStaffManagementTestCase(APITestCase):
 
         self._auth("recep-staff-mgmt@test.com")
         response = self.client.delete(f"/api/users/users/{dentist.id}/")
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         dentist.refresh_from_db()
-        self.assertFalse(dentist.is_active)
+        self.assertTrue(dentist.is_active)
 
     def test_receptionist_cannot_deactivate_admin(self):
         self._auth("recep-staff-mgmt@test.com")

@@ -63,11 +63,6 @@ ROLE_PERMISSIONS = {
         "dentists.view",
     ],
     "receptionist": [
-        "users.view",
-        "users.create",
-        "users.update",
-        "users.delete",
-        "roles.view",
         "patients.view",
         "patients.create",
         "patients.update",

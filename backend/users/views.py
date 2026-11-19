@@ -23,6 +23,7 @@ from .permissions import HasClinicPermission
 from .staff_management import (
     ADMIN_FORGOT_PASSWORD_ERROR,
     actor_is_admin,
+    assert_actor_can_manage_staff_accounts,
     assert_actor_can_manage_target,
     user_may_use_patient_forgot_password,
 )
@@ -697,6 +698,10 @@ class UserViewSet(viewsets.ModelViewSet):
 
     def _guard_staff_management(self, target):
         assert_actor_can_manage_target(self.request.user, target)
+
+    def perform_create(self, serializer):
+        assert_actor_can_manage_staff_accounts(self.request.user)
+        serializer.save()
 
     def perform_update(self, serializer):
         self._guard_staff_management(serializer.instance)

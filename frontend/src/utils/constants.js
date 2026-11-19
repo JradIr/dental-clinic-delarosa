@@ -70,15 +70,6 @@ export const RECEPTIONIST_NAV_ITEMS = [
   { path: '/reports', label: 'Reports', permission: 'reports.view', section: 'Reports' },
   { path: '/notifications', label: 'Notifications', permission: null, section: 'Clinic' },
   { path: '/dentists', label: 'Dentist Directory', permission: 'dentists.view', section: 'Clinic' },
-  { path: '/users', label: 'Manage Accounts', permission: 'users.view', section: 'Administration' },
-  {
-    path: '/users/create-staff',
-    label: 'Add Staff',
-    permission: 'users.create',
-    section: 'Administration',
-  },
-  { path: '/roles', label: 'Roles', permission: 'roles.view', section: 'Administration' },
-  { path: '/permissions', label: 'Permissions', permission: 'permissions.view', section: 'Administration' },
 ];
 
 /** @deprecated Use RECEPTIONIST_NAV_ITEMS */
