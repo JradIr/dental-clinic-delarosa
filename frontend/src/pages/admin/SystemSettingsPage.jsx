@@ -10,8 +10,6 @@ import PaymentSettingsPanel from '../../components/admin/PaymentSettingsPanel';
 import {
   useClinicSettings,
   useUpdateClinicSettings,
-  useEmailSettings,
-  useTestEmailSettings,
   useStaffProcedures,
   useCreateStaffProcedure,
   useDeleteStaffProcedure,
@@ -119,15 +117,12 @@ export default function SystemSettingsPage() {
   const [procFormTick, setProcFormTick] = useState(0);
   const procFormRef = useRef(null);
   const [pkgForm, setPkgForm] = useState(null);
-  const [emailForm, setEmailForm] = useState({ test_email: '' });
   const { can } = usePermission();
 
   const settings = useClinicSettings();
-  const emailSettings = useEmailSettings();
   const procedures = useStaffProcedures();
   const packages = useStaffProcedurePackages();
   const updateSettings = useUpdateClinicSettings();
-  const testEmailSettings = useTestEmailSettings();
   const createProc = useCreateStaffProcedure();
   const updateProc = useUpdateStaffProcedure();
   const deleteProc = useDeleteStaffProcedure();
@@ -165,18 +160,6 @@ export default function SystemSettingsPage() {
       await updateSettings.mutateAsync(payload);
       setMessage('Clinic settings saved.');
       setSettingsDraft({});
-    } catch (err) {
-      setError(parseApiError(err));
-    }
-  };
-
-  const handleTestEmail = async () => {
-    setError('');
-    try {
-      const res = await testEmailSettings.mutateAsync(
-        emailForm.test_email.trim() || emailSettings.data?.smtp_user
-      );
-      setMessage(res.data.detail || 'Test email sent.');
     } catch (err) {
       setError(parseApiError(err));
     }
@@ -353,24 +336,16 @@ export default function SystemSettingsPage() {
       <ErrorMessage message={error} />
 
       <div className="flex flex-wrap gap-2">
-        {['clinic', 'backups', 'payment', 'email', 'procedures', 'packages', 'sms'].map((t) => (
+        {['clinic', 'backups', 'payment', 'procedures', 'packages', 'sms'].map((t) => (
           <button
             key={t}
             type="button"
             className={`rounded-lg px-4 py-2 text-sm font-medium capitalize ${
               tab === t ? 'bg-clinic-500 text-white' : 'bg-white text-clinic-body'
             }`}
-            onClick={() => {
-              setTab(t);
-              if (t === 'email' && emailSettings.data && !emailForm.test_email) {
-                setEmailForm((f) => ({
-                  ...f,
-                  test_email: emailSettings.data.smtp_user || '',
-                }));
-              }
-            }}
+            onClick={() => setTab(t)}
           >
-            {t === 'email' ? 'Email (Gmail)' : t === 'sms' ? 'SMS' : t}
+            {t === 'sms' ? 'SMS' : t}
           </button>
         ))}
       </div>
@@ -468,56 +443,6 @@ export default function SystemSettingsPage() {
                   Save settings
                 </ButtonPending>
               </button>
-            )}
-          </div>
-        </QueryState>
-      )}
-
-      {tab === 'email' && (
-        <QueryState isLoading={emailSettings.isLoading} isError={emailSettings.isError} error={emailSettings.error}>
-          <div className="card space-y-4 max-w-lg">
-            <p className="text-sm text-clinic-body">
-              Email is configured via server environment variables (
-              <code className="text-xs">EMAIL_HOST_USER</code>,{' '}
-              <code className="text-xs">EMAIL_HOST_PASSWORD</code>). See{' '}
-              <code className="text-xs">DEPLOYMENT.md</code> on Render/Vercel.
-            </p>
-            {emailSettings.data?.smtp_ready ? (
-              <p className="text-sm font-medium text-emerald-700">
-                SMTP ready — sender: {emailSettings.data.smtp_user || 'configured'}
-              </p>
-            ) : (
-              <p className="text-sm font-medium text-amber-700">
-                {emailSettings.data?.setup_hint || 'SMTP is not configured yet.'}
-              </p>
-            )}
-            {canManage && (
-              <div className="space-y-3">
-                <label className="label">
-                  Send test email to
-                  <input
-                    type="email"
-                    className="input"
-                    placeholder={emailSettings.data?.smtp_user || 'recipient@example.com'}
-                    value={emailForm.test_email}
-                    onChange={(e) => setEmailForm((f) => ({ ...f, test_email: e.target.value }))}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="btn-outline btn-sm"
-                  onClick={handleTestEmail}
-                  disabled={testEmailSettings.isPending || !emailSettings.data?.smtp_ready}
-                >
-                  <ButtonPending
-                    pending={testEmailSettings.isPending}
-                    pendingLabel="Sending…"
-                    tone="outline"
-                  >
-                    Send test email
-                  </ButtonPending>
-                </button>
-              </div>
             )}
           </div>
         </QueryState>
