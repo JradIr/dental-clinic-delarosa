@@ -37,12 +37,15 @@ from .services import (
     check_patient_can_book_online,
     check_phone_has_unpaid_online_hold,
     clinic_unavailable_message,
+    count_active_waiting_for_slot,
     generate_time_slots,
     get_slots_meta,
     is_daily_capacity_full,
     ordinary_booking_window_message,
     resolve_booking_selection,
     user_must_stay_in_ordinary_booking_window,
+    WAITING_LIST_SAME_SLOT_CAP,
+    WAITING_LIST_SLOT_FULL_MESSAGE,
 )
 
 
@@ -679,6 +682,14 @@ class WaitingListSerializer(serializers.ModelSerializer):
                 "You already have an active waiting-list request. "
                 "Leave it before joining again."
             )
+
+        waiting_for_slot = count_active_waiting_for_slot(
+            preferred_date,
+            preferred_start,
+            exclude_pk=getattr(self.instance, "pk", None),
+        )
+        if waiting_for_slot >= WAITING_LIST_SAME_SLOT_CAP:
+            raise serializers.ValidationError(WAITING_LIST_SLOT_FULL_MESSAGE)
 
         wanted = _as_clock(preferred_start)
         requested_ids = {procedure.pk for procedure in attrs.get("procedures", [])}

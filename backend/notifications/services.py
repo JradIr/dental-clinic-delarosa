@@ -96,44 +96,34 @@ def _matching_waiting_list_entries(
 
     freed_ids = set(procedure_ids or [])
     freed_start = _as_clock(start_time)
+    if appointment_date is None or not freed_ids or freed_start is None:
+        return []
+
     exclude_id = getattr(exclude_patient, "pk", exclude_patient)
     entries = []
 
-    for entry in WaitingListEntry.objects.filter(is_active=True).prefetch_related(
-        "procedures"
-    ):
-        if entry.preferred_date and entry.preferred_date != appointment_date:
+    qs = WaitingListEntry.objects.filter(
+        is_active=True,
+        preferred_date=appointment_date,
+    ).prefetch_related("procedures")
+    if exclude_id is not None:
+        qs = qs.exclude(patient_id=exclude_id)
+
+    for entry in qs:
+        if _as_clock(entry.preferred_start_time) != freed_start:
             continue
-        preferred_start = _as_clock(entry.preferred_start_time)
-        if preferred_start is not None and freed_start is not None:
-            if preferred_start != freed_start:
-                continue
         entry_ids = set(entry.procedures.values_list("id", flat=True))
-        if (
-            exclude_id is not None
-            and entry.patient_id == exclude_id
-            and entry_ids.intersection(freed_ids)
-        ):
+        if not entry_ids.intersection(freed_ids):
             continue
         entries.append(entry)
 
-    return sorted(
-        entries,
-        key=lambda e: (
-            0
-            if freed_start is not None
-            and _as_clock(e.preferred_start_time) == freed_start
-            else 1,
-            0 if e.preferred_date == appointment_date else 1,
-            e.created_at,
-        ),
-    )
+    return sorted(entries, key=lambda e: e.created_at)
 
 
 def notify_waiting_list_for_freed_slot(
     appointment_date, procedure_ids=None, start_time=None, *, exclude_patient=None
 ):
-    """Recommend and notify the top-ranked waiting-list patient when a slot opens."""
+    """Recommend and notify the first matching waiting-list patient when a slot opens."""
     from appointments.models import WaitingListEntry
 
     matches = _matching_waiting_list_entries(
@@ -142,12 +132,36 @@ def notify_waiting_list_for_freed_slot(
         start_time=start_time,
         exclude_patient=exclude_patient,
     )
-    WaitingListEntry.objects.filter(is_active=True).update(suggested_for_date=None)
+    freed_start = _as_clock(start_time)
+    match_ids = {entry.pk for entry in matches}
 
-    if not matches:
+    if appointment_date is not None and freed_start is not None:
+        stale = WaitingListEntry.objects.filter(
+            is_active=True,
+            suggested_for_date=appointment_date,
+            preferred_date=appointment_date,
+        ).exclude(pk__in=match_ids)
+        stale_ids = [
+            entry.pk
+            for entry in stale
+            if _as_clock(entry.preferred_start_time) == freed_start
+        ]
+        if stale_ids:
+            WaitingListEntry.objects.filter(pk__in=stale_ids).update(
+                suggested_for_date=None
+            )
+
+    top_entry = next(
+        (
+            entry
+            for entry in matches
+            if entry.suggested_for_date != appointment_date
+        ),
+        None,
+    )
+    if top_entry is None:
         return
 
-    top_entry = matches[0]
     top_entry.suggested_for_date = appointment_date
     top_entry.save(update_fields=["suggested_for_date"])
     notify_waiting_list_slot(top_entry, appointment_date, start_time=start_time)

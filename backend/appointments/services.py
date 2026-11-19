@@ -21,10 +21,15 @@ from .clinic_config import (
     weekday_clinic_day,
 )
 from .durations import SLOT_GRID_MINUTES, scheduled_duration_minutes
-from .models import Appointment, Procedure
+from .models import Appointment, Procedure, WaitingListEntry
 
 SLOT_INTERVAL_MINUTES = SLOT_GRID_MINUTES
 COMPLETION_GRACE_MINUTES = 30
+WAITING_LIST_SAME_SLOT_CAP = 3
+WAITING_LIST_SLOT_FULL_MESSAGE = (
+    "This date and start time already have 3 patients waiting. "
+    "Choose another date or time."
+)
 
 ACTIVE_STATUSES = Appointment.ACTIVE_STATUSES
 CHAIR_BLOCKING_STATUSES = (
@@ -191,6 +196,23 @@ def _as_clock(value):
             except ValueError:
                 continue
     return value
+
+
+def count_active_waiting_for_slot(preferred_date, preferred_start, *, exclude_pk=None):
+    wanted = _as_clock(preferred_start)
+    if preferred_date is None or wanted is None:
+        return 0
+    qs = WaitingListEntry.objects.filter(
+        is_active=True,
+        preferred_date=preferred_date,
+    )
+    if exclude_pk is not None:
+        qs = qs.exclude(pk=exclude_pk)
+    return sum(
+        1
+        for start in qs.values_list("preferred_start_time", flat=True)
+        if _as_clock(start) == wanted
+    )
 
 
 def _times_overlap(start_a: time, end_a: time, start_b: time, end_b: time) -> bool:

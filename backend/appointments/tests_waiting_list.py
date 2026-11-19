@@ -8,9 +8,13 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from appointments.models import Appointment, Procedure, WaitingListEntry
-from appointments.services import release_expired_unpaid_holds
+from appointments.services import (
+    WAITING_LIST_SLOT_FULL_MESSAGE,
+    release_expired_unpaid_holds,
+)
 from billing.models import BillingRecord
 from notifications.models import Notification
+from notifications.services import notify_waiting_list_for_freed_slot
 from users.models import Role, User, UserRole
 
 
@@ -66,6 +70,17 @@ class WaitingListPreferredTimeTests(APITestCase):
         )
         self.client.force_authenticate(self.patient)
         self.preferred_date = _clinic_day()
+        self.user_role = Role.objects.get(slug=Role.USER)
+
+    def _patient(self, email):
+        user = User.objects.create_user(
+            email=email,
+            password="TestPass123!",
+            first_name="Wait",
+            last_name=email.split("@")[0],
+        )
+        UserRole.objects.create(user=user, role=self.user_role)
+        return user
 
     def _join(
         self,
@@ -149,6 +164,41 @@ class WaitingListPreferredTimeTests(APITestCase):
             WaitingListEntry.objects.filter(patient=self.patient, is_active=True).count(),
             1,
         )
+
+    def test_fourth_patient_at_same_date_and_time_is_refused(self):
+        waiters = [
+            self.patient,
+            self.other_patient,
+            self._patient("wait-third@test.com"),
+            self._patient("wait-fourth@test.com"),
+        ]
+        for index, user in enumerate(waiters[:3]):
+            joined = self._join(
+                preferred_start_time="09:00",
+                procedure_ids=[self.cleaning.id],
+                user=user,
+            )
+            self.assertEqual(joined.status_code, status.HTTP_201_CREATED, joined.data)
+        fourth = self._join(
+            preferred_start_time="09:00",
+            procedure_ids=[self.cleaning.id],
+            user=waiters[3],
+        )
+        self.assertEqual(fourth.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn(WAITING_LIST_SLOT_FULL_MESSAGE, str(fourth.data))
+        self.assertEqual(
+            WaitingListEntry.objects.filter(
+                preferred_date=self.preferred_date,
+                is_active=True,
+            ).count(),
+            3,
+        )
+        later = self._join(
+            preferred_start_time="10:00",
+            procedure_ids=[self.cleaning.id],
+            user=waiters[3],
+        )
+        self.assertEqual(later.status_code, status.HTTP_201_CREATED, later.data)
 
     def test_rejects_same_procedure_at_the_same_held_time(self):
         self._hold(
@@ -235,7 +285,7 @@ class WaitingListPreferredTimeTests(APITestCase):
             1,
         )
 
-    def test_notifies_different_procedure_request_when_held_visit_is_cancelled(self):
+    def test_does_not_offer_a_slot_for_a_different_procedure(self):
         hold = self._hold(
             self.patient,
             procedure=self.cleaning,
@@ -249,7 +299,9 @@ class WaitingListPreferredTimeTests(APITestCase):
         self.assertEqual(joined.status_code, status.HTTP_201_CREATED, joined.data)
 
         self.client.force_authenticate(self.patient)
-        with patch("notifications.services._try_send_email"):
+        with patch("notifications.services._try_send_email"), patch(
+            "notifications.services._try_send_sms"
+        ):
             response = self.client.post(
                 f"/api/appointments/{hold.id}/cancel/",
                 {"cancellation_reason": "schedule_conflict"},
@@ -258,6 +310,54 @@ class WaitingListPreferredTimeTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         hold.refresh_from_db()
         self.assertEqual(hold.status, Appointment.Status.CANCELLED)
+        self.assertFalse(
+            Notification.objects.filter(
+                notification_type=Notification.Type.WAITING_LIST_SLOT,
+            ).exists()
+        )
+        entry = WaitingListEntry.objects.get(patient=self.patient, is_active=True)
+        self.assertIsNone(entry.suggested_for_date)
+
+    def test_recommends_only_the_first_same_slot_and_procedure_patient(self):
+        first = WaitingListEntry.objects.create(
+            patient=self.patient,
+            preferred_date=self.preferred_date,
+            preferred_start_time=time(9, 0),
+            is_active=True,
+        )
+        first.procedures.add(self.cleaning)
+        second = WaitingListEntry.objects.create(
+            patient=self.other_patient,
+            preferred_date=self.preferred_date,
+            preferred_start_time=time(9, 0),
+            is_active=True,
+        )
+        second.procedures.add(self.cleaning)
+        other_day = _clinic_day(days_ahead=8)
+        other_day_entry = WaitingListEntry.objects.create(
+            patient=self._patient("wait-other-day@test.com"),
+            preferred_date=other_day,
+            preferred_start_time=time(9, 0),
+            suggested_for_date=other_day,
+            is_active=True,
+        )
+        other_day_entry.procedures.add(self.cleaning)
+
+        with patch("notifications.services._try_send_email") as send_email, patch(
+            "notifications.services._try_send_sms"
+        ) as send_sms:
+            notify_waiting_list_for_freed_slot(
+                self.preferred_date,
+                [self.cleaning.id],
+                start_time=time(9, 0),
+            )
+
+        first.refresh_from_db()
+        second.refresh_from_db()
+        other_day_entry.refresh_from_db()
+        self.assertEqual(first.suggested_for_date, self.preferred_date)
+        self.assertIsNone(second.suggested_for_date)
+        self.assertEqual(other_day_entry.suggested_for_date, other_day)
         self.assertEqual(
             Notification.objects.filter(
                 user=self.patient,
@@ -266,13 +366,38 @@ class WaitingListPreferredTimeTests(APITestCase):
             1,
         )
         self.assertFalse(
-            Appointment.objects.filter(
-                patient=self.patient,
-                procedures=self.braces,
-                status__in=Appointment.ACTIVE_STATUSES,
+            Notification.objects.filter(
+                user=self.other_patient,
+                notification_type=Notification.Type.WAITING_LIST_SLOT,
             ).exists()
         )
+        send_email.assert_called_once()
+        self.assertEqual(send_email.call_args.args[0], self.patient.email)
+        send_sms.assert_called_once()
+        self.assertEqual(send_sms.call_args.args[0], self.patient.phone)
+
+        with patch("notifications.services._try_send_email") as send_email_again, patch(
+            "notifications.services._try_send_sms"
+        ) as send_sms_again:
+            notify_waiting_list_for_freed_slot(
+                self.preferred_date,
+                [self.cleaning.id],
+                start_time=time(9, 0),
+            )
+
+        first.refresh_from_db()
+        second.refresh_from_db()
+        other_day_entry.refresh_from_db()
+        self.assertEqual(first.suggested_for_date, self.preferred_date)
+        self.assertEqual(second.suggested_for_date, self.preferred_date)
+        self.assertEqual(other_day_entry.suggested_for_date, other_day)
+        send_email_again.assert_called_once()
+        self.assertEqual(send_email_again.call_args.args[0], self.other_patient.email)
+        send_sms_again.assert_called_once()
         self.assertEqual(
-            Appointment.objects.filter(patient=self.patient).count(),
+            Notification.objects.filter(
+                user=self.other_patient,
+                notification_type=Notification.Type.WAITING_LIST_SLOT,
+            ).count(),
             1,
         )
