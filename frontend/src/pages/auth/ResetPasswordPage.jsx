@@ -1,8 +1,30 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import ErrorMessage from '../../components/common/ErrorMessage';
+import PasswordInput from '../../components/common/PasswordInput';
 import { authService } from '../../services';
 import { APP_NAME } from '../../utils/constants';
+import { parseApiError } from '../../utils/formatters';
+
+function parseResetPasswordError(error) {
+  const data = error?.response?.data;
+  const chunks = [];
+  const take = (value) => {
+    if (value == null) return;
+    if (Array.isArray(value)) {
+      value.forEach(take);
+      return;
+    }
+    if (typeof value === 'object') {
+      Object.values(value).forEach(take);
+      return;
+    }
+    const text = String(value).trim();
+    if (text) chunks.push(text);
+  };
+  take(data);
+  return chunks.join(' ') || parseApiError(error) || 'Password reset failed.';
+}
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -31,9 +53,10 @@ export default function ResetPasswordPage() {
     try {
       const res = await authService.resetPassword({ uid, token, ...form });
       setMessage(res.data.detail);
-      setTimeout(() => navigate('/'), 2000);
+      const next = res.data.login_path === '/admin' ? '/admin' : '/';
+      setTimeout(() => navigate(next), 2000);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Password reset failed.');
+      setError(parseResetPasswordError(err));
     } finally {
       setLoading(false);
     }
@@ -49,11 +72,23 @@ export default function ResetPasswordPage() {
           {message && <div className="alert-success">{message}</div>}
           <label className="label">
             New password
-            <input className="input" name="new_password" type="password" value={form.new_password} onChange={handleChange} required />
+            <PasswordInput
+              name="new_password"
+              autoComplete="new-password"
+              value={form.new_password}
+              onChange={handleChange}
+              required
+            />
           </label>
           <label className="label">
             Confirm new password
-            <input className="input" name="new_password_confirm" type="password" value={form.new_password_confirm} onChange={handleChange} required />
+            <PasswordInput
+              name="new_password_confirm"
+              autoComplete="new-password"
+              value={form.new_password_confirm}
+              onChange={handleChange}
+              required
+            />
           </label>
           <button type="submit" className="btn-primary w-full" disabled={loading}>
             {loading ? 'Resetting...' : 'Reset password'}

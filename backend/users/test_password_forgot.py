@@ -1,6 +1,9 @@
 from unittest.mock import patch
 
+from django.contrib.auth.tokens import default_token_generator
 from django.test import override_settings
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -131,3 +134,39 @@ class ForgotPasswordAudienceTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         send_mail.assert_called_once()
         self.assertEqual(send_mail.call_args.kwargs["recipient"], self.dentist.email)
+
+    def _reset(self, user, password, confirm=None):
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = default_token_generator.make_token(user)
+        return self.client.post(
+            "/api/users/password/reset/",
+            {
+                "uid": uid,
+                "token": token,
+                "new_password": password,
+                "new_password_confirm": confirm if confirm is not None else password,
+            },
+            format="json",
+        )
+
+    def test_reset_returns_admin_login_path_for_administrators(self):
+        response = self._reset(self.admin, "NewPass456!")
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(response.data["login_path"], "/admin")
+
+        patient = self._reset(self.patient, "NewPass456!")
+        self.assertEqual(patient.status_code, status.HTTP_200_OK, patient.data)
+        self.assertEqual(patient.data["login_path"], "/")
+
+    def test_reset_returns_mismatch_and_rule_errors(self):
+        mismatch = self._reset(self.patient, "NewPass456!", "OtherPass456!")
+        self.assertEqual(mismatch.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("Passwords do not match", str(mismatch.data))
+
+        weak = self._reset(self.admin, "short")
+        self.assertEqual(weak.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(
+            "password" in str(weak.data).lower()
+            or "capital" in str(weak.data).lower()
+            or "symbol" in str(weak.data).lower()
+        )

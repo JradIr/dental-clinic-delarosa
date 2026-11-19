@@ -470,7 +470,12 @@ class ResetPasswordView(APIView):
         user.save(update_fields=["password"])
         blacklist_user_tokens(user)
 
-        return Response({"detail": "Password reset successful. You can now log in."})
+        return Response(
+            {
+                "detail": "Password reset successful. You can now log in.",
+                "login_path": "/admin" if actor_is_admin(user) else "/",
+            }
+        )
 
 
 class VerifyEmailView(APIView):
