@@ -19,7 +19,7 @@ export default function AdminForgotPasswordPage() {
     setMessage('');
     setLoading(true);
     try {
-      const res = await authService.forgotPassword(email);
+      const res = await authService.forgotAdminPassword(email);
       setMessage(
         res.data.detail
           || 'If an account exists with that email, a confirmation message has been sent. Open Gmail and check your inbox and spam folder.'

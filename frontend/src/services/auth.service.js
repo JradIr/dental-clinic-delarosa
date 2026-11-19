@@ -33,6 +33,9 @@ export const authService = {
 
   forgotPassword: (email) => httpClient.post('/users/password/forgot/', { email }),
 
+  forgotAdminPassword: (email) =>
+    httpClient.post('/users/password/forgot-admin/', { email }),
+
   resetPassword: (data) => httpClient.post('/users/password/reset/', data),
 
   verifyEmail: (data) => httpClient.post('/users/verify-email/', data),

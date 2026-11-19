@@ -5,10 +5,21 @@ from .models import Role
 MANAGED_STAFF_ROLE_SLUGS = {Role.DENTIST, Role.RECEPTIONIST}
 
 
+ADMIN_FORGOT_PASSWORD_ERROR = (
+    "Enter the administrator email. This page does not reset patient, dentist, or receptionist accounts."
+)
+
+
 def actor_is_admin(user):
     if user.is_superuser:
         return True
     return user.user_roles.filter(role__slug=Role.ADMIN).exists()
+
+
+def user_may_use_patient_forgot_password(user):
+    if actor_is_admin(user) or user.is_clinic_staff:
+        return False
+    return user.is_patient_user
 
 
 def target_is_managed_staff(user):

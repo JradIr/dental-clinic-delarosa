@@ -20,7 +20,12 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from .models import ClinicPermission, Role, RolePermission, User, UserRole
 from .permission_data import ROLE_PERMISSIONS
 from .permissions import HasClinicPermission
-from .staff_management import assert_actor_can_manage_target
+from .staff_management import (
+    ADMIN_FORGOT_PASSWORD_ERROR,
+    actor_is_admin,
+    assert_actor_can_manage_target,
+    user_may_use_patient_forgot_password,
+)
 from .serializers import (
     ChangePasswordSerializer,
     ClinicPermissionSerializer,
@@ -335,6 +340,64 @@ class CurrentUserAvatarView(APIView):
         )
 
 
+FORGOT_PASSWORD_ACCEPTED = {
+    "detail": (
+        "If an account exists with that email, a confirmation message has been sent to your inbox. "
+        "Open Gmail and click the link only if you requested a password reset."
+    ),
+}
+
+
+def _send_public_password_reset(user):
+    if not can_deliver_email():
+        detail = (
+            smtp_setup_hint()
+            if settings.DEBUG
+            else (
+                "Unable to send confirmation email right now. "
+                "Please contact the clinic administrator."
+            )
+        )
+        return Response(
+            {"detail": detail, "code": "smtp_not_configured"},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:5173")
+    reset_link = f"{frontend_url}/reset-password?uid={uid}&token={token}"
+
+    subject, text_body, html_body = build_password_reset_email(
+        recipient_email=user.email,
+        recipient_name=user.full_name or user.get_full_name() or user.first_name,
+        reset_link=reset_link,
+    )
+
+    sent, error = send_password_reset_email(
+        subject=subject,
+        text_body=text_body,
+        html_body=html_body,
+        recipient=user.email,
+    )
+
+    if not sent:
+        detail = (
+            f"Unable to send confirmation email: {error}"
+            if settings.DEBUG and error
+            else (
+                "Unable to send confirmation email right now. "
+                "Please try again later or contact the clinic."
+            )
+        )
+        return Response(
+            {"detail": detail, "code": "smtp_send_failed"},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
+    return Response(FORGOT_PASSWORD_ACCEPTED)
+
+
 class ForgotPasswordView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [AuthAnonRateThrottle]
@@ -344,65 +407,39 @@ class ForgotPasswordView(APIView):
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data["email"]
 
-        response_data = {
-            "detail": (
-                "If an account exists with that email, a confirmation message has been sent to your inbox. "
-                "Open Gmail and click the link only if you requested a password reset."
-            ),
-        }
+        try:
+            user = User.objects.get(email=email, deleted_at__isnull=True, is_active=True)
+        except User.DoesNotExist:
+            return Response(FORGOT_PASSWORD_ACCEPTED)
+
+        if not user_may_use_patient_forgot_password(user):
+            return Response(FORGOT_PASSWORD_ACCEPTED)
+
+        return _send_public_password_reset(user)
+
+
+class AdminForgotPasswordView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = [AuthAnonRateThrottle]
+
+    def post(self, request):
+        serializer = ForgotPasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"]
+        denied = Response(
+            {"detail": ADMIN_FORGOT_PASSWORD_ERROR},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
 
         try:
             user = User.objects.get(email=email, deleted_at__isnull=True, is_active=True)
         except User.DoesNotExist:
-            return Response(response_data)
+            return denied
 
-        if not can_deliver_email():
-            detail = (
-                smtp_setup_hint()
-                if settings.DEBUG
-                else (
-                    "Unable to send confirmation email right now. "
-                    "Please contact the clinic administrator."
-                )
-            )
-            return Response(
-                {"detail": detail, "code": "smtp_not_configured"},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
+        if not actor_is_admin(user):
+            return denied
 
-        uid = urlsafe_base64_encode(force_bytes(user.pk))
-        token = default_token_generator.make_token(user)
-        frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:5173")
-        reset_link = f"{frontend_url}/reset-password?uid={uid}&token={token}"
-
-        subject, text_body, html_body = build_password_reset_email(
-            recipient_email=user.email,
-            recipient_name=user.full_name or user.get_full_name() or user.first_name,
-            reset_link=reset_link,
-        )
-
-        sent, error = send_password_reset_email(
-            subject=subject,
-            text_body=text_body,
-            html_body=html_body,
-            recipient=user.email,
-        )
-
-        if not sent:
-            detail = (
-                f"Unable to send confirmation email: {error}"
-                if settings.DEBUG and error
-                else (
-                    "Unable to send confirmation email right now. "
-                    "Please try again later or contact the clinic."
-                )
-            )
-            return Response(
-                {"detail": detail, "code": "smtp_send_failed"},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
-
-        return Response(response_data)
+        return _send_public_password_reset(user)
 
 
 class ResetPasswordView(APIView):
