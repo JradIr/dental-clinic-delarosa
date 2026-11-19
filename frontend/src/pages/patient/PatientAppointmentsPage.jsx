@@ -291,7 +291,9 @@ export default function PatientAppointmentsPage() {
         </div>
       </section>
 
-      {tab === 'active' ? <BracesSchedulePanel plans={bracesPlans.data} /> : null}
+      {tab === 'active' ? (
+        <BracesSchedulePanel plans={bracesPlans.data} interactive />
+      ) : null}
 
       <GcashPayModal
         open={Boolean(payRecord)}

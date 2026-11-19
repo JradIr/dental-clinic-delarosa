@@ -20,9 +20,15 @@ from .braces_schedule import (
     braces_booking_total,
     braces_procedure_in,
 )
-from .models import Appointment, BracesPlanVisit, Procedure, ProcedurePackage, WaitingListEntry
+from .models import (
+    Appointment,
+    AppointmentChangeRequest,
+    BracesPlanVisit,
+    Procedure,
+    ProcedurePackage,
+    WaitingListEntry,
+)
 from .durations import scheduled_duration_minutes
-from .models import Appointment, Procedure, ProcedurePackage, WaitingListEntry
 from .services import (
     SlotUnavailableError,
     _as_clock,
@@ -121,6 +127,30 @@ def _validate_dentist_user(user_id):
     return user
 
 
+class AppointmentChangeRequestSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AppointmentChangeRequest
+        fields = [
+            "id",
+            "request_type",
+            "reason",
+            "requested_date",
+            "requested_start_time",
+            "status",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+
+class AppointmentChangeRequestCreateSerializer(serializers.Serializer):
+    request_type = serializers.ChoiceField(
+        choices=AppointmentChangeRequest.RequestType.choices
+    )
+    reason = serializers.CharField(max_length=500)
+    requested_date = serializers.DateField(required=False, allow_null=True)
+    requested_start_time = serializers.TimeField(required=False, allow_null=True)
+
+
 class BracesScheduleSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     orthodontics_price = serializers.DecimalField(max_digits=10, decimal_places=2)
@@ -133,14 +163,26 @@ class BracesScheduleSerializer(serializers.Serializer):
         for visit in plan.visits.all():
             if visit.status != BracesPlanVisit.Status.BOOKED or not visit.visit_date:
                 continue
+            appointment = visit.appointment
+            if appointment is not None and appointment.status not in Appointment.ACTIVE_STATUSES:
+                continue
             start = None
-            if visit.appointment_id and visit.appointment.start_time:
-                start = visit.appointment.start_time.strftime("%H:%M")
+            duration = None
+            pending = None
+            if appointment is not None:
+                if appointment.start_time:
+                    start = appointment.start_time.strftime("%H:%M")
+                duration = appointment.total_duration_minutes
+                pending_obj = appointment.get_pending_change_request()
+                if pending_obj is not None:
+                    pending = AppointmentChangeRequestSerializer(pending_obj).data
             rows.append(
                 {
                     "date": visit.visit_date.isoformat(),
                     "appointment_id": visit.appointment_id,
                     "start_time": start,
+                    "total_duration_minutes": duration,
+                    "pending_change_request": pending,
                 }
             )
         return rows
@@ -173,6 +215,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
     cancellation_reason_label = serializers.SerializerMethodField()
     braces_schedule = serializers.SerializerMethodField()
     cash_awaiting_confirmation = serializers.SerializerMethodField()
+    pending_change_request = serializers.SerializerMethodField()
 
     class Meta:
         model = Appointment
@@ -199,6 +242,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "series_role",
             "braces_schedule",
             "cash_awaiting_confirmation",
+            "pending_change_request",
             "created_at",
         ]
         read_only_fields = [
@@ -213,6 +257,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "cancellation_details",
             "series_role",
             "braces_schedule",
+            "pending_change_request",
             "created_at",
         ]
 
@@ -226,6 +271,12 @@ class AppointmentSerializer(serializers.ModelSerializer):
         if plan is None:
             return None
         return BracesScheduleSerializer(plan).data
+    def get_pending_change_request(self, obj):
+        pending = obj.get_pending_change_request()
+        if pending is None:
+            return None
+        return AppointmentChangeRequestSerializer(pending).data
+
     def get_cash_awaiting_confirmation(self, obj):
         billing = getattr(obj, "billing", None)
         if billing is None:
@@ -558,6 +609,9 @@ class AppointmentRescheduleSerializer(serializers.Serializer):
                 "end_time",
                 "updated_at",
             ]
+        )
+        BracesPlanVisit.objects.filter(appointment=appointment).update(
+            visit_date=appt_date
         )
         return appointment
 

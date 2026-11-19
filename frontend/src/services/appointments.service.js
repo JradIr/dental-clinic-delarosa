@@ -37,6 +37,9 @@ export const appointmentsService = {
 
   reschedule: (id, data) => httpClient.post(`/appointments/${id}/reschedule/`, data),
 
+  createChangeRequest: (id, data) =>
+    httpClient.post(`/appointments/${id}/change-request/`, data),
+
   getWaitingList: () => httpClient.get('/appointments/waiting-list/'),
 
   joinWaitingList: (data) => httpClient.post('/appointments/waiting-list/', data),

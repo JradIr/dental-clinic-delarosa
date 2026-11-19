@@ -193,6 +193,17 @@ class Appointment(models.Model):
 
         return cancel_unpaid_hold_if_due(self)
 
+    def get_pending_change_request(self):
+        cached = getattr(self, "_prefetched_objects_cache", {}).get("change_requests")
+        if cached is not None:
+            for request in cached:
+                if request.status == AppointmentChangeRequest.Status.PENDING:
+                    return request
+            return None
+        return self.change_requests.filter(
+            status=AppointmentChangeRequest.Status.PENDING
+        ).first()
+
     def get_cancellation_summary(self):
         if not self.cancellation_reason:
             return ""
@@ -261,6 +272,60 @@ class BracesPlanVisit(models.Model):
                 name="braces_plan_visit_month",
             )
         ]
+
+
+class AppointmentChangeRequest(models.Model):
+    class RequestType(models.TextChoices):
+        CANCEL = "cancel", "Cancel"
+        RESCHEDULE = "reschedule", "Reschedule"
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        CONFIRMED = "confirmed", "Confirmed"
+        DECLINED = "declined", "Declined"
+
+    appointment = models.ForeignKey(
+        Appointment,
+        on_delete=models.CASCADE,
+        related_name="change_requests",
+    )
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="appointment_change_requests",
+    )
+    request_type = models.CharField(max_length=20, choices=RequestType.choices)
+    reason = models.TextField()
+    requested_date = models.DateField(null=True, blank=True)
+    requested_start_time = models.TimeField(null=True, blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_appointment_change_requests",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "appointment_change_requests"
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["appointment"],
+                condition=models.Q(status="pending"),
+                name="one_open_change_request_per_appointment",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.request_type} {self.appointment_id} ({self.status})"
 
 
 class ClinicClosure(models.Model):

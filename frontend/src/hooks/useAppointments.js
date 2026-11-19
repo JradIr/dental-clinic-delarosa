@@ -136,6 +136,19 @@ export function useRescheduleAppointment() {
   });
 }
 
+export function useCreateAppointmentChangeRequest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }) => appointmentsService.createChangeRequest(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['braces-plans'] });
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      queryClient.invalidateQueries({ queryKey: ['staff-appointments'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.notifications });
+    },
+  });
+}
+
 export function useJoinWaitingList() {
   const queryClient = useQueryClient();
   return useMutation({

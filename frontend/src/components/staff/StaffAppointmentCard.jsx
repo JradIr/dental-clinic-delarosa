@@ -10,6 +10,7 @@ import {
   canShowVisitOutcomes,
 } from '../../utils/staffAppointments';
 import CancellationReasonDisplay from '../appointments/CancellationReasonDisplay';
+import StaffChangeRequestPanel from '../appointments/StaffChangeRequestPanel';
 
 export default function StaffAppointmentCard({
   appointment,
@@ -27,6 +28,9 @@ export default function StaffAppointmentCard({
   cancelling,
   completing,
   allowComplete = false,
+  onConfirmChangeRequest,
+  onDeclineChangeRequest,
+  changeRequestBusy = false,
 }) {
   const canAct = canActOnAppointment(appointment);
   const showReschedule = canRescheduleAppointment(appointment);
@@ -64,6 +68,17 @@ export default function StaffAppointmentCard({
       <p className="mt-1 text-sm font-medium text-clinic-heading">{formatPrice(appointment.total_amount)}</p>
 
       <CancellationReasonDisplay appointment={appointment} className="mt-3" />
+
+      {appointment.pending_change_request ? (
+        <div className="mt-3">
+          <StaffChangeRequestPanel
+            request={appointment.pending_change_request}
+            busy={changeRequestBusy}
+            onConfirm={() => onConfirmChangeRequest?.(appointment.id)}
+            onDecline={() => onDeclineChangeRequest?.(appointment.id)}
+          />
+        </div>
+      ) : null}
 
       {canAct && (
         <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">

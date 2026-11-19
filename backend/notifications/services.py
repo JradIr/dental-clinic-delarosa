@@ -683,6 +683,73 @@ def notify_payment_rejected(submission, reason="", *, appointment_cancelled=Fals
     )
 
 
+def notify_appointment_change_requested(change_request):
+    appointment = change_request.appointment
+    patient_name = appointment.patient.full_name or appointment.patient.email
+    when = _visit_when(appointment)
+    kind = "cancel" if change_request.request_type == "cancel" else "reschedule"
+    extra = ""
+    if change_request.request_type == "reschedule" and change_request.requested_date:
+        extra = (
+            f" Requested slot: {change_request.requested_date} at "
+            f"{change_request.requested_start_time.strftime('%I:%M %p')}."
+        )
+    staff_message = (
+        f"{patient_name} asked to {kind} the braces visit on {when}. "
+        f"Reason: {change_request.reason}.{extra} "
+        "The original visit is still booked."
+    )
+    _notify_users(
+        _staff_recipients(appointment),
+        notification_type=Notification.Type.APPOINTMENT_CHANGE_REQUESTED,
+        title="Braces visit request",
+        message=staff_message,
+        appointment=appointment,
+    )
+
+
+def notify_appointment_change_declined(change_request):
+    appointment = change_request.appointment
+    when = _visit_when(appointment)
+    kind = "cancellation" if change_request.request_type == "cancel" else "reschedule"
+    message = (
+        f"The clinic did not approve your {kind} request for {when}. "
+        "Your braces visit stays on the original date and time."
+    )
+    create_notification(
+        user=appointment.patient,
+        notification_type=Notification.Type.APPOINTMENT_CHANGE_DECLINED,
+        title="Braces visit request declined",
+        message=message,
+        appointment=appointment,
+    )
+    _try_send_email(
+        appointment.patient.email,
+        "Barnabas Dental — visit request declined",
+        message,
+    )
+
+
+def notify_appointment_change_rescheduled(appointment, previous_when):
+    when = _visit_when(appointment)
+    message = (
+        f"Your braces visit was moved from {previous_when} to {when}. "
+        "Other months in your plan are unchanged."
+    )
+    create_notification(
+        user=appointment.patient,
+        notification_type=Notification.Type.APPOINTMENT_CONFIRMED,
+        title="Braces visit rescheduled",
+        message=message,
+        appointment=appointment,
+    )
+    _try_send_email(
+        appointment.patient.email,
+        "Barnabas Dental — braces visit rescheduled",
+        message,
+    )
+
+
 def reminder_already_sent(appointment, notification_type):
     return Notification.objects.filter(
         appointment=appointment,

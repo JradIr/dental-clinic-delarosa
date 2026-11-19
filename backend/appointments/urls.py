@@ -2,6 +2,7 @@ from django.urls import path
 
 from .views import (
     AppointmentCancelView,
+    AppointmentChangeRequestView,
     AppointmentDetailView,
     BracesPlanListView,
     AppointmentListCreateView,
@@ -17,6 +18,8 @@ from .views import (
 )
 from .views_staff import (
     StaffAppointmentCancelView,
+    StaffAppointmentChangeRequestConfirmView,
+    StaffAppointmentChangeRequestDeclineView,
     StaffAppointmentDetailView,
     StaffBracesPlanListView,
     StaffConfirmCashView,
@@ -59,6 +62,16 @@ urlpatterns = [
     path("staff/<int:pk>/", StaffAppointmentDetailView.as_view(), name="staff-detail"),
     path("staff/<int:pk>/cancel/", StaffAppointmentCancelView.as_view(), name="staff-cancel"),
     path(
+        "staff/<int:pk>/change-request/confirm/",
+        StaffAppointmentChangeRequestConfirmView.as_view(),
+        name="staff-change-request-confirm",
+    ),
+    path(
+        "staff/<int:pk>/change-request/decline/",
+        StaffAppointmentChangeRequestDeclineView.as_view(),
+        name="staff-change-request-decline",
+    ),
+    path(
         "staff/<int:pk>/confirm-cash/",
         StaffConfirmCashView.as_view(),
         name="staff-confirm-cash",
@@ -85,6 +98,11 @@ urlpatterns = [
     path("<int:pk>/", AppointmentDetailView.as_view(), name="detail"),
     path("<int:pk>/cancel/", AppointmentCancelView.as_view(), name="cancel"),
     path("<int:pk>/reschedule/", AppointmentRescheduleView.as_view(), name="reschedule"),
+    path(
+        "<int:pk>/change-request/",
+        AppointmentChangeRequestView.as_view(),
+        name="change-request",
+    ),
     path("waiting-list/", WaitingListView.as_view(), name="waiting-list"),
     path("waiting-list/<int:pk>/leave/", WaitingListLeaveView.as_view(), name="waiting-list-leave"),
 ]

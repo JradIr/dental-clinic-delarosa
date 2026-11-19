@@ -18,6 +18,12 @@ export const staffAppointmentsService = {
 
   reschedule: (id, data) => httpClient.post(`/appointments/staff/${id}/reschedule/`, data),
 
+  confirmChangeRequest: (id) =>
+    httpClient.post(`/appointments/staff/${id}/change-request/confirm/`),
+
+  declineChangeRequest: (id) =>
+    httpClient.post(`/appointments/staff/${id}/change-request/decline/`),
+
   getSchedule: (date) =>
     httpClient.get('/appointments/staff/schedule/', { params: { date } }),
 

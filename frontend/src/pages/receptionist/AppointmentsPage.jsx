@@ -12,7 +12,9 @@ import Pagination from '../../components/common/Pagination';
 import {
   useStaffAppointments,
   useCancelStaffAppointment,
+  useConfirmAppointmentChangeRequest,
   useConfirmCashAppointment,
+  useDeclineAppointmentChangeRequest,
   useUpdateStaffAppointment,
 } from '../../hooks/useStaffAppointments';
 import { useClinicInfo } from '../../hooks/useAppointments';
@@ -32,6 +34,7 @@ import {
 } from '../../utils/staffAppointments';
 import VisitOutcomeButtons from '../../components/staff/VisitOutcomeButtons';
 import CancelAppointmentModal from '../../components/patient/CancelAppointmentModal';
+import StaffChangeRequestPanel from '../../components/appointments/StaffChangeRequestPanel';
 
 export default function AppointmentsPage() {
   const location = useLocation();
@@ -67,6 +70,9 @@ export default function AppointmentsPage() {
   const cancelMutation = useCancelStaffAppointment();
   const confirmCashMutation = useConfirmCashAppointment();
   const updateMutation = useUpdateStaffAppointment();
+  const confirmChangeRequest = useConfirmAppointmentChangeRequest();
+  const declineChangeRequest = useDeclineAppointmentChangeRequest();
+  const changeRequestBusy = confirmChangeRequest.isPending || declineChangeRequest.isPending;
   const rescheduleAppt = rows.find((row) => row.id === rescheduleId);
 
   useScrollToAppointment({
@@ -111,6 +117,26 @@ export default function AppointmentsPage() {
       setMessage('Appointment cancelled successfully.');
     } catch (err) {
       setCancelError(parseApiError(err));
+    }
+  };
+
+  const handleConfirmChangeRequest = async (id) => {
+    setError('');
+    try {
+      await confirmChangeRequest.mutateAsync(id);
+      setMessage('The visit request was confirmed.');
+    } catch (err) {
+      setError(parseApiError(err));
+    }
+  };
+
+  const handleDeclineChangeRequest = async (id) => {
+    setError('');
+    try {
+      await declineChangeRequest.mutateAsync(id);
+      setMessage('The visit request was declined. The original visit is unchanged.');
+    } catch (err) {
+      setError(parseApiError(err));
     }
   };
 
@@ -249,13 +275,24 @@ export default function AppointmentsPage() {
       key: 'actions',
       label: 'Actions',
       render: (row) => {
-        if (!canActOnAppointment(row)) return '—';
+        const requestPanel = row.pending_change_request ? (
+          <StaffChangeRequestPanel
+            compact
+            request={row.pending_change_request}
+            busy={changeRequestBusy}
+            onConfirm={() => handleConfirmChangeRequest(row.id)}
+            onDecline={() => handleDeclineChangeRequest(row.id)}
+          />
+        ) : null;
+        if (!canActOnAppointment(row)) return requestPanel || '—';
 
         const showClinicalOutcomes = mayCompleteVisit && canShowVisitOutcomes(row);
         const showReceptionistNoShow = !mayCompleteVisit && Boolean(row.can_mark_no_show);
         const lockedUntilStart = showClinicalOutcomes && !row.can_complete;
 
         return (
+          <div className="flex flex-col items-stretch gap-2">
+            {requestPanel}
           <div className="flex flex-wrap items-end gap-2">
             {showClinicalOutcomes || showReceptionistNoShow ? (
               <div className="min-w-[12rem]">
@@ -318,6 +355,7 @@ export default function AppointmentsPage() {
             >
               Cancel
             </button>
+          </div>
           </div>
         );
       },
@@ -413,6 +451,9 @@ export default function AppointmentsPage() {
               cancelling={cancelMutation.isPending}
               completing={updateMutation.isPending}
               allowComplete={mayCompleteVisit}
+              onConfirmChangeRequest={handleConfirmChangeRequest}
+              onDeclineChangeRequest={handleDeclineChangeRequest}
+              changeRequestBusy={changeRequestBusy}
             />
           )}
         />

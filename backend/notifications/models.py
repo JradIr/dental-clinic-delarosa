@@ -16,6 +16,14 @@ class Notification(models.Model):
         GCASH_BOOKING = "gcash_booking", "GCash booking created"
         CASH_CONFIRMED = "cash_confirmed", "Cash confirmed"
         CANCELLATION_REJECTED = "cancellation_rejected", "Cancellation rejected"
+        APPOINTMENT_CHANGE_REQUESTED = (
+            "appointment_change_requested",
+            "Appointment change requested",
+        )
+        APPOINTMENT_CHANGE_DECLINED = (
+            "appointment_change_declined",
+            "Appointment change declined",
+        )
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,

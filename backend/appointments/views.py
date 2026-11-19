@@ -19,9 +19,16 @@ from users.permissions import IsPatientUser, IsPatientUserOrClinicStaff
 
 from .braces_schedule import SERIES_MONTHLY, braces_plan_queryset
 from .clinic_config import get_clinic_info
+from .change_requests import (
+    BRACES_REQUEST_ONLY_MESSAGE,
+    create_patient_change_request,
+    is_confirmed_braces_visit,
+)
 from .models import Appointment, ClinicClosure, Procedure, ProcedurePackage, WaitingListEntry
 from .serializers import (
     AppointmentCancelSerializer,
+    AppointmentChangeRequestCreateSerializer,
+    AppointmentChangeRequestSerializer,
     AppointmentCreateSerializer,
     AppointmentRescheduleSerializer,
     AppointmentSerializer,
@@ -42,7 +49,8 @@ from .services import (
 
 def _appointment_queryset():
     return Appointment.objects.select_related("dentist", "billing").prefetch_related(
-        "procedures"
+        "procedures",
+        "change_requests",
     )
 
 
@@ -255,6 +263,12 @@ class AppointmentCancelView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        if is_confirmed_braces_visit(appointment):
+            return Response(
+                {"detail": BRACES_REQUEST_ONLY_MESSAGE},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         cancel_serializer = AppointmentCancelSerializer(data=request.data)
         cancel_serializer.is_valid(raise_exception=True)
         cancel_data = cancel_serializer.validated_data
@@ -305,6 +319,12 @@ class AppointmentRescheduleView(APIView):
         except Appointment.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
 
+        if is_confirmed_braces_visit(appointment):
+            return Response(
+                {"detail": BRACES_REQUEST_ONLY_MESSAGE},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         if appointment.status == Appointment.Status.CONFIRMED:
             return Response(
                 {
@@ -337,6 +357,28 @@ class AppointmentRescheduleView(APIView):
         appointment = serializer.save_reschedule(appointment)
         return Response(
             AppointmentSerializer(appointment, context={"request": request}).data
+        )
+
+
+class AppointmentChangeRequestView(APIView):
+    permission_classes = [IsAuthenticated, IsPatientUser]
+
+    def post(self, request, pk):
+        try:
+            appointment = Appointment.objects.get(pk=pk, patient=request.user)
+        except Appointment.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        serializer = AppointmentChangeRequestCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        change_request = create_patient_change_request(
+            appointment,
+            request.user,
+            serializer.validated_data,
+        )
+        return Response(
+            AppointmentChangeRequestSerializer(change_request).data,
+            status=status.HTTP_201_CREATED,
         )
 
 

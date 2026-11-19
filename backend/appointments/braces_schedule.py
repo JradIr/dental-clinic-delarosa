@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from django.db.models import Prefetch
 
-from .models import Appointment, BracesPlan, BracesPlanVisit
+from .models import Appointment, AppointmentChangeRequest, BracesPlan, BracesPlanVisit
 from .clinic_config import get_manual_closure, weekday_clinic_day
 from .services import CHAIR_BLOCKING_STATUSES, _times_overlap, release_expired_unpaid_holds
 
@@ -102,7 +102,16 @@ def iter_monthly_visits(start: date):
 
 
 def braces_plan_queryset():
-    visits = BracesPlanVisit.objects.select_related("appointment").order_by("month_offset")
+    visits = (
+        BracesPlanVisit.objects.select_related("appointment")
+        .prefetch_related(
+            Prefetch(
+                "appointment__change_requests",
+                queryset=AppointmentChangeRequest.objects.order_by("-created_at"),
+            )
+        )
+        .order_by("month_offset")
+    )
     return BracesPlan.objects.select_related("first_appointment").prefetch_related(
         Prefetch("visits", queryset=visits)
     )

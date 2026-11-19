@@ -149,6 +149,30 @@ export function useRescheduleStaffAppointment() {
   });
 }
 
+export function useConfirmAppointmentChangeRequest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => staffAppointmentsService.confirmChangeRequest(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.notifications });
+      queryClient.invalidateQueries({ queryKey: ['braces-plans'] });
+      return refetchClinicRecords(queryClient);
+    },
+  });
+}
+
+export function useDeclineAppointmentChangeRequest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => staffAppointmentsService.declineChangeRequest(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.notifications });
+      queryClient.invalidateQueries({ queryKey: ['braces-plans'] });
+      return refetchClinicRecords(queryClient);
+    },
+  });
+}
+
 export function useDeactivateStaffWaitingList() {
   const queryClient = useQueryClient();
   return useMutation({

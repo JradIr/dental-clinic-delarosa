@@ -19,6 +19,7 @@ from config.pagination import PatientScopedListMixin
 from .clinic_config import get_manual_closure, weekday_clinic_day
 from users.models import UserRole
 
+from .change_requests import confirm_change_request, decline_change_request
 from .models import Appointment, ClinicClosure, WaitingListEntry
 from .serializers import (
     AppointmentCancelSerializer,
@@ -44,6 +45,7 @@ from .services import (
 def _staff_appointment_queryset():
     return Appointment.objects.select_related("patient", "dentist", "billing").prefetch_related(
         "procedures",
+        "change_requests",
         Prefetch(
             "patient__user_roles",
             queryset=UserRole.objects.select_related("role"),
@@ -252,6 +254,36 @@ class StaffAppointmentCancelView(StaffPermissionMixin, APIView):
         data = StaffAppointmentSerializer(appointment, context={"request": request}).data
         data["message"] = "Appointment cancelled successfully."
         return Response(data)
+
+
+class StaffAppointmentChangeRequestConfirmView(StaffPermissionMixin, APIView):
+    staff_permissions = {"POST": "appointments.update"}
+
+    def post(self, request, pk):
+        try:
+            appointment = _staff_appointment_queryset().get(pk=pk)
+        except Appointment.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        confirm_change_request(appointment, request.user)
+        appointment = _staff_appointment_queryset().get(pk=pk)
+        return Response(
+            StaffAppointmentSerializer(appointment, context={"request": request}).data
+        )
+
+
+class StaffAppointmentChangeRequestDeclineView(StaffPermissionMixin, APIView):
+    staff_permissions = {"POST": "appointments.update"}
+
+    def post(self, request, pk):
+        try:
+            appointment = _staff_appointment_queryset().get(pk=pk)
+        except Appointment.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        decline_change_request(appointment, request.user)
+        appointment = _staff_appointment_queryset().get(pk=pk)
+        return Response(
+            StaffAppointmentSerializer(appointment, context={"request": request}).data
+        )
 
 
 class StaffAppointmentRescheduleView(StaffPermissionMixin, APIView):
