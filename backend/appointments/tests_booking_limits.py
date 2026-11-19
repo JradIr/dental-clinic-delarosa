@@ -11,7 +11,8 @@ from appointments.braces_schedule import (
     ORDINARY_PROCEDURE_LIMIT_MESSAGE,
     SERIES_MONTHLY,
 )
-from appointments.models import Appointment, Procedure
+from appointments.models import Appointment, Procedure, ProcedurePackage
+from billing.models import BillingRecord
 from users.models import PatientProfile, Role, User, UserRole
 
 
@@ -73,7 +74,25 @@ class BookingProcedureLimitTests(APITestCase):
             )
         cls.ordinary = ordinary
         cls.braces = Procedure.objects.get(slug="braces-orthodontics")
+        cls.cleaning = Procedure.objects.get(slug="cleaning")
+        cls.consultation = Procedure.objects.get(slug="consultation")
         cls.day = _future_clinic_day()
+
+        cls.ordinary_package = ProcedurePackage.objects.create(
+            name="Cleaning and Consultation",
+            slug="test-cleaning-consultation-pack",
+            package_price=Decimal("1200.00"),
+            is_active=True,
+        )
+        cls.ordinary_package.procedures.set([cls.cleaning, cls.consultation])
+
+        cls.braces_mix_package = ProcedurePackage.objects.create(
+            name="Braces with Cleaning",
+            slug="test-braces-cleaning-pack",
+            package_price=Decimal("5000.00"),
+            is_active=True,
+        )
+        cls.braces_mix_package.procedures.set([cls.braces, cls.cleaning])
 
     def test_fourth_ordinary_procedure_is_rejected(self):
         self.client.force_authenticate(self.patient)
@@ -101,6 +120,46 @@ class BookingProcedureLimitTests(APITestCase):
                 "appointment_date": self.day.isoformat(),
                 "start_time": "09:00",
                 "procedure_ids": [self.braces.id, self.ordinary[0].id],
+                "booking_type": "pencil",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn(BRACES_ALONE_MESSAGE, str(response.data))
+        self.assertFalse(
+            Appointment.objects.filter(patient=self.patient, appointment_date=self.day).exists()
+        )
+
+    def test_ordinary_two_procedure_package_books_at_package_price(self):
+        self.client.force_authenticate(self.patient)
+        response = self.client.post(
+            "/api/appointments/",
+            {
+                "appointment_date": self.day.isoformat(),
+                "start_time": "09:00",
+                "package_id": self.ordinary_package.id,
+                "booking_type": "pencil",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        appointment = Appointment.objects.get(pk=response.data["id"])
+        self.assertEqual(appointment.total_amount, Decimal("1200.00"))
+        self.assertCountEqual(
+            list(appointment.procedures.values_list("id", flat=True)),
+            [self.cleaning.id, self.consultation.id],
+        )
+        billing = BillingRecord.objects.get(appointment=appointment)
+        self.assertEqual(billing.total_amount, Decimal("1200.00"))
+
+    def test_package_cannot_combine_braces_with_another_procedure(self):
+        self.client.force_authenticate(self.patient)
+        response = self.client.post(
+            "/api/appointments/",
+            {
+                "appointment_date": self.day.isoformat(),
+                "start_time": "09:00",
+                "package_id": self.braces_mix_package.id,
                 "booking_type": "pencil",
             },
             format="json",

@@ -463,6 +463,7 @@ class AppointmentCreateSerializer(serializers.Serializer):
         user = self.context["request"].user
         procedures = validated_data.pop("procedures")
         validated_data.pop("procedure_ids", None)
+        validated_data.pop("package_id", None)
         dentist = validated_data.pop("dentist_id", None)
         booking_type = validated_data.pop("booking_type")
         booking_source = validated_data.pop(
