@@ -774,9 +774,9 @@ def find_compatible_slots(procedure_ids, preferred_date=None, scan_days=21, pack
     }
 
 
-def _visit_start_reached(appointment, now) -> bool:
-    start_dt = _to_datetime(appointment.appointment_date, appointment.start_time)
-    return now >= start_dt
+def _visit_end_reached(appointment, now) -> bool:
+    end_dt = _to_datetime(appointment.appointment_date, appointment.end_time)
+    return now >= end_dt
 
 
 _UNSET = object()
@@ -796,7 +796,7 @@ def staff_visit_role(request):
 def can_complete_appointment(appointment, *, user=None, now=None, role=_UNSET):
     """True when this user may mark the appointment completed.
 
-    - Admin / dentist: once the slot has started (clinic timezone)
+    - Admin / dentist: once the slot has ended (clinic timezone)
     - Receptionist: never (Complete is clinical sign-off)
     """
     if appointment.status not in COMPLETABLE_STATUSES:
@@ -805,15 +805,15 @@ def can_complete_appointment(appointment, *, user=None, now=None, role=_UNSET):
     if role is _UNSET:
         role = _visit_close_role(user)
     if role in ("admin", "dentist"):
-        return _visit_start_reached(appointment, now)
+        return _visit_end_reached(appointment, now)
     return False
 
 
 def can_mark_no_show_appointment(appointment, *, user=None, now=None, role=_UNSET):
     """True when this user may mark the appointment as no-show.
 
-    - Admin / dentist: once the slot has started (clinic timezone)
-    - Receptionist: during today's slot + grace window only
+    - Admin / dentist: once the slot has ended (clinic timezone)
+    - Receptionist: from end_time through today's grace window only
     """
     if appointment.status not in COMPLETABLE_STATUSES:
         return False
@@ -821,7 +821,7 @@ def can_mark_no_show_appointment(appointment, *, user=None, now=None, role=_UNSE
     if role is _UNSET:
         role = _visit_close_role(user)
     if role in ("admin", "dentist"):
-        return _visit_start_reached(appointment, now)
+        return _visit_end_reached(appointment, now)
     if role == "receptionist":
         return _within_receptionist_close_window(appointment, now=now)
     return False
@@ -848,10 +848,9 @@ def _within_receptionist_close_window(appointment, *, now):
     today = timezone.localdate(now)
     if appointment.appointment_date != today:
         return False
-    start_dt = _to_datetime(appointment.appointment_date, appointment.start_time)
     end_dt = _to_datetime(appointment.appointment_date, appointment.end_time)
     grace_end = end_dt + timedelta(minutes=COMPLETION_GRACE_MINUTES)
-    return start_dt <= now <= grace_end
+    return end_dt <= now <= grace_end
 
 
 def get_next_available_slot(appointment_date: date, duration_minutes: int):

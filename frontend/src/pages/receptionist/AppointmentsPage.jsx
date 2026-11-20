@@ -294,9 +294,9 @@ export default function AppointmentsPage() {
         ) : null;
         if (!canActOnAppointment(row)) return requestPanel || '—';
 
-        const showClinicalOutcomes = mayCompleteVisit && canShowVisitOutcomes(row);
+        const showClinicalOutcomes =
+          mayCompleteVisit && canShowVisitOutcomes(row) && Boolean(row.can_complete);
         const showReceptionistNoShow = !mayCompleteVisit && Boolean(row.can_mark_no_show);
-        const lockedUntilStart = showClinicalOutcomes && !row.can_complete;
 
         return (
           <div className="flex flex-col items-stretch gap-2">
@@ -307,16 +307,11 @@ export default function AppointmentsPage() {
                 <VisitOutcomeButtons
                   compact
                   noShowFee={noShowFee}
-                  disabled={updateMutation.isPending || lockedUntilStart}
+                  disabled={updateMutation.isPending}
                   onComplete={() => handleComplete(row.id)}
                   onNoShow={() => handleNoShow(row.id)}
                   showComplete={showClinicalOutcomes}
                   showNoShow={showClinicalOutcomes || showReceptionistNoShow}
-                  lockedHint={
-                    lockedUntilStart
-                      ? `Available from ${formatDate(row.appointment_date)} at ${formatTime(row.start_time)}`
-                      : ''
-                  }
                 />
               </div>
             ) : (

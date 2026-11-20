@@ -95,19 +95,14 @@ export default function StaffAppointmentCard({
               Confirm cash
             </button>
           )}
-          {allowComplete && canShowVisitOutcomes(appointment) ? (
+          {allowComplete && canShowVisitOutcomes(appointment) && appointment.can_complete ? (
             <VisitOutcomeButtons
               onComplete={() => onComplete(appointment.id)}
               onNoShow={() => onNoShow(appointment.id)}
               noShowFee={noShowFee}
-              disabled={completing || updating || !appointment.can_complete}
+              disabled={completing || updating}
               showComplete
               showNoShow
-              lockedHint={
-                appointment.can_complete
-                  ? ''
-                  : `Available from ${formatDate(appointment.appointment_date)} at ${formatTime(appointment.start_time)}`
-              }
             />
           ) : appointment.can_mark_no_show ? (
             <VisitOutcomeButtons
