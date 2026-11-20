@@ -746,6 +746,47 @@ def notify_appointment_change_declined(change_request):
     )
 
 
+def notify_braces_plan_cancelled(plan, reason, cancelled_count):
+    patient = plan.patient
+    reason_line = f" Reason: {reason}." if reason else ""
+    visit_word = "visit" if cancelled_count == 1 else "visits"
+    patient_message = (
+        f"Your braces plan was cancelled. {cancelled_count} remaining "
+        f"{visit_word} were released.{reason_line}"
+    )
+    create_notification(
+        user=patient,
+        notification_type=Notification.Type.APPOINTMENT_CANCELLED,
+        title="Braces plan cancelled",
+        message=patient_message,
+        appointment=plan.first_appointment,
+    )
+    _try_send_email(
+        patient.email,
+        "Barnabas Dental — braces plan cancelled",
+        patient_message,
+    )
+    _try_send_sms(
+        patient.phone,
+        (
+            "Barnabas Dental: Your braces plan was cancelled. "
+            "Remaining visits were released. Thank you."
+        ),
+    )
+    patient_name = patient.full_name or patient.email
+    if plan.first_appointment_id:
+        _notify_users(
+            _staff_recipients(plan.first_appointment),
+            notification_type=Notification.Type.APPOINTMENT_CANCELLED,
+            title="Braces plan cancelled",
+            message=(
+                f"{patient_name}'s braces plan was cancelled. "
+                f"{cancelled_count} remaining {visit_word} were released.{reason_line}"
+            ),
+            appointment=plan.first_appointment,
+        )
+
+
 def notify_appointment_change_rescheduled(appointment, previous_when):
     when = _visit_when(appointment)
     message = (

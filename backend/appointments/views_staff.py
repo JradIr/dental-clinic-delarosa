@@ -6,6 +6,7 @@ from django.db.models.functions import ExtractDay, ExtractHour, ExtractMinute, E
 from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -15,11 +16,12 @@ from notifications.services import (
     notify_waiting_list_for_freed_slot,
 )
 
-from .braces_schedule import braces_plan_queryset
+from .braces_schedule import braces_plan_queryset, cancel_entire_braces_plan
 from .mixins import StaffPermissionMixin
 from config.pagination import PatientScopedListMixin
 from .clinic_config import get_manual_closure, weekday_clinic_day
 from users.models import UserRole
+from users.permissions import IsAdminRole
 
 from .change_requests import confirm_change_request, decline_change_request
 from .models import Appointment, AppointmentChangeRequest, ClinicClosure, WaitingListEntry
@@ -185,6 +187,33 @@ class StaffBracesPlanListView(StaffPermissionMixin, APIView):
             )
         plans = braces_plan_queryset().filter(patient_id=patient_id)
         return Response(BracesScheduleSerializer(plans, many=True).data)
+
+
+class StaffBracesPlanCancelView(StaffPermissionMixin, APIView):
+    permission_classes = [IsAuthenticated, IsAdminRole]
+    staff_permissions = {"POST": "appointments.update"}
+
+    def post(self, request, pk):
+        reason = ""
+        if hasattr(request.data, "get"):
+            reason = request.data.get("reason") or ""
+        plan = braces_plan_queryset().filter(pk=pk).first()
+        if plan is None:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        with transaction.atomic():
+            cancelled_ids = cancel_entire_braces_plan(
+                plan,
+                staff_user=request.user,
+                reason=reason,
+            )
+        plan = braces_plan_queryset().get(pk=plan.pk)
+        return Response(
+            {
+                "detail": "The remaining braces visits were cancelled.",
+                "cancelled_count": len(cancelled_ids),
+                "plan": BracesScheduleSerializer(plan).data,
+            }
+        )
 
 
 class StaffAppointmentDetailView(StaffPermissionMixin, generics.RetrieveUpdateAPIView):

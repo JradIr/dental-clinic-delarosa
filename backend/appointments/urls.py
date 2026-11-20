@@ -21,6 +21,7 @@ from .views_staff import (
     StaffAppointmentChangeRequestConfirmView,
     StaffAppointmentChangeRequestDeclineView,
     StaffAppointmentDetailView,
+    StaffBracesPlanCancelView,
     StaffBracesPlanListView,
     StaffConfirmCashView,
     StaffAppointmentListCreateView,
@@ -45,6 +46,11 @@ urlpatterns = [
     path("slots/compatible/", CompatibleSlotsView.as_view(), name="slots-compatible"),
     # Staff routes (must precede <int:pk>/ patterns)
     path("staff/braces-plans/", StaffBracesPlanListView.as_view(), name="staff-braces-plans"),
+    path(
+        "staff/braces-plans/<int:pk>/cancel/",
+        StaffBracesPlanCancelView.as_view(),
+        name="staff-braces-plan-cancel",
+    ),
     path("staff/schedule/", StaffScheduleView.as_view(), name="staff-schedule"),
     path("staff/closures/", StaffClinicClosureView.as_view(), name="staff-closures"),
     path(

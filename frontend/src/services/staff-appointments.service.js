@@ -6,6 +6,9 @@ export const staffAppointmentsService = {
   listBracesPlans: (patientId) =>
     httpClient.get('/appointments/staff/braces-plans/', { params: { patient_id: patientId } }),
 
+  cancelBracesPlan: (planId, data) =>
+    httpClient.post(`/appointments/staff/braces-plans/${planId}/cancel/`, data),
+
   get: (id) => httpClient.get(`/appointments/staff/${id}/`),
 
   create: (data) => httpClient.post('/appointments/staff/', data),

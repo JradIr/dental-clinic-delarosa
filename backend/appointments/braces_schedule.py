@@ -281,3 +281,68 @@ def activate_braces_monthly_schedule(appointment):
     ]
     BracesPlanVisit.objects.bulk_create(rows)
     return plan
+
+
+def cancel_entire_braces_plan(plan, *, staff_user, reason):
+    """Cancel remaining active visits on an existing plan. Does not rebuild or delete it."""
+    from django.utils import timezone
+    from rest_framework.exceptions import ValidationError
+
+    from billing.services import apply_cancellation_billing
+
+    reason = (reason or "").strip()
+    if not reason:
+        raise ValidationError({"reason": "Enter the reason the patient gave."})
+    skip_reason = reason[:255]
+    cancelled_ids = []
+
+    visits = list(
+        plan.visits.select_related("appointment").prefetch_related(
+            "appointment__change_requests"
+        )
+    )
+    for visit in visits:
+        appointment = visit.appointment
+        if appointment is None:
+            continue
+        if appointment.status not in Appointment.ACTIVE_STATUSES:
+            continue
+
+        pending = appointment.get_pending_change_request()
+        if pending is not None:
+            pending.status = AppointmentChangeRequest.Status.CONFIRMED
+            pending.reviewed_by = staff_user
+            pending.reviewed_at = timezone.now()
+            pending.save(
+                update_fields=["status", "reviewed_by", "reviewed_at"]
+            )
+
+        appointment.status = Appointment.Status.CANCELLED
+        appointment.cancellation_fee = Decimal("0")
+        appointment.cancellation_reason = Appointment.CancellationReason.OTHER
+        appointment.cancellation_details = reason
+        appointment.save(
+            update_fields=[
+                "status",
+                "cancellation_fee",
+                "cancellation_reason",
+                "cancellation_details",
+                "updated_at",
+            ]
+        )
+        if visit.status == BracesPlanVisit.Status.BOOKED:
+            visit.status = BracesPlanVisit.Status.SKIPPED
+            visit.skip_reason = skip_reason
+            visit.save(update_fields=["status", "skip_reason"])
+        apply_cancellation_billing(appointment, Decimal("0"))
+        cancelled_ids.append(appointment.pk)
+
+    if not cancelled_ids:
+        raise ValidationError(
+            {"detail": "This plan has no remaining visits to cancel."}
+        )
+
+    from notifications.services import notify_braces_plan_cancelled
+
+    notify_braces_plan_cancelled(plan, reason, len(cancelled_ids))
+    return cancelled_ids

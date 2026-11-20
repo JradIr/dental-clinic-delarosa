@@ -4,6 +4,7 @@ import { visibleBracesSkippedRows } from '../../utils/patientBooking';
 import { defaultOpenBracesYear, groupBracesBookedByYear } from '../../utils/bracesSchedule';
 import { useCreateAppointmentChangeRequest } from '../../hooks/useAppointments';
 import BracesVisitRequestModal from './BracesVisitRequestModal';
+import CancelEntireBracesPlanModal from './CancelEntireBracesPlanModal';
 
 function YearGroup({ year, rows, defaultOpen, interactive, onSelectVisit }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -65,10 +66,18 @@ function YearGroup({ year, rows, defaultOpen, interactive, onSelectVisit }) {
   );
 }
 
-export default function BracesSchedulePanel({ plans, interactive = false }) {
+export default function BracesSchedulePanel({
+  plans,
+  interactive = false,
+  canCancelEntirePlan = false,
+  onCancelEntirePlan,
+}) {
   const [open, setOpen] = useState(false);
   const [selectedVisit, setSelectedVisit] = useState(null);
   const [requestError, setRequestError] = useState('');
+  const [cancelPlan, setCancelPlan] = useState(null);
+  const [cancelError, setCancelError] = useState('');
+  const [cancelPending, setCancelPending] = useState(false);
   const createRequest = useCreateAppointmentChangeRequest();
 
   if (!plans?.length) return null;
@@ -103,11 +112,25 @@ export default function BracesSchedulePanel({ plans, interactive = false }) {
           const openYear = defaultOpenBracesYear(yearGroups.map((group) => group.year));
           return (
             <div key={plan.id} className="space-y-3">
-              <p className="text-sm text-clinic-body">
-                Orthodontics price <strong>{formatPrice(plan.orthodontics_price)}</strong>
-                {' · '}
-                Initial payment <strong>{formatPrice(plan.initial_payment)}</strong>
-              </p>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <p className="text-sm text-clinic-body">
+                  Orthodontics price <strong>{formatPrice(plan.orthodontics_price)}</strong>
+                  {' · '}
+                  Initial payment <strong>{formatPrice(plan.initial_payment)}</strong>
+                </p>
+                {canCancelEntirePlan ? (
+                  <button
+                    type="button"
+                    className="btn-outline btn-sm shrink-0 text-red-700"
+                    onClick={() => {
+                      setCancelError('');
+                      setCancelPlan(plan);
+                    }}
+                  >
+                    Cancel entire plan
+                  </button>
+                ) : null}
+              </div>
               <div>
                 <h3 className="text-sm font-semibold text-clinic-heading">
                   Booked ({plan.booked?.length || 0})
@@ -150,8 +173,35 @@ export default function BracesSchedulePanel({ plans, interactive = false }) {
           );
         })}
 
+      {canCancelEntirePlan ? (
+        <CancelEntireBracesPlanModal
+          open={Boolean(cancelPlan)}
+          submitting={cancelPending}
+          error={cancelError}
+          onClose={() => {
+            if (!cancelPending) {
+              setCancelPlan(null);
+              setCancelError('');
+            }
+          }}
+          onSubmit={async (reason) => {
+            if (!cancelPlan || !onCancelEntirePlan) return;
+            setCancelError('');
+            setCancelPending(true);
+            try {
+              await onCancelEntirePlan(cancelPlan.id, reason);
+              setCancelPlan(null);
+            } catch (err) {
+              setCancelError(parseApiError(err));
+            } finally {
+              setCancelPending(false);
+            }
+          }}
+        />
+      ) : null}
+
       {interactive ? (
-        <BracesVisitRequestModal
+        <BracesVisitRequestModal>
           open={Boolean(selectedVisit)}
           visit={selectedVisit}
           onClose={() => {

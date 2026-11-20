@@ -17,7 +17,11 @@ import PageHeader from '../../components/common/PageHeader';
 import AlertBanner from '../../components/common/AlertBanner';
 import QueryState from '../../components/common/QueryState';
 import { useDeletePatient, usePatient, useUpdatePatient } from '../../hooks/usePatients';
-import { useStaffAppointments, useStaffBracesPlans } from '../../hooks/useStaffAppointments';
+import {
+  useCancelEntireBracesPlan,
+  useStaffAppointments,
+  useStaffBracesPlans,
+} from '../../hooks/useStaffAppointments';
 import BracesSchedulePanel from '../../components/appointments/BracesSchedulePanel';
 import { useStaffBilling } from '../../hooks/useStaffBilling';
 import {
@@ -95,7 +99,7 @@ const TABS = [
 
 export default function AdminPatientDetailPage() {
   const { id } = useParams();
-  const { path } = useStaffPaths();
+  const { path, basePath } = useStaffPaths();
   const { can } = usePermission();
   const [tab, setTab] = useState('clinical_chart');
   const [chartDirty, setChartDirty] = useState(false);
@@ -142,6 +146,7 @@ export default function AdminPatientDetailPage() {
   );
   const orthodontic = usePatientOrthodontic(id, tab === 'orthodontic' || tab === 'timeline');
   const bracesPlans = useStaffBracesPlans(id, tab === 'orthodontic');
+  const cancelEntirePlan = useCancelEntireBracesPlan(id);
   const surgical = usePatientSurgical(id, tab === 'surgical' || tab === 'timeline');
   const prescriptions = usePatientPrescriptions(
     id,
@@ -747,7 +752,14 @@ export default function AdminPatientDetailPage() {
 
         {tab === 'orthodontic' && can('treatments.view') && (
           <>
-          <BracesSchedulePanel plans={bracesPlans.data} />
+          <BracesSchedulePanel
+            plans={bracesPlans.data}
+            canCancelEntirePlan={basePath === '/admin'}
+            onCancelEntirePlan={async (planId, reason) => {
+              await cancelEntirePlan.mutateAsync({ planId, reason });
+              setMessage('The remaining braces visits were cancelled.');
+            }}
+          />
           <QueryState isLoading={orthodontic.isLoading} isError={orthodontic.isError} error={orthodontic.error}>
             {can('treatments.create') && (
               <form

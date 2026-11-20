@@ -84,6 +84,19 @@ export function useStaffWaitingList(params = {}) {
   });
 }
 
+export function useCancelEntireBracesPlan(patientId) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ planId, reason }) =>
+      staffAppointmentsService.cancelBracesPlan(planId, { reason }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.bracesPlans(patientId) });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.notifications });
+      return refetchClinicRecords(queryClient);
+    },
+  });
+}
+
 export function useStaffBracesPlans(patientId, enabled = true) {
   return useQuery({
     queryKey: QUERY_KEYS.bracesPlans(patientId),
