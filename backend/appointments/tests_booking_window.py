@@ -119,6 +119,7 @@ class OrdinaryBookingWindowTests(APITestCase):
             {
                 "appointment_date": self.outside.isoformat(),
                 "start_time": "09:00",
+                "reschedule_reason": "schedule_conflict",
             },
             format="json",
         )

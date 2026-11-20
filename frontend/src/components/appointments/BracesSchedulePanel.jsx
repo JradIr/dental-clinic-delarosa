@@ -201,7 +201,7 @@ export default function BracesSchedulePanel({
       ) : null}
 
       {interactive ? (
-        <BracesVisitRequestModal>
+        <BracesVisitRequestModal
           open={Boolean(selectedVisit)}
           visit={selectedVisit}
           onClose={() => {

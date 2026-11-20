@@ -107,6 +107,14 @@ class Appointment(models.Model):
             "Cash was not confirmed before the visit",
         )
 
+    class RescheduleReason(models.TextChoices):
+        SCHEDULE_CONFLICT = "schedule_conflict", "Schedule conflict"
+        NO_LONGER_NEEDED = "no_longer_needed", "No longer need treatment"
+        FINANCIAL = "financial", "Financial reasons"
+        OTHER_CLINIC = "other_clinic", "Found another clinic"
+        HEALTH_EMERGENCY = "health_emergency", "Health / emergency"
+        OTHER = "other", "Other"
+
     ACTIVE_STATUSES = (
         Status.PENDING,
         Status.PENCIL_BOOKED,
@@ -160,6 +168,12 @@ class Appointment(models.Model):
         blank=True,
     )
     cancellation_details = models.TextField(blank=True)
+    reschedule_reason = models.CharField(
+        max_length=40,
+        choices=RescheduleReason.choices,
+        blank=True,
+    )
+    reschedule_details = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -209,6 +223,15 @@ class Appointment(models.Model):
             return ""
         label = self.get_cancellation_reason_display()
         details = (self.cancellation_details or "").strip()
+        if details:
+            return f"{label}: {details}"
+        return label
+
+    def get_reschedule_summary(self):
+        if not self.reschedule_reason:
+            return ""
+        label = self.get_reschedule_reason_display()
+        details = (self.reschedule_details or "").strip()
         if details:
             return f"{label}: {details}"
         return label

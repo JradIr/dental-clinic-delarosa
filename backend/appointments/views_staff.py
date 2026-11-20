@@ -1,9 +1,7 @@
 from datetime import date
 
 from django.db import transaction
-from django.db.models import Case, DateField, Exists, F, IntegerField, OuterRef, Prefetch, Q, TimeField, Value, When
-from django.db.models.expressions import OrderBy
-from django.utils import timezone
+from django.db.models import Case, Exists, IntegerField, OuterRef, Prefetch, Q, Value, When
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -70,42 +68,35 @@ def _pending_change_request_exists():
     )
 
 
-def _with_staff_list_order(queryset):
-    today = timezone.localdate()
-    upcoming = Q(appointment_date__gte=today)
+def _with_staff_list_order(queryset, sort="pending_first"):
+    if sort == "closest_date":
+        return queryset.order_by("appointment_date", "start_time", "id")
+    if sort == "farthest_date":
+        return queryset.order_by("-appointment_date", "-start_time", "id")
+
     return queryset.annotate(
         change_request_rank=Case(
             When(_pending_change_request_exists(), then=Value(0)),
             default=Value(1),
             output_field=IntegerField(),
         ),
-    ).order_by(
-        "change_request_rank",
-        Case(
-            When(upcoming, then=Value(0)),
+        status_rank=Case(
+            When(
+                status__in=(
+                    Appointment.Status.PENDING,
+                    Appointment.Status.PENCIL_BOOKED,
+                ),
+                then=Value(0),
+            ),
+            When(status=Appointment.Status.CANCELLED, then=Value(2)),
             default=Value(1),
             output_field=IntegerField(),
         ),
-        OrderBy(
-            Case(When(upcoming, then=F("appointment_date")), output_field=DateField()),
-        ),
-        OrderBy(
-            Case(When(upcoming, then=F("start_time")), output_field=TimeField()),
-        ),
-        OrderBy(
-            Case(
-                When(appointment_date__lt=today, then=F("appointment_date")),
-                output_field=DateField(),
-            ),
-            descending=True,
-        ),
-        OrderBy(
-            Case(
-                When(appointment_date__lt=today, then=F("start_time")),
-                output_field=TimeField(),
-            ),
-            descending=True,
-        ),
+    ).order_by(
+        "change_request_rank",
+        "status_rank",
+        "appointment_date",
+        "start_time",
         "id",
     )
 
@@ -159,8 +150,10 @@ class StaffAppointmentListCreateView(PatientScopedListMixin, StaffPermissionMixi
         return StaffAppointmentSerializer
 
     def get_queryset(self):
+        sort = (self.request.query_params.get("sort") or "pending_first").strip()
         return _with_staff_list_order(
-            _filter_appointments(_staff_appointment_queryset(), self.request)
+            _filter_appointments(_staff_appointment_queryset(), self.request),
+            sort=sort,
         )
 
     def create(self, request, *args, **kwargs):

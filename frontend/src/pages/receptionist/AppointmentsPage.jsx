@@ -36,11 +36,18 @@ import VisitOutcomeButtons from '../../components/staff/VisitOutcomeButtons';
 import CancelAppointmentModal from '../../components/patient/CancelAppointmentModal';
 import StaffChangeRequestPanel from '../../components/appointments/StaffChangeRequestPanel';
 
+const APPOINTMENT_SORTS = [
+  { value: 'pending_first', label: 'Pending first' },
+  { value: 'closest_date', label: 'Closest date' },
+  { value: 'farthest_date', label: 'Farthest date' },
+];
+
 export default function AppointmentsPage() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const [date, setDate] = useState('');
   const [status, setStatus] = useState(searchParams.get('status') || '');
+  const [sort, setSort] = useState('pending_first');
   const [search, setSearch] = useState('');
   const [rescheduleId, setRescheduleId] = useState(null);
   const [cancelTarget, setCancelTarget] = useState(null);
@@ -53,10 +60,11 @@ export default function AppointmentsPage() {
   const mayCompleteVisit = hasAnyRole([ROLES.ADMIN, ROLES.DENTIST]);
 
   const { page, setPage } = useListPage();
-  useResetPageOnChange(page, setPage, date, status, search);
+  useResetPageOnChange(page, setPage, date, status, search, sort);
 
   const params = {
     page,
+    sort,
     ...(date ? { date } : {}),
     ...(status ? { status } : {}),
     ...(search.trim() ? { search: search.trim() } : {}),
@@ -399,7 +407,17 @@ export default function AppointmentsPage() {
             ))}
           </select>
         </label>
-        <label className="label sm:col-span-2">
+        <label className="label">
+          Sort
+          <select className="input" value={sort} onChange={(e) => setSort(e.target.value)}>
+            {APPOINTMENT_SORTS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="label sm:col-span-2 lg:col-span-1">
           Search patient
           <input
             type="search"

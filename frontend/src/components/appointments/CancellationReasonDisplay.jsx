@@ -1,5 +1,10 @@
 import { formatDate, formatTime } from '../../utils/formatters';
-import { formatCancellationSummary } from '../../utils/cancellationReasons';
+import {
+  CANCELLATION_REASONS,
+  CANCELLATION_REASON_OTHER,
+  formatCancellationSummary,
+  formatRescheduleSummary,
+} from '../../utils/cancellationReasons';
 
 export default function CancellationReasonDisplay({ appointment, className = '' }) {
   const summary = formatCancellationSummary(appointment);
@@ -10,6 +15,60 @@ export default function CancellationReasonDisplay({ appointment, className = '' 
       <span className="font-medium text-clinic-heading">Cancellation reason: </span>
       {summary}
     </p>
+  );
+}
+
+export function RescheduleReasonDisplay({ appointment, className = '' }) {
+  const summary = formatRescheduleSummary(appointment);
+  if (!summary) return null;
+
+  return (
+    <p className={`text-sm text-clinic-body ${className}`.trim()}>
+      <span className="font-medium text-clinic-heading">Reschedule reason: </span>
+      {summary}
+    </p>
+  );
+}
+
+export function RescheduleReasonFields({ reason, details, onReasonChange, onDetailsChange, disabled }) {
+  const detailsRequired = reason === CANCELLATION_REASON_OTHER;
+  return (
+    <>
+      <label className="label">
+        Reason for rescheduling *
+        <select
+          className="input"
+          value={reason}
+          onChange={(e) => onReasonChange(e.target.value)}
+          required
+          disabled={disabled}
+        >
+          <option value="">Select a reason…</option>
+          {CANCELLATION_REASONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="label">
+        Additional details {detailsRequired ? '*' : '(optional)'}
+        <textarea
+          className="input"
+          rows={3}
+          placeholder={
+            detailsRequired
+              ? 'Please describe your reason…'
+              : 'Add more context if you would like…'
+          }
+          value={details}
+          onChange={(e) => onDetailsChange(e.target.value)}
+          required={detailsRequired}
+          disabled={disabled}
+        />
+      </label>
+    </>
   );
 }
 

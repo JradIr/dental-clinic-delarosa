@@ -24,6 +24,8 @@ import { useBilling, usePayAtClinic } from '../../hooks/useBilling';
 import { parseApiError, formatDuration } from '../../utils/formatters';
 import { buildCancelSuccessMessage } from '../../utils/cancellationBilling';
 import { lastOrdinaryBookableDate, toApiDate } from '../../utils/clinicDates';
+import { validateRescheduleReason } from '../../utils/cancellationReasons';
+import { RescheduleReasonFields } from '../../components/appointments/CancellationReasonDisplay';
 import { useScrollToAppointment } from '../../hooks/useScrollToAppointment';
 
 function buildCancelSuccessMessageFromResponse(data, cancelTarget, billingByAppointment) {
@@ -40,6 +42,9 @@ export default function PatientAppointmentsPage() {
   const [tab, setTab] = useState('active');
   const [rescheduleId, setRescheduleId] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null);
+  const [rescheduleReason, setRescheduleReason] = useState('');
+  const [rescheduleDetails, setRescheduleDetails] = useState('');
+  const [rescheduleError, setRescheduleError] = useState('');
   const [message, setMessage] = useState(location.state?.message || '');
   const [error, setError] = useState('');
   const [cancellingId, setCancellingId] = useState(null);
@@ -103,23 +108,36 @@ export default function PatientAppointmentsPage() {
   };
 
   const handleReschedule = async (startTime) => {
-    if (!rescheduleAppt || !selectedDate || !startTime) {
-      setError('Select a new date and time slot.');
+    const reasonError = validateRescheduleReason(rescheduleReason, rescheduleDetails);
+    if (reasonError) {
+      setRescheduleError(reasonError);
       return;
     }
+    if (!rescheduleAppt || !selectedDate || !startTime) {
+      setRescheduleError('Select a new date and time slot.');
+      return;
+    }
+    setRescheduleError('');
     setError('');
     setMessage('');
     try {
       await rescheduleMutation.mutateAsync({
         id: rescheduleAppt.id,
-        data: { appointment_date: toApiDate(selectedDate), start_time: startTime },
+        data: {
+          appointment_date: toApiDate(selectedDate),
+          start_time: startTime,
+          reschedule_reason: rescheduleReason,
+          reschedule_details: rescheduleDetails.trim(),
+        },
       });
       setMessage('Your appointment has been rescheduled successfully.');
       setRescheduleId(null);
       setSelectedDate(null);
+      setRescheduleReason('');
+      setRescheduleDetails('');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
-      setError(parseApiError(err));
+      setRescheduleError(parseApiError(err));
     }
   };
 
@@ -237,6 +255,9 @@ export default function PatientAppointmentsPage() {
                     if (appt.status === 'confirmed') return;
                     setRescheduleId(appt.id);
                     setSelectedDate(null);
+                    setRescheduleReason('');
+                    setRescheduleDetails('');
+                    setRescheduleError('');
                     setError('');
                   }}
                   cancelling={cancellingId === appt.id}
@@ -248,6 +269,14 @@ export default function PatientAppointmentsPage() {
                       Duration stays {formatDuration(appt.total_duration_minutes)}. Pick a new date
                       and time.
                     </p>
+                    <RescheduleReasonFields
+                      reason={rescheduleReason}
+                      details={rescheduleDetails}
+                      onReasonChange={setRescheduleReason}
+                      onDetailsChange={setRescheduleDetails}
+                      disabled={rescheduleMutation.isPending}
+                    />
+                    <ErrorMessage message={rescheduleError} />
                     <AppointmentCalendar
                       selectedDate={selectedDate}
                       onSelectDate={setSelectedDate}
@@ -271,7 +300,12 @@ export default function PatientAppointmentsPage() {
                     <button
                       type="button"
                       className="btn-ghost btn-sm"
-                      onClick={() => setRescheduleId(null)}
+                      onClick={() => {
+                        setRescheduleId(null);
+                        setRescheduleReason('');
+                        setRescheduleDetails('');
+                        setRescheduleError('');
+                      }}
                     >
                       Cancel reschedule
                     </button>

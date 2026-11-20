@@ -10,7 +10,19 @@ import { useAuth } from '../../hooks/useAuth';
 import { useLogoTransition } from '../../hooks/useLogoTransition';
 import { useNotifications } from '../../hooks/useNotifications';
 import { usePermission } from '../../hooks/usePermission';
+import { getPrimaryRole } from '../../utils/auth';
+import { ROLES, STAFF_ROLES } from '../../utils/constants';
 import { getLoginPortal, portalLoginPath } from '../../utils/storage';
+
+const STAFF_ROLE_LABELS = {
+  [ROLES.ADMIN]: 'Admin',
+  [ROLES.DENTIST]: 'Dentist',
+  [ROLES.RECEPTIONIST]: 'Receptionist',
+};
+
+function isFinePointer(event) {
+  return event.pointerType === 'mouse' || event.pointerType === 'pen';
+}
 
 export default function StaffPortalHeader({
   basePath = '/receptionist',
@@ -35,6 +47,11 @@ export default function StaffPortalHeader({
   const onSchedule = location.pathname === schedulePath;
   const accountOpen = openMenu === 'account';
   const noticesOpen = openMenu === 'notifications';
+  const primaryRole = getPrimaryRole(user);
+  const roleLabel =
+    primaryRole && STAFF_ROLES.includes(primaryRole)
+      ? STAFF_ROLE_LABELS[primaryRole]
+      : '';
 
   useEffect(() => {
     setOpenMenu(null);
@@ -102,7 +119,7 @@ export default function StaffPortalHeader({
           <span className="portal-brand-text">Barnabas Dental</span>
         </Link>
         <StaffHeaderSearch basePath={basePath} onFocus={() => setOpenMenu(null)} />
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <div className="flex shrink-0 flex-nowrap items-center gap-1 sm:gap-2">
           <ThemeToggle />
           {can('appointments.view') && (
             <Link
@@ -127,7 +144,18 @@ export default function StaffPortalHeader({
             viewAllTo={`${basePath}/notifications`}
             portalPrefix={basePath}
           />
-          <div className="portal-account" ref={accountRef}>
+          {roleLabel ? <span className="portal-account-role">{roleLabel}</span> : null}
+          <div
+            className="portal-account"
+            ref={accountRef}
+            onPointerEnter={(event) => {
+              if (isFinePointer(event)) setOpenMenu('account');
+            }}
+            onPointerLeave={(event) => {
+              if (!isFinePointer(event)) return;
+              setOpenMenu((current) => (current === 'account' ? null : current));
+            }}
+          >
             <button
               type="button"
               className="portal-account-trigger"

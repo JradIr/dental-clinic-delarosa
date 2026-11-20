@@ -32,3 +32,21 @@ export function formatCancellationSummary(appointment) {
   if (details) return `${label}: ${details}`;
   return label;
 }
+
+export function formatRescheduleSummary(appointment) {
+  if (!appointment?.reschedule_reason) return '';
+  const label =
+    appointment.reschedule_reason_label ||
+    getCancellationReasonLabel(appointment.reschedule_reason);
+  const details = (appointment.reschedule_details || '').trim();
+  if (details) return `${label}: ${details}`;
+  return label;
+}
+
+export function validateRescheduleReason(reason, details) {
+  if (!reason) return 'Please select a reason for rescheduling.';
+  if (reason === CANCELLATION_REASON_OTHER && !(details || '').trim()) {
+    return 'Please provide details when selecting Other.';
+  }
+  return '';
+}

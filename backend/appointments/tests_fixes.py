@@ -526,6 +526,89 @@ class AuditFixesTestCase(APITestCase):
                 msg=user.email,
             )
 
+    def _pencil_for_reschedule(self, start, end):
+        appt = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=self.booking_date,
+            start_time=start,
+            end_time=end,
+            status=Appointment.Status.PENCIL_BOOKED,
+            total_duration_minutes=30,
+            total_amount=Decimal("500.00"),
+        )
+        appt.procedures.add(self.procedure)
+        return appt
+
+    def test_patient_reschedule_requires_reason(self):
+        appt = self._pencil_for_reschedule(time(9, 0), time(9, 30))
+        new_date = self.booking_date + timedelta(days=1)
+        while new_date.weekday() == 6:
+            new_date += timedelta(days=1)
+        slots = generate_time_slots(new_date, 30)
+        self.assertTrue(slots)
+
+        self._auth(self.patient)
+        response = self.client.post(
+            f"/api/appointments/{appt.id}/reschedule/",
+            {
+                "appointment_date": new_date.isoformat(),
+                "start_time": slots[0]["start_time"],
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("reschedule_reason", response.data)
+        appt.refresh_from_db()
+        self.assertEqual(appt.appointment_date, self.booking_date)
+
+    def test_patient_reschedule_other_requires_details(self):
+        appt = self._pencil_for_reschedule(time(9, 30), time(10, 0))
+        new_date = self.booking_date + timedelta(days=1)
+        while new_date.weekday() == 6:
+            new_date += timedelta(days=1)
+        slots = generate_time_slots(new_date, 30)
+        self.assertTrue(slots)
+
+        self._auth(self.patient)
+        response = self.client.post(
+            f"/api/appointments/{appt.id}/reschedule/",
+            {
+                "appointment_date": new_date.isoformat(),
+                "start_time": slots[0]["start_time"],
+                "reschedule_reason": "other",
+                "reschedule_details": "",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("reschedule_details", response.data)
+        appt.refresh_from_db()
+        self.assertEqual(appt.appointment_date, self.booking_date)
+
+    def test_patient_reschedule_saves_reason(self):
+        appt = self._pencil_for_reschedule(time(10, 0), time(10, 30))
+        new_date = self.booking_date + timedelta(days=1)
+        while new_date.weekday() == 6:
+            new_date += timedelta(days=1)
+        slots = generate_time_slots(new_date, 30)
+        self.assertTrue(slots)
+
+        self._auth(self.patient)
+        response = self.client.post(
+            f"/api/appointments/{appt.id}/reschedule/",
+            {
+                "appointment_date": new_date.isoformat(),
+                "start_time": slots[0]["start_time"],
+                "reschedule_reason": "schedule_conflict",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        appt.refresh_from_db()
+        self.assertEqual(appt.appointment_date, new_date)
+        self.assertEqual(appt.reschedule_reason, "schedule_conflict")
+        self.assertEqual(response.data.get("reschedule_reason_label"), "Schedule conflict")
+
     def test_patient_cancel_notifies_front_desk_staff(self):
         appt = Appointment.objects.create(
             patient=self.patient,

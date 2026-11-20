@@ -1,7 +1,9 @@
 import { formatDate, formatPrice, formatTime } from '../../utils/formatters';
 import { getStatusBadgeClass, getStatusLabel, getBookingSourceLabel, getBookingSourceBadgeClass } from '../../utils/appointmentStatus';
 import AppointmentParticipants from '../appointments/AppointmentParticipants';
-import CancellationReasonDisplay from '../appointments/CancellationReasonDisplay';
+import CancellationReasonDisplay, {
+  RescheduleReasonDisplay,
+} from '../appointments/CancellationReasonDisplay';
 
 export default function PatientDetailAppointmentCard({ appointment }) {
   return (
@@ -44,6 +46,7 @@ export default function PatientDetailAppointmentCard({ appointment }) {
           </p>
         </div>
       </div>
+      <RescheduleReasonDisplay appointment={appointment} className="mt-3" />
       <CancellationReasonDisplay appointment={appointment} className="mt-3" />
     </article>
   );

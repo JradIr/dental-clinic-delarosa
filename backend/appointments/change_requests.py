@@ -56,6 +56,7 @@ def create_patient_change_request(appointment, patient, data):
             context={
                 "appointment": appointment,
                 "enforce_ordinary_booking_window": False,
+                "require_reschedule_reason": False,
             },
         )
         serializer.is_valid(raise_exception=True)
@@ -146,6 +147,7 @@ def confirm_change_request(appointment, staff_user):
                 context={
                     "appointment": appointment,
                     "enforce_ordinary_booking_window": False,
+                    "require_reschedule_reason": False,
                 },
             )
             serializer.is_valid(raise_exception=True)

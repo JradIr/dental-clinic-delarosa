@@ -380,6 +380,27 @@
   position: relative;
 }
 
+.portal-account-role {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 6.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-text-heading);
+}
+
+@media (min-width: 640px) {
+  .portal-account-role {
+    flex-shrink: 0;
+    max-width: none;
+    font-size: 0.8125rem;
+  }
+}
+
 .portal-account-trigger {
   display: flex;
   height: 2.5rem;
@@ -417,6 +438,15 @@
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: 0 14px 36px rgba(15, 23, 23, 0.16);
+}
+
+.portal-account-menu::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 10px;
 }
 
 .portal-account-identity {

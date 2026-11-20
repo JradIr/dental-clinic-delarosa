@@ -19,6 +19,10 @@ import {
 } from '../utils/constants';
 import { getLoginPortal, portalLoginPath } from '../utils/storage';
 
+function isFinePointer(event) {
+  return event.pointerType === 'mouse' || event.pointerType === 'pen';
+}
+
 export default function PatientLayout() {
   const { user, logout } = useAuth();
   const { theme } = useTheme();
@@ -118,7 +122,7 @@ export default function PatientLayout() {
               </NavLink>
             ))}
           </nav>
-          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className="ml-auto flex shrink-0 flex-nowrap items-center gap-1 sm:gap-2">
             <ThemeToggle />
             <Link
               to="/patient/calendar"
@@ -139,7 +143,17 @@ export default function PatientLayout() {
               notifications={notifications}
               unreadCount={unreadCount}
             />
-            <div className="portal-account" ref={accountRef}>
+            <div
+              className="portal-account"
+              ref={accountRef}
+              onPointerEnter={(event) => {
+                if (isFinePointer(event)) setOpenMenu('account');
+              }}
+              onPointerLeave={(event) => {
+                if (!isFinePointer(event)) return;
+                setOpenMenu((current) => (current === 'account' ? null : current));
+              }}
+            >
               <button
                 type="button"
                 className="portal-account-trigger"

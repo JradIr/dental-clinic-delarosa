@@ -9,7 +9,9 @@ import {
   canRescheduleAppointment,
   canShowVisitOutcomes,
 } from '../../utils/staffAppointments';
-import CancellationReasonDisplay from '../appointments/CancellationReasonDisplay';
+import CancellationReasonDisplay, {
+  RescheduleReasonDisplay,
+} from '../appointments/CancellationReasonDisplay';
 import StaffChangeRequestPanel from '../appointments/StaffChangeRequestPanel';
 
 export default function StaffAppointmentCard({
@@ -67,6 +69,7 @@ export default function StaffAppointmentCard({
       </p>
       <p className="mt-1 text-sm font-medium text-clinic-heading">{formatPrice(appointment.total_amount)}</p>
 
+      <RescheduleReasonDisplay appointment={appointment} className="mt-3" />
       <CancellationReasonDisplay appointment={appointment} className="mt-3" />
 
       {appointment.pending_change_request ? (

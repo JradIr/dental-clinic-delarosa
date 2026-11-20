@@ -216,6 +216,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
     dentist = AppointmentUserSummarySerializer(read_only=True)
     is_active = serializers.BooleanField(read_only=True)
     cancellation_reason_label = serializers.SerializerMethodField()
+    reschedule_reason_label = serializers.SerializerMethodField()
     braces_schedule = serializers.SerializerMethodField()
     cash_awaiting_confirmation = serializers.SerializerMethodField()
     pending_change_request = serializers.SerializerMethodField()
@@ -241,6 +242,9 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "cancellation_reason",
             "cancellation_details",
             "cancellation_reason_label",
+            "reschedule_reason",
+            "reschedule_details",
+            "reschedule_reason_label",
             "is_active",
             "series_role",
             "braces_schedule",
@@ -258,6 +262,8 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "cancellation_fee",
             "cancellation_reason",
             "cancellation_details",
+            "reschedule_reason",
+            "reschedule_details",
             "series_role",
             "braces_schedule",
             "pending_change_request",
@@ -268,6 +274,11 @@ class AppointmentSerializer(serializers.ModelSerializer):
         if not obj.cancellation_reason:
             return ""
         return obj.get_cancellation_reason_display()
+
+    def get_reschedule_reason_label(self, obj):
+        if not obj.reschedule_reason:
+            return ""
+        return obj.get_reschedule_reason_display()
 
     def get_braces_schedule(self, obj):
         plan = getattr(obj, "braces_plan", None)
@@ -548,9 +559,38 @@ class AppointmentCreateSerializer(serializers.Serializer):
 class AppointmentRescheduleSerializer(serializers.Serializer):
     appointment_date = serializers.DateField()
     start_time = serializers.TimeField()
+    reschedule_reason = serializers.ChoiceField(
+        choices=Appointment.RescheduleReason.choices,
+        required=False,
+        allow_blank=True,
+        default="",
+    )
+    reschedule_details = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        max_length=1000,
+        default="",
+    )
 
     def validate(self, attrs):
         appointment = self.context["appointment"]
+        if self.context.get("require_reschedule_reason", True):
+            reason = attrs.get("reschedule_reason")
+            details = (attrs.get("reschedule_details") or "").strip()
+            if not reason:
+                raise serializers.ValidationError(
+                    {"reschedule_reason": "This field is required."}
+                )
+            if reason == Appointment.RescheduleReason.OTHER and not details:
+                raise serializers.ValidationError(
+                    {
+                        "reschedule_details": (
+                            "Please provide details when selecting Other."
+                        )
+                    }
+                )
+            attrs["reschedule_details"] = details
+
         appt_date = attrs["appointment_date"]
         if appt_date < timezone.localdate():
             raise serializers.ValidationError(
@@ -606,14 +646,20 @@ class AppointmentRescheduleSerializer(serializers.Serializer):
         appointment.appointment_date = appt_date
         appointment.start_time = start_time
         appointment.end_time = end_time
-        appointment.save(
-            update_fields=[
-                "appointment_date",
-                "start_time",
-                "end_time",
-                "updated_at",
-            ]
-        )
+        update_fields = [
+            "appointment_date",
+            "start_time",
+            "end_time",
+            "updated_at",
+        ]
+        reason = self.validated_data.get("reschedule_reason") or ""
+        if reason:
+            appointment.reschedule_reason = reason
+            appointment.reschedule_details = (
+                self.validated_data.get("reschedule_details") or ""
+            )
+            update_fields.extend(["reschedule_reason", "reschedule_details"])
+        appointment.save(update_fields=update_fields)
         BracesPlanVisit.objects.filter(appointment=appointment).update(
             visit_date=appt_date
         )

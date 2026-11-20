@@ -200,6 +200,7 @@ class StaffAPITestCase(APITestCase):
             {
                 "appointment_date": new_date.isoformat(),
                 "start_time": slots[0]["start_time"],
+                "reschedule_reason": "schedule_conflict",
             },
             format="json",
         )
@@ -207,6 +208,8 @@ class StaffAPITestCase(APITestCase):
         appt.refresh_from_db()
         self.assertEqual(appt.appointment_date, new_date)
         self.assertEqual(appt.start_time.strftime("%H:%M"), slots[0]["start_time"])
+        self.assertEqual(appt.reschedule_reason, "schedule_conflict")
+        self.assertEqual(response.data.get("reschedule_reason_label"), "Schedule conflict")
 
     def test_dentist_reschedules_confirmed_appointment(self):
         tomorrow = self._future_clinic_date()
@@ -227,12 +230,70 @@ class StaffAPITestCase(APITestCase):
             {
                 "appointment_date": new_date.isoformat(),
                 "start_time": slots[0]["start_time"],
+                "reschedule_reason": "health_emergency",
+                "reschedule_details": "Fever",
             },
             format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         appt.refresh_from_db()
         self.assertEqual(appt.appointment_date, new_date)
+        self.assertEqual(appt.reschedule_reason, "health_emergency")
+        self.assertEqual(appt.reschedule_details, "Fever")
+
+    def test_staff_reschedule_requires_reason(self):
+        tomorrow = self._future_clinic_date()
+        appt = self._create_confirmed_appointment(tomorrow, time(10, 0), time(11, 0))
+        new_date = self._future_clinic_date(days_ahead=4)
+
+        self._auth(self.receptionist)
+        slots_resp = self.client.get(
+            "/api/appointments/staff/slots/",
+            {"date": new_date.isoformat(), "duration_minutes": 60},
+        )
+        slots = slots_resp.data.get("slots") or []
+        self.assertTrue(slots)
+
+        response = self.client.post(
+            f"/api/appointments/staff/{appt.id}/reschedule/",
+            {
+                "appointment_date": new_date.isoformat(),
+                "start_time": slots[0]["start_time"],
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("reschedule_reason", response.data)
+        appt.refresh_from_db()
+        self.assertEqual(appt.appointment_date, tomorrow)
+
+    def test_staff_reschedule_other_requires_details(self):
+        tomorrow = self._future_clinic_date()
+        appt = self._create_confirmed_appointment(tomorrow, time(10, 0), time(11, 0))
+        new_date = self._future_clinic_date(days_ahead=4)
+
+        self._auth(self.receptionist)
+        slots_resp = self.client.get(
+            "/api/appointments/staff/slots/",
+            {"date": new_date.isoformat(), "duration_minutes": 60},
+        )
+        slots = slots_resp.data.get("slots") or []
+        self.assertTrue(slots)
+
+        response = self.client.post(
+            f"/api/appointments/staff/{appt.id}/reschedule/",
+            {
+                "appointment_date": new_date.isoformat(),
+                "start_time": slots[0]["start_time"],
+                "reschedule_reason": "other",
+                "reschedule_details": "",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("reschedule_details", response.data)
+        appt.refresh_from_db()
+        self.assertEqual(appt.appointment_date, tomorrow)
 
     def test_cannot_complete_before_start_time(self):
         today = timezone.localdate()
@@ -454,12 +515,12 @@ class StaffAPITestCase(APITestCase):
         self.assertEqual(
             [row["id"] for row in rows],
             [
+                past.id,
                 earlier_today.id,
                 later_today.id,
                 future_soon.id,
-                cancelled_future.id,
                 future_far.id,
-                past.id,
+                cancelled_future.id,
             ],
         )
 
@@ -473,7 +534,7 @@ class StaffAPITestCase(APITestCase):
         )
         self.assertEqual(
             [row["id"] for row in confirmed_rows],
-            [earlier_today.id, later_today.id, future_soon.id, future_far.id, past.id],
+            [past.id, earlier_today.id, later_today.id, future_soon.id, future_far.id],
         )
 
         AppointmentChangeRequest.objects.create(
@@ -494,7 +555,64 @@ class StaffAPITestCase(APITestCase):
         self.assertEqual(request_rows[0]["id"], future_far.id)
         self.assertEqual(
             [row["id"] for row in request_rows[1:]],
-            [earlier_today.id, later_today.id, future_soon.id, past.id],
+            [past.id, earlier_today.id, later_today.id, future_soon.id],
+        )
+
+    def test_staff_list_default_keeps_later_pending_above_earlier_cancelled(self):
+        patient = User.objects.create_user(
+            email="staff-pending-order@test.com",
+            password="TestPass123!",
+            first_name="Hold",
+            last_name="First",
+        )
+        UserRole.objects.create(user=patient, role=Role.objects.get(slug=Role.USER))
+        today = timezone.localdate()
+        nearer = today + timedelta(days=4)
+        while nearer.weekday() == 6:
+            nearer += timedelta(days=1)
+        farther = today + timedelta(days=18)
+        while farther.weekday() == 6:
+            farther += timedelta(days=1)
+
+        def _visit(day, start, *, status):
+            visit = Appointment.objects.create(
+                patient=patient,
+                appointment_date=day,
+                start_time=start,
+                end_time=time(start.hour + 1, start.minute),
+                status=status,
+                total_duration_minutes=60,
+                total_amount=Decimal("500.00"),
+            )
+            visit.procedures.add(self.procedure)
+            return visit
+
+        cancelled_near = _visit(today, time(9, 0), status=Appointment.Status.CANCELLED)
+        pending_far = _visit(farther, time(11, 0), status=Appointment.Status.PENDING)
+        pending_near = _visit(nearer, time(15, 0), status=Appointment.Status.PENCIL_BOOKED)
+
+        self._auth(self.receptionist)
+        listing = self.client.get(
+            "/api/appointments/staff/",
+            {"patient_id": patient.id},
+        )
+        self.assertEqual(listing.status_code, status.HTTP_200_OK, listing.data)
+        rows = listing.data if isinstance(listing.data, list) else listing.data["results"]
+        self.assertEqual(
+            [row["id"] for row in rows],
+            [pending_near.id, pending_far.id, cancelled_near.id],
+        )
+
+        closest = self.client.get(
+            "/api/appointments/staff/",
+            {"patient_id": patient.id, "sort": "closest_date"},
+        )
+        closest_rows = (
+            closest.data if isinstance(closest.data, list) else closest.data["results"]
+        )
+        self.assertEqual(
+            [row["id"] for row in closest_rows],
+            [cancelled_near.id, pending_near.id, pending_far.id],
         )
 
     def test_staff_list_excludes_monthly_braces_except_on_a_date(self):

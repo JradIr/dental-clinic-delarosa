@@ -2,12 +2,16 @@ import { useState } from 'react';
 import AppointmentCalendar from '../patient/AppointmentCalendar';
 import TimeSlotPicker from '../patient/TimeSlotPicker';
 import ErrorMessage from '../common/ErrorMessage';
+import { RescheduleReasonFields } from '../appointments/CancellationReasonDisplay';
 import { useRescheduleStaffAppointment, useStaffSlots } from '../../hooks/useStaffAppointments';
 import { formatDuration, parseApiError } from '../../utils/formatters';
 import { toApiDate } from '../../utils/clinicDates';
+import { validateRescheduleReason } from '../../utils/cancellationReasons';
 
 export default function StaffReschedulePanel({ appointment, onSuccess, onCancel }) {
   const [selectedDate, setSelectedDate] = useState(null);
+  const [reason, setReason] = useState('');
+  const [details, setDetails] = useState('');
   const [error, setError] = useState('');
   const dateStr = selectedDate ? toApiDate(selectedDate) : null;
   const slots = useStaffSlots(
@@ -18,6 +22,11 @@ export default function StaffReschedulePanel({ appointment, onSuccess, onCancel 
   const rescheduleMutation = useRescheduleStaffAppointment();
 
   const handleReschedule = async (startTime) => {
+    const reasonError = validateRescheduleReason(reason, details);
+    if (reasonError) {
+      setError(reasonError);
+      return;
+    }
     if (!selectedDate || !startTime) {
       setError('Select a new date and time slot.');
       return;
@@ -26,7 +35,12 @@ export default function StaffReschedulePanel({ appointment, onSuccess, onCancel 
     try {
       await rescheduleMutation.mutateAsync({
         id: appointment.id,
-        data: { appointment_date: toApiDate(selectedDate), start_time: startTime },
+        data: {
+          appointment_date: toApiDate(selectedDate),
+          start_time: startTime,
+          reschedule_reason: reason,
+          reschedule_details: details.trim(),
+        },
       });
       onSuccess?.();
     } catch (err) {
@@ -41,6 +55,13 @@ export default function StaffReschedulePanel({ appointment, onSuccess, onCancel 
         Duration stays {formatDuration(appointment.total_duration_minutes)}. Pick a new date and
         time.
       </p>
+      <RescheduleReasonFields
+        reason={reason}
+        details={details}
+        onReasonChange={setReason}
+        onDetailsChange={setDetails}
+        disabled={rescheduleMutation.isPending}
+      />
       <ErrorMessage message={error} />
       <AppointmentCalendar selectedDate={selectedDate} onSelectDate={setSelectedDate} />
       <TimeSlotPicker
