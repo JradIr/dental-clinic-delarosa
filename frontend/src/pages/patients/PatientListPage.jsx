@@ -10,7 +10,7 @@ import {
   usePatients,
   useCreatePatient,
 } from '../../hooks/usePatients';
-import { useListPage, useResetPageOnChange, usePaginatedData } from '../../hooks/usePaginatedList';
+import { useListPage, usePaginatedData } from '../../hooks/usePaginatedList';
 import { usePermission } from '../../hooks/usePermission';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { parseApiError } from '../../utils/formatters';
@@ -70,12 +70,12 @@ export default function PatientListPage() {
 
   const { page, setPage } = useListPage();
   const searchTerm = search.trim() || undefined;
-  useResetPageOnChange(page, setPage, searchTerm, sort, statusFilter);
+  const urlQuery = searchParams.get('q') || '';
 
   useEffect(() => {
-    const next = searchParams.get('q') || '';
-    setSearch((current) => (current === next ? current : next));
-  }, [searchParams]);
+    setSearch(urlQuery);
+    setPage(1);
+  }, [urlQuery, setPage]);
 
   useEffect(() => {
     if (searchParams.get('register') !== '1') return;
@@ -89,7 +89,22 @@ export default function PatientListPage() {
     sort,
     status: statusFilter,
   });
+
+  useEffect(() => {
+    const detail = String(patients.error?.response?.data?.detail || '').toLowerCase();
+    if (patients.isError && page !== 1 && detail.includes('invalid page')) {
+      setPage(1);
+    }
+  }, [patients.isError, patients.error, page, setPage]);
+
   const { results: rows, totalPages, count } = usePaginatedData(patients.data);
+  const gatewayStatus = patients.error?.response?.status;
+  const showClinicApiError =
+    patients.isError &&
+    (gatewayStatus === 500 ||
+      gatewayStatus === 502 ||
+      gatewayStatus === 503 ||
+      gatewayStatus === 504);
   const createMutation = useCreatePatient();
 
   const handleCreate = async (e) => {
@@ -312,12 +327,22 @@ export default function PatientListPage() {
             className="input max-w-md"
             placeholder="Name, email, or phone..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
           />
         </label>
         <label className="label w-44">
           Sort
-          <select className="input" value={sort} onChange={(e) => setSort(e.target.value)}>
+          <select
+            className="input"
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value);
+              setPage(1);
+            }}
+          >
             {PATIENT_SORTS.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
@@ -330,7 +355,10 @@ export default function PatientListPage() {
           <select
             className="input"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
           >
             {PATIENT_STATUSES.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -350,7 +378,7 @@ export default function PatientListPage() {
       <QueryState
         isLoading={patients.isLoading}
         isFetching={patients.isFetching}
-        isError={patients.isError}
+        isError={showClinicApiError}
         error={patients.error}
         onRetry={() => patients.refetch()}
       >

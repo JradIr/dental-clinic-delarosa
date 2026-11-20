@@ -2,6 +2,7 @@ from django.db.models import Q
 from rest_framework import generics, status
 from rest_framework.response import Response
 
+from appointments.braces_schedule import SERIES_MONTHLY
 from appointments.mixins import StaffPermissionMixin
 from config.pagination import PatientScopedListMixin
 
@@ -41,6 +42,8 @@ def _filter_billing(queryset, request):
             qs = qs.filter(patient_id=int(patient_id))
         except (TypeError, ValueError):
             pass
+
+    qs = qs.exclude(appointment__series_role=SERIES_MONTHLY)
     return qs
 
 

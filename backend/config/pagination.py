@@ -1,10 +1,8 @@
-"""Pagination helpers for patient-scoped list endpoints."""
+"""Pagination helpers for staff list endpoints."""
 
 
 class PatientScopedListMixin:
-    """Return full result sets when filtering by patient_id (patient detail pages)."""
+    """Keep the normal page size even when filtering by patient_id."""
 
     def paginate_queryset(self, queryset):
-        if self.request.query_params.get("patient_id"):
-            return None
         return super().paginate_queryset(queryset)

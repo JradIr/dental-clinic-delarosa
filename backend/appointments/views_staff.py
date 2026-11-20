@@ -1,8 +1,8 @@
 from datetime import date
 
 from django.db import transaction
-from django.db.models import Case, Exists, ExpressionWrapper, IntegerField, OuterRef, Prefetch, Q, Value, When
-from django.db.models.functions import ExtractDay, ExtractHour, ExtractMinute, ExtractMonth, ExtractYear
+from django.db.models import Case, DateField, Exists, F, IntegerField, OuterRef, Prefetch, Q, TimeField, Value, When
+from django.db.models.expressions import OrderBy
 from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
@@ -16,7 +16,7 @@ from notifications.services import (
     notify_waiting_list_for_freed_slot,
 )
 
-from .braces_schedule import braces_plan_queryset, cancel_entire_braces_plan
+from .braces_schedule import SERIES_MONTHLY, braces_plan_queryset, cancel_entire_braces_plan
 from .mixins import StaffPermissionMixin
 from config.pagination import PatientScopedListMixin
 from .clinic_config import get_manual_closure, weekday_clinic_day
@@ -73,42 +73,39 @@ def _pending_change_request_exists():
 def _with_staff_list_order(queryset):
     today = timezone.localdate()
     upcoming = Q(appointment_date__gte=today)
-    date_num = ExpressionWrapper(
-        ExtractYear("appointment_date") * Value(10000)
-        + ExtractMonth("appointment_date") * Value(100)
-        + ExtractDay("appointment_date"),
-        output_field=IntegerField(),
-    )
-    time_num = ExpressionWrapper(
-        ExtractHour("start_time") * Value(60) + ExtractMinute("start_time"),
-        output_field=IntegerField(),
-    )
     return queryset.annotate(
         change_request_rank=Case(
             When(_pending_change_request_exists(), then=Value(0)),
             default=Value(1),
             output_field=IntegerField(),
         ),
-        visit_timeframe=Case(
+    ).order_by(
+        "change_request_rank",
+        Case(
             When(upcoming, then=Value(0)),
             default=Value(1),
             output_field=IntegerField(),
         ),
-        date_sort=Case(
-            When(upcoming, then=date_num),
-            default=ExpressionWrapper(date_num * Value(-1), output_field=IntegerField()),
-            output_field=IntegerField(),
+        OrderBy(
+            Case(When(upcoming, then=F("appointment_date")), output_field=DateField()),
         ),
-        time_sort=Case(
-            When(upcoming, then=time_num),
-            default=ExpressionWrapper(time_num * Value(-1), output_field=IntegerField()),
-            output_field=IntegerField(),
+        OrderBy(
+            Case(When(upcoming, then=F("start_time")), output_field=TimeField()),
         ),
-    ).order_by(
-        "change_request_rank",
-        "visit_timeframe",
-        "date_sort",
-        "time_sort",
+        OrderBy(
+            Case(
+                When(appointment_date__lt=today, then=F("appointment_date")),
+                output_field=DateField(),
+            ),
+            descending=True,
+        ),
+        OrderBy(
+            Case(
+                When(appointment_date__lt=today, then=F("start_time")),
+                output_field=TimeField(),
+            ),
+            descending=True,
+        ),
         "id",
     )
 
@@ -116,9 +113,11 @@ def _with_staff_list_order(queryset):
 def _filter_appointments(queryset, request):
     qs = queryset
     date_str = request.query_params.get("date")
+    has_date = False
     if date_str:
         try:
             qs = qs.filter(appointment_date=date.fromisoformat(date_str))
+            has_date = True
         except ValueError:
             pass
 
@@ -142,6 +141,9 @@ def _filter_appointments(queryset, request):
             qs = qs.filter(patient_id=int(patient_id))
         except (TypeError, ValueError):
             pass
+
+    if not has_date:
+        qs = qs.exclude(series_role=SERIES_MONTHLY)
     return qs
 
 

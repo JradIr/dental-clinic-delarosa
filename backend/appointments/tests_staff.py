@@ -7,6 +7,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from appointments.braces_schedule import SERIES_FIRST, SERIES_MONTHLY
 from appointments.models import Appointment, AppointmentChangeRequest, Procedure, WaitingListEntry
 from billing.models import BillingRecord
 from users.models import Role, User, UserRole
@@ -495,3 +496,116 @@ class StaffAPITestCase(APITestCase):
             [row["id"] for row in request_rows[1:]],
             [earlier_today.id, later_today.id, future_soon.id, past.id],
         )
+
+    def test_staff_list_excludes_monthly_braces_except_on_a_date(self):
+        today = timezone.localdate()
+        first = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=today,
+            start_time=time(9, 0),
+            end_time=time(10, 0),
+            status=Appointment.Status.CONFIRMED,
+            total_duration_minutes=60,
+            total_amount=Decimal("500.00"),
+            series_role=SERIES_FIRST,
+        )
+        first.procedures.add(self.procedure)
+        monthly = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=today,
+            start_time=time(11, 0),
+            end_time=time(12, 0),
+            status=Appointment.Status.CONFIRMED,
+            total_duration_minutes=60,
+            total_amount=Decimal("0.00"),
+            series_role=SERIES_MONTHLY,
+        )
+        monthly.procedures.add(self.procedure)
+        cleaning = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=today,
+            start_time=time(14, 0),
+            end_time=time(15, 0),
+            status=Appointment.Status.CONFIRMED,
+            total_duration_minutes=60,
+            total_amount=Decimal("800.00"),
+        )
+        cleaning.procedures.add(self.procedure)
+
+        self._auth(self.receptionist)
+        listing = self.client.get("/api/appointments/staff/")
+        self.assertEqual(listing.status_code, status.HTTP_200_OK, listing.data)
+        list_ids = [row["id"] for row in listing.data["results"]]
+        self.assertIn(first.id, list_ids)
+        self.assertIn(cleaning.id, list_ids)
+        self.assertNotIn(monthly.id, list_ids)
+
+        daily = self.client.get("/api/appointments/staff/", {"date": today.isoformat()})
+        self.assertEqual(daily.status_code, status.HTTP_200_OK, daily.data)
+        daily_ids = [row["id"] for row in daily.data["results"]]
+        self.assertIn(monthly.id, daily_ids)
+        self.assertIn(first.id, daily_ids)
+        self.assertIn(cleaning.id, daily_ids)
+
+        by_patient = self.client.get(
+            "/api/appointments/staff/",
+            {"patient_id": self.patient.id},
+        )
+        self.assertEqual(by_patient.status_code, status.HTTP_200_OK, by_patient.data)
+        self.assertIn("results", by_patient.data)
+        patient_ids = [row["id"] for row in by_patient.data["results"]]
+        self.assertIn(first.id, patient_ids)
+        self.assertIn(cleaning.id, patient_ids)
+        self.assertNotIn(monthly.id, patient_ids)
+
+    def test_staff_billing_excludes_monthly_braces(self):
+        today = timezone.localdate()
+        first = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=today,
+            start_time=time(9, 0),
+            end_time=time(10, 0),
+            status=Appointment.Status.CONFIRMED,
+            total_duration_minutes=60,
+            total_amount=Decimal("500.00"),
+            series_role=SERIES_FIRST,
+        )
+        monthly = Appointment.objects.create(
+            patient=self.patient,
+            appointment_date=today,
+            start_time=time(11, 0),
+            end_time=time(12, 0),
+            status=Appointment.Status.CONFIRMED,
+            total_duration_minutes=60,
+            total_amount=Decimal("0.00"),
+            series_role=SERIES_MONTHLY,
+        )
+        first_bill = BillingRecord.objects.create(
+            patient=self.patient,
+            appointment=first,
+            total_amount=Decimal("500.00"),
+            amount_paid=Decimal("0.00"),
+        )
+        monthly_bill = BillingRecord.objects.create(
+            patient=self.patient,
+            appointment=monthly,
+            total_amount=Decimal("0.00"),
+            amount_paid=Decimal("0.00"),
+        )
+        ordinary_bill = BillingRecord.objects.create(
+            patient=self.patient,
+            total_amount=Decimal("800.00"),
+            amount_paid=Decimal("0.00"),
+        )
+
+        self._auth(self.receptionist)
+        response = self.client.get(
+            "/api/billing/staff/",
+            {"patient_id": self.patient.id},
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertIn("results", response.data)
+        ids = [row["id"] for row in response.data["results"]]
+        self.assertIn(first_bill.id, ids)
+        self.assertIn(ordinary_bill.id, ids)
+        self.assertNotIn(monthly_bill.id, ids)

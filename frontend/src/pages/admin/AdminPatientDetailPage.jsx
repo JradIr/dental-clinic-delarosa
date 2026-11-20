@@ -16,6 +16,7 @@ import Avatar from '../../components/common/Avatar';
 import PageHeader from '../../components/common/PageHeader';
 import AlertBanner from '../../components/common/AlertBanner';
 import QueryState from '../../components/common/QueryState';
+import Pagination from '../../components/common/Pagination';
 import { useDeletePatient, usePatient, useUpdatePatient } from '../../hooks/usePatients';
 import {
   useCancelEntireBracesPlan,
@@ -46,6 +47,7 @@ import {
 import ClinicalChartPanel from '../../components/staff/ClinicalChartPanel';
 import ClinicalRecordActions from '../../components/clinical/ClinicalRecordActions';
 import TreatmentTimeline from '../../components/dentist/TreatmentTimeline';
+import { usePaginatedData } from '../../hooks/usePaginatedList';
 import { useStaffPaths } from '../../hooks/useStaffPaths';
 import { usePermission } from '../../hooks/usePermission';
 import {
@@ -54,7 +56,6 @@ import {
   formatPrice,
   formatTime,
   parseApiError,
-  unwrapList,
 } from '../../utils/formatters';
 import { getStatusBadgeClass, getStatusLabel, getBookingSourceLabel, getBookingSourceBadgeClass, staffBillingStatus } from '../../utils/appointmentStatus';
 import { ROLES } from '../../utils/constants';
@@ -126,18 +127,24 @@ export default function AdminPatientDetailPage() {
   const [error, setError] = useState('');
   const [receiptRecord, setReceiptRecord] = useState(null);
   const [editForm, setEditForm] = useState(null);
+  const [apptPage, setApptPage] = useState(1);
+  const [billPage, setBillPage] = useState(1);
 
   const patient = usePatient(id);
   const updateMutation = useUpdatePatient();
   const deleteMutation = useDeletePatient();
 
+  useEffect(() => {
+    setApptPage(1);
+    setBillPage(1);
+  }, [id]);
 
   const appointments = useStaffAppointments(
-    { patient_id: id },
+    { patient_id: id, page: apptPage },
     { enabled: tab === 'appointments' && Boolean(id) }
   );
   const billing = useStaffBilling(
-    { patient_id: id },
+    { patient_id: id, page: tab === 'billing' ? billPage : 1 },
     { enabled: (tab === 'billing' || tab === 'clinical_chart') && Boolean(id) }
   );
   const treatments = usePatientTreatments(
@@ -167,8 +174,8 @@ export default function AdminPatientDetailPage() {
   const scheduleOrthodonticNext = useScheduleOrthodonticNext(id);
 
   const p = patient.data;
-  const apptRows = unwrapList(appointments.data);
-  const billRows = unwrapList(billing.data);
+  const { results: apptRows, totalPages: apptTotalPages } = usePaginatedData(appointments.data);
+  const { results: billRows, totalPages: billTotalPages } = usePaginatedData(billing.data);
 
   const startEdit = () => {
     setEditForm({
@@ -1107,6 +1114,7 @@ export default function AdminPatientDetailPage() {
               emptyMessage="No appointments found for this patient."
               renderMobileCard={(r) => <PatientDetailAppointmentCard appointment={r} />}
             />
+            <Pagination page={apptPage} totalPages={apptTotalPages} onPageChange={setApptPage} />
           </QueryState>
         )}
 
@@ -1138,6 +1146,7 @@ export default function AdminPatientDetailPage() {
                 <PatientDetailBillingCard record={r} onPrintReceipt={setReceiptRecord} />
               )}
             />
+            <Pagination page={billPage} totalPages={billTotalPages} onPageChange={setBillPage} />
           </QueryState>
         )}
       </QueryState>

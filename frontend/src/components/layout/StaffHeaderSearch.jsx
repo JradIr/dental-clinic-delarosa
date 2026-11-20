@@ -31,7 +31,7 @@ export default function StaffHeaderSearch({ basePath, onFocus }) {
   }, [query]);
 
   const patientsQuery = usePatients(
-    { search: debounced || undefined },
+    { search: debounced || undefined, page: 1 },
     { enabled: canPatients && debounced.length >= 2 },
   );
   const patients = unwrapList(patientsQuery.data).slice(0, 8);
@@ -88,7 +88,7 @@ export default function StaffHeaderSearch({ basePath, onFocus }) {
       return;
     }
     if (canPatients) {
-      goTo(`${basePath}/patients?q=${encodeURIComponent(term)}`);
+      goTo(`${basePath}/patients?q=${encodeURIComponent(term)}&page=1`);
     }
   };
 
@@ -166,7 +166,7 @@ export default function StaffHeaderSearch({ basePath, onFocus }) {
           )}
           {canPatients && query.trim() && (
             <Link
-              to={`${basePath}/patients?q=${encodeURIComponent(query.trim())}`}
+              to={`${basePath}/patients?q=${encodeURIComponent(query.trim())}&page=1`}
               className="staff-header-search__more"
               onClick={() => {
                 setOpen(false);
