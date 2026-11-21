@@ -116,7 +116,7 @@ export default function AdminStatsGrid({ stats, path, patientsViewReset = 0 }) {
     {
       title: 'Revenue today',
       value: formatPrice(revenueToday),
-      subtitle: 'Paid invoices today',
+      subtitle: 'Payments received today',
       icon: FiDollarSign,
       tone: 'success',
       progress: metricProgress(revenueToday, revenueMonth),

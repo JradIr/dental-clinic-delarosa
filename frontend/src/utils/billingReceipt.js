@@ -98,7 +98,7 @@ export function buildReceiptPrintHtml(record, { patientName, clinicName = APP_NA
 <body>
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">Invoice</p>
+      <p class="eyebrow">Receipt</p>
       <h1>${escapeHtml(clinicName)}</h1>
       <p class="ref">${escapeHtml(billRef)}</p>
     </div>

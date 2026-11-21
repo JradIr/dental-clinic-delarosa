@@ -36,7 +36,7 @@ export default function BillingReceiptPreview({ record, patientName }) {
     <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
       <div className="border-b border-slate-100 bg-slate-50/80 px-6 py-5 text-center">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
-          Invoice
+          Receipt
         </p>
         <h3 className="mt-2 text-lg font-semibold tracking-tight text-slate-900">{APP_NAME}</h3>
         <p className="mt-1 font-mono text-xs text-slate-500">{billRef}</p>

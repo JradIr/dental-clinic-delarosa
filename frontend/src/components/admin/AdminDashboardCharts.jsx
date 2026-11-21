@@ -33,7 +33,7 @@ export default function AdminDashboardCharts() {
         <div className="admin-dash-charts__head mb-4 flex items-start justify-between gap-3">
           <div>
             <h2 className="font-semibold text-clinic-heading">Revenue Overview</h2>
-            <p className="mt-0.5 text-xs text-clinic-muted">Monthly revenue (paid invoices)</p>
+            <p className="mt-0.5 text-xs text-clinic-muted">Monthly revenue</p>
           </div>
           <Link to={path('/reports')} className="btn-ghost btn-sm staff-chart-action shrink-0">
             View Details

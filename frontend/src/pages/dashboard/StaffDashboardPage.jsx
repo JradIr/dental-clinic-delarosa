@@ -88,7 +88,7 @@ export default function StaffDashboardPage() {
     can('reports.view') && {
       title: 'Revenue today',
       value: formatPrice(statsData?.revenue_today || 0),
-      subtitle: 'Paid invoices today',
+      subtitle: 'Payments received today',
       icon: FiDollarSign,
       tone: 'success',
       progress: metricProgress(statsData?.revenue_today, statsData?.revenue_month),

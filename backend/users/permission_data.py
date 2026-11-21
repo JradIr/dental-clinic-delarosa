@@ -27,7 +27,7 @@ PERMISSIONS = [
     ("treatments.delete", "Delete treatments", "treatments", "delete", "Cancel treatments"),
     # Billing
     ("billing.view", "View billing", "billing", "view", "View billing records"),
-    ("billing.create", "Create billing", "billing", "create", "Create invoices and bills"),
+    ("billing.create", "Create billing", "billing", "create", "Create billing records"),
     ("billing.update", "Update billing", "billing", "update", "Update billing records"),
     ("billing.delete", "Delete billing", "billing", "delete", "Void billing records"),
     # Reports & settings
