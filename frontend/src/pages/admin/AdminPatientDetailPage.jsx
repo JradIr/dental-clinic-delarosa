@@ -358,7 +358,7 @@ export default function AdminPatientDetailPage() {
         error={patient.error}
         onRetry={() => patient.refetch()}
       >
-        <div className="-mx-4 overflow-x-auto border-b border-slate-200 px-4 md:mx-0 md:px-0 [scrollbar-width:thin]">
+        <div className="overflow-x-auto border-b border-slate-200 [scrollbar-width:thin]">
           <div className="flex w-max min-w-full gap-1 sm:gap-2">
             {TABS.map((t) => (
               <button

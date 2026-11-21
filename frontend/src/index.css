@@ -316,12 +316,15 @@
 
   .patient-tabs {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.25rem 1.25rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border-bottom: 1px solid var(--dash-divider);
   }
 
   .patient-tabs__btn {
+    flex-shrink: 0;
     margin-bottom: -1px;
     padding: 0 0 0.65rem;
     border: 0;

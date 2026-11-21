@@ -66,7 +66,7 @@ export default function AppointmentCard({
           </h3>
         </div>
         {showActionRow ? (
-          <div className="sticky bottom-0 z-20 -mx-3.5 flex w-[calc(100%+1.75rem)] flex-col gap-2 border-t border-slate-100 bg-[var(--color-surface,#fff)] px-3.5 py-3 lg:static lg:row-span-2 lg:mx-0 lg:w-auto lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
+          <div className="sticky bottom-[calc(4.125rem+env(safe-area-inset-bottom,0px))] z-20 -mx-3.5 flex w-[calc(100%+1.75rem)] flex-col gap-2 border-t border-slate-100 bg-[var(--color-surface,#fff)] px-3.5 py-3 lg:static lg:bottom-auto lg:row-span-2 lg:mx-0 lg:w-auto lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
             {showPay && !cashCommitted && onPay && (
               <button
                 type="button"

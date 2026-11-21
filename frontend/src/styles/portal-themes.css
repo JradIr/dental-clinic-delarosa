@@ -162,6 +162,10 @@
 [data-portal='admin'] .portal-header {
   padding: 10px 0;
   padding-top: max(10px, env(safe-area-inset-top, 0px));
+  background-color: var(--color-surface);
+  --portal-header-height: calc(
+    46px + 10px + max(10px, env(safe-area-inset-top, 0px)) + 1px
+  );
 }
 
 @media (max-width: 1023px) {
@@ -704,7 +708,7 @@
 @media (max-width: 480px) {
   .portal-notice-menu {
     position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 3.9rem);
+    top: calc(var(--portal-header-height, 4.125rem) + 8px);
     right: 0.75rem;
     left: 0.75rem;
     width: auto;
@@ -855,7 +859,7 @@
   .patient-portal-scroll .portal-main::before {
     content: '';
     position: absolute;
-    top: 0;
+    top: 0.25rem;
     bottom: 0;
     left: 50%;
     z-index: 0;

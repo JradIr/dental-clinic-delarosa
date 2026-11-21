@@ -199,7 +199,7 @@ export default function PatientAppointmentsPage() {
               type="button"
               role="tab"
               aria-selected={tab === t}
-              className={`patient-tabs__btn ${tab === t ? 'is-active' : ''}`}
+              className={`patient-tabs__btn shrink-0 ${tab === t ? 'is-active' : ''}`}
               onClick={() => setTab(t)}
             >
               {t === 'active' ? 'Upcoming' : 'Past'}

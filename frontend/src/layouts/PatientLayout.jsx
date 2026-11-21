@@ -81,7 +81,7 @@ export default function PatientLayout() {
     >
       <PublicBackground />
       <header
-        className="portal-header relative z-40 shrink-0 border-b shadow-sm"
+        className="portal-header relative z-40 isolate shrink-0 border-b shadow-sm"
         style={{
           borderColor: 'var(--color-border)',
           backgroundColor: 'var(--color-surface)',
@@ -103,7 +103,7 @@ export default function PatientLayout() {
             <span className="portal-brand-text">Barnabas Dental</span>
           </Link>
           <nav
-            className="patient-portal-nav hidden min-w-0 flex-1 items-center justify-center overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden"
+            className="patient-portal-nav hidden min-w-0 flex-1 flex-nowrap items-center justify-center overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden"
             aria-label="Primary"
           >
             {PATIENT_NAV_ITEMS.map((item) => (

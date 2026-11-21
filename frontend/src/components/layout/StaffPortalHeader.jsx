@@ -85,7 +85,7 @@ export default function StaffPortalHeader({
 
   return (
     <header
-      className="portal-header sticky top-0 z-40 shrink-0 border-b shadow-sm"
+      className="portal-header sticky top-0 z-40 isolate shrink-0 border-b shadow-sm"
       style={{
         borderColor: 'var(--color-border)',
         backgroundColor: 'var(--color-surface)',

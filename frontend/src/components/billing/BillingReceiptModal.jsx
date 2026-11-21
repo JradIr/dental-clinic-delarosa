@@ -25,7 +25,7 @@ export default function BillingReceiptModal({ open, record, patientName, onClose
   const printable = canPrintReceipt(record);
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center">
+    <div className="fixed inset-0 z-[70] flex items-end justify-center px-4 pt-4 pb-[calc(4.125rem+env(safe-area-inset-bottom,0px)+1rem)] lg:items-center lg:p-4">
       <button
         type="button"
         className="absolute inset-0 bg-slate-900/40 backdrop-blur-[1px]"

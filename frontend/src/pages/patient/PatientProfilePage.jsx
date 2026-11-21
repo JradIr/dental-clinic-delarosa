@@ -279,7 +279,7 @@ export default function PatientProfilePage() {
       )}
 
       <section>
-        <div className="patient-tabs -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0 [scrollbar-width:thin]">
+        <div className="patient-tabs overflow-x-auto [scrollbar-width:thin]">
           {TABS.map((t) => (
             <button
               key={t.id}

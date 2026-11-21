@@ -46,7 +46,7 @@ export default function StaffLayout({ rolePrefix }) {
           tabIndex={sidebarOpen ? 0 : -1}
           onClick={closeSidebar}
         />
-        <main className="staff-portal-main min-w-0 flex-1 overflow-auto">
+        <main className="staff-portal-main min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
           <div className="staff-portal-main__content p-3 sm:p-4 md:p-6">
             <StaffPortalBanner rolePrefix={rolePrefix} />
             <Outlet />
