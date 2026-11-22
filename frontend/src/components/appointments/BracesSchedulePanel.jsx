@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { formatDate, formatPrice, formatTime, parseApiError } from '../../utils/formatters';
-import { visibleBracesSkippedRows } from '../../utils/patientBooking';
 import { defaultOpenBracesYear, groupBracesBookedByYear } from '../../utils/bracesSchedule';
 import { useCreateAppointmentChangeRequest } from '../../hooks/useAppointments';
 import BracesVisitRequestModal from './BracesVisitRequestModal';
@@ -107,7 +106,7 @@ export default function BracesSchedulePanel({
       ) : null}
       {open &&
         plans.map((plan) => {
-          const skipped = visibleBracesSkippedRows(plan.skipped);
+          const bookedCount = plan.booked?.length || 0;
           const yearGroups = groupBracesBookedByYear(plan.booked);
           const openYear = defaultOpenBracesYear(yearGroups.map((group) => group.year));
           return (
@@ -118,7 +117,7 @@ export default function BracesSchedulePanel({
                   {' · '}
                   Initial payment <strong>{formatPrice(plan.initial_payment)}</strong>
                 </p>
-                {canCancelEntirePlan ? (
+                {canCancelEntirePlan && bookedCount > 0 ? (
                   <button
                     type="button"
                     className="btn-outline btn-sm shrink-0 text-red-700"
@@ -133,7 +132,7 @@ export default function BracesSchedulePanel({
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-clinic-heading">
-                  Booked ({plan.booked?.length || 0})
+                  Booked ({bookedCount})
                 </h3>
                 {yearGroups.length ? (
                   <div className="mt-2 flex flex-col gap-2">
@@ -152,30 +151,13 @@ export default function BracesSchedulePanel({
                   <p className="mt-1 text-sm text-clinic-subtle">No booked visits.</p>
                 )}
               </div>
-              <div>
-                <h3 className="text-sm font-semibold text-clinic-heading">
-                  Skipped ({skipped.length})
-                </h3>
-                {skipped.length ? (
-                  <ul className="mt-1 space-y-1 text-sm text-clinic-body">
-                    {skipped.map((row) => (
-                      <li key={`${plan.id}-skipped-${row.date || row.reason}`}>
-                        {row.date ? `${formatDate(row.date)} — ` : ''}
-                        {row.reason}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-1 text-sm text-clinic-subtle">No months skipped.</p>
-                )}
-              </div>
             </div>
           );
         })}
 
       {canCancelEntirePlan ? (
         <CancelEntireBracesPlanModal
-          open={Boolean(cancelPlan)}
+          open={Boolean(cancelPlan?.booked?.length)}
           submitting={cancelPending}
           error={cancelError}
           onClose={() => {
